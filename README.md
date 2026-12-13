@@ -1,6 +1,6 @@
 # SysAdmin Learning Path
 
-A personal Linux / sysadmin learning site built with [Astro](https://astro.build) from an Obsidian vault and ready to deploy on Vercel.
+A personal Linux / sysadmin learning site built with [Astro](https://astro.build) from an Obsidian vault, ready to deploy on Vercel. It includes flashcards, synced progress, a command cheat sheet, exam coverage and a study tutor.
 
 - **`content/`** is the Obsidian vault: every note, plus `Linux-Roadmap.canvas`. You can open this folder in Obsidian and keep writing there.
 - **22 spine nodes** (`01 - Navigation Basics` … `22 - Cloud & Virtualization`) are the top-level navigation: the *Spines* mega menu, the sidebar, and the cards on the home page.
