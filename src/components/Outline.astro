@@ -1,0 +1,224 @@
+---
+// Chapter outline for the right column: a collapsible heading tree with a
+// filter, expand-to-level buttons and the current chapter highlighted.
+// On narrower screens it becomes a drawer from the right.
+import Icon from './Icon.astro';
+
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+type Node = { depth: number; slug: string; text: string; children: Node[] };
+
+const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 6 && h.text.trim());
+// Nest by depth; a jump (h2 -> h4) still nests under the nearest shallower heading.
+const roots: Node[] = [];
+const stack: Node[] = [];
+for (const h of items) {
+  const node: Node = { ...h, children: [] };
+  while (stack.length && stack[stack.length - 1].depth >= h.depth) stack.pop();
+  (stack.length ? stack[stack.length - 1].children : roots).push(node);
+  stack.push(node);
+}
+let maxLevel = 0;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+function render(nodes: Node[], level: number): string {
+  maxLevel = Math.max(maxLevel, level);
+  return `<ul role="${level === 1 ? 'tree' : 'group'}">${nodes
+    .map(
+      (n) =>
+        `<li role="treeitem" data-level="${level}" data-slug="${esc(n.slug)}"${n.children.length ? ' aria-expanded="true"' : ''}>` +
+        `<div class="ol-row" style="--lv:${level - 1}">` +
+        (n.children.length ? `<button type="button" class="ol-twisty" tabindex="-1" aria-label="Collapse"></button>` : `<span class="ol-twisty leaf"></span>`) +
+        `<a href="#${esc(n.slug)}" data-text="${esc(n.text)}">${esc(n.text)}</a></div>` +
+        (n.children.length ? render(n.children, level + 1) : '') +
+        `</li>`,
+    )
+    .join('')}</ul>`;
+}
+const tree = roots.length ? render(roots, 1) : '';
+---
+
+{
+  items.length > 1 && (
+    <aside class="toc outline" id="outline" aria-label="Outline">
+      <div class="ol-head">
+        <span class="toc-title">Outline</span>
+        <div class="ol-levels" role="group" aria-label="Expand to level">
+          {Array.from({ length: Math.min(maxLevel, 5) }, (_, i) => (
+            <button type="button" data-level-btn={i + 1} title={`Show ${i + 1} level${i ? 's' : ''}`}>
+              {i + 1}
+            </button>
+          ))}
+        </div>
+        <button type="button" class="icon-btn ol-close" data-outline-toggle title="Hide outline" aria-label="Hide outline">
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div class="ol-search">
+        <Icon name="search" size={16} />
+        <input type="search" id="ol-filter" placeholder="Filter headings" aria-label="Filter headings" autocomplete="off" />
+      </div>
+      <nav class="ol-tree" id="ol-tree" set:html={tree} />
+      <p class="muted ol-empty" id="ol-empty" hidden>
+        No heading matches.
+      </p>
+    </aside>
+  )
+}
+
+<script>
+  const root = document.documentElement;
+  const panel = document.getElementById('outline');
+  const toggles = document.querySelectorAll<HTMLElement>('[data-outline-toggle]');
+  const drawerMode = () => matchMedia('(max-width: 1240px)').matches;
+
+  if (!panel) {
+    toggles.forEach((t) => (t.hidden = true));
+  } else {
+    const tree = document.getElementById('ol-tree')!;
+    const filter = document.getElementById('ol-filter') as HTMLInputElement;
+    const items = [...tree.querySelectorAll<HTMLLIElement>('li')];
+    const links = [...tree.querySelectorAll<HTMLAnchorElement>('a')];
+    const LEVEL_KEY = 'outline-level';
+
+    /* ---------- show / hide ---------- */
+    const syncPressed = () => {
+      const open = drawerMode() ? root.classList.contains('outline-open') : !root.classList.contains('outline-hidden');
+      toggles.forEach((t) => t.setAttribute('aria-pressed', String(open)));
+    };
+    function setOpen(open: boolean) {
+      if (drawerMode()) root.classList.toggle('outline-open', open);
+      else {
+        root.classList.toggle('outline-hidden', !open);
+        localStorage.setItem('outline-hidden', open ? '' : '1');
+      }
+      if (open) {
+        window.dispatchEvent(new CustomEvent('rightpanel', { detail: 'outline' }));
+        revealActive();
+      }
+      syncPressed();
+    }
+    const isOpen = () => (drawerMode() ? root.classList.contains('outline-open') : !root.classList.contains('outline-hidden'));
+    toggles.forEach((t) => t.addEventListener('click', (e) => (e.stopPropagation(), setOpen(!isOpen()))));
+    window.addEventListener('rightpanel', (e) => {
+      if ((e as CustomEvent).detail !== 'outline' && root.classList.contains('outline-open')) setOpen(false);
+    });
+    matchMedia('(max-width: 1240px)').addEventListener('change', () => {
+      root.classList.remove('outline-open');
+      syncPressed();
+    });
+    document.addEventListener('click', (e) => {
+      if (root.classList.contains('outline-open') && !panel.contains(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('outline-open')) setOpen(false);
+    });
+    syncPressed();
+
+    /* ---------- collapse / expand ---------- */
+    const setExpanded = (li: HTMLElement, open: boolean) => {
+      if (!li.hasAttribute('aria-expanded')) return;
+      li.setAttribute('aria-expanded', String(open));
+      const b = li.querySelector(':scope > .ol-row > .ol-twisty');
+      b?.setAttribute('aria-label', open ? 'Collapse' : 'Expand');
+    };
+    tree.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const twisty = t.closest('button.ol-twisty');
+      if (twisty) {
+        const li = twisty.closest('li')!;
+        setExpanded(li, li.getAttribute('aria-expanded') !== 'true');
+        return;
+      }
+      const a = t.closest('a');
+      if (a && drawerMode()) setTimeout(() => setOpen(false), 50);
+    });
+    function showLevel(n: number) {
+      items.forEach((li) => setExpanded(li, Number(li.dataset.level) < n));
+      panel!.querySelectorAll('[data-level-btn]').forEach((b) => b.setAttribute('aria-pressed', String(Number((b as HTMLElement).dataset.levelBtn) === n)));
+      localStorage.setItem(LEVEL_KEY, String(n));
+      revealActive(false);
+    }
+    panel.querySelectorAll<HTMLElement>('[data-level-btn]').forEach((b) => b.addEventListener('click', () => showLevel(Number(b.dataset.levelBtn))));
+
+    /* ---------- filter ---------- */
+    const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    filter.addEventListener('input', () => {
+      const q = filter.value.trim().toLowerCase();
+      tree.classList.toggle('filtering', !!q);
+      let any = false;
+      for (const li of items) li.classList.remove('hit', 'path');
+      for (const a of links) {
+        const text = a.dataset.text!;
+        const i = q ? text.toLowerCase().indexOf(q) : -1;
+        a.innerHTML = i >= 0 ? escHtml(text.slice(0, i)) + '<mark>' + escHtml(text.slice(i, i + q.length)) + '</mark>' + escHtml(text.slice(i + q.length)) : escHtml(text);
+        if (i >= 0) {
+          any = true;
+          let li: HTMLElement | null = a.closest('li');
+          li!.classList.add('hit');
+          while ((li = li!.parentElement!.closest('li'))) li.classList.add('path');
+        }
+      }
+      document.getElementById('ol-empty')!.hidden = !q || any;
+    });
+    filter.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const first = tree.querySelector<HTMLAnchorElement>('li.hit > .ol-row > a');
+        if (first) first.click();
+      } else if (e.key === 'Escape' && filter.value) {
+        e.stopPropagation();
+        filter.value = '';
+        filter.dispatchEvent(new Event('input'));
+      }
+    });
+
+    /* ---------- follow the reading position ---------- */
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
+    let active: HTMLAnchorElement | null = null;
+    function revealActive(expand = true) {
+      if (!active) return;
+      if (expand) {
+        let li: HTMLElement | null = active.closest('li');
+        while ((li = li!.parentElement!.closest('li'))) setExpanded(li, true);
+      }
+      // keep the active row in view inside the outline, without moving the page
+      const box = panel!.getBoundingClientRect();
+      const r = active.getBoundingClientRect();
+      if (r.top < box.top + 90 || r.bottom > box.bottom - 20) panel!.scrollTop += r.top - box.top - box.height / 3;
+    }
+    function track() {
+      const top = parseFloat(getComputedStyle(root).scrollPaddingTop) || 80;
+      let cur: HTMLElement | null = null;
+      for (const t of targets) {
+        if (t.getBoundingClientRect().top - top <= 8) cur = t;
+        else break;
+      }
+      const a = cur ? links.find((l) => decodeURIComponent(l.hash.slice(1)) === cur!.id) || null : null;
+      if (a === active) return;
+      active?.classList.remove('active');
+      active?.closest('li')?.classList.remove('current');
+      active = a;
+      if (a) {
+        a.classList.add('active');
+        a.closest('li')!.classList.add('current');
+        revealActive();
+      }
+    }
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          track();
+        });
+      },
+      { passive: true },
+    );
+    const levels = panel.querySelectorAll('[data-level-btn]').length;
+    showLevel(Math.min(Number(localStorage.getItem(LEVEL_KEY)) || 2, levels || 1));
+    track();
+  }
+</script>

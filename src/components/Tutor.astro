@@ -90,6 +90,7 @@ import Icon from './Icon.astro';
     localStorage.setItem('tutor-open', open ? '1' : '');
     document.querySelectorAll('[data-tutor-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(open)));
     if (open) {
+      window.dispatchEvent(new CustomEvent('rightpanel', { detail: 'tutor' }));
       refreshLock();
       render();
       if (focus && unlocked() && matchMedia('(min-width: 901px)').matches) input.focus();
@@ -103,6 +104,10 @@ import Icon from './Icon.astro';
   }
   document.querySelectorAll('[data-tutor-toggle]').forEach((b) => b.addEventListener('click', () => setOpen(panel.hidden)));
   $('tutor-close').addEventListener('click', () => setOpen(false));
+  // Only one right-hand panel at a time.
+  window.addEventListener('rightpanel', (e) => {
+    if ((e as CustomEvent).detail !== 'tutor' && !panel.hidden) setOpen(false);
+  });
   $('tutor-unlock').addEventListener('click', () => $('lock-btn').click());
   new MutationObserver(refreshLock).observe(root, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('keydown', (e) => {

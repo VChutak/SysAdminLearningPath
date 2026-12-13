@@ -28,6 +28,7 @@ Each action is a single commit to this GitHub repo. Vercel redeploys automatical
 
 None of these change the markdown. Everything is read from the notes at build time, so editing a note in Obsidian and pushing it updates them all.
 
+- **Outline** (list icon in the top bar): the right column shows the note's headings as a collapsible tree. You can filter it, expand it to level 1, 2 and so on, and it highlights the chapter you are reading. Hide it with the X or the top-bar button; the choice is remembered. On smaller screens it opens as a drawer from the right.
 - **Flashcards** (`/review/`): every `> [!question]` callout becomes a card. The callout title is the question and its body is the answer. Cards use spaced repetition (Again/Hard/Good/Easy, keys 1-4). A card counts as mastered once its interval reaches 21 days. Leading numbers like "3." are ignored, so renumbering questions keeps your history. Rewording a question starts that card fresh.
 - **Hands-on checklists**: `- [ ]` items in notes can be ticked on the site.
 - **Topic status**: every note has Not started / Learning / Learned buttons. Progress bars in the sidebar and on `/progress/` add these up per spine.

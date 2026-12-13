@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { getSite, spineParts } from '../lib/site.mjs';
 import EditTools from '../components/EditTools.astro';
 import Tutor from '../components/Tutor.astro';
+import Outline from '../components/Outline.astro';
 import Icon from '../components/Icon.astro';
 import '@fontsource-variable/roboto';
 import '@fontsource-variable/roboto-mono';
@@ -22,7 +23,7 @@ const site = getSite();
 const currentSpine = current ? site.spineOf(current) : null;
 const pageTitle = title === 'Linux Roadmap' ? 'SysAdmin Learning Path · Linux Roadmap' : `${title} · SysAdmin Learning Path`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const tocItems = toc.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasOutline = !wide && toc.filter((h) => h.depth >= 2 && h.depth <= 6 && h.text.trim()).length > 1;
 
 const path = Astro.url.pathname;
 const spineMap = Object.fromEntries(site.spines.map((s: any) => [s.slug, subtree(s.title).map(({ note }) => note.slug)]));
@@ -52,6 +53,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         var t = localStorage.getItem('theme') || 'dark';
         document.documentElement.dataset.theme = t;
         if (localStorage.getItem('editPassword')) document.documentElement.classList.add('can-edit');
+        if (localStorage.getItem('outline-hidden')) document.documentElement.classList.add('outline-hidden');
       })();
     </script>
   </head>
@@ -89,13 +91,14 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       </button>
       <div class="tools">
         <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> <span class="lbl">New page</span></button>
+        {hasOutline && <button class="icon-btn" data-outline-toggle aria-pressed="false" title="Outline" aria-label="Toggle the outline"><Icon name="toc" /></button>}
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
         <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun"><Icon name="light" /></span><span class="moon"><Icon name="dark" /></span></button>
       </div>
     </header>
 
-    <div class:list={['shell', { wide }]}>
+    <div class:list={['shell', { wide, 'no-outline': !hasOutline }]}>
       <aside class="sidebar" id="sidebar">
         <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
@@ -137,24 +140,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <slot />
       </main>
 
-      {
-        !wide && (
-          <aside class="toc">
-            {tocItems.length > 1 && (
-              <>
-                <div class="toc-title">On this page</div>
-                <ul>
-                  {tocItems.map((h) => (
-                    <li class={`d${h.depth}`}>
-                      <a href={`#${h.slug}`}>{h.text}</a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </aside>
-        )
-      }
+      {hasOutline && <Outline headings={toc} />}
     </div>
 
     <div class="search-modal" id="search-modal" hidden>
