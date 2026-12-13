@@ -72,6 +72,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
             <Icon name="cards" size={18} /> {study.cards} flashcards
           </a>
         )}
+        <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> Ask the tutor</button>
         {study && study.checks > 0 && <span class="muted">{study.checks} hands-on tasks: tick them off as you go</span>}
       </div>
     )

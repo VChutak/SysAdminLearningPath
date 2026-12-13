@@ -1,0 +1,163 @@
+# RHCSA (EX200) objectives, from Red Hat's published exam page. Check it for changes:
+# https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam
+#
+# How notes are linked to objectives (no note is changed):
+#   row:   the exam's label in the notes' "Certification mapping" tables
+#   match: a case-insensitive regular expression tested against that row's text
+#   titles: optional regular expression tested against note titles
+#   notes: optional list of note titles to link by hand
+#   skip:  optional list of note titles to never link to this objective
+id: rhcsa
+name: RHCSA
+code: EX200
+row: RHCSA
+sections:
+  - name: Understand and use essential tools
+    objectives:
+      - text: Access a shell prompt and issue commands with correct syntax
+        match: shell prompt|correct syntax
+      - text: Use input-output redirection (>, >>, |, 2>, etc.)
+        match: redirection
+      - text: Use grep and regular expressions to analyze text
+        match: grep|regular expression
+      - text: Access remote systems using SSH
+        match: remote systems|\bssh\b
+      - text: Log in and switch users in multiuser targets
+        match: switch users|log in and switch|\bsu\b
+      - text: Archive, compress, unpack, and uncompress files using tar, gzip, and bzip2
+        match: archive|compress|\btar\b
+      - text: Create and edit text files
+        match: edit text files|create and edit
+      - text: Create, delete, copy, and move files and directories
+        match: copy, and move|move files|files and directories
+      - text: Create hard and soft links
+        match: hard and soft links|soft links|hard links
+      - text: List, set, and change standard ugo/rwx permissions
+        match: ugo|rwx|standard permissions|change permissions
+        titles: ^File Permissions$|^Managing Permissions$
+      - text: Locate, read, and use system documentation including man, info, and files in /usr/share/doc
+        match: documentation|\bman\b|/usr/share/doc
+  - name: Create simple shell scripts
+    objectives:
+      - text: Conditionally execute code (use of if, test, [], etc.)
+        match: conditionally|conditionals?
+      - text: Use looping constructs (for, etc.) to process file and command line input
+        match: looping|\bloops?\b
+      - text: Process script inputs ($1, $2, etc.)
+        match: script inputs|\$1
+      - text: Process output of shell commands within a script
+        match: output of (shell )?commands|exit codes?
+  - name: Operate running systems
+    objectives:
+      - text: Boot, reboot, and shut down a system normally
+        match: boot, reboot|shut ?down
+      - text: Boot systems into different targets manually
+        match: different targets|boot into|targets? manually
+      - text: Interrupt the boot process in order to gain access to a system
+        match: interrupt the boot|root password reset
+      - text: Identify CPU/memory intensive processes and kill processes
+        match: intensive processes|kill processes
+      - text: Adjust process scheduling
+        match: process scheduling|process priority|\bnice\b
+      - text: Manage tuning profiles
+        match: tuning profiles?|tuned
+      - text: Locate and interpret system log files and journals
+        match: log files|journals?\b
+      - text: Preserve system journals
+        match: preserve system journals|journal persistence|persistent storage|journald persistence
+      - text: Start, stop, and check the status of network services
+        match: status of network services|start, stop
+      - text: Securely transfer files between systems
+        match: securely transfer|transfer files|\bscp\b|sftp|rsync
+  - name: Configure local storage
+    objectives:
+      - text: List, create, delete partitions on MBR and GPT disks
+        match: partitions on|MBR|GPT
+      - text: Create and remove physical volumes
+        match: physical volumes
+      - text: Assign physical volumes to volume groups
+        match: volume groups
+      - text: Create and delete logical volumes
+        match: logical volumes
+      - text: Configure systems to mount file systems at boot by UUID or label
+        match: UUID|mount file ?systems at boot|mount persistently
+      - text: Add new partitions and logical volumes, and swap to a system non-destructively
+        match: non-?destructively|\bswap\b
+  - name: Create and configure file systems
+    objectives:
+      - text: Create, mount, unmount, and use vfat, ext4, and xfs file systems
+        match: vfat|ext4|xfs|create and configure file systems
+      - text: Mount and unmount network file systems using NFS
+        match: \bNFS\b|network file systems
+      - text: Configure autofs
+        match: autofs
+      - text: Extend existing logical volumes
+        match: extend existing logical volumes|extend .*logical volume
+      - text: Create and configure set-GID directories for collaboration
+        match: set-?GID|SGID|collaboration
+      - text: Diagnose and correct file permission problems
+        match: file permission problems|permission problems
+  - name: Deploy, configure, and maintain systems
+    objectives:
+      - text: Schedule tasks using at and cron
+        match: schedule tasks|\bcron\b|systemd timers
+      - text: Start and stop services and configure services to start automatically at boot
+        match: start automatically|start at boot|start and stop services|configure services
+      - text: Configure systems to boot into a specific target automatically
+        match: default target|specific target
+      - text: Configure time service clients
+        match: time service|chrony
+      - text: Install and update software packages from Red Hat Network, a remote repository, or from the local file system
+        match: software packages|remote repository
+      - text: Modify the system bootloader
+        match: bootloader|grub
+  - name: Manage basic networking
+    objectives:
+      - text: Configure IPv4 and IPv6 addresses
+        match: IPv4|IPv6
+      - text: Configure hostname resolution
+        match: hostname resolution|configure the hostname|hostname/DNS
+      - text: Configure network services to start automatically at boot
+        match: network services to start
+      - text: Restrict network access using firewall-cmd/firewall
+        match: firewall
+  - name: Manage users and groups
+    objectives:
+      - text: Create, delete, and modify local user accounts
+        match: local user accounts|user accounts
+      - text: Change passwords and adjust password aging for local user accounts
+        match: password aging|change passwords
+      - text: Create, delete, and modify local groups and group memberships
+        match: local groups|group memberships
+      - text: Configure superuser access
+        match: superuser access
+  - name: Manage security
+    objectives:
+      - text: Configure firewall settings using firewall-cmd/firewalld
+        match: firewall
+      - text: Manage default file permissions
+        match: default file permissions|umask
+      - text: Configure key-based authentication for SSH
+        match: key-based authentication
+      - text: Set enforcing and permissive modes for SELinux
+        match: enforcing and permissive|SELinux mode
+      - text: List and identify SELinux file and process context
+        match: SELinux (file and process )?context|file and process context
+      - text: Restore default file contexts
+        match: restore default file contexts?|SELinux context
+      - text: Manage SELinux port labels
+        match: port labels?
+      - text: Use boolean settings to modify system SELinux settings
+        match: boolean
+      - text: Diagnose and address routine SELinux policy violations
+        match: policy violations|SELinux
+  - name: Manage containers
+    note: Red Hat has changed whether containers are on EX200 between RHEL releases. Check the current objectives.
+    objectives:
+      - text: Find, retrieve, inspect, and run container images; manage containers
+        match: manage containers|container
+      - text: Configure a container to start automatically as a systemd service
+        match: container to start|container.*systemd|systemd.*container
+      - text: Attach persistent storage to a container
+        match: persistent storage to a container|container storage|volumes? to a container
+        titles: ^Podman$

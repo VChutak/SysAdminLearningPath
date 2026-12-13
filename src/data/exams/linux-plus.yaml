@@ -1,0 +1,83 @@
+# CompTIA Linux+ (XK0-005) objectives, from CompTIA's published exam objectives.
+# CompTIA is moving to XK0-006: check which version you are booking.
+# The notes' Linux+ rows are short descriptions, so links here rely more on
+# keywords and note titles. Same fields as rhcsa.yaml.
+id: linux-plus
+name: Linux+
+code: XK0-005
+row: CompTIA Linux+
+sections:
+  - name: 1.0 System Management
+    objectives:
+      - text: 1.1 Summarize Linux fundamentals (filesystem hierarchy, boot process, kernel, devices)
+        match: FHS|hierarchy|boot process|boot loader|bootloader|GRUB|kernel|initramfs|devices?\b
+        titles: Directory Hierarchy|Boot Sequence|GRUB|systemd Targets
+      - text: 1.2 Manage files and directories
+        match: files and directories|file management|copy|move|links?\b|find\b|archiv|compress|\btar\b|editor|vi\b|vim|nano|inode
+        titles: Copying|Moving|Creating & Deleting|Links|Inodes|Archiving|Vim|Nano|Finding
+      - text: 1.3 Configure and manage storage
+        match: storage|partition|LVM|logical volume|file ?systems?|mount|swap|RAID|\bdisk
+        titles: Adding Disks|LVM|Filesystems|Mounts|Swap|NFS
+      - text: 1.4 Configure and use processes and services
+        match: \bprocess(es)?\b(?!ing)|\bservices?\b|systemd|systemctl|\bcron\b|scheduling|\bjobs?\b
+        titles: Process|Services|Cron|Background
+      - text: 1.5 Use networking tools and configuration files
+        match: network|IP address|\bDNS\b|hostname|\bss\b|\bip\b|routing|nmcli
+        titles: Network
+      - text: 1.6 Build and install software
+        match: packages?|install|repositor|\bdnf\b|\bapt\b|\brpm\b|compil
+        titles: Package|Install|Snap
+      - text: 1.7 Manage software configurations
+        match: configuration files?|repositor|kernel modules|sysctl|locale|time|NTP|chrony
+        titles: Time, Hostname|Package Repositories
+  - name: 2.0 Security
+    objectives:
+      - text: 2.1 Security best practices (hardening, authentication, encryption)
+        match: hardening|best practice|security|encrypt|PAM|MFA|auditd
+        titles: Hardening|Security
+      - text: 2.2 Implement identity management (users, groups, passwords)
+        match: users?\b|groups?\b|accounts?|password|identity
+        titles: Users|Super User
+      - text: 2.3 Implement and configure firewalls
+        match: firewall|iptables|nftables|ufw
+        titles: Firewall
+      - text: 2.4 Remote connectivity for system management (SSH, sudo, tunnels)
+        match: \bssh\b|remote|tunnel|\bsudo\b|scp|sftp
+        titles: SSH|Super User
+      - text: 2.5 Apply access controls (permissions, ACLs, SELinux, AppArmor)
+        match: permission|ACL|SELinux|AppArmor|chmod|chown|umask|SUID|SGID|sticky
+        titles: Permission|ACL|SELinux|AppArmor
+  - name: 3.0 Scripting, Containers, and Automation
+    objectives:
+      - text: 3.1 Create simple shell scripts to automate common tasks
+        match: \bscripts?\b|scripting|\bvariables?\b|\bloops?\b|conditionals?
+        titles: Scripts|Variables|Loops|Conditionals|Literals|Debugging|Environment Variables
+      - text: 3.2 Perform basic container operations
+        match: container|podman|docker|images?\b
+        titles: Podman|Docker
+      - text: 3.3 Perform basic version control using Git
+        match: \bgit\b|version control
+        titles: Git
+      - text: 3.4 Summarize infrastructure as code technologies
+        match: infrastructure as code|ansible|terraform|puppet|\bIaC\b
+        titles: Ansible
+      - text: 3.5 Summarize container, cloud, and orchestration concepts
+        match: orchestration|kubernetes|cloud|overlay|service mesh
+        titles: Kubernetes|VPN & Overlay
+  - name: 4.0 Troubleshooting
+    objectives:
+      - text: 4.1 Analyze and troubleshoot storage issues
+        match: troubleshoot.*(storage|disk|file ?system)|disk (performance|space|full)|inode exhaustion|I/O
+        titles: Disk Performance|Available Memory - Disk|Inodes
+      - text: 4.2 Analyze and troubleshoot network resource issues
+        match: troubleshoot.*network|network troubleshooting|connectivity|packet capture|tcpdump
+        titles: Network Troubleshooting|Network Diagnostics
+      - text: 4.3 Analyze and troubleshoot CPU and memory issues
+        match: \bCPU\b|memory (pressure|usage|use|leak)|out of memory|\bOOM\b|load average|\btop\b
+        titles: Uptime and Load|Using top|Available Memory
+      - text: 4.4 Analyze and troubleshoot user access and file permissions
+        match: troubleshoot.*(permission|access)|permission problems|access issues|login
+        titles: Authentication Logs|Managing Permissions
+      - text: 4.5 Use systemd to diagnose and resolve common problems
+        match: systemd|journalctl|journal|unit files?|targets?
+        titles: Checking Service|Services Running|Creating New Services|systemd Targets

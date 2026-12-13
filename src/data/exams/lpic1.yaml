@@ -1,0 +1,112 @@
+# LPIC-1 (exams 101 and 102, version 5.0) objectives, from LPI's published objectives:
+# https://www.lpi.org/our-certifications/lpic-1-overview/
+# The notes' LPIC-1 rows name objective numbers, so links here are exact.
+id: lpic1
+name: LPIC-1
+code: 101 + 102
+row: LPIC-1
+sections:
+  - name: 101 System Architecture
+    objectives:
+      - text: "101.1 Determine and configure hardware settings"
+        match: '101\.1\b'
+      - text: "101.2 Boot the system"
+        match: '101\.2\b'
+      - text: "101.3 Change runlevels / boot targets and shutdown or reboot the system"
+        match: '101\.3\b'
+  - name: 102 Linux Installation and Package Management
+    objectives:
+      - text: "102.1 Design hard disk layout"
+        match: '102\.1\b'
+      - text: "102.2 Install a boot manager"
+        match: '102\.2\b'
+      - text: "102.3 Manage shared libraries"
+        match: '102\.3\b'
+      - text: "102.4 Use Debian package management"
+        match: '102\.4\b'
+      - text: "102.5 Use RPM and YUM package management"
+        match: '102\.5\b'
+      - text: "102.6 Linux as a virtualization guest"
+        match: '102\.6\b'
+  - name: 103 GNU and Unix Commands
+    objectives:
+      - text: "103.1 Work on the command line"
+        match: '103\.1\b'
+      - text: "103.2 Process text streams using filters"
+        match: '103\.2\b'
+      - text: "103.3 Perform basic file management"
+        match: '103\.3\b'
+      - text: "103.4 Use streams, pipes and redirects"
+        match: '103\.4\b'
+      - text: "103.5 Create, monitor and kill processes"
+        match: '103\.5\b'
+      - text: "103.6 Modify process execution priorities"
+        match: '103\.6\b'
+      - text: "103.7 Search text files using regular expressions"
+        match: '103\.7\b'
+      - text: "103.8 Basic file editing"
+        match: '103\.8\b'
+  - name: 104 Devices, Linux Filesystems, Filesystem Hierarchy Standard
+    objectives:
+      - text: "104.1 Create partitions and filesystems"
+        match: '104\.1\b'
+      - text: "104.2 Maintain the integrity of filesystems"
+        match: '104\.2\b'
+      - text: "104.3 Control mounting and unmounting of filesystems"
+        match: '104\.3\b'
+      - text: "104.5 Manage file permissions and ownership"
+        match: '104\.5\b'
+      - text: "104.6 Create and change hard and symbolic links"
+        match: '104\.6\b'
+      - text: "104.7 Find system files and place files in the correct location"
+        match: '104\.7\b'
+  - name: 105 Shells and Shell Scripting
+    objectives:
+      - text: "105.1 Customize and use the shell environment"
+        match: '105\.1\b'
+      - text: "105.2 Customize or write simple scripts"
+        match: '105\.2\b'
+  - name: 106 User Interfaces and Desktops
+    objectives:
+      - text: "106.1 Install and configure X11"
+        match: '106\.1\b'
+      - text: "106.2 Graphical desktops"
+        match: '106\.2\b'
+      - text: "106.3 Accessibility"
+        match: '106\.3\b'
+  - name: 107 Administrative Tasks
+    objectives:
+      - text: "107.1 Manage user and group accounts and related system files"
+        match: '107\.1\b'
+      - text: "107.2 Automate system administration tasks by scheduling jobs"
+        match: '107\.2\b'
+      - text: "107.3 Localisation and internationalisation"
+        match: '107\.3\b'
+  - name: 108 Essential System Services
+    objectives:
+      - text: "108.1 Maintain system time"
+        match: '108\.1\b'
+      - text: "108.2 System logging"
+        match: '108\.2\b'
+      - text: "108.3 Mail Transfer Agent (MTA) basics"
+        match: '108\.3\b'
+      - text: "108.4 Manage printers and printing"
+        match: '108\.4\b'
+  - name: 109 Networking Fundamentals
+    objectives:
+      - text: "109.1 Fundamentals of internet protocols"
+        match: '109\.1\b'
+      - text: "109.2 Persistent network configuration"
+        match: '109\.2\b'
+      - text: "109.3 Basic network troubleshooting"
+        match: '109\.3\b'
+      - text: "109.4 Configure client side DNS"
+        match: '109\.4\b'
+  - name: 110 Security
+    objectives:
+      - text: "110.1 Perform security administration tasks"
+        match: '110\.1\b'
+      - text: "110.2 Setup host security"
+        match: '110\.2\b'
+      - text: "110.3 Securing data with encryption"
+        match: '110\.3\b'

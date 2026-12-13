@@ -1,0 +1,321 @@
+---
+// The study tutor: a side panel (a bottom sheet on phones) that answers
+// questions about the current note. Talks to /api/ask.
+import Icon from './Icon.astro';
+---
+
+<aside class="tutor" id="tutor" aria-label="Tutor" hidden>
+  <header class="tutor-head">
+    <span class="tutor-icon"><Icon name="school" size={20} /></span>
+    <div class="tutor-titles">
+      <div class="tutor-title">Tutor</div>
+      <div class="tutor-sub" id="tutor-sub"></div>
+    </div>
+    <button class="icon-btn" id="tutor-reset" title="New conversation" aria-label="New conversation"><Icon name="restart" size={20} /></button>
+    <button class="icon-btn" id="tutor-close" title="Close (Esc)" aria-label="Close tutor"><Icon name="close" size={20} /></button>
+  </header>
+
+  <div class="tutor-log" id="tutor-log" aria-live="polite"></div>
+
+  <div class="tutor-locked" id="tutor-locked">
+    <p>The tutor uses your Anthropic API key, so it only works once you unlock the site with your edit password.</p>
+    <button class="btn-filled" id="tutor-unlock"><Icon name="lock" size={18} /> Unlock</button>
+  </div>
+
+  <div class="tutor-actions" id="tutor-actions">
+    <button class="chip" data-ask="simpler">Explain simpler</button>
+    <button class="chip" data-ask="quiz">Quiz me</button>
+    <button class="chip" data-ask="lab">Lab task</button>
+    <button class="chip" data-ask="cards">Make flashcards</button>
+    <button class="chip" data-ask="summary">Key points</button>
+  </div>
+
+  <form class="tutor-form" id="tutor-form">
+    <textarea id="tutor-input" rows="1" placeholder="Ask about this note..." aria-label="Your question"></textarea>
+    <button class="icon-btn tutor-send" id="tutor-send" type="submit" title="Send (Enter)" aria-label="Send"><Icon name="send" size={20} /></button>
+    <button class="icon-btn tutor-send" id="tutor-stop" type="button" title="Stop" aria-label="Stop" hidden><Icon name="stop" size={20} /></button>
+  </form>
+</aside>
+
+<button class="explain-pop" id="explain-pop" hidden><Icon name="school" size={16} /> Explain this</button>
+
+<script>
+  import { Marked } from 'marked';
+  import { addCopyButton } from '../lib/study-ui';
+
+  type Msg = { role: 'user' | 'assistant'; content: string; shown?: string };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = document.documentElement;
+  const panel = $('tutor');
+  const log = $('tutor-log');
+  const input = $<HTMLTextAreaElement>('tutor-input');
+  const form = $<HTMLFormElement>('tutor-form');
+  const sendBtn = $('tutor-send');
+  const stopBtn = $('tutor-stop');
+  const pop = $('explain-pop');
+
+  const file = document.body.dataset.file || '';
+  const title = document.body.dataset.current || document.title;
+  const slug = document.body.dataset.slug || location.pathname;
+  const key = 'tutor:' + slug;
+  const pw = () => localStorage.getItem('editPassword') || '';
+  const unlocked = () => !!pw();
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  // Answers are Markdown. Raw HTML in them is shown as text, never run.
+  const md = new Marked({ gfm: true, breaks: false });
+  md.use({ renderer: { html: (t: any) => esc(t.text ?? t.raw ?? '') } });
+
+  const PROMPTS: Record<string, { ask: string; label: string }> = {
+    simpler: { label: 'Explain simpler', ask: 'Explain the core idea of this note in simpler terms, as if to someone new to Linux. Use one everyday analogy and one small command example.' },
+    quiz: { label: 'Quiz me', ask: 'Quiz me on this note. One question at a time.' },
+    lab: { label: 'Lab task', ask: 'Give me a lab task for this note.' },
+    cards: { label: 'Make flashcards', ask: 'Make flashcards for the most important things in this note that are easy to forget.' },
+    summary: { label: 'Key points', ask: 'List the 5 to 7 key points of this note I must remember for the exam and for real work, each with the command that goes with it.' },
+  };
+
+  let msgs: Msg[] = [];
+  let busy: AbortController | null = null;
+
+  try {
+    msgs = JSON.parse(sessionStorage.getItem(key) || '[]');
+  } catch {}
+  const save = () => sessionStorage.setItem(key, JSON.stringify(msgs.slice(-40)));
+
+  /* ---------- open / close ---------- */
+  function setOpen(open: boolean, focus = true) {
+    panel.hidden = !open;
+    root.classList.toggle('tutor-open', open);
+    localStorage.setItem('tutor-open', open ? '1' : '');
+    document.querySelectorAll('[data-tutor-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(open)));
+    if (open) {
+      refreshLock();
+      render();
+      if (focus && unlocked() && matchMedia('(min-width: 901px)').matches) input.focus();
+    }
+  }
+  function refreshLock() {
+    const ok = unlocked();
+    $('tutor-locked').hidden = ok;
+    $('tutor-actions').hidden = !ok;
+    form.hidden = !ok;
+  }
+  document.querySelectorAll('[data-tutor-toggle]').forEach((b) => b.addEventListener('click', () => setOpen(panel.hidden)));
+  $('tutor-close').addEventListener('click', () => setOpen(false));
+  $('tutor-unlock').addEventListener('click', () => $('lock-btn').click());
+  new MutationObserver(refreshLock).observe(root, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) setOpen(false);
+  });
+  // On phones the sheet covers the page: tapping outside it closes it.
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (panel.hidden || !matchMedia('(max-width: 900px)').matches) return;
+    if (panel.contains(t) || t.closest('[data-tutor-toggle], #explain-pop, dialog')) return;
+    setOpen(false);
+  });
+  $('tutor-sub').textContent = file ? title : 'General questions';
+  input.placeholder = file ? 'Ask about this note...' : 'Ask anything about Linux...';
+  if (localStorage.getItem('tutor-open') === '1' && matchMedia('(min-width: 1241px)').matches) setOpen(true, false);
+
+  $('tutor-reset').addEventListener('click', () => {
+    busy?.abort();
+    msgs = [];
+    save();
+    render();
+  });
+
+  /* ---------- rendering ---------- */
+  function bubble(m: Msg, i: number) {
+    const el = document.createElement('div');
+    el.className = 'tmsg ' + m.role;
+    if (m.role === 'user') {
+      el.textContent = m.shown || m.content;
+      return el;
+    }
+    const err = m.content.indexOf('[[error]]');
+    const text = err >= 0 ? m.content.slice(0, err) : m.content;
+    el.innerHTML = md.parse(text || (busy && i === msgs.length - 1 ? '' : '_No answer._')) as string;
+    if (err >= 0) {
+      const p = document.createElement('p');
+      p.className = 'tmsg-error';
+      p.textContent = m.content.slice(err + 9).trim();
+      el.append(p);
+    }
+    el.querySelectorAll('a[href]').forEach((a) => a.setAttribute('target', a.getAttribute('href')!.startsWith('/') ? '_self' : '_blank'));
+    el.querySelectorAll('pre').forEach((pre) => addCopyButton(pre as HTMLElement));
+    if (busy && i === msgs.length - 1) el.insertAdjacentHTML('beforeend', '<span class="typing"><i></i><i></i><i></i></span>');
+    else if (file && /^> \[!question\]/m.test(text)) {
+      const b = document.createElement('button');
+      b.className = 'btn-tonal small edit-only';
+      b.textContent = 'Add these cards to the note';
+      b.addEventListener('click', () => addCards(text, b));
+      el.append(b);
+    }
+    return el;
+  }
+
+  function render() {
+    if (panel.hidden) return;
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    log.replaceChildren(...msgs.map(bubble));
+    if (!msgs.length) {
+      log.innerHTML = `<div class="tutor-empty"><p>${file ? `Ask anything about <b>${esc(title)}</b>, or pick a quick action below.` : 'Ask anything about Linux and system administration.'}</p><p class="muted">Tip: select text in a note and click <b>Explain this</b>.</p></div>`;
+    }
+    if (atBottom || busy) log.scrollTop = log.scrollHeight;
+    sendBtn.hidden = !!busy;
+    stopBtn.hidden = !busy;
+  }
+
+  /* ---------- asking ---------- */
+  async function ask(content: string, shown?: string) {
+    if (busy || !content.trim()) return;
+    if (panel.hidden) setOpen(true, false);
+    if (!unlocked()) return;
+    msgs.push({ role: 'user', content, shown });
+    const answer: Msg = { role: 'assistant', content: '' };
+    msgs.push(answer);
+    busy = new AbortController();
+    render();
+    let pending = false;
+    const paint = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        render();
+      });
+    };
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        signal: busy.signal,
+        headers: { 'content-type': 'application/json', 'x-edit-password': pw() },
+        body: JSON.stringify({
+          file,
+          title,
+          messages: msgs.slice(0, -1).filter((m) => m.content.trim()).map(({ role, content }) => ({ role, content: content.replace(/\n*\[\[error\]\][\s\S]*$/, '') || '...' })),
+        }),
+      });
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          localStorage.removeItem('editPassword');
+          root.classList.remove('can-edit');
+        }
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        answer.content += dec.decode(value, { stream: true });
+        paint();
+      }
+    } catch (e: any) {
+      if (e?.name === 'AbortError') answer.content += answer.content ? '\n\n*(stopped)*' : '*(stopped)*';
+      else answer.content += `\n\n[[error]] ${e?.message || 'Network error.'}`;
+    }
+    busy = null;
+    // A failed turn is not worth keeping in the history the model sees.
+    if (!answer.content.replace(/\[\[error\]\][\s\S]*$/, '').trim()) {
+      const failed = answer.content;
+      msgs.pop();
+      msgs.pop();
+      save();
+      render();
+      const note = document.createElement('div');
+      note.className = 'tmsg assistant';
+      note.innerHTML = `<p class="tmsg-error">${esc(failed.replace(/^[\s\S]*\[\[error\]\]/, '').trim() || 'No answer.')}</p>`;
+      log.append(note);
+      input.value ||= content;
+      return;
+    }
+    save();
+    render();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    grow();
+    ask(q);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  const grow = () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  };
+  input.addEventListener('input', grow);
+  stopBtn.addEventListener('click', () => busy?.abort());
+  document.querySelectorAll<HTMLElement>('#tutor-actions [data-ask]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const p = PROMPTS[b.dataset.ask!];
+      ask(p.ask, p.label);
+    }),
+  );
+
+  /* ---------- "Explain this" on selected text ---------- */
+  const body = document.querySelector('.note-body');
+  let picked = '';
+  function hidePop() {
+    pop.hidden = true;
+  }
+  if (body) {
+    document.addEventListener('selectionchange', () => {
+      const sel = getSelection();
+      const text = sel?.toString().trim() || '';
+      if (!sel || sel.rangeCount === 0 || text.length < 3 || !body.contains(sel.anchorNode)) return hidePop();
+      picked = text.slice(0, 2000);
+      const r = sel.getRangeAt(0).getBoundingClientRect();
+      pop.hidden = false;
+      const w = pop.offsetWidth;
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+      pop.style.top = (r.top > 70 ? r.top - 44 : r.bottom + 8) + 'px';
+    });
+    window.addEventListener('scroll', hidePop, { passive: true });
+    pop.addEventListener('mousedown', (e) => e.preventDefault());
+    pop.addEventListener('click', () => {
+      hidePop();
+      const quoted = picked.split('\n').map((l) => '> ' + l).join('\n');
+      ask(`Explain this part of the note. What does it mean, why does it matter, and show an example:\n\n${quoted}`, `Explain: "${picked.length > 140 ? picked.slice(0, 140) + '...' : picked}"`);
+      getSelection()?.removeAllRanges();
+    });
+  }
+
+  /* ---------- save generated flashcards into the note ---------- */
+  async function addCards(text: string, btn: HTMLButtonElement) {
+    const cards = text
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter((b) => /^> \[!question\]/.test(b) && b.split('\n').every((l) => l.startsWith('>')));
+    if (!cards.length) return;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    try {
+      const headers = { 'content-type': 'application/json', 'x-edit-password': pw() };
+      const r = await fetch(`/api/page?file=${encodeURIComponent(file)}`, { headers });
+      const page = await r.json();
+      if (!r.ok) throw new Error(page.error || 'Could not load the note.');
+      let content: string = page.content.replace(/\s+$/, '');
+      if (!/^## Tutor flashcards\s*$/m.test(content)) content += '\n\n## Tutor flashcards';
+      content += '\n\n' + cards.join('\n\n') + '\n';
+      const w = await fetch('/api/page', { method: 'PUT', headers, body: JSON.stringify({ file, content, sha: page.sha }) });
+      const res = await w.json().catch(() => ({}));
+      if (!w.ok) throw new Error(res.error || 'Save failed.');
+      btn.textContent = `Added ${cards.length} cards. They appear after the next deploy.`;
+    } catch (e: any) {
+      btn.disabled = false;
+      btn.textContent = 'Retry: ' + e.message;
+    }
+  }
+</script>

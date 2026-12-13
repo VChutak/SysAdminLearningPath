@@ -66,6 +66,9 @@ const site = getSite();
     const $ = (id: string) => document.getElementById(id)!;
     const params = new URLSearchParams(location.search);
     const noteFilter = params.get('note');
+    // ?notes=a,b,c&label=... : the cards of several notes, e.g. one exam objective
+    const noteList = (params.get('notes') || '').split(',').filter(Boolean);
+    const focus = noteFilter ? new Set([noteFilter]) : noteList.length ? new Set(noteList) : null;
     const deckSel = $('deck') as HTMLSelectElement;
     const limitIn = $('new-limit') as HTMLInputElement;
     deckSel.value = localStorage.getItem('fc-deck') || '';
@@ -81,7 +84,7 @@ const site = getSite();
     const newSeenToday = () => getState().meta[newKey()]?.n || 0;
 
     function inDeck(c: C) {
-      if (noteFilter) return c.slug === noteFilter;
+      if (focus) return focus.has(c.slug);
       return !deckSel.value || c.spine === deckSel.value;
     }
 
@@ -90,7 +93,7 @@ const site = getSite();
       const t = today();
       const deck = all.filter(inDeck);
       const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).sort((a, b) => s.cards[a.id].due - s.cards[b.id].due);
-      const limit = noteFilter ? Infinity : Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
+      const limit = focus ? Infinity : Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
       const fresh = deck.filter((c) => !s.cards[c.id]).slice(0, Math.max(0, limit));
       // interleave new cards among reviews
       queue = [];
@@ -218,6 +221,12 @@ const site = getSite();
           const a = $('note-filter-link') as HTMLAnchorElement;
           a.textContent = n ? n.note : noteFilter;
           a.href = n ? n.url : '#';
+          deckSel.disabled = true;
+        } else if (noteList.length) {
+          $('note-filter').hidden = false;
+          const a = $('note-filter-link') as HTMLAnchorElement;
+          a.textContent = params.get('label') || `${noteList.length} notes`;
+          a.href = params.get('back') || '/exams/';
           deckSel.disabled = true;
         }
         buildQueue();

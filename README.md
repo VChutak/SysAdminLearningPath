@@ -33,6 +33,9 @@ None of these change the markdown. Everything is read from the notes at build ti
 - **Topic status**: every note has Not started / Learning / Learned buttons. Progress bars in the sidebar and on `/progress/` add these up per spine.
 - **Command cheat sheet** (`/commands/`): built from the notes' `bash`/`sh`/`shell`/`console` code blocks. Each example's description comes from its trailing `# comment`, or from the comment on the line above. Each example links back to the note heading it came from.
 
+- **Exam coverage** (`/exams/`): RHCSA, Linux+ and LPIC-1 objectives with the notes that cover each one, your readiness, objectives still to do, and objectives no note covers yet. Each objective can open a review deck of just its cards. The objectives live in `src/data/exams/*.yaml`, not in the notes. Notes are linked automatically when their **Certification mapping** table mentions an objective. LPIC-1 rows match by objective number, and the others match by the regular expression in `match`. Fix a wrong or missing link in the YAML (`notes:` to add a note, `skip:` to remove one), never in the note. To add another exam, copy a YAML file; its `row` is the exam's label in the mapping tables.
+- **Tutor** (school-cap icon in the top bar, or **Ask the tutor** on a note): a side panel that answers questions about the note you are reading. On phones it opens as a bottom sheet. It reads the latest version of the note from GitHub. Quick actions: explain simpler, quiz me, lab task, make flashcards and key points. Select text in a note and click **Explain this** to ask about that passage. Generated flashcards can be added to the note with one click, which commits to the note like the Edit button does; nothing else the tutor does changes a note. It needs `ANTHROPIC_API_KEY` and works only while unlocked. Each question costs a few cents at most. The note is cached between questions in a conversation, which keeps follow-ups cheap.
+
 ### Progress sync
 
 Progress is saved in the browser first. Once you unlock with the lock icon (the edit password) on a device, that device also syncs through `/api/progress`. Sync stores `progress.json` on a separate branch, `progress-data`, which is created automatically on the first save. Changes are merged item by item, and the newest change wins. That makes it safe to study on a phone and a laptop. `vercel.json` turns off deployments for that branch, so saving progress never triggers a rebuild. Set `PROGRESS_BRANCH` to use a different branch name. `/progress/` also has Export and Import (JSON) as a manual backup.
@@ -48,6 +51,7 @@ Progress is saved in the browser first. Once you unlock with the lock icon (the 
    | `GITHUB_TOKEN` | yes | A [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to **this repository** with **Contents: Read and write** |
    | `GITHUB_REPO` | no | `owner/repo`. Detected automatically on Vercel |
    | `GITHUB_BRANCH` | no | Branch to commit to. Defaults to the deployed branch |
+   | `ANTHROPIC_API_KEY` | no | Enables the tutor panel. Create one at console.anthropic.com |
    | `PROGRESS_BRANCH` | no | Branch for synced study progress. Defaults to `progress-data` |
    | `SITE_URL` | no | Public URL for the sitemap, e.g. `https://linux.example.com`. Defaults to the Vercel production domain |
 
@@ -75,6 +79,10 @@ src/pages/api/*          password check + GitHub commits (serverless)
 src/lib/study.mjs        flashcards + checklists extracted from notes
 src/lib/commands.mjs     command cheat sheet extracted from shell blocks
 src/lib/srs.ts           spaced-repetition scheduling
+src/lib/exams.mjs        exam objectives linked to notes
+src/data/exams/*.yaml    exam objectives (edit these, not the notes)
+src/pages/api/ask.ts     the tutor (Claude API, streamed)
+src/components/Tutor.astro  the tutor panel
 src/lib/progress-*       local progress store, merge and sync
 src/components/EditTools.astro   the add/edit dialogs
 scripts/pagefind.mjs     builds the search index after `astro build`

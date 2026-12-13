@@ -1,7 +1,7 @@
 // Server-only helpers for the /api routes: password check + GitHub commits.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-const env = (k: string) => process.env[k] || (import.meta.env as any)[k] || '';
+export const env = (k: string) => process.env[k] || (import.meta.env as any)[k] || '';
 
 export function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

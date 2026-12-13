@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { getSite, spineParts } from '../lib/site.mjs';
 import EditTools from '../components/EditTools.astro';
+import Tutor from '../components/Tutor.astro';
 import Icon from '../components/Icon.astro';
 import '@fontsource-variable/roboto';
 import '@fontsource-variable/roboto-mono';
@@ -81,12 +82,14 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Review <span class="badge" data-due-badge hidden></span></a>
         <a href="/commands/" class:list={[{ active: path.startsWith('/commands') }]}>Commands</a>
         <a href="/progress/" class:list={[{ active: path.startsWith('/progress') }]}>Progress</a>
+        <a href="/exams/" class:list={[{ active: path.startsWith('/exams') }]}>Exams</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
         <Icon name="search" size={22} /><span>Search notes</span><kbd>/</kbd>
       </button>
       <div class="tools">
-        <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> New page</button>
+        <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> <span class="lbl">New page</span></button>
+        <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
         <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun"><Icon name="light" /></span><span class="moon"><Icon name="dark" /></span></button>
       </div>
@@ -99,6 +102,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/review/" class:list={['side-home', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
         <a href="/commands/" class:list={['side-home', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Command cheat sheet</a>
         <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> My progress</a>
+        <a href="/exams/" class:list={['side-home', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
         <ol class="spine-list">
           {
             site.spines.map((s: any) => {
@@ -161,6 +165,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     </div>
 
     <EditTools />
+    <Tutor />
     <script type="application/json" id="spine-map" set:html={JSON.stringify(spineMap)} />
 
     <script>

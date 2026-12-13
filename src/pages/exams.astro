@@ -1,0 +1,184 @@
+---
+// Exam coverage: each exam objective, the notes that cover it, and how far
+// you are with them. Objectives come from src/data/exams/*.yaml; links to
+// notes are derived from the notes' "Certification mapping" tables.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getExams } from '../lib/exams.mjs';
+import { getStudy } from '../lib/study.mjs';
+
+const { exams, notes } = getExams();
+const study = await getStudy();
+const cardCount = Object.fromEntries(study.notes.map((n) => [n.slug, n.cards]));
+const total = (o: { notes: string[] }) => o.notes.reduce((a, s) => a + (cardCount[s] || 0), 0);
+---
+
+<Base title="Exam coverage" description="Exam objectives, the notes that cover them, and how ready you are." indexable={false} wide>
+  <div class="page-head">
+    <h1>Exam coverage</h1>
+    <div class="segmented" id="exam-tabs" role="tablist">
+      {
+        exams.map((e, i) => (
+          <button type="button" role="tab" data-exam={e.id} aria-selected={i === 0 ? 'true' : 'false'}>
+            {e.name} <span class="muted">{e.code}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <p class="muted exam-intro">
+    Each objective links to the notes whose <b>Certification mapping</b> table mentions it. An objective counts as covered when its notes are marked <b>Learned</b> or their flashcards are mastered.
+  </p>
+
+  {
+    exams.map((e, i) => (
+      <section class="exam" data-exam-panel={e.id} hidden={i !== 0}>
+        <div class="kpis" data-kpis />
+        <div class="exam-filter segmented small" role="group" aria-label="Show">
+          <button type="button" data-filter="all" aria-selected="true">All</button>
+          <button type="button" data-filter="todo" aria-selected="false">Still to do</button>
+          <button type="button" data-filter="gap" aria-selected="false">Not in notes yet</button>
+        </div>
+        {e.sections.map((sec) => (
+          <div class="obj-section">
+            <h2 class="section-title">{sec.name}</h2>
+            {sec.note && <p class="muted">{sec.note}</p>}
+            {sec.objectives.map((o) => (
+              <details class="obj" data-obj={o.id} data-notes={o.notes.join(',')} data-cards={total(o)}>
+                <summary>
+                  <span class="obj-state" data-state>…</span>
+                  <span class="obj-text">{o.text}</span>
+                  <span class="obj-meter">
+                    <span class="pbar">
+                      <i data-bar />
+                    </span>
+                    <span class="muted obj-count">{o.notes.length ? `${o.notes.length} note${o.notes.length === 1 ? '' : 's'}` : 'no notes'}</span>
+                  </span>
+                </summary>
+                <div class="obj-body">
+                  {o.notes.length ? (
+                    <>
+                      <ul class="obj-notes">
+                        {o.notes.map((s) => (
+                          <li>
+                            <a href={notes[s].u} data-note={s}>
+                              {notes[s].t}
+                            </a>
+                            {cardCount[s] ? <span class="muted" data-mastery={s} data-total={cardCount[s]} /> : null}
+                          </li>
+                        ))}
+                      </ul>
+                      {total(o) > 0 && (
+                        <a
+                          class="btn-tonal small"
+                          href={`/review/?notes=${o.notes.join(',')}&label=${encodeURIComponent(`${e.name}: ${o.text}`)}&back=${encodeURIComponent(`/exams/?exam=${e.id}`)}`}
+                        >
+                          <Icon name="cards" size={18} /> Review {total(o)} cards for this objective
+                        </a>
+                      )}
+                    </>
+                  ) : (
+                    <p class="muted">
+                      None of your notes mention this objective yet. Add a note, or link an existing one in <code>src/data/exams/{e.id}.yaml</code>.
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        ))}
+      </section>
+    ))
+  }
+
+  <script>
+    import { getState, subscribe } from '../lib/progress-client';
+
+    const MASTERED = 21;
+    const params = new URLSearchParams(location.search);
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('#exam-tabs [data-exam]')];
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-exam-panel]')];
+
+    function show(id: string) {
+      if (!panels.some((p) => p.dataset.examPanel === id)) id = panels[0]?.dataset.examPanel || '';
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.exam === id)));
+      panels.forEach((p) => (p.hidden = p.dataset.examPanel !== id));
+      localStorage.setItem('exam-tab', id);
+      const u = new URL(location.href);
+      u.searchParams.set('exam', id);
+      history.replaceState(null, '', u);
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.exam!)));
+    show(params.get('exam') || localStorage.getItem('exam-tab') || '');
+
+    /** 0..1 per note: Learned = 1, Learning = 0.5, or the share of its cards mastered if higher. */
+    function noteScore(s: ReturnType<typeof getState>, slug: string, cards: number) {
+      const st = s.notes[slug]?.s;
+      const base = st === 'learned' ? 1 : st === 'learning' ? 0.5 : 0;
+      if (!cards) return base;
+      let m = 0;
+      for (const [id, c] of Object.entries(s.cards)) if (id.startsWith(slug + ':') && (c.ivl || 0) >= MASTERED) m++;
+      return Math.max(base, Math.min(1, m / cards));
+    }
+
+    const STATES: Record<string, string> = { done: 'Covered', progress: 'In progress', todo: 'Not started', gap: 'Not in notes' };
+
+    function render() {
+      const s = getState();
+      const cache = new Map<string, number>();
+      const totals = new Map<string, number>();
+      document.querySelectorAll<HTMLElement>('[data-mastery]').forEach((el) => totals.set(el.dataset.mastery!, Number(el.dataset.total)));
+      const score = (slug: string) => {
+        if (!cache.has(slug)) cache.set(slug, noteScore(s, slug, totals.get(slug) || 0));
+        return cache.get(slug)!;
+      };
+      document.querySelectorAll<HTMLElement>('[data-mastery]').forEach((el) => {
+        const slug = el.dataset.mastery!;
+        let m = 0;
+        for (const [id, c] of Object.entries(s.cards)) if (id.startsWith(slug + ':') && (c.ivl || 0) >= MASTERED) m++;
+        el.textContent = `${m}/${el.dataset.total} cards mastered`;
+      });
+
+      for (const panel of panels) {
+        const counts = { done: 0, progress: 0, todo: 0, gap: 0 };
+        let sum = 0;
+        const objs = [...panel.querySelectorAll<HTMLElement>('[data-obj]')];
+        for (const o of objs) {
+          const ns = (o.dataset.notes || '').split(',').filter(Boolean);
+          const v = ns.length ? ns.reduce((a, n) => a + score(n), 0) / ns.length : 0;
+          const state = !ns.length ? 'gap' : v >= 0.8 ? 'done' : v > 0 ? 'progress' : 'todo';
+          counts[state]++;
+          sum += v;
+          o.dataset.status = state;
+          o.querySelector<HTMLElement>('[data-state]')!.textContent = STATES[state];
+          o.querySelector<HTMLElement>('[data-bar]')!.style.width = Math.round(v * 100) + '%';
+        }
+        const raw = objs.length ? (sum / objs.length) * 100 : 0;
+        const ready = raw > 0 && raw < 1 ? '<1' : String(Math.round(raw));
+        panel.querySelector('[data-kpis]')!.innerHTML = [
+          ['Readiness', `${ready.replace('<', '&lt;')}<small>%</small>`, raw, 'average over all objectives'],
+          ['Objectives covered', `${counts.done}<small> / ${objs.length}</small>`, objs.length ? (counts.done / objs.length) * 100 : 0, `${counts.progress} in progress, ${counts.todo} not started`],
+          ['Not in your notes yet', `${counts.gap}`, -1, counts.gap ? 'objectives no note mentions' : 'every objective has a note'],
+        ]
+          .map(
+            ([label, value, pct, sub]) =>
+              `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${(pct as number) >= 0 ? `<span class="pbar"><i style="width:${pct}%"></i></span>` : ''}<div class="muted">${sub}</div></div>`,
+          )
+          .join('');
+      }
+    }
+
+    document.querySelectorAll<HTMLElement>('.exam-filter').forEach((group) => {
+      const panel = group.closest('[data-exam-panel]')!;
+      group.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
+        b.addEventListener('click', () => {
+          group.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+          panel.setAttribute('data-filter', b.dataset.filter!);
+        }),
+      );
+    });
+
+    subscribe(render);
+    render();
+  </script>
+</Base>
