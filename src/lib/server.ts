@@ -116,3 +116,33 @@ export function handle(fn: () => Promise<Response>) {
     return json({ error: 'Unexpected server error.' }, 500);
   });
 }
+
+/* ---------- personal data on a separate branch (progress sync) ---------- */
+// Stored on its own orphan branch so it never touches the notes and, with
+// vercel.json's git.deploymentEnabled, never triggers a deployment.
+export const DATA_BRANCH = () => env('PROGRESS_BRANCH') || 'progress-data';
+
+export async function readDataFile(path: string): Promise<{ content: string; sha: string } | null> {
+  const data = await gh(`/contents/${encPath(path)}?ref=${encodeURIComponent(DATA_BRANCH())}`);
+  if (!data) return null;
+  return { content: Buffer.from(data.content, 'base64').toString('utf8'), sha: data.sha };
+}
+
+export async function writeDataFile(path: string, content: string, sha: string | undefined, message: string) {
+  const branch = DATA_BRANCH();
+  const ref = await gh(`/git/ref/heads/${encodeURIComponent(branch)}`);
+  if (!ref) {
+    // first save: create the orphan branch holding just this file
+    const tree = await gh(`/git/trees`, {
+      method: 'POST',
+      body: JSON.stringify({ tree: [{ path, mode: '100644', type: 'blob', content }] }),
+    });
+    const commit = await gh(`/git/commits`, { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [] }) });
+    await gh(`/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
+    return;
+  }
+  await gh(`/contents/${encPath(path)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ message, content: Buffer.from(content, 'utf8').toString('base64'), sha, branch }),
+  });
+}

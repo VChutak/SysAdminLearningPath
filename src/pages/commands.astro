@@ -1,0 +1,133 @@
+---
+// Command cheat sheet: generated at build time from every shell block in the notes.
+import Base from '../layouts/Base.astro';
+import { getSite, spineParts } from '../lib/site.mjs';
+import { getCommands } from '../lib/commands.mjs';
+
+const site = getSite();
+const { commands } = getCommands();
+const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
+---
+
+<Base title="Command cheat sheet" description="Every command used in the notes, with examples and where each one is explained." wide>
+  <div class="page-head">
+    <h1>Command cheat sheet</h1>
+    <p class="muted">{commands.length} commands · {total} examples, collected automatically from the notes' shell blocks.</p>
+  </div>
+
+  <div class="cmd-controls">
+    <div class="field compact grow">
+      <input type="search" id="q" placeholder=" " autocomplete="off" />
+      <label for="q">Filter: command, option or text (e.g. "grep -r", "journalctl -u")</label>
+    </div>
+    <div class="field compact">
+      <select id="spine">
+        <option value="">All spines</option>
+        {site.spines.map((s: any, i: number) => <option value={i}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+      </select>
+      <label for="spine">Spine</label>
+    </div>
+  </div>
+
+  <nav class="az" id="az" aria-label="Jump to letter"></nav>
+  <div class="cmd-top" id="top"></div>
+  <div id="list"><p class="muted">Loading…</p></div>
+
+  <script>
+    import { addCopyButton } from '../lib/study-ui';
+
+    type Item = [string, string, number, string, string];
+    type Cmd = { name: string; items: Item[] };
+    type Data = { commands: Cmd[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    let data: Data;
+    const q = $('q') as HTMLInputElement;
+    const spineSel = $('spine') as HTMLSelectElement;
+    q.value = new URLSearchParams(location.search).get('q') || '';
+
+    function render() {
+      const term = q.value.trim().toLowerCase();
+      const sp = spineSel.value === '' ? -1 : Number(spineSel.value);
+      const [head, ...rest] = term.split(/\s+/);
+      const out: string[] = [];
+      const letters = new Set<string>();
+      let shown = 0;
+      for (const c of data.commands) {
+        let items = c.items;
+        if (sp >= 0) items = items.filter((it) => data.notes[it[2]].s === sp);
+        if (term) {
+          const nameHit = c.name.includes(head);
+          items = items.filter((it) => {
+            const hay = (it[0] + ' ' + it[1]).toLowerCase();
+            return nameHit ? rest.every((w) => hay.includes(w)) : hay.includes(term);
+          });
+        }
+        if (!items.length) continue;
+        shown++;
+        const L = c.name[0].toUpperCase();
+        const first = !letters.has(L);
+        letters.add(L);
+        const open = !!term || data.commands.length < 30;
+        out.push(
+          `<details class="cmd" id="cmd-${esc(c.name)}" ${first ? `data-letter="${L}"` : ''} ${open ? 'open' : ''}>
+            <summary><code>${esc(c.name)}</code><span class="muted">${items.length} example${items.length === 1 ? '' : 's'}</span></summary>
+            <ul>${items
+              .slice(0, 200)
+              .map((it) => {
+                const n = data.notes[it[2]];
+                const href = n.u + (it[3] ? '#' + it[3] : '');
+                return `<li><pre class="cmd-code"><code>${esc(it[0])}</code></pre>${it[1] ? `<p class="cmd-desc">${esc(it[1])}</p>` : ''}<a class="cmd-src" href="${href}">${esc(n.t)}${it[4] ? ' › ' + esc(it[4]) : ''}</a></li>`;
+              })
+              .join('')}</ul>
+          </details>`,
+        );
+      }
+      $('list').innerHTML = out.join('') || '<p class="muted">No matching commands.</p>';
+      $('az').innerHTML = [...letters].map((l) => `<a href="#" data-l="${l}">${l}</a>`).join('');
+      $('top').hidden = !!term || sp >= 0;
+      document.querySelectorAll<HTMLElement>('#list details[open] pre').forEach((p) => addCopyButton(p));
+      return shown;
+    }
+
+    $('list').addEventListener(
+      'toggle',
+      (e) => {
+        const d = e.target as HTMLDetailsElement;
+        if (d.open) d.querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+      },
+      true,
+    );
+    $('az').addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest('[data-l]') as HTMLElement | null;
+      if (!a) return;
+      e.preventDefault();
+      document.querySelector(`[data-letter="${a.dataset.l}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('top').addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest('[data-cmd]') as HTMLElement | null;
+      if (!a) return;
+      e.preventDefault();
+      q.value = a.dataset.cmd!;
+      render();
+    });
+    let t: any;
+    q.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        render();
+        history.replaceState(null, '', q.value ? `?q=${encodeURIComponent(q.value)}` : location.pathname);
+      }, 150);
+    });
+    spineSel.addEventListener('change', render);
+
+    fetch('/data/commands.json')
+      .then((r) => r.json())
+      .then((d: Data) => {
+        data = d;
+        const top = [...d.commands].sort((a, b) => b.items.length - a.items.length).slice(0, 24);
+        $('top').innerHTML = '<span class="muted">Most used:</span> ' + top.map((c) => `<a href="#" class="chip" data-cmd="${esc(c.name)}">${esc(c.name)}</a>`).join('');
+        render();
+      });
+  </script>
+</Base>

@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
 import { describe } from '../lib/text.mjs';
+import { getStudy } from '../lib/study.mjs';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -31,10 +32,12 @@ const pos = site.reading.indexOf(note);
 const prev = pos > 0 ? site.reading[pos - 1] : null;
 const next = pos >= 0 && pos < site.reading.length - 1 ? site.reading[pos + 1] : null;
 const spine = site.spineOf(title);
+const slug = note?.slug || 'index';
+const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
 const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spineParts(t).name}` : t);
 ---
 
-<Base title={title} description={describe(entry.body || '')} current={title} file={file} toc={headings}>
+<Base title={title} description={describe(entry.body || '')} current={title} file={file} slug={slug} toc={headings}>
   <div class="note-head">
     <nav class="crumbs" aria-label="Breadcrumb">
       {
@@ -55,6 +58,24 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   </div>
 
   {isSpine && <div class="spine-badge" data-pagefind-ignore>Spine {spineParts(title).num} of {site.spines.length}</div>}
+
+  {
+    !isIndex && (
+      <div class="study-bar" data-pagefind-ignore>
+        <div class="segmented small" id="note-status" role="group" aria-label="Your status for this note">
+          <button type="button" data-status="none">Not started</button>
+          <button type="button" data-status="learning">Learning</button>
+          <button type="button" data-status="learned"><Icon name="check" size={16} /> Learned</button>
+        </div>
+        {study && study.cards > 0 && (
+          <a class="chip" href={`/review/?note=${slug}`}>
+            <Icon name="cards" size={18} /> {study.cards} flashcards
+          </a>
+        )}
+        {study && study.checks > 0 && <span class="muted">{study.checks} hands-on tasks: tick them off as you go</span>}
+      </div>
+    )
+  }
 
   <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`}>
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}

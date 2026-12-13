@@ -11,16 +11,20 @@ interface Props {
   description?: string;
   current?: string | null; // note title
   file?: string | null; // source file name inside /content
+  slug?: string | null; // note slug (progress tracking)
   toc?: { depth: number; slug: string; text: string }[];
   wide?: boolean;
   indexable?: boolean;
 }
-const { title, description = 'Personal Linux & sysadmin learning notes.', current = null, file = null, toc = [], wide = false, indexable = true } = Astro.props;
+const { title, description = 'Personal Linux & sysadmin learning notes.', current = null, file = null, slug = null, toc = [], wide = false, indexable = true } = Astro.props;
 const site = getSite();
 const currentSpine = current ? site.spineOf(current) : null;
 const pageTitle = title === 'Linux Roadmap' ? 'SysAdmin Learning Path · Linux Roadmap' : `${title} · SysAdmin Learning Path`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const tocItems = toc.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const path = Astro.url.pathname;
+const spineMap = Object.fromEntries(site.spines.map((s: any) => [s.slug, subtree(s.title).map(({ note }) => note.slug)]));
 
 function subtree(t: string, depth = 0): { note: any; depth: number }[] {
   if (depth > 3) return [];
@@ -50,7 +54,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       })();
     </script>
   </head>
-  <body data-current={current ?? ''} data-file={file ?? ''}>
+  <body data-current={current ?? ''} data-file={file ?? ''} data-slug={slug ?? ''}>
     <header class="topbar">
       <button class="icon-btn only-mobile" id="nav-toggle" aria-label="Toggle navigation"><Icon name="menu" /></button>
       <a class="brand" href="/"><span class="logo">$_</span><span>SysAdmin<b>Path</b></span></a>
@@ -66,14 +70,17 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
                   <a href={s.url} class:list={['mega-item', { active: s.title === currentSpine }]}>
                     <span class="num">{p.num}</span>
                     <span class="name">{p.name}</span>
-                    <span class="count">{count}</span>
+                    <span class="count" data-spine-count={s.slug}>{count}</span>
                   </a>
                 );
               })
             }
           </div>
         </div>
-        <a href="/roadmap/" class:list={[{ active: Astro.url.pathname.startsWith('/roadmap') }]}>Roadmap</a>
+        <a href="/roadmap/" class:list={[{ active: path.startsWith('/roadmap') }]}>Roadmap</a>
+        <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Review <span class="badge" data-due-badge hidden></span></a>
+        <a href="/commands/" class:list={[{ active: path.startsWith('/commands') }]}>Commands</a>
+        <a href="/progress/" class:list={[{ active: path.startsWith('/progress') }]}>Progress</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
         <Icon name="search" size={22} /><span>Search notes</span><kbd>/</kbd>
@@ -88,7 +95,10 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     <div class:list={['shell', { wide }]}>
       <aside class="sidebar" id="sidebar">
         <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
-        <a href="/roadmap/" class:list={['side-home', { active: Astro.url.pathname.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
+        <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
+        <a href="/review/" class:list={['side-home', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
+        <a href="/commands/" class:list={['side-home', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Command cheat sheet</a>
+        <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> My progress</a>
         <ol class="spine-list">
           {
             site.spines.map((s: any) => {
@@ -96,15 +106,16 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
               const open = s.title === currentSpine;
               return (
                 <li class:list={{ open }}>
-                  <a href={s.url} class:list={['spine-link', { active: s.title === current }]}>
+                  <a href={s.url} class:list={['spine-link', { active: s.title === current }]} data-spine={s.slug}>
                     <span class="num">{p.num}</span>
-                    {p.name}
+                    <span class="spine-name">{p.name}</span>
+                    <span class="spine-bar" aria-hidden="true"><i></i></span>
                   </a>
                   {open && (
                     <ul class="sub-list">
                       {subtree(s.title).map(({ note, depth }) => (
                         <li style={`--d:${depth}`}>
-                          <a href={note.url} class:list={{ active: note.title === current }}>
+                          <a href={note.url} class:list={{ active: note.title === current }} data-note={note.slug}>
                             {note.title}
                           </a>
                         </li>
@@ -150,7 +161,11 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     </div>
 
     <EditTools />
+    <script type="application/json" id="spine-map" set:html={JSON.stringify(spineMap)} />
 
+    <script>
+      import '../lib/study-ui';
+    </script>
     <script>
       const root = document.documentElement;
       document.getElementById('theme-btn')!.addEventListener('click', () => {
@@ -193,7 +208,8 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
             css.href = '/pagefind/pagefind-ui.css';
             document.head.appendChild(css);
             // @ts-ignore - generated at build time
-            await import(/* @vite-ignore */ '/pagefind/pagefind-ui.js');
+            const ui = '/pagefind/' + 'pagefind-ui.js'; // built after astro, so keep it out of Vite's graph
+            await import(/* @vite-ignore */ ui);
             // @ts-ignore
             new window.PagefindUI({ element: '#search-ui', showSubResults: true, showImages: false, resetStyles: false, autofocus: true });
           } catch {

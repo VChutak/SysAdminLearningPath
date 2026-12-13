@@ -24,6 +24,19 @@ A personal Linux / sysadmin learning site built with [Astro](https://astro.build
 
 Each action is a single commit to this GitHub repo. Vercel redeploys automatically (about a minute), and the new page then appears in the navigation, search and sitemap. The dialog waits for the deploy and then opens the new page.
 
+## Study tools
+
+None of these change the markdown. Everything is read from the notes at build time, so editing a note in Obsidian and pushing it updates them all.
+
+- **Flashcards** (`/review/`): every `> [!question]` callout becomes a card. The callout title is the question and its body is the answer. Cards use spaced repetition (Again/Hard/Good/Easy, keys 1-4). A card counts as mastered once its interval reaches 21 days. Leading numbers like "3." are ignored, so renumbering questions keeps your history. Rewording a question starts that card fresh.
+- **Hands-on checklists**: `- [ ]` items in notes can be ticked on the site.
+- **Topic status**: every note has Not started / Learning / Learned buttons. Progress bars in the sidebar and on `/progress/` add these up per spine.
+- **Command cheat sheet** (`/commands/`): built from the notes' `bash`/`sh`/`shell`/`console` code blocks. Each example's description comes from its trailing `# comment`, or from the comment on the line above. Each example links back to the note heading it came from.
+
+### Progress sync
+
+Progress is saved in the browser first. Once you unlock with the lock icon (the edit password) on a device, that device also syncs through `/api/progress`. Sync stores `progress.json` on a separate branch, `progress-data`, which is created automatically on the first save. Changes are merged item by item, and the newest change wins. That makes it safe to study on a phone and a laptop. `vercel.json` turns off deployments for that branch, so saving progress never triggers a rebuild. Set `PROGRESS_BRANCH` to use a different branch name. `/progress/` also has Export and Import (JSON) as a manual backup.
+
 ## Deploying on Vercel
 
 1. Import this repository in Vercel. It detects Astro, and the build command is `npm run build`.
@@ -35,6 +48,7 @@ Each action is a single commit to this GitHub repo. Vercel redeploys automatical
    | `GITHUB_TOKEN` | yes | A [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to **this repository** with **Contents: Read and write** |
    | `GITHUB_REPO` | no | `owner/repo`. Detected automatically on Vercel |
    | `GITHUB_BRANCH` | no | Branch to commit to. Defaults to the deployed branch |
+   | `PROGRESS_BRANCH` | no | Branch for synced study progress. Defaults to `progress-data` |
    | `SITE_URL` | no | Public URL for the sitemap, e.g. `https://linux.example.com`. Defaults to the Vercel production domain |
 
 3. Redeploy. Without `EDIT_PASSWORD` and `GITHUB_TOKEN` the site still works; only editing is disabled.
@@ -58,6 +72,10 @@ src/lib/remark-vault.mjs wikilinks, callouts, "add page here" anchors
 src/lib/site.mjs         spine tree, canvas ordering, backlinks, prev/next
 src/lib/insert.mjs       inserts the new link into the parent note
 src/pages/api/*          password check + GitHub commits (serverless)
+src/lib/study.mjs        flashcards + checklists extracted from notes
+src/lib/commands.mjs     command cheat sheet extracted from shell blocks
+src/lib/srs.ts           spaced-repetition scheduling
+src/lib/progress-*       local progress store, merge and sync
 src/components/EditTools.astro   the add/edit dialogs
 scripts/pagefind.mjs     builds the search index after `astro build`
 ```

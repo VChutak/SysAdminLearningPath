@@ -1,0 +1,135 @@
+// Browser-side progress store: works offline in localStorage and, once editing
+// is unlocked, syncs through /api/progress (merged per item, newest wins).
+import { emptyState, merge, normalize, stable } from './progress-merge.mjs';
+
+export type Card = { due: number; ivl: number; ease: number; reps: number; lapses: number; u: number };
+export type State = {
+  v: 1;
+  cards: Record<string, Card>;
+  notes: Record<string, { s: 'learning' | 'learned' | 'none'; u: number }>;
+  checks: Record<string, { d: 0 | 1; u: number }>;
+  meta: Record<string, { n: number; u: number }>;
+};
+export type SyncStatus = { kind: 'local' | 'syncing' | 'synced' | 'error'; at?: number; message?: string };
+
+const KEY = 'study-progress-v1';
+const SYNC_DELAY = 8000;
+
+let state: State = load();
+let status: SyncStatus = { kind: hasPassword() ? 'syncing' : 'local' };
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setTimeout> | null = null;
+let dirty = false;
+
+function hasPassword() {
+  return !!localStorage.getItem('editPassword');
+}
+function load(): State {
+  try {
+    return normalize(JSON.parse(localStorage.getItem(KEY) || 'null')) as State;
+  } catch {
+    return emptyState() as State;
+  }
+}
+function persist() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+export function getState(): State {
+  return state;
+}
+export function getStatus(): SyncStatus {
+  return status;
+}
+export function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** Change state; `fn` mutates a draft. Entries you touch must get a fresh `u`. */
+export function update(fn: (s: State) => void) {
+  fn(state);
+  persist();
+  dirty = true;
+  emit();
+  scheduleSync();
+}
+
+export const now = () => Date.now();
+/** Local calendar day number (days since 1970-01-01 in local time). */
+export function today() {
+  const d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
+
+// another tab changed it
+addEventListener('storage', (e) => {
+  if (e.key === KEY) {
+    state = load();
+    emit();
+  }
+});
+
+function setStatus(s: SyncStatus) {
+  status = s;
+  emit();
+}
+
+function scheduleSync(delay = SYNC_DELAY) {
+  if (!hasPassword()) return setStatus({ kind: 'local' });
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => sync(), delay);
+}
+
+export async function sync(): Promise<void> {
+  if (!hasPassword()) return setStatus({ kind: 'local' });
+  if (timer) clearTimeout(timer);
+  timer = null;
+  setStatus({ kind: 'syncing' });
+  const sent = stable(state);
+  try {
+    const res = await fetch('/api/progress', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-edit-password': localStorage.getItem('editPassword') || '' },
+      body: JSON.stringify({ state }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Sync failed (${res.status})`);
+    // keep anything changed while the request was in flight
+    const local = stable(state) === sent ? emptyState() : state;
+    state = merge(data.state, local) as State;
+    if (stable(state) === sent || stable(state) === stable(data.state)) dirty = false;
+    persist();
+    setStatus({ kind: 'synced', at: Date.now() });
+    if (dirty) scheduleSync(2000);
+  } catch (e: any) {
+    setStatus({ kind: 'error', message: e.message });
+  }
+}
+
+// flush when leaving the page
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && dirty && hasPassword()) {
+    // keepalive requests are capped at 64 KB; larger states are pushed on the next page load instead
+    const body = JSON.stringify({ state });
+    fetch('/api/progress', {
+      method: 'POST',
+      keepalive: body.length < 60000,
+      headers: { 'content-type': 'application/json', 'x-edit-password': localStorage.getItem('editPassword') || '' },
+      body,
+    }).catch(() => {});
+  }
+});
+
+// pull on first load (once per page)
+if (hasPassword()) sync();
+
+export function statusText(s: SyncStatus = status) {
+  if (s.kind === 'local') return 'Saved on this device only. Unlock (lock icon) to sync across devices.';
+  if (s.kind === 'syncing') return 'Syncing…';
+  if (s.kind === 'error') return `Sync error: ${s.message}. Your progress is safe on this device.`;
+  return `Synced ${new Date(s.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}

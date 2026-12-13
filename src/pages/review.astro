@@ -1,0 +1,228 @@
+---
+// Flashcards: every question callout in the notes, scheduled with spaced repetition.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, spineParts } from '../lib/site.mjs';
+
+const site = getSite();
+---
+
+<Base title="Flashcards" description="Spaced-repetition review of every question in the notes." indexable={false} wide>
+  <div class="page-head">
+    <h1>Flashcards</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+
+  <div class="review-controls">
+    <div class="field compact">
+      <select id="deck">
+        <option value="">All spines</option>
+        {site.spines.map((s: any) => <option value={s.title}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+      </select>
+      <label for="deck">Deck</label>
+    </div>
+    <div class="field compact narrow">
+      <input type="number" id="new-limit" min="0" max="200" placeholder=" " />
+      <label for="new-limit">New cards / day</label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <p class="note-filter" id="note-filter" hidden>
+    Only cards from <a id="note-filter-link"></a> · <a href="/review/" id="note-filter-clear">show all</a>
+  </p>
+
+  <section class="flashcard" id="card" hidden>
+    <div class="fc-meta"><span class="fc-spine" id="fc-spine"></span><a id="fc-note"></a></div>
+    <div class="fc-q" id="fc-q"></div>
+    <div class="fc-a note-body" id="fc-a" hidden></div>
+    <div class="fc-actions" id="show-row">
+      <button class="btn-filled" id="show">Show answer <kbd>Space</kbd></button>
+    </div>
+    <div class="fc-actions grades" id="grade-row" hidden>
+      <button class="grade g1" data-grade="1"><b>Again</b><span></span><kbd>1</kbd></button>
+      <button class="grade g2" data-grade="2"><b>Hard</b><span></span><kbd>2</kbd></button>
+      <button class="grade g3" data-grade="3"><b>Good</b><span></span><kbd>3</kbd></button>
+      <button class="grade g4" data-grade="4"><b>Easy</b><span></span><kbd>4</kbd></button>
+    </div>
+  </section>
+
+  <section class="fc-done" id="done" hidden>
+    <h2>All done for now</h2>
+    <p id="done-text"></p>
+    <div class="row-btns">
+      <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> Learn 10 more new cards</button>
+      <a class="btn-text" href="/progress/">See your progress</a>
+    </div>
+  </section>
+
+  <p class="muted" id="loading">Loading cards…</p>
+
+  <script>
+    import { getState, update, now, today, subscribe, statusText, getStatus } from '../lib/progress-client';
+    import { schedule, preview, type Grade } from '../lib/srs';
+    import { addCopyButton } from '../lib/study-ui';
+
+    type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
+    const $ = (id: string) => document.getElementById(id)!;
+    const params = new URLSearchParams(location.search);
+    const noteFilter = params.get('note');
+    const deckSel = $('deck') as HTMLSelectElement;
+    const limitIn = $('new-limit') as HTMLInputElement;
+    deckSel.value = localStorage.getItem('fc-deck') || '';
+    limitIn.value = localStorage.getItem('fc-new-limit') || '20';
+
+    let all: C[] = [];
+    let queue: C[] = [];
+    let current: C | null = null;
+    let extraNew = 0;
+    let doneCount = 0;
+
+    const newKey = () => `new:${today()}`;
+    const newSeenToday = () => getState().meta[newKey()]?.n || 0;
+
+    function inDeck(c: C) {
+      if (noteFilter) return c.slug === noteFilter;
+      return !deckSel.value || c.spine === deckSel.value;
+    }
+
+    function buildQueue() {
+      const s = getState();
+      const t = today();
+      const deck = all.filter(inDeck);
+      const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).sort((a, b) => s.cards[a.id].due - s.cards[b.id].due);
+      const limit = noteFilter ? Infinity : Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
+      const fresh = deck.filter((c) => !s.cards[c.id]).slice(0, Math.max(0, limit));
+      // interleave new cards among reviews
+      queue = [];
+      const step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
+      let f = 0;
+      due.forEach((c, i) => {
+        queue.push(c);
+        if (step && (i + 1) % step === 0 && f < fresh.length) queue.push(fresh[f++]);
+      });
+      while (f < fresh.length) queue.push(fresh[f++]);
+      stats();
+    }
+
+    function stats() {
+      const s = getState();
+      const t = today();
+      const deck = all.filter(inDeck);
+      const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).length;
+      const unseen = deck.filter((c) => !s.cards[c.id]).length;
+      const mastered = deck.filter((c) => (s.cards[c.id]?.ivl || 0) >= 21).length;
+      $('stats').innerHTML =
+        `<span><b>${queue.length}</b> in this session</span><span><b>${due}</b> due</span>` +
+        `<span><b>${unseen}</b> not seen yet</span><span><b>${mastered}</b> / ${deck.length} mastered</span>`;
+    }
+
+    function next() {
+      current = queue.shift() || null;
+      if (!current) {
+        $('card').hidden = true;
+        $('done').hidden = false;
+        const deck = all.filter(inDeck);
+        const unseen = deck.filter((c) => !getState().cards[c.id]).length;
+        $('done-text').textContent = doneCount
+          ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. ${unseen ? `${unseen} cards in this deck are still new.` : 'Every card in this deck has been seen.'}`
+          : unseen
+            ? `Nothing is due. You've reached today's limit of new cards.`
+            : 'Nothing is due in this deck. Come back tomorrow.';
+        ($('more-new') as HTMLButtonElement).hidden = !unseen;
+        stats();
+        return;
+      }
+      $('done').hidden = true;
+      $('card').hidden = false;
+      $('fc-q').innerHTML = current.q;
+      $('fc-a').innerHTML = current.a;
+      $('fc-a').hidden = true;
+      $('show-row').hidden = false;
+      $('grade-row').hidden = true;
+      $('fc-spine').textContent = current.spine ? current.spine.replace(/^(\d+) - /, '$1 · ') : '';
+      const link = $('fc-note') as HTMLAnchorElement;
+      link.textContent = current.note;
+      link.href = current.url;
+      const prev = getState().cards[current.id];
+      document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) => {
+        b.querySelector('span')!.textContent = preview(prev, Number(b.dataset.grade) as Grade, today());
+      });
+      stats();
+    }
+
+    function show() {
+      if (!current || !$('fc-a').hidden) return;
+      $('fc-a').hidden = false;
+      $('show-row').hidden = true;
+      $('grade-row').hidden = false;
+      $('fc-a').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+    }
+
+    function grade(g: Grade) {
+      if (!current || $('fc-a').hidden) return;
+      const c = current;
+      const prev = getState().cards[c.id];
+      const t = today();
+      update((s) => {
+        if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
+        s.cards[c.id] = schedule(prev, g, t, now());
+      });
+      doneCount++;
+      if (g === 1) queue.splice(Math.min(3, queue.length), 0, c); // again: back in a few cards
+      next();
+    }
+
+    $('show').addEventListener('click', show);
+    document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) =>
+      b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)),
+    );
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || document.querySelector('dialog[open]')) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        if ($('fc-a').hidden) {
+          e.preventDefault();
+          show();
+        }
+      } else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key) as Grade);
+    });
+    deckSel.addEventListener('change', () => {
+      localStorage.setItem('fc-deck', deckSel.value);
+      buildQueue();
+      next();
+    });
+    limitIn.addEventListener('change', () => {
+      localStorage.setItem('fc-new-limit', limitIn.value);
+      buildQueue();
+      next();
+    });
+    $('more-new').addEventListener('click', () => {
+      extraNew += 10;
+      buildQueue();
+      next();
+    });
+
+    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
+    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
+    subscribe(renderSync);
+    renderSync();
+
+    fetch('/data/cards.json')
+      .then((r) => r.json())
+      .then((cards: C[]) => {
+        all = cards;
+        $('loading').hidden = true;
+        if (noteFilter) {
+          const n = all.find((c) => c.slug === noteFilter);
+          $('note-filter').hidden = false;
+          const a = $('note-filter-link') as HTMLAnchorElement;
+          a.textContent = n ? n.note : noteFilter;
+          a.href = n ? n.url : '#';
+          deckSel.disabled = true;
+        }
+        buildQueue();
+        next();
+      })
+      .catch(() => ($('loading').textContent = 'Could not load the cards.'));
+  </script>
+</Base>
