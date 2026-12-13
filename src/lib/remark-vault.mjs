@@ -7,6 +7,7 @@
 import GithubSlugger from 'github-slugger';
 import { resolveTitle, urlFor, INDEX_TITLE } from './vault.mjs';
 import { lineHash } from './linehash.mjs';
+import { parseYouTube, youtubeHast, embedUrl, watchUrl } from './youtube.mjs';
 
 const WIKI = /(!?)\[\[([^\]\n]+?)\]\]/g;
 
@@ -167,6 +168,67 @@ function makeCallout(bq) {
   });
 }
 
+// ---------- YouTube ----------
+// Embeds: ![caption](youtube-url)  (Obsidian syntax)  or a bare YouTube URL on its own line.
+function ytOf(node) {
+  if (node.type === 'image') {
+    const yt = parseYouTube(node.url);
+    return yt ? { yt, caption: (node.alt || '').trim() } : null;
+  }
+  if (node.type === 'link' && node.children.length === 1 && node.children[0].type === 'text') {
+    const text = node.children[0].value.trim();
+    if (!/^(https?:\/\/|www\.)/i.test(text)) return null; // [label](url) stays a normal link
+    const yt = parseYouTube(node.url);
+    return yt ? { yt, caption: '' } : null;
+  }
+  if (node.type === 'text') {
+    const yt = parseYouTube(node.value);
+    return yt ? { yt, caption: '' } : null;
+  }
+  return null;
+}
+
+function figure(yt, caption) {
+  return {
+    type: 'element',
+    tagName: 'figure',
+    properties: { className: ['yt'], dataYtEmbed: embedUrl(yt) },
+    children: youtubeHast(yt, caption),
+  };
+}
+
+function youtubeify(node) {
+  if (!node.children) return;
+  for (const child of node.children) {
+    if (child.type === 'code' || child.type === 'inlineCode') continue;
+    if (child.type === 'paragraph') {
+      const items = child.children.filter((c) => !(c.type === 'break' || (c.type === 'text' && !c.value.trim())));
+      const vids = items.map(ytOf);
+      if (vids.length && vids.every(Boolean)) {
+        child.data = child.data || {};
+        const props = child.data.hProperties || {};
+        if (vids.length === 1) {
+          const f = figure(vids[0].yt, vids[0].caption);
+          child.data.hName = 'figure';
+          child.data.hProperties = { ...props, ...f.properties };
+          child.data.hChildren = f.children;
+        } else {
+          child.data.hName = 'div';
+          child.data.hProperties = { ...props, className: ['yt-group'] };
+          child.data.hChildren = vids.map((v) => figure(v.yt, v.caption));
+        }
+        continue;
+      }
+      // a video image mixed into text: show it as a link
+      child.children = child.children.map((c) => {
+        const v = c.type === 'image' && ytOf(c);
+        return v ? { type: 'link', url: watchUrl(v.yt), children: [{ type: 'text', value: `▶ ${v.caption || 'YouTube video'}` }] } : c;
+      });
+    }
+    youtubeify(child);
+  }
+}
+
 export default function remarkVault() {
   return (tree, file) => {
     const src = String(file.value ?? '');
@@ -184,6 +246,7 @@ export default function remarkVault() {
 
     // 2. callouts, 3. wikilinks + placeholder tags
     calloutify(tree);
+    youtubeify(tree);
     walk(tree, transformText);
   };
 }

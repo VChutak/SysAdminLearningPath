@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import { getSite, spineParts } from '../lib/site.mjs';
 import EditTools from '../components/EditTools.astro';
+import Icon from '../components/Icon.astro';
+import '@fontsource-variable/roboto';
+import '@fontsource-variable/roboto-mono';
 
 interface Props {
   title: string;
@@ -35,13 +38,13 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#111318" />
     {!indexable && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <script is:inline>
       (function () {
-        var t = localStorage.getItem('theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var t = localStorage.getItem('theme') || 'dark';
         document.documentElement.dataset.theme = t;
         if (localStorage.getItem('editPassword')) document.documentElement.classList.add('can-edit');
       })();
@@ -49,11 +52,11 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
   </head>
   <body data-current={current ?? ''} data-file={file ?? ''}>
     <header class="topbar">
-      <button class="icon-btn only-mobile" id="nav-toggle" aria-label="Toggle navigation">☰</button>
-      <a class="brand" href="/"><span class="logo">🐧</span><span>SysAdmin<b>Path</b></span></a>
+      <button class="icon-btn only-mobile" id="nav-toggle" aria-label="Toggle navigation"><Icon name="menu" /></button>
+      <a class="brand" href="/"><span class="logo">$_</span><span>SysAdmin<b>Path</b></span></a>
       <nav class="topnav">
         <div class="mega">
-          <button class="mega-btn" id="mega-btn" aria-expanded="false" aria-controls="mega-panel">Spines <span aria-hidden="true">▾</span></button>
+          <button class="mega-btn" id="mega-btn" aria-expanded="false" aria-controls="mega-panel">Spines <Icon name="expand" size={20} /></button>
           <div class="mega-panel" id="mega-panel" hidden>
             {
               site.spines.map((s: any) => {
@@ -73,19 +76,19 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/roadmap/" class:list={[{ active: Astro.url.pathname.startsWith('/roadmap') }]}>Roadmap</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
-        <span>🔍 Search notes…</span><kbd>/</kbd>
+        <Icon name="search" size={22} /><span>Search notes</span><kbd>/</kbd>
       </button>
       <div class="tools">
-        <button class="chip edit-only" id="new-page-btn" title="Create a new page">＋ New page</button>
-        <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked">🔒</span><span class="unlocked">🔓</span></button>
-        <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+        <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> New page</button>
+        <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
+        <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun"><Icon name="light" /></span><span class="moon"><Icon name="dark" /></span></button>
       </div>
     </header>
 
     <div class:list={['shell', { wide }]}>
       <aside class="sidebar" id="sidebar">
-        <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}>🏠 Master index</a>
-        <a href="/roadmap/" class="side-home">🗺️ Visual roadmap</a>
+        <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
+        <a href="/roadmap/" class:list={['side-home', { active: Astro.url.pathname.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
         <ol class="spine-list">
           {
             site.spines.map((s: any) => {
@@ -153,6 +156,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       document.getElementById('theme-btn')!.addEventListener('click', () => {
         const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = t;
+        document.querySelector('meta[name=theme-color]')!.setAttribute('content', t === 'dark' ? '#111318' : '#f9f9ff');
         localStorage.setItem('theme', t);
       });
       document.getElementById('nav-toggle')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
@@ -208,6 +212,21 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
           modal.hidden = true;
           setMega(false);
         }
+      });
+
+      // YouTube: swap the thumbnail for the player on click
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('figure.yt a.yt-link') as HTMLAnchorElement | null;
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const fig = a.closest('figure.yt') as HTMLElement;
+        e.preventDefault();
+        const f = document.createElement('iframe');
+        f.src = fig.dataset.ytEmbed!;
+        f.title = fig.querySelector('figcaption')?.textContent || 'YouTube video';
+        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        a.replaceWith(f);
       });
 
       // keep the active sidebar entry in view

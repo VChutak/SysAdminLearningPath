@@ -1,52 +1,79 @@
-// Pure markdown manipulation used by /api/create (kept separate so it can be tested).
+// Pure markdown manipulation used by the /api routes (kept separate so it can be tested).
 import { lineHash } from './linehash.mjs';
+import { parseYouTube, watchUrl } from './youtube.mjs';
 
 const FM_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
-/**
- * Insert `→ [[title]]` after the block whose last body line is `end` (1-based,
- * counted from just after the frontmatter, like the renderer does) and whose
- * hash is `hash`. Falls back to searching for the hash, then to a
- * "## Sub-pages" list at the end of the note.
- */
-export function insertLink(raw, title, anchor) {
+function split(raw) {
   const fm = (raw.match(FM_RE) || [''])[0];
-  const lines = raw.slice(fm.length).split('\n');
-  const link = `→ [[${title}]]`;
-
-  let idx = -1;
-  if (anchor && anchor.end) {
-    const i = Number(anchor.end) - 1;
-    if (i >= 0 && i < lines.length && lineHash(lines[i]) === anchor.hash) idx = i;
-    else idx = lines.findIndex((l) => l.trim() && lineHash(l) === anchor.hash);
-  }
-
-  if (idx >= 0) {
-    const ins = ['', link];
-    if (lines[idx + 1] !== undefined && lines[idx + 1].trim() !== '') ins.push('');
-    lines.splice(idx + 1, 0, ...ins);
-    return { content: fm + lines.join('\n'), placed: 'inline' };
-  }
-  return { content: fm + addToSubpages(lines, title).join('\n'), placed: 'subpages' };
+  return { fm, lines: raw.slice(fm.length).split('\n') };
 }
 
-function addToSubpages(lines, title) {
-  const item = `- [[${title}]]`;
-  const h = lines.findIndex((l) => /^##\s+Sub-pages\s*$/i.test(l));
+/**
+ * Index of the block's last body line. `end` is 1-based, counted from just
+ * after the frontmatter like the renderer does, and `hash` is that line's hash.
+ * If the file changed since the page was built, it searches for the hash.
+ */
+function anchorIndex(lines, anchor) {
+  if (!anchor || !anchor.end) return -1;
+  const i = Number(anchor.end) - 1;
+  if (i >= 0 && i < lines.length && lineHash(lines[i]) === anchor.hash) return i;
+  return lines.findIndex((l) => l.trim() && lineHash(l) === anchor.hash);
+}
+
+function insertAt(lines, idx, block) {
+  const ins = ['', ...block];
+  if (lines[idx + 1] !== undefined && lines[idx + 1].trim() !== '') ins.push('');
+  lines.splice(idx + 1, 0, ...ins);
+}
+
+/** Append `block` to a "## heading" section (created at the end if missing). */
+function appendToSection(lines, heading, block, gap) {
+  const h = lines.findIndex((l) => new RegExp(`^##\\s+${heading}\\s*$`, 'i').test(l));
   if (h >= 0) {
     let j = h + 1;
     while (j < lines.length && !/^#{1,2}\s/.test(lines[j])) j++;
     let k = j - 1;
     while (k > h && lines[k].trim() === '') k--;
-    lines.splice(k + 1, 0, ...(k === h ? ['', item] : [item]));
+    lines.splice(k + 1, 0, ...(k === h || gap ? ['', ...block] : block));
     return lines;
   }
   while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
-  lines.push('', '## Sub-pages', '', item, '');
+  lines.push('', `## ${heading}`, '', ...block, '');
   return lines;
 }
 
-export function newNote({ title, parent, body, date }) {
+/** Insert `→ [[title]]` after the anchored block, or into "## Sub-pages". */
+export function insertLink(raw, title, anchor) {
+  const { fm, lines } = split(raw);
+  const idx = anchorIndex(lines, anchor);
+  if (idx >= 0) {
+    insertAt(lines, idx, [`→ [[${title}]]`]);
+    return { content: fm + lines.join('\n'), placed: 'inline' };
+  }
+  return { content: fm + appendToSection(lines, 'Sub-pages', [`- [[${title}]]`], false).join('\n'), placed: 'subpages' };
+}
+
+/** Markdown for an embedded video (Obsidian renders this as an embed too). */
+export function videoMarkdown(url, caption) {
+  const yt = parseYouTube(url);
+  if (!yt) return null;
+  const alt = String(caption || '').replace(/[\[\]\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+  return `![${alt}](${watchUrl(yt)})`;
+}
+
+/** Insert a video after the anchored block, or into "## Videos". */
+export function insertVideo(raw, md, anchor) {
+  const { fm, lines } = split(raw);
+  const idx = anchorIndex(lines, anchor);
+  if (idx >= 0) {
+    insertAt(lines, idx, [md]);
+    return { content: fm + lines.join('\n'), placed: 'inline' };
+  }
+  return { content: fm + appendToSection(lines, 'Videos', [md], true).join('\n'), placed: 'videos' };
+}
+
+export function newNote({ title, parent, body, date, video }) {
   const fm = [
     '---',
     `title: ${JSON.stringify(title)}`,
@@ -76,5 +103,6 @@ export function newNote({ title, parent, body, date }) {
       '> [!question]- Question?',
       '> Answer.',
     ].join('\n');
-  return [...fm, '', `# ${title}`, '', parent ? `**Parent:** [[${parent}]]` : '', '', text, ''].join('\n');
+  const vid = video ? ['', '## Videos', '', video] : [];
+  return [...fm, '', `# ${title}`, '', parent ? `**Parent:** [[${parent}]]` : '', '', text, ...vid, ''].join('\n');
 }

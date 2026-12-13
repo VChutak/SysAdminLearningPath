@@ -17,7 +17,7 @@ export default defineConfig({
   markdown: {
     processor: unified({ remarkPlugins: [remarkVault], smartypants: false }),
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: { light: 'material-theme-lighter', dark: 'material-theme-ocean' },
       defaultColor: false,
       wrap: false,
       langAlias: {

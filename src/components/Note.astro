@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
 import { describe } from '../lib/text.mjs';
 
@@ -47,8 +48,9 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       {!isIndex && <span class="here">{label(title)}</span>}
     </nav>
     <div class="note-actions edit-only">
-      <button class="chip" data-action="add-subpage">＋ Sub-page</button>
-      <button class="chip" data-action="edit-page">✎ Edit</button>
+      <button class="chip" data-action="add-subpage"><Icon name="add" size={18} /> Sub-page</button>
+      <button class="chip" data-action="add-video"><Icon name="video" size={18} /> Video</button>
+      <button class="chip" data-action="edit-page"><Icon name="edit" size={18} /> Edit</button>
     </div>
   </div>
 
