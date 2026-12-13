@@ -465,3 +465,7 @@ This is exactly the symlink trap from §1, and it is the most common place it bi
 - **Parent:** [[01 - Navigation Basics]]
 - **Sibling Sub-Nodes:** [[Moving Files / Directories]], [[Creating & Deleting Files / Dirs]], [[Directory Hierarchy Overview]]
 - **Related Spine Notes:** [[03 - Shell and Other Basics]], [[04 - Working with Files]], [[17 - Shell Programming]]
+
+## Sub-pages
+
+- [[OS Machine ID]]
