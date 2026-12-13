@@ -160,6 +160,10 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         localStorage.setItem('theme', t);
       });
       document.getElementById('nav-toggle')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+      document.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement;
+        if (document.body.classList.contains('nav-open') && !t.closest('#sidebar') && !t.closest('#nav-toggle')) document.body.classList.remove('nav-open');
+      });
 
       // mega menu
       const megaBtn = document.getElementById('mega-btn')!;

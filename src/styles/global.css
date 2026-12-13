@@ -166,6 +166,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .topnav > a.active, .mega-btn[aria-expanded='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .mega { position: relative; }
 .mega-panel {
+  max-height: calc(100vh - var(--top) - 16px); overflow-y: auto; overscroll-behavior: contain;
   position: absolute; top: calc(100% + 8px); left: 0; width: min(880px, 92vw);
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 8px;
   background: var(--md-surface-high); border-radius: var(--shape-l); box-shadow: var(--elev-3);
@@ -197,7 +198,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .shell.wide { grid-template-columns: 300px minmax(0, 1fr); }
 .sidebar, .toc {
   position: sticky; top: var(--top); align-self: start; max-height: calc(100vh - var(--top));
-  overflow-y: auto; padding: 16px 0 40px; scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent;
+  overflow-y: auto; overscroll-behavior: contain; padding: 16px 0 40px; scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent;
 }
 /* navigation drawer */
 .side-home, .spine-link {
@@ -410,7 +411,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 /* ---------- search ---------- */
 .search-modal { position: fixed; inset: 0; z-index: 90; background: var(--md-scrim); display: flex; justify-content: center; padding: 8vh 16px; }
 .search-box {
-  width: min(760px, 100%); max-height: 80vh; overflow-y: auto; background: var(--md-surface-high);
+  width: min(760px, 100%); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; background: var(--md-surface-high);
   border-radius: var(--shape-xl); padding: 20px; box-shadow: var(--elev-3);
 }
 .search-hint { font-size: 0.8rem; color: var(--md-on-surface-variant); margin: 10px 0 0; }
@@ -467,11 +468,14 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
   .topbar { padding: 0 8px; gap: 4px; }
   .brand { font-size: 1.15rem; margin-right: 0; }
   .sidebar {
-    position: fixed; top: var(--top); left: 0; bottom: 0; width: 320px; max-width: 86vw; z-index: 40; max-height: none;
+    position: fixed; top: var(--top); left: 0; bottom: 0; width: 320px; max-width: 86vw; z-index: 40;
+    align-self: auto; height: calc(100vh - var(--top)); height: calc(100dvh - var(--top)); max-height: none;
     background: var(--md-surface-low); padding: 12px; border-radius: 0 var(--shape-l) var(--shape-l) 0;
     transform: translateX(-105%); transition: transform 0.25s var(--ease);
   }
   .nav-open .sidebar { transform: none; box-shadow: var(--elev-3); }
+  .nav-open { overflow: hidden; }
+  .nav-open .main::before { content: ''; position: fixed; inset: var(--top) 0 0 0; background: var(--md-scrim); z-index: 30; }
   .topnav { display: none; }
   .search-btn { width: 40px; height: 40px; min-width: 0; padding: 0; justify-content: center; background: none; }
   .search-btn span, .search-btn kbd { display: none; }
