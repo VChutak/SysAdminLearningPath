@@ -82,7 +82,22 @@ if (body && slug) {
 const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
 const DONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 export function addCopyButton(pre: HTMLElement, getText = () => pre.querySelector('code')?.textContent || pre.textContent || '') {
-  if (pre.querySelector('.copy-btn')) return;
+  // The button sits on a wrapper, not inside the <pre>: the <pre> scrolls sideways
+  // for long lines, and anything inside it would scroll away with the code.
+  let wrap = pre.parentElement;
+  if (!wrap?.classList.contains('code-wrap')) {
+    wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    // the block "+" and anchors look for these on the note's top-level blocks
+    for (const a of ['data-src-end', 'data-src-hash']) {
+      const v = pre.getAttribute(a);
+      if (v != null) (wrap.setAttribute(a, v), pre.removeAttribute(a));
+    }
+    pre.replaceWith(wrap);
+    wrap.appendChild(pre);
+  }
+  pre.querySelector(':scope > .copy-btn')?.remove();
+  if (wrap.querySelector(':scope > .copy-btn')) return;
   const b = document.createElement('button');
   b.className = 'copy-btn';
   b.type = 'button';
@@ -100,7 +115,7 @@ export function addCopyButton(pre: HTMLElement, getText = () => pre.querySelecto
       }, 1500);
     } catch {}
   });
-  pre.appendChild(b);
+  wrap.appendChild(b);
 }
 document.querySelectorAll<HTMLElement>('.note-body pre').forEach((pre) => addCopyButton(pre));
 

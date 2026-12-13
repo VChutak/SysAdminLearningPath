@@ -514,14 +514,15 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 :is(.note-body, .run-body) li.task-list-item { list-style: none; margin-left: -1.2em; }
 :is(.note-body, .run-body) li.task-list-item:has(> input:checked), :is(.note-body, .run-body) li.task-list-item:has(> p > input:checked) { color: var(--md-on-surface-variant); }
 
-/* copy buttons */
+/* copy buttons: on a non-scrolling wrapper, so they stay put when long code scrolls sideways */
+.code-wrap { position: relative; min-width: 0; }
 :is(.note-body, .run-body) pre, .fc-a pre, .cmd-code { position: relative; }
 .copy-btn {
   position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: var(--shape-s);
   display: grid; place-items: center; background: var(--md-surface-high); color: var(--md-on-surface-variant);
   opacity: 0; transition: opacity 0.15s, background-color 0.15s;
 }
-pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
+.code-wrap:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
 .copy-btn:hover { background: var(--md-surface-highest); color: var(--md-on-surface); }
 .copy-btn.done { color: var(--md-primary); }
 @media (hover: none) { .copy-btn { opacity: 0.85; } }
