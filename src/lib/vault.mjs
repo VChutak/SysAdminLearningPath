@@ -7,6 +7,17 @@ import YAML from 'yaml';
 export const CONTENT_DIR = path.join(process.cwd(), 'content');
 export const CANVAS_FILE = 'Linux-Roadmap.canvas';
 export const INDEX_TITLE = 'Linux Roadmap';
+/** Sub-folder of the vault that holds runbooks (step-by-step procedures). */
+export const RUNBOOK_DIR = 'Runbooks';
+
+/** All note files, relative to content/: the top level plus Runbooks/. */
+export function noteFiles() {
+  const top = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.md'));
+  const rbDir = path.join(CONTENT_DIR, RUNBOOK_DIR);
+  const rb = fs.existsSync(rbDir) ? fs.readdirSync(rbDir).filter((f) => f.endsWith('.md')).map((f) => `${RUNBOOK_DIR}/${f}`) : [];
+  return [...top, ...rb];
+}
+export const isRunbookFile = (file) => String(file || '').startsWith(RUNBOOK_DIR + '/');
 
 /** Title -> URL slug. Must stay in sync with src/lib/slug.ts (used by the API). */
 export function slugify(title) {
@@ -60,14 +71,14 @@ let cache = null;
 
 /** Load every note's frontmatter + body. Cached until the folder changes. */
 export function loadVault() {
-  const files = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.md'));
+  const files = noteFiles();
   const stamp = files.length + ':' + files.reduce((a, f) => a + fs.statSync(path.join(CONTENT_DIR, f)).mtimeMs, 0);
   if (cache && cache.stamp === stamp) return cache;
 
   const notes = files.map((file) => {
     const raw = fs.readFileSync(path.join(CONTENT_DIR, file), 'utf8');
     const { data, body } = splitFrontmatter(raw);
-    const title = String(data.title || file.replace(/\.md$/, '')).trim();
+    const title = String(data.title || path.basename(file, '.md')).trim();
     const aliases = Array.isArray(data.aliases) ? data.aliases.map(String) : data.aliases ? [String(data.aliases)] : [];
     return {
       file,
@@ -78,6 +89,7 @@ export function loadVault() {
       parent: unlink(data.parent),
       order: typeof data.order === 'number' ? data.order : null,
       status: data.status || null,
+      runbook: isRunbookFile(file) || data.type === 'runbook',
       body,
     };
   });
@@ -94,7 +106,7 @@ export function loadVault() {
   // file names / titles win over aliases
   for (const n of notes) for (const a of n.aliases) add(a, n.title, false);
   for (const n of notes) {
-    add(n.file.replace(/\.md$/, ''), n.title, true);
+    add(path.basename(n.file, '.md'), n.title, true);
     add(n.title, n.title, true);
   }
 

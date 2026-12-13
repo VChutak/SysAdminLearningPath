@@ -7,13 +7,15 @@
 //   cards:  { [cardId]: { due, ivl, ease, reps, lapses, u } },   // spaced repetition
 //   notes:  { [slug]:   { s: 'learning' | 'learned' | 'none', u } },
 //   checks: { [checkId]: { d: 0 | 1, u } },                       // checklist items
-//   meta:   { [key]: { n, u } }                                   // e.g. new cards seen per day
+//   meta:   { [key]: { n, u } }                                   // e.g. new cards seen per day,
+//                                                                 //  'a:<day>' activity, 'run:<slug>' runbook runs
+//   drill:  { [cmdId]:  { due, ivl, ease, reps, lapses, u } }     // command drill (same scheduler)
 // }
 
-export const SECTIONS = ['cards', 'notes', 'checks', 'meta'];
+export const SECTIONS = ['cards', 'notes', 'checks', 'meta', 'drill'];
 
 export function emptyState() {
-  return { v: 1, cards: {}, notes: {}, checks: {}, meta: {} };
+  return { v: 1, cards: {}, notes: {}, checks: {}, meta: {}, drill: {} };
 }
 
 export function normalize(s) {

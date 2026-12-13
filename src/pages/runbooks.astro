@@ -1,0 +1,210 @@
+---
+// Runbooks: your own step-by-step procedures, kept in content/Runbooks/.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite } from '../lib/site.mjs';
+import { extractLinks, resolveTitle } from '../lib/vault.mjs';
+
+const site = getSite();
+const section = (body: string, re: RegExp) => {
+  const m = body.split(/^## /m).find((s) => re.test(s.split('\n')[0]));
+  return m ? m.slice(m.indexOf('\n') + 1) : '';
+};
+const runbooks = site.notes
+  .filter((n: any) => n.runbook)
+  .map((n: any) => {
+    const goalM = n.body.match(/^>\s*\[!(?:abstract|summary|tldr|goal|info)\][^\n]*\n((?:>.*\n?)+)/im);
+    const goal = goalM ? goalM[1].replace(/^>\s?/gm, '').replace(/[*_`]|\[\[([^\]|]*)(?:\|[^\]]*)?\]\]/g, '$1').trim().split('\n')[0] : '';
+    const steps = (section(n.body, /^steps|^procedure/i).match(/^### /gm) || []).length;
+    const related = [...new Set(extractLinks(section(n.body, /^related/i)).map(resolveTitle).filter((t: any) => t && t !== '__CANVAS__'))]
+      .map((t) => site.byTitle.get(t))
+      .filter(Boolean)
+      .slice(0, 6);
+    return { slug: n.slug, title: n.title, url: n.url, goal, steps, related };
+  })
+  .sort((a: any, b: any) => a.title.localeCompare(b.title));
+const existing = new Set(runbooks.map((r: any) => r.title.toLowerCase()));
+
+// Starter ideas: real tasks from the RHCSA objectives. Clicking one prefills the dialog.
+const ideas = [
+  ['Reset a Lost Root Password', ['GRUB', 'systemd Targets']],
+  ['Create an LVM Volume and Extend It', ['LVM', 'Filesystems']],
+  ['Add Swap Without Rebooting', ['Swap Space']],
+  ['Create a User with Password Aging', ['Create / Delete / Update Users']],
+  ['Set Up a Shared Group Directory', ['Users and Groups', 'ACLs, umask & Special Permissions']],
+  ['Configure a Static IP with nmcli', ['Network Configuration']],
+  ['Open a Service Port in firewalld', ['Firewall']],
+  ['Set Up Key-Based SSH Login', ['SSH & Tunneling']],
+  ['Fix an SELinux Denial', ['SELinux']],
+  ['Run a Script on a Schedule', ['Cron Jobs']],
+  ['Create and Enable a systemd Service', ['Creating New Services']],
+  ['Mount an NFS Share with autofs', ['NFS, autofs & Samba']],
+  ['Make the Journal Persistent', ['System Logging']],
+  ['Add a Package Repository', ['Package Repositories']],
+]
+  .filter(([t]) => !existing.has(String(t).toLowerCase()))
+  .map(([t, rel]) => ({ title: t as string, related: (rel as string[]).filter((r) => site.byTitle.has(r)) }));
+const titles = site.notes.filter((n: any) => !n.runbook && n.slug).map((n: any) => n.title).sort();
+---
+
+<Base title="Runbooks" description="Step-by-step procedures, written in your own words and practised in run mode." wide>
+  <div class="page-head">
+    <h1>Runbooks</h1>
+    <div class="row-btns">
+      <button class="btn-filled edit-only" id="rb-new"><Icon name="add" size={18} /> New runbook</button>
+    </div>
+  </div>
+  <p class="muted exam-intro">
+    A runbook is a procedure you can follow under pressure: when to use it, the exact steps, how to verify it worked and how to undo it. Write them in your own
+    words, then practise each one on a VM in <b>run mode</b>. They live in <code>content/Runbooks/</code>, so you can also write them in Obsidian.
+  </p>
+
+  {
+    runbooks.length > 0 && (
+      <>
+        <div class="field compact rb-filter">
+          <input id="rb-q" type="search" placeholder="Filter runbooks" aria-label="Filter runbooks" />
+        </div>
+        <div class="rb-list" id="rb-list">
+          {runbooks.map((r: any) => (
+            <article class="rb" data-slug={r.slug} data-text={`${r.title} ${r.goal} ${r.related.map((x: any) => x.title).join(' ')}`.toLowerCase()}>
+              <div class="rb-main">
+                <a class="rb-title" href={r.url}>
+                  {r.title}
+                </a>
+                {r.goal && <p class="rb-goal">{r.goal}</p>}
+                <div class="rb-meta">
+                  <span class="muted">{r.steps ? `${r.steps} steps` : 'no steps yet'}</span>
+                  <span class="muted" data-run-of={r.slug}>
+                    Not run yet
+                  </span>
+                  {r.related.map((x: any) => (
+                    <a class="rb-tag" href={x.url}>
+                      {x.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <a class="btn-tonal rb-run" href={`${r.url}?run=1`}>
+                <Icon name="play" size={18} /> Run
+              </a>
+            </article>
+          ))}
+        </div>
+      </>
+    )
+  }
+  {runbooks.length === 0 && <p class="muted">No runbooks yet. Start with one of the ideas below.</p>}
+
+  {
+    ideas.length > 0 && (
+      <>
+        <h2 class="section-title">Ideas to write next</h2>
+        <p class="muted">Real tasks from the RHCSA objectives. Write each one from your notes first, then test it on a VM and fix what was wrong.</p>
+        <div class="rb-ideas">
+          {ideas.map((i) => (
+            <button type="button" class="chip rb-idea" data-title={i.title} data-related={i.related.join('|')}>
+              <Icon name="add" size={16} /> {i.title}
+            </button>
+          ))}
+        </div>
+        <p class="muted edit-hint">Unlock editing (lock icon) to create runbooks from the site.</p>
+      </>
+    )
+  }
+
+  <dialog class="dlg" id="rb-dlg">
+    <form method="dialog" id="rb-form">
+      <h3>New runbook</h3>
+      <div class="field"><input id="rb-title" required maxlength="120" placeholder=" " autocomplete="off" /><label for="rb-title">Name, e.g. Reset a Lost Root Password</label></div>
+      <div class="field"><input id="rb-related" list="rb-notes" placeholder=" " autocomplete="off" /><label for="rb-related">Related notes (optional, comma separated)</label></div>
+      <datalist id="rb-notes">{titles.map((t: string) => <option value={t} />)}</datalist>
+      <p class="muted">It starts from a template: goal, before you start, steps, verify, roll back, pitfalls and related notes.</p>
+      <p class="err" id="rb-err"></p>
+      <div class="row">
+        <button type="button" class="btn-text" id="rb-cancel">Cancel</button>
+        <button type="submit" class="btn-filled" id="rb-go">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    import { getState, subscribe, today } from '../lib/progress-client';
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const root = document.documentElement;
+
+    function renderRuns() {
+      const s = getState();
+      document.querySelectorAll<HTMLElement>('[data-run-of]').forEach((el) => {
+        const r = s.meta['run:' + el.dataset.runOf];
+        if (!r) return void (el.textContent = 'Not run yet');
+        const d = today() - (r.d ?? today());
+        el.textContent = `Run ${r.n}x, last ${d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`}`;
+      });
+    }
+    subscribe(renderRuns);
+    renderRuns();
+
+    $<HTMLInputElement>('rb-q')?.addEventListener('input', (e) => {
+      const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      document.querySelectorAll<HTMLElement>('.rb').forEach((r) => (r.hidden = !!q && !r.dataset.text!.includes(q)));
+    });
+
+    /* ---------- new runbook ---------- */
+    const dlg = $<HTMLDialogElement>('rb-dlg');
+    function openNew(title = '', related = '') {
+      if (!root.classList.contains('can-edit')) {
+        $('lock-btn').click();
+        return;
+      }
+      $<HTMLInputElement>('rb-title').value = title;
+      $<HTMLInputElement>('rb-related').value = related;
+      $('rb-err').textContent = '';
+      dlg.showModal();
+      $<HTMLInputElement>('rb-title').focus();
+    }
+    $('rb-new')?.addEventListener('click', () => openNew());
+    document.querySelectorAll<HTMLElement>('.rb-idea').forEach((b) => b.addEventListener('click', () => openNew(b.dataset.title, (b.dataset.related || '').split('|').filter(Boolean).join(', '))));
+    $('rb-cancel').addEventListener('click', () => dlg.close());
+
+    function toast(html: string) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.innerHTML = html;
+      t.hidden = false;
+    }
+
+    $('rb-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $<HTMLInputElement>('rb-title').value.trim();
+      const related = $<HTMLInputElement>('rb-related').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const btn = $<HTMLButtonElement>('rb-go');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-edit-password': localStorage.getItem('editPassword') || '' },
+          body: JSON.stringify({ kind: 'runbook', title, related }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Failed (${res.status})`);
+        dlg.close();
+        toast(`Runbook created. Waiting for Vercel to rebuild, then it opens: <a href="${data.url}">${data.url}</a>`);
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          const r = await fetch(data.url, { cache: 'no-store' }).catch(() => null);
+          if (r?.ok) {
+            location.href = data.url;
+            return;
+          }
+        }
+        toast(`It was committed, but the deploy is taking a while. Check Vercel, then open <a href="${data.url}">${data.url}</a>.`);
+      } catch (err: any) {
+        $('rb-err').textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</Base>

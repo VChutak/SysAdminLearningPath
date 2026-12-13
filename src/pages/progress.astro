@@ -33,7 +33,7 @@ import Icon from '../components/Icon.astro';
     import { getState, subscribe, statusText, getStatus, sync, update, today } from '../lib/progress-client';
     import { merge } from '../lib/progress-merge.mjs';
 
-    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; cards: number; checks: number };
+    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook?: boolean; cards: number; checks: number };
     type Card = { id: string; slug: string; spine: string | null };
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -48,7 +48,7 @@ import Icon from '../components/Icon.astro';
       if (!notes.length) return;
       const s = getState();
       const t = today();
-      const topics = notes.filter((n) => !n.isSpine && n.slug !== 'index');
+      const topics = notes.filter((n) => !n.isSpine && !n.runbook && n.slug !== 'index');
       const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
       const learning = topics.filter((n) => s.notes[n.slug]?.s === 'learning');
       const checksTotal = notes.reduce((a, n) => a + n.checks, 0);

@@ -8,7 +8,8 @@ export type State = {
   cards: Record<string, Card>;
   notes: Record<string, { s: 'learning' | 'learned' | 'none'; u: number }>;
   checks: Record<string, { d: 0 | 1; u: number }>;
-  meta: Record<string, { n: number; u: number }>;
+  meta: Record<string, { n: number; u: number; d?: number }>;
+  drill: Record<string, Card>;
 };
 export type SyncStatus = { kind: 'local' | 'syncing' | 'synced' | 'error'; at?: number; message?: string };
 
@@ -132,4 +133,10 @@ export function statusText(s: SyncStatus = status) {
   if (s.kind === 'syncing') return 'Syncing…';
   if (s.kind === 'error') return `Sync error: ${s.message}. Your progress is safe on this device.`;
   return `Synced ${new Date(s.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+/** Count one study action for today (feeds the dashboard's streak and activity chart). */
+export function logActivity(s: State, n = 1) {
+  const k = `a:${today()}`;
+  s.meta[k] = { n: (s.meta[k]?.n || 0) + n, u: now() };
 }

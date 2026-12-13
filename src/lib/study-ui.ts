@@ -1,6 +1,6 @@
 // Runs on every page: due-card badge, sidebar progress, note status control,
 // interactive checklists and copy buttons on code blocks.
-import { getState, subscribe, update, now, today } from './progress-client';
+import { getState, subscribe, update, now, today, logActivity } from './progress-client';
 import { lineHash } from './linehash.mjs';
 
 const spineMap: Record<string, string[]> = JSON.parse(document.getElementById('spine-map')?.textContent || '{}');
@@ -46,6 +46,7 @@ document.querySelectorAll<HTMLButtonElement>('#note-status [data-status]').forEa
   b.addEventListener('click', () =>
     update((s) => {
       s.notes[slug] = { s: b.dataset.status as any, u: now() };
+      logActivity(s);
     }),
   ),
 );
@@ -69,6 +70,7 @@ if (body && slug) {
     input.addEventListener('change', () =>
       update((s) => {
         s.checks[id] = { d: input.checked ? 1 : 0, u: now() };
+        if (input.checked) logActivity(s);
         // ticking something off means you're working on this note
         if (input.checked && (!s.notes[slug] || s.notes[slug].s === 'none')) s.notes[slug] = { s: 'learning', u: now() };
       }),

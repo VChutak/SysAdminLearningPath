@@ -5,15 +5,18 @@ import Icon from './Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
 import { describe } from '../lib/text.mjs';
 import { getStudy } from '../lib/study.mjs';
+import RunMode from './RunMode.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const site = getSite();
-const file = entry.filePath ? entry.filePath.split('/').pop() : null;
-const title: string = entry.data.title || file?.replace(/\.md$/, '') || entry.id;
+// path relative to content/, e.g. "grep.md" or "Runbooks/Add a Disk.md"
+const file = entry.filePath ? entry.filePath.replace(/^.*?content\//, '') : null;
+const title: string = entry.data.title || file?.split('/').pop()?.replace(/\.md$/, '') || entry.id;
 const note = site.byTitle.get(title);
 const isIndex = title === 'Linux Roadmap';
 const isSpine = site.isSpine(title);
+const isRunbook = !!note?.runbook;
 
 // breadcrumb
 const crumbs: any[] = [];
@@ -26,11 +29,19 @@ while (p && !guard.has(p)) {
   p = site.parentOf(p);
 }
 
+if (isRunbook) {
+  crumbs.length = 0;
+  if (site.index) crumbs.push(site.index);
+  crumbs.push({ title: 'Runbooks', url: '/runbooks/' });
+}
+
 const kids = site.children(title);
 const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.parentOf(title));
-const pos = site.reading.indexOf(note);
-const prev = pos > 0 ? site.reading[pos - 1] : null;
-const next = pos >= 0 && pos < site.reading.length - 1 ? site.reading[pos + 1] : null;
+// runbooks page among runbooks, notes among notes
+const order = site.reading.filter((n: any) => !!n.runbook === isRunbook);
+const pos = order.indexOf(note);
+const prev = pos > 0 ? order[pos - 1] : null;
+const next = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
 const spine = site.spineOf(title);
 const slug = note?.slug || 'index';
 const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
@@ -51,7 +62,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       {!isIndex && <span class="here">{label(title)}</span>}
     </nav>
     <div class="note-actions edit-only">
-      <button class="chip" data-action="add-subpage"><Icon name="add" size={18} /> Sub-page</button>
+      {!isRunbook && <button class="chip" data-action="add-subpage"><Icon name="add" size={18} /> Sub-page</button>}
       <button class="chip" data-action="add-video"><Icon name="video" size={18} /> Video</button>
       <button class="chip" data-action="edit-page"><Icon name="edit" size={18} /> Edit</button>
     </div>
@@ -60,7 +71,17 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   {isSpine && <div class="spine-badge" data-pagefind-ignore>Spine {spineParts(title).num} of {site.spines.length}</div>}
 
   {
-    !isIndex && (
+    isRunbook && (
+      <div class="study-bar" data-pagefind-ignore>
+        <button type="button" class="btn-filled" id="run-start"><Icon name="play" size={18} /> Run mode</button>
+        <button type="button" class="chip" data-tutor-toggle data-tutor-ask="review"><Icon name="school" size={18} /> Ask the tutor to review it</button>
+        <span class="muted" id="run-stats" data-slug={slug}></span>
+      </div>
+    )
+  }
+
+  {
+    !isIndex && !isRunbook && (
       <div class="study-bar" data-pagefind-ignore>
         <div class="segmented small" id="note-status" role="group" aria-label="Your status for this note">
           <button type="button" data-status="none">Not started</button>
@@ -78,7 +99,8 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     )
   }
 
-  <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`}>
+  <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`} data-runbook={isRunbook ? '' : undefined}>
+    {isRunbook && <span hidden data-pagefind-filter="spine">Runbooks</span>}
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
     <Content />
   </article>
@@ -114,6 +136,8 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         </section>
       )
     }
+
+    {isRunbook && <RunMode title={title} slug={slug} />}
 
     <nav class="pager">
       {

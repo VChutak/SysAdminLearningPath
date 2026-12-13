@@ -93,8 +93,8 @@ const total = (o: { notes: string[] }) => o.notes.reduce((a, s) => a + (cardCoun
 
   <script>
     import { getState, subscribe } from '../lib/progress-client';
+    import { noteScore, masteredCards } from '../lib/readiness';
 
-    const MASTERED = 21;
     const params = new URLSearchParams(location.search);
     const tabs = [...document.querySelectorAll<HTMLButtonElement>('#exam-tabs [data-exam]')];
     const panels = [...document.querySelectorAll<HTMLElement>('[data-exam-panel]')];
@@ -111,16 +111,6 @@ const total = (o: { notes: string[] }) => o.notes.reduce((a, s) => a + (cardCoun
     tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.exam!)));
     show(params.get('exam') || localStorage.getItem('exam-tab') || '');
 
-    /** 0..1 per note: Learned = 1, Learning = 0.5, or the share of its cards mastered if higher. */
-    function noteScore(s: ReturnType<typeof getState>, slug: string, cards: number) {
-      const st = s.notes[slug]?.s;
-      const base = st === 'learned' ? 1 : st === 'learning' ? 0.5 : 0;
-      if (!cards) return base;
-      let m = 0;
-      for (const [id, c] of Object.entries(s.cards)) if (id.startsWith(slug + ':') && (c.ivl || 0) >= MASTERED) m++;
-      return Math.max(base, Math.min(1, m / cards));
-    }
-
     const STATES: Record<string, string> = { done: 'Covered', progress: 'In progress', todo: 'Not started', gap: 'Not in notes' };
 
     function render() {
@@ -134,9 +124,7 @@ const total = (o: { notes: string[] }) => o.notes.reduce((a, s) => a + (cardCoun
       };
       document.querySelectorAll<HTMLElement>('[data-mastery]').forEach((el) => {
         const slug = el.dataset.mastery!;
-        let m = 0;
-        for (const [id, c] of Object.entries(s.cards)) if (id.startsWith(slug + ':') && (c.ivl || 0) >= MASTERED) m++;
-        el.textContent = `${m}/${el.dataset.total} cards mastered`;
+        el.textContent = `${masteredCards(s, slug)}/${el.dataset.total} cards mastered`;
       });
 
       for (const panel of panels) {

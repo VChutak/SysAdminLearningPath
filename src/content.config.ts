@@ -4,10 +4,10 @@ import { slugify, INDEX_TITLE } from './lib/vault.mjs';
 
 const notes = defineCollection({
   loader: glob({
-    pattern: '*.md',
+    pattern: ['*.md', 'Runbooks/*.md'],
     base: './content',
     generateId: ({ entry, data }) => {
-      const title = String(data.title || entry.replace(/\.md$/, ''));
+      const title = String(data.title || entry.split('/').pop()!.replace(/\.md$/, ''));
       return title === INDEX_TITLE ? 'index' : slugify(title);
     },
   }),

@@ -1,0 +1,386 @@
+---
+// Command drill: read what a command does, type the command from memory.
+// Items come from the same build-time extraction as the cheat sheet (a shell
+// line plus its comment), scheduled with the same spaced repetition as the
+// flashcards and synced with the rest of your progress.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, spineParts } from '../lib/site.mjs';
+
+const site = getSite();
+---
+
+<Base title="Command drill" description="Type the command from memory, with spaced repetition." indexable={false} wide>
+  <div class="page-head">
+    <h1>Command drill</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+  <p class="muted exam-intro">
+    You get what a command does, taken from the comments in your notes. Type the command from memory and press Enter.
+    Commands you get right come back later and later; the ones you miss come back tomorrow.
+  </p>
+
+  <div class="review-controls">
+    <div class="field compact">
+      <select id="src">
+        <option value="mine">Notes I am learning or have learned</option>
+        <option value="all">All notes</option>
+        {site.spines.map((s: any, i: number) => <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+      </select>
+      <label for="src">Commands from</label>
+    </div>
+    <div class="field compact narrow">
+      <input type="number" id="new-limit" min="0" max="200" placeholder=" " />
+      <label for="new-limit">New / day</label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section class="flashcard drill-card" id="card" hidden>
+    <div class="fc-meta"><span class="fc-spine" id="d-spine"></span><a id="d-note"></a><span id="d-head"></span></div>
+    <div class="fc-q" id="d-q"></div>
+    <div class="drill-hint" id="d-hint" hidden></div>
+    <form class="drill-form" id="d-form" autocomplete="off">
+      <span class="drill-prompt" aria-hidden="true">$</span>
+      <input id="d-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type the command" placeholder="type the command" />
+    </form>
+    <div class="fc-actions" id="ask-row">
+      <button type="submit" form="d-form" class="btn-filled">Check <kbd>Enter</kbd></button>
+      <button type="button" class="btn-text" id="d-hint-btn">Hint</button>
+      <button type="button" class="btn-text" id="d-giveup">Show answer</button>
+      <button type="button" class="btn-text drill-skip" id="d-skip" title="This prompt is not useful: never show it again">Skip for good</button>
+    </div>
+    <div class="drill-result" id="d-result" hidden>
+      <p class="drill-verdict" id="d-verdict"></p>
+      <div class="drill-line"><span class="muted">Answer</span><pre class="cmd-code"><code id="d-answer"></code></pre></div>
+      <div class="drill-line" id="d-yours-row"><span class="muted">Yours</span><pre class="cmd-code"><code id="d-yours"></code></pre></div>
+      <p class="muted drill-note" id="d-note-txt"></p>
+      <div class="fc-actions grades" id="grade-row">
+        <button class="grade g1" data-grade="1"><b>Missed</b><span></span><kbd>1</kbd></button>
+        <button class="grade g2" data-grade="2"><b>Hard</b><span></span><kbd>2</kbd></button>
+        <button class="grade g3" data-grade="3"><b>Good</b><span></span><kbd>3</kbd></button>
+        <button class="grade g4" data-grade="4"><b>Easy</b><span></span><kbd>4</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="fc-done" id="done" hidden>
+    <h2>All done for now</h2>
+    <p id="done-text"></p>
+    <div class="row-btns">
+      <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> Drill 10 more new commands</button>
+      <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
+    </div>
+  </section>
+
+  <p class="muted" id="loading">Loading commands…</p>
+
+  <script>
+    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
+    import { schedule, preview, type Grade } from '../lib/srs';
+
+    type Item = [string, string, number, string, string];
+    type Data = { commands: { name: string; items: Item[] }[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
+    type D = { id: string; code: string; desc: string; note: number; anchor: string; heading: string; name: string };
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const srcSel = $('src') as HTMLSelectElement;
+    const limitIn = $('new-limit') as HTMLInputElement;
+    const input = $('d-in') as HTMLInputElement;
+    srcSel.value = localStorage.getItem('drill-src') || 'mine';
+    if (!srcSel.value) srcSel.value = 'mine';
+    limitIn.value = localStorage.getItem('drill-new-limit') || '15';
+
+    let data: Data;
+    let all: D[] = [];
+    let queue: D[] = [];
+    let current: D | null = null;
+    let hints = 0;
+    let checked = false;
+    let suggested: Grade = 3;
+    let extraNew = 0;
+    let doneCount = 0;
+    let rightCount = 0;
+
+    /* ---------- items ---------- */
+    function hash(s: string) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+    function norm(s: string) {
+      return s
+        .replace(/[‘’]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/^\s*[$#]\s+/, '')
+        .replace(/^sudo\s+/, '')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*;\s*$/, '')
+        .trim();
+    }
+    const tokens = (s: string) => norm(s).replace(/"/g, "'").split(' ').filter(Boolean);
+    // demo lines whose "description" is really their output (echo "abc"  # abc) don't make good prompts
+    const DEMO = new Set(['echo', 'printf', 'cd', 'true', 'false', 'exit']);
+    function goodDesc(desc: string, code: string) {
+      const d = desc.replace(/^\d+[.)]\s*/, '').trim();
+      const words = d.match(/[A-Za-z]{2,}/g) || [];
+      if (words.length < 2 || d.length < 8) return false;
+      if (code.includes(d) || !/^[A-Za-z]/.test(d)) return false;
+      return true;
+    }
+    function build(d: Data) {
+      const seen = new Set<string>();
+      const out: D[] = [];
+      for (const c of d.commands) {
+        if (DEMO.has(c.name)) continue;
+        for (const it of c.items) {
+          const [code, desc, note, anchor, heading] = it;
+          if (!desc || code.includes('\n') || code.length > 100 || /^[A-Za-z_]\w*=/.test(code) || !goodDesc(desc, code)) continue;
+          const n = norm(code);
+          if (seen.has(n)) continue;
+          seen.add(n);
+          out.push({ id: 'cmd:' + hash(n), code, desc: desc.replace(/^\d+[.)]\s*/, '').replace(/:\s*$/, ''), note, anchor, heading, name: c.name });
+        }
+      }
+      return out;
+    }
+
+    /* ---------- queue ---------- */
+    const newKey = () => `dnew:${today()}`;
+    const newSeenToday = () => getState().meta[newKey()]?.n || 0;
+    const slugOf = (i: number) => data.notes[i].u.replace(/^\/|\/$/g, '');
+    function inSource(x: D) {
+      const v = srcSel.value;
+      if (v === 'all') return true;
+      if (v === 'mine') {
+        const st = getState().notes[slugOf(x.note)]?.s;
+        return st === 'learning' || st === 'learned';
+      }
+      return data.notes[x.note].s === Number(v.slice(1));
+    }
+    function buildQueue() {
+      const s = getState();
+      const t = today();
+      const pool = all.filter(inSource);
+      // due items count wherever they came from, so a drilled command never gets lost
+      const due = all.filter((x) => s.drill[x.id] && s.drill[x.id].due <= t).sort((a, b) => s.drill[a.id].due - s.drill[b.id].due);
+      const limit = Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
+      // new ones in note order: the order you learn them in
+      const fresh = pool.filter((x) => !s.drill[x.id]).slice(0, Math.max(0, limit));
+      queue = [...due, ...fresh];
+      stats();
+    }
+    const skipped = (x: D) => getState().drill[x.id]?.ease === 0;
+    function skip() {
+      if (!current) return;
+      const x = current;
+      update((s) => {
+        s.drill[x.id] = { due: today() + 36500, ivl: 0, ease: 0, reps: 0, lapses: 0, u: now() };
+      });
+      next();
+    }
+    function stats() {
+      const s = getState();
+      const t = today();
+      const pool = all.filter((x) => inSource(x) && !skipped(x));
+      const due = all.filter((x) => s.drill[x.id] && s.drill[x.id].due <= t).length;
+      const seen = pool.filter((x) => s.drill[x.id]).length;
+      const strong = pool.filter((x) => (s.drill[x.id]?.ivl || 0) >= 21).length;
+      $('stats').innerHTML =
+        `<span><b>${queue.length}</b> in this session</span><span><b>${due}</b> due</span>` +
+        `<span><b>${seen}</b> / ${pool.length} drilled</span><span><b>${strong}</b> mastered</span>`;
+    }
+
+    /* ---------- one item ---------- */
+    function next() {
+      current = queue.shift() || null;
+      if (!current) {
+        $('card').hidden = true;
+        $('done').hidden = false;
+        const pool = all.filter(inSource);
+        const unseen = pool.filter((x) => !getState().drill[x.id]).length;
+        let msg = doneCount
+          ? `You drilled ${doneCount} command${doneCount === 1 ? '' : 's'} and typed ${rightCount} right first time.`
+          : 'Nothing is due right now.';
+        if (!pool.length && srcSel.value === 'mine')
+          msg += ' No notes are marked as learning or learned yet: mark a note as learning (the bar at the top of each note), or drill all notes.';
+        else if (unseen) msg += ` ${unseen} commands in this set are still new.`;
+        $('done-text').textContent = msg;
+        ($('more-new') as HTMLButtonElement).hidden = !unseen;
+        stats();
+        return;
+      }
+      const x = current;
+      hints = 0;
+      checked = false;
+      $('done').hidden = true;
+      $('card').hidden = false;
+      const note = data.notes[x.note];
+      const sp = data.spines[note.s];
+      $('d-spine').textContent = sp ? sp.replace(/^(\d+) - /, '$1 · ') : '';
+      $('d-spine').hidden = !sp;
+      const a = $('d-note') as HTMLAnchorElement;
+      a.textContent = note.t.replace(/^\d+ - /, '');
+      a.href = note.u + (x.anchor ? '#' + x.anchor : '');
+      $('d-head').textContent = x.heading && x.heading !== note.t ? x.heading : '';
+      $('d-q').textContent = x.desc;
+      $('d-hint').hidden = true;
+      $('d-result').hidden = true;
+      $('ask-row').hidden = false;
+      input.value = '';
+      input.readOnly = false;
+      input.classList.remove('ok', 'bad');
+      input.focus();
+      stats();
+    }
+
+    function hint() {
+      if (!current || checked) return;
+      hints++;
+      const toks = tokens(current.code);
+      let h: string;
+      if (hints === 1) h = `It starts with <code>${esc(current.name)}</code>`;
+      else {
+        const sk = toks.map((t, i) => (i === 0 || hints > 2 ? t : t.replace(/^(-{0,2}.)(.*)$/, (_m, a, b) => a + b.replace(/[^\s/=.:,]/g, '_')))).join(' ');
+        h = `Shape: <code>${esc(sk)}</code>`;
+      }
+      $('d-hint').innerHTML = h;
+      $('d-hint').hidden = false;
+      if (hints >= 2) ($('d-hint-btn') as HTMLButtonElement).disabled = true;
+      input.focus();
+    }
+
+    // longest common subsequence over tokens, to mark what was missing or extra
+    function diff(want: string[], got: string[]) {
+      const m = want.length, n = got.length;
+      const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = want[i] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      const keepW = new Set<number>(), keepG = new Set<number>();
+      for (let i = 0, j = 0; i < m && j < n; ) {
+        if (want[i] === got[j]) (keepW.add(i++), keepG.add(j++));
+        else if (L[i + 1][j] >= L[i][j + 1]) i++;
+        else j++;
+      }
+      return { keepW, keepG, score: L[0][0] };
+    }
+
+    function check(giveUp = false) {
+      if (!current || checked) return;
+      const want = tokens(current.code);
+      const got = tokens(input.value);
+      if (!got.length && !giveUp) return void input.focus();
+      checked = true;
+      input.readOnly = true;
+      const exact = got.join(' ') === want.join(' ');
+      const sameSet = !exact && got.length === want.length && [...got].sort().join(' ') === [...want].sort().join(' ');
+      const right = !giveUp && (exact || sameSet);
+      const { keepW, keepG } = diff(want, got);
+      $('d-answer').innerHTML = want.map((t, i) => (keepW.has(i) || right ? esc(t) : `<mark>${esc(t)}</mark>`)).join(' ');
+      $('d-yours').innerHTML = got.map((t, i) => (keepG.has(i) || right ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
+      $('d-yours-row').hidden = !got.length || exact;
+      input.classList.add(right ? 'ok' : 'bad');
+      suggested = giveUp || !got.length ? 1 : right ? (hints ? 2 : 3) : 1;
+      $('d-verdict').innerHTML = giveUp
+        ? 'Here it is. Read it, then type it once yourself before you move on.'
+        : right
+          ? `<b class="ok">Correct.</b>${sameSet ? ' Same words in a different order.' : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
+          : `<b class="bad">Not quite.</b> Marked: what the answer has that yours doesn't. If yours does the same thing, grade it yourself.`;
+      $('d-note-txt').textContent = sudoNote(current.code, input.value);
+      const prev = getState().drill[current.id];
+      document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) => {
+        const g = Number(b.dataset.grade) as Grade;
+        b.querySelector('span')!.textContent = preview(prev, g, today());
+        b.classList.toggle('suggest', g === suggested);
+        (b as HTMLButtonElement).disabled = (hints > 0 || giveUp) && g > 2;
+      });
+      $('ask-row').hidden = true;
+      $('d-result').hidden = false;
+      (document.querySelector('#grade-row .suggest') as HTMLElement | null)?.focus();
+      if (right && !hints) rightCount++;
+    }
+    function sudoNote(code: string, typed: string) {
+      const needs = /^\s*sudo\s/.test(code), did = /^\s*sudo\s/.test(typed);
+      if (needs && !did && typed.trim()) return 'Note: this one needs root (sudo), which the check ignores.';
+      return '';
+    }
+
+    function grade(g: Grade) {
+      if (!current || !checked) return;
+      const x = current;
+      const prev = getState().drill[x.id];
+      const t = today();
+      update((s) => {
+        logActivity(s);
+        if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
+        s.drill[x.id] = schedule(prev, g, t, now());
+      });
+      doneCount++;
+      ($('d-hint-btn') as HTMLButtonElement).disabled = false;
+      if (g === 1) queue.splice(Math.min(4, queue.length), 0, x);
+      next();
+    }
+
+    /* ---------- wiring ---------- */
+    $('d-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (checked) grade(suggested);
+      else check();
+    });
+    $('d-hint-btn').addEventListener('click', hint);
+    $('d-giveup').addEventListener('click', () => check(true));
+    $('d-skip').addEventListener('click', skip);
+    document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) =>
+      b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)),
+    );
+    document.addEventListener('keydown', (e) => {
+      if (!checked || document.querySelector('dialog[open]')) return;
+      const tag = (e.target as HTMLElement).tagName;
+      if (['SELECT', 'TEXTAREA'].includes(tag) || (tag === 'INPUT' && e.target !== input)) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const b = document.querySelector<HTMLButtonElement>(`#grade-row [data-grade="${e.key}"]`);
+        if (b && !b.disabled) (e.preventDefault(), grade(Number(e.key) as Grade));
+      }
+    });
+    input.addEventListener('keydown', (e) => {
+      if (!checked && e.key === 'Tab' && !e.shiftKey && !input.value) (e.preventDefault(), hint());
+    });
+    srcSel.addEventListener('change', () => {
+      localStorage.setItem('drill-src', srcSel.value);
+      buildQueue();
+      next();
+    });
+    limitIn.addEventListener('change', () => {
+      localStorage.setItem('drill-new-limit', limitIn.value);
+      buildQueue();
+      next();
+    });
+    $('more-new').addEventListener('click', () => {
+      extraNew += 10;
+      buildQueue();
+      next();
+    });
+
+    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
+    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
+    subscribe(renderSync);
+    renderSync();
+
+    fetch('/data/commands.json')
+      .then((r) => r.json())
+      .then((d: Data) => {
+        data = d;
+        all = build(d);
+        $('loading').hidden = true;
+        buildQueue();
+        next();
+      })
+      .catch(() => ($('loading').textContent = 'Could not load the commands.'));
+  </script>
+</Base>

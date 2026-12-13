@@ -80,10 +80,11 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
             }
           </div>
         </div>
-        <a href="/roadmap/" class:list={[{ active: path.startsWith('/roadmap') }]}>Roadmap</a>
+        <a href="/dashboard/" class:list={[{ active: path.startsWith('/dashboard') }]}>Dashboard</a>
         <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Review <span class="badge" data-due-badge hidden></span></a>
+        <a href="/drill/" class:list={[{ active: path.startsWith('/drill') }]}>Drill</a>
+        <a href="/runbooks/" class:list={[{ active: path.startsWith('/runbooks') }]}>Runbooks</a>
         <a href="/commands/" class:list={[{ active: path.startsWith('/commands') }]}>Commands</a>
-        <a href="/progress/" class:list={[{ active: path.startsWith('/progress') }]}>Progress</a>
         <a href="/exams/" class:list={[{ active: path.startsWith('/exams') }]}>Exams</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
@@ -101,8 +102,11 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     <div class:list={['shell', { wide, 'no-outline': !hasOutline }]}>
       <aside class="sidebar" id="sidebar">
         <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
+        <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
         <a href="/review/" class:list={['side-home', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
+        <a href="/drill/" class:list={['side-home', { active: path.startsWith('/drill') }]}><Icon name="keyboard" size={20} /> Command drill</a>
+        <a href="/runbooks/" class:list={['side-home', { active: path.startsWith('/runbooks') }]}><Icon name="play" size={20} /> Runbooks</a>
         <a href="/commands/" class:list={['side-home', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Command cheat sheet</a>
         <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> My progress</a>
         <a href="/exams/" class:list={['side-home', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>

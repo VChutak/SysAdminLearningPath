@@ -71,7 +71,7 @@ export async function getStudy() {
       if (k > 1) id += `-${k}`;
       cards.push({ id, slug, note: n.title, url: n.url, spine, q: c.qHtml, a: c.aHtml });
     }
-    notes.push({ slug, title: n.title, url: n.url, spine, isSpine: site.isSpine(n.title), cards: sink.cards.length, checks: sink.checks });
+    notes.push({ slug, title: n.title, url: n.url, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks });
   }
   const spines = site.spines.map((s) => ({ title: s.title, url: s.url, slug: s.slug }));
   const data = { notes, cards, spines };

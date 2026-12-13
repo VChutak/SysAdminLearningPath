@@ -1,0 +1,237 @@
+---
+// Run mode for runbooks: one step at a time, full screen, with copy buttons,
+// a timer and a record of each completed run (synced with your progress).
+// Steps come from the runbook itself: the "### " headings under "## Steps"
+// (or the items of a numbered list there), plus "Before you start" first and
+// "Verify" last. "Roll back" stays one click away.
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  slug: string;
+}
+const { title, slug } = Astro.props;
+---
+
+<dialog class="run" id="run-dlg" data-slug={slug} aria-label={`Run: ${title}`}>
+  <header class="run-head">
+    <div class="run-titles">
+      <div class="run-kicker"><Icon name="play" size={16} /> Run mode <span class="run-clock" id="run-clock">0:00</span></div>
+      <div class="run-title">{title}</div>
+    </div>
+    <button type="button" class="icon-btn" id="run-close" title="Close (Esc)" aria-label="Close run mode"><Icon name="close" /></button>
+  </header>
+  <div class="run-bar"><i id="run-progress"></i></div>
+  <ol class="run-dots" id="run-dots" aria-label="Steps"></ol>
+  <section class="run-body" id="run-body"></section>
+  <section class="run-body run-rollback" id="run-rollback" hidden></section>
+  <footer class="run-foot">
+    <button type="button" class="btn-text" id="run-back">Back</button>
+    <button type="button" class="btn-text" id="run-rb-toggle" hidden>Something broke? Roll back</button>
+    <span class="run-step-no muted" id="run-step-no"></span>
+    <button type="button" class="btn-filled" id="run-next">Done, next step</button>
+  </footer>
+</dialog>
+
+<script>
+  import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
+  import { addCopyButton } from '../lib/study-ui';
+
+  const dlg = document.getElementById('run-dlg') as HTMLDialogElement | null;
+  const article = document.querySelector<HTMLElement>('.note-body');
+  if (dlg && article) {
+    const slug = dlg.dataset.slug!;
+    const $ = (id: string) => document.getElementById(id)!;
+    type Step = { title: string; nodes: Element[] };
+
+    /* ---------- read the steps out of the page ---------- */
+    const blocks = [...article.children];
+    const sections = new Map<string, Element[]>();
+    const order: { name: string; head: Element }[] = [];
+    let current: Element[] | null = null;
+    for (const el of blocks) {
+      if (el.tagName === 'H2') {
+        const name = (el.textContent || '').trim();
+        current = [];
+        sections.set(name.toLowerCase(), current);
+        order.push({ name, head: el });
+      } else if (current) current.push(el);
+    }
+    const find = (re: RegExp) => [...sections.entries()].find(([k]) => re.test(k))?.[1] || null;
+    const intro = find(/^(before you start|prerequisites|requirements)/);
+    const stepsSec = find(/^(steps|procedure|how to)/);
+    const verify = find(/^(verify|verification|check)/);
+    const rollback = find(/^(roll ?back|undo|revert)/);
+
+    const steps: Step[] = [];
+    if (intro?.length) steps.push({ title: 'Before you start', nodes: intro });
+    if (stepsSec) {
+      const h3s = stepsSec.filter((e) => e.tagName === 'H3');
+      if (h3s.length) {
+        let cur: Step | null = null;
+        for (const el of stepsSec) {
+          if (el.tagName === 'H3') steps.push((cur = { title: (el.textContent || '').trim(), nodes: [] }));
+          else if (cur) cur.nodes.push(el);
+          else steps.push((cur = { title: 'Overview', nodes: [el] }));
+        }
+      } else {
+        const ol = stepsSec.find((e) => e.tagName === 'OL');
+        if (ol) [...ol.children].forEach((li, i) => steps.push({ title: `Step ${i + 1}`, nodes: [...li.childNodes].filter((n) => n.nodeType === 1 || (n.textContent || '').trim()).map((n) => (n.nodeType === 1 ? (n as Element) : Object.assign(document.createElement('p'), { textContent: n.textContent }))) }));
+        else if (stepsSec.length) steps.push({ title: 'Steps', nodes: stepsSec });
+      }
+    } else {
+      // no "Steps" section: every section is a step
+      for (const o of order) if (!/^(related|pitfalls|roll ?back|notes?)\b/i.test(o.name)) steps.push({ title: o.name, nodes: sections.get(o.name.toLowerCase()) || [] });
+    }
+    if (stepsSec && verify?.length) steps.push({ title: 'Verify', nodes: verify });
+
+    function clone(nodes: Element[]) {
+      const frag = document.createElement('div');
+      for (const n of nodes) {
+        const c = n.cloneNode(true) as HTMLElement;
+        c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+        c.removeAttribute('id');
+        c.querySelectorAll('.copy-btn').forEach((b) => b.remove());
+        c.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => {
+          i.disabled = false;
+          i.removeAttribute('data-check');
+        });
+        frag.append(c);
+      }
+      frag.querySelectorAll('pre').forEach((pre) => addCopyButton(pre as HTMLElement));
+      return frag;
+    }
+
+    /* ---------- state ---------- */
+    const KEY = 'run-state:' + slug;
+    let idx = 0;
+    let started = 0;
+    let finished = false;
+    let tick: ReturnType<typeof setInterval> | null = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (saved && saved.started && Date.now() - saved.started < 12 * 3600e3) ({ idx, started } = saved);
+    } catch {}
+    const save = () => sessionStorage.setItem(KEY, JSON.stringify({ idx, started }));
+    const fmt = (ms: number) => {
+      const s = Math.floor(ms / 1000);
+      return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    function renderStats() {
+      const el = document.getElementById('run-stats');
+      if (!el) return;
+      const r = getState().meta['run:' + slug];
+      if (!r) return void (el.textContent = 'Not run yet. Practise it on a VM in run mode.');
+      const days = today() - (r.d ?? today());
+      el.textContent = `Run ${r.n} time${r.n === 1 ? '' : 's'}, last ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}`;
+    }
+    subscribe(renderStats);
+    renderStats();
+
+    /* ---------- rendering ---------- */
+    const dots = $('run-dots');
+    dots.innerHTML = steps.map((s, i) => `<li><button type="button" data-i="${i}" title="${s.title.replace(/"/g, '&quot;')}">${i + 1}</button></li>`).join('');
+    dots.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+      if (b) go(Number(b.dataset.i));
+    });
+
+    function render() {
+      const body = $('run-body');
+      $('run-rollback').hidden = true;
+      if (finished) {
+        const took = fmt(Date.now() - started);
+        const r = getState().meta['run:' + slug];
+        body.innerHTML = `<div class="run-done"><h2>Run complete</h2><p>Finished in <b>${took}</b>. You have run this ${r?.n || 1} time${(r?.n || 1) === 1 ? '' : 's'}.</p><p class="muted">Anything unclear or missing? Fix the runbook now while it is fresh: the Edit button, or ask the tutor to review it.</p></div>`;
+        $('run-step-no').textContent = '';
+        $('run-next').textContent = 'Close';
+        ($('run-back') as HTMLButtonElement).disabled = true;
+        $('run-rb-toggle').hidden = true;
+        ($('run-progress') as HTMLElement).style.width = '100%';
+        return;
+      }
+      const s = steps[idx];
+      body.replaceChildren();
+      const h = document.createElement('h2');
+      h.textContent = s.title;
+      body.append(h, clone(s.nodes));
+      body.scrollTop = 0;
+      $('run-step-no').textContent = `Step ${idx + 1} of ${steps.length}`;
+      $('run-next').textContent = idx === steps.length - 1 ? 'Finish run' : 'Done, next step';
+      ($('run-back') as HTMLButtonElement).disabled = idx === 0;
+      $('run-rb-toggle').hidden = !rollback?.length;
+      ($('run-progress') as HTMLElement).style.width = `${(idx / steps.length) * 100}%`;
+      dots.querySelectorAll('button').forEach((b, i) => {
+        b.classList.toggle('done', i < idx);
+        b.classList.toggle('now', i === idx);
+      });
+    }
+    function go(i: number) {
+      finished = false;
+      idx = Math.max(0, Math.min(steps.length - 1, i));
+      save();
+      render();
+    }
+    function finish() {
+      finished = true;
+      update((st) => {
+        const prev = st.meta['run:' + slug];
+        st.meta['run:' + slug] = { n: (prev?.n || 0) + 1, d: today(), u: now() };
+        logActivity(st, 3);
+      });
+      sessionStorage.removeItem(KEY);
+      render();
+    }
+
+    function open() {
+      if (!steps.length) {
+        alert('This runbook has no steps yet. Add a "## Steps" section with "### " headings for each step.');
+        return;
+      }
+      if (!started) started = Date.now();
+      finished = false;
+      save();
+      dlg!.showModal();
+      render();
+      tick = setInterval(() => ($('run-clock').textContent = fmt(Date.now() - started)), 1000);
+      $('run-clock').textContent = fmt(Date.now() - started);
+    }
+    function close() {
+      if (tick) clearInterval(tick);
+      if (finished) {
+        started = 0;
+        idx = 0;
+        finished = false;
+      }
+      dlg!.close();
+    }
+
+    $('run-start')?.addEventListener('click', open);
+    $('run-close').addEventListener('click', close);
+    $('run-back').addEventListener('click', () => go(idx - 1));
+    $('run-next').addEventListener('click', () => (finished ? close() : idx === steps.length - 1 ? finish() : go(idx + 1)));
+    $('run-rb-toggle').addEventListener('click', () => {
+      const rb = $('run-rollback');
+      rb.hidden = !rb.hidden;
+      if (!rb.hidden) {
+        rb.replaceChildren();
+        const h = document.createElement('h3');
+        h.textContent = 'Roll back';
+        rb.append(h, clone(rollback || []));
+        rb.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    dlg.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea')) return;
+      if (e.key === 'ArrowRight') $('run-next').click();
+      else if (e.key === 'ArrowLeft' && !finished) go(idx - 1);
+    });
+    if (new URLSearchParams(location.search).get('run') === '1') open();
+  }
+</script>

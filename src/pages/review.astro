@@ -58,7 +58,7 @@ const site = getSite();
   <p class="muted" id="loading">Loading cards…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, statusText, getStatus } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
 
@@ -167,6 +167,7 @@ const site = getSite();
       const prev = getState().cards[c.id];
       const t = today();
       update((s) => {
+        logActivity(s);
         if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
         s.cards[c.id] = schedule(prev, g, t, now());
       });

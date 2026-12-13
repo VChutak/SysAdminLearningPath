@@ -105,7 +105,8 @@ export function validTitle(title: unknown): string {
 
 export function validFile(file: unknown): string {
   const f = String(file ?? '');
-  if (!f.endsWith('.md') || f.includes('/') || f.includes('\\') || f.startsWith('.')) throw new HttpError(400, 'Invalid file.');
+  // A top-level note, or one in the Runbooks/ folder. Nothing else.
+  if (!/^(Runbooks\/)?[^/\\.][^/\\]*\.md$/.test(f)) throw new HttpError(400, 'Invalid file.');
   return f;
 }
 

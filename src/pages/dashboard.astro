@@ -1,0 +1,348 @@
+---
+// Dashboard: today's plan, streak, activity and overall progress, all computed
+// in the browser from your synced progress plus the build-time study data.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Dashboard" description="Today's study plan, streak, activity and overall progress." indexable={false} wide>
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+
+  <h2 class="section-title first">Today's plan</h2>
+  <ol class="plan" id="plan" aria-live="polite">
+    <li class="muted">Working out your plan…</li>
+  </ol>
+
+  <h2 class="section-title">Streak and activity</h2>
+  <div class="kpis" id="streak-kpis"></div>
+  <div class="heat-wrap">
+    <div class="heat" id="heat" role="img" aria-label="Study activity over the last 12 weeks"></div>
+    <div class="heat-foot">
+      <span class="muted" id="heat-sum"></span>
+      <span class="heat-legend" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
+    </div>
+    <details class="heat-table">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th>Week starting</th><th>Active days</th><th>Actions</th></tr></thead>
+        <tbody id="heat-rows"></tbody>
+      </table>
+    </details>
+    <div class="heat-tip" id="heat-tip" hidden></div>
+  </div>
+
+  <h2 class="section-title">Overall progress</h2>
+  <div class="kpis" id="totals"></div>
+
+  <h2 class="section-title">Exam readiness</h2>
+  <div class="meters" id="exams"></div>
+  <p class="row-btns dash-links">
+    <a class="btn-text" href="/progress/"><Icon name="progress" size={18} /> Progress per spine</a>
+    <a class="btn-text" href="/exams/"><Icon name="exam" size={18} /> Exam coverage</a>
+  </p>
+
+  <script>
+    import { getState, subscribe, today, statusText, getStatus, type State } from '../lib/progress-client';
+    import { MASTERED_DAYS } from '../lib/srs';
+    import { noteScore, objectiveScore } from '../lib/readiness';
+
+    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
+    type Obj = { id: string; text: string; notes: string[] };
+    type Exam = { id: string; name: string; code: string; sections: { name: string; objectives: Obj[] }[] };
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const DAY = 86400000;
+    const dayOf = (u: number) => Math.floor((u - new Date(u).getTimezoneOffset() * 60000) / DAY);
+    const dateOf = (d: number) => new Date(d * DAY + new Date(d * DAY).getTimezoneOffset() * 60000);
+    const fmt = (d: number, o: Intl.DateTimeFormatOptions) => dateOf(d).toLocaleDateString(undefined, o);
+
+    let notes: N[] = [];
+    let exams: Exam[] = [];
+    const cardsOf = (slug: string) => notes.find((n) => n.slug === slug)?.cards || 0;
+
+    /* ---------- activity ---------- */
+    /** Actions per day: the logged count, or for days before logging existed, the edits we can see. */
+    function activity(s: State) {
+      const logged = new Map<number, number>();
+      const seen = new Map<number, number>();
+      for (const [k, v] of Object.entries(s.meta)) if (k.startsWith('a:')) logged.set(Number(k.slice(2)), v.n || 0);
+      for (const sec of [s.cards, s.drill, s.notes, s.checks] as Record<string, { u: number }>[])
+        for (const v of Object.values(sec || {})) if (v?.u) seen.set(dayOf(v.u), (seen.get(dayOf(v.u)) || 0) + 1);
+      const out = new Map(seen);
+      for (const [d, n] of logged) out.set(d, Math.max(n, 1));
+      return out;
+    }
+    function streaks(act: Map<number, number>) {
+      const t = today();
+      let cur = 0;
+      // today not done yet doesn't break the streak
+      for (let d = act.get(t) ? t : t - 1; act.get(d); d--) cur++;
+      let best = 0, run = 0, prev = -2;
+      for (const d of [...act.keys()].filter((d) => act.get(d)).sort((a, b) => a - b)) {
+        run = d === prev + 1 ? run + 1 : 1;
+        best = Math.max(best, run);
+        prev = d;
+      }
+      let last30 = 0;
+      for (let d = t - 29; d <= t; d++) if (act.get(d)) last30++;
+      return { cur, best, last30, todayN: act.get(t) || 0 };
+    }
+
+    function renderActivity(s: State) {
+      const act = activity(s);
+      const st = streaks(act);
+      $('streak-kpis').innerHTML = [
+        ['Current streak', `${st.cur}<small> ${st.cur === 1 ? 'day' : 'days'}</small>`, st.todayN ? 'today counts already' : st.cur ? 'study today to keep it' : 'study today to start one'],
+        ['Best streak', `${st.best}<small> ${st.best === 1 ? 'day' : 'days'}</small>`, 'your longest run of days'],
+        ['Active days', `${st.last30}<small> / 30</small>`, 'in the last 30 days'],
+        ['Today', `${st.todayN}`, st.todayN === 1 ? 'action: cards, commands, checks, runs' : 'actions: cards, commands, checks, runs'],
+      ]
+        .map(([l, v, sub]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="muted">${sub}</div></div>`)
+        .join('');
+
+      // 12 full weeks plus this one, Monday first
+      const t = today();
+      const dow = (dateOf(t).getDay() + 6) % 7;
+      const start = t - dow - 12 * 7;
+      const max = Math.max(1, ...[...act.entries()].filter(([d]) => d >= start).map(([, n]) => n));
+      const level = (n: number) => (!n ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
+      const cols: string[] = [];
+      const rows: string[] = [];
+      let total = 0, days = 0;
+      for (let w = 0; w < 13; w++) {
+        let cells = '', wn = 0, wd = 0;
+        const ws = start + w * 7;
+        const monthLabel = w === 0 || dateOf(ws).getMonth() !== dateOf(ws - 7).getMonth() ? fmt(ws, { month: 'short' }) : '';
+        for (let i = 0; i < 7; i++) {
+          const d = ws + i;
+          if (d > t) {
+            cells += `<span class="cell future"></span>`;
+            continue;
+          }
+          const n = act.get(d) || 0;
+          wn += n;
+          if (n) wd++;
+          const label = `${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })}: ${n ? plural(n, 'action') : 'no activity'}`;
+          cells += `<span class="cell l${level(n)}${d === t ? ' today' : ''}" tabindex="-1" data-tip="${esc(label)}"></span>`;
+        }
+        total += wn;
+        days += wd;
+        cols.push(`<div class="heat-col"><span class="heat-m">${monthLabel}</span>${cells}</div>`);
+        rows.unshift(`<tr><td>${fmt(ws, { day: 'numeric', month: 'short' })}</td><td>${wd}</td><td>${wn}</td></tr>`);
+      }
+      const dayNames = ['Mon', '', 'Wed', '', 'Fri', '', ''];
+      $('heat').innerHTML = `<div class="heat-col heat-days"><span class="heat-m"></span>${dayNames.map((n) => `<span>${n}</span>`).join('')}</div>` + cols.join('');
+      $('heat-rows').innerHTML = rows.join('');
+      $('heat-sum').textContent = `${plural(total, 'action')} on ${plural(days, 'day')} in the last 13 weeks`;
+    }
+
+    // hover / focus tooltip for the activity cells
+    const tip = $('heat-tip');
+    const heat = $('heat');
+    function showTip(el: HTMLElement | null) {
+      if (!el?.dataset.tip) return void (tip.hidden = true);
+      tip.textContent = el.dataset.tip;
+      tip.hidden = false;
+      const r = el.getBoundingClientRect();
+      const host = heat.parentElement!.getBoundingClientRect();
+      const x = Math.min(Math.max(r.left + r.width / 2 - host.left, tip.offsetWidth / 2), host.width - tip.offsetWidth / 2);
+      tip.style.left = x + 'px';
+      tip.style.top = r.top - host.top - 8 + 'px';
+    }
+    heat.addEventListener('pointerover', (e) => showTip((e.target as HTMLElement).closest('.cell')));
+    heat.addEventListener('pointerleave', () => (tip.hidden = true));
+    heat.addEventListener('click', (e) => showTip((e.target as HTMLElement).closest('.cell')));
+
+    /* ---------- plan ---------- */
+    type Item = { icon: string; title: string; sub: string; href: string; cta: string; done?: boolean };
+    const ICONS: Record<string, string> = {};
+    document.querySelectorAll<HTMLTemplateElement>('template[data-icon]').forEach((t) => (ICONS[t.dataset.icon!] = t.innerHTML));
+
+    function plan(s: State): Item[] {
+      const t = today();
+      const items: Item[] = [];
+      const learnable = notes.filter((n) => n.spine && !n.runbook);
+
+      // flashcards
+      const cardTotal = notes.reduce((a, n) => a + n.cards, 0);
+      const dueCards = Object.values(s.cards).filter((c) => c.due <= t).length;
+      const newLimit = Number(localStorage.getItem('fc-new-limit') || 20);
+      const newCards = Math.max(0, Math.min(newLimit - (s.meta[`new:${t}`]?.n || 0), cardTotal - Object.keys(s.cards).length));
+      const cardsToday = dueCards + newCards;
+      items.push({
+        icon: 'cards',
+        title: cardsToday ? `Review ${plural(cardsToday, 'flashcard')}` : 'Flashcards are done for today',
+        sub: cardsToday ? `${dueCards} due, ${newCards} new` : 'Nothing due. Come back tomorrow.',
+        href: '/review/',
+        cta: cardsToday ? 'Review' : 'Open',
+        done: !cardsToday,
+      });
+
+      // command drill
+      const drillDue = Object.values(s.drill).filter((c) => c.ease !== 0 && c.due <= t).length;
+      const drillNewLimit = Number(localStorage.getItem('drill-new-limit') || 15);
+      const drillNew = Math.max(0, drillNewLimit - (s.meta[`dnew:${t}`]?.n || 0));
+      const drillAny = drillDue + drillNew;
+      items.push({
+        icon: 'keyboard',
+        title: drillAny ? `Drill ${plural(drillAny, 'command')}` : 'Command drill is done for today',
+        sub: drillAny ? `${drillDue} due, up to ${drillNew} new, typed from memory` : 'Nothing due. Come back tomorrow.',
+        href: '/drill/',
+        cta: drillAny ? 'Drill' : 'Open',
+        done: !drillAny,
+      });
+
+      // keep reading: where you were last, the first note there you haven't learned
+      const touched = learnable.filter((n) => s.notes[n.slug] && s.notes[n.slug].s !== 'none').sort((a, b) => s.notes[b.slug].u - s.notes[a.slug].u);
+      const spineOrder = [...new Set(learnable.map((n) => n.spine!))];
+      const startAt = touched.length ? spineOrder.indexOf(touched[0].spine!) : 0;
+      let nextNote: N | undefined;
+      for (let i = 0; i < spineOrder.length && !nextNote; i++) {
+        const sp = spineOrder[(startAt + i) % spineOrder.length];
+        const inSpine = learnable.filter((n) => n.spine === sp && !n.isSpine);
+        nextNote = inSpine.find((n) => s.notes[n.slug]?.s === 'learning') || inSpine.find((n) => s.notes[n.slug]?.s !== 'learned');
+      }
+      if (nextNote) {
+        const st = s.notes[nextNote.slug]?.s;
+        items.push({
+          icon: 'book',
+          title: `${st === 'learning' ? 'Finish' : 'Read'} ${nextNote.title}`,
+          sub: `${nextNote.spine!.replace(/^(\d+) - /, '$1 · ')}${nextNote.checks ? `, ${plural(nextNote.checks, 'task')}` : ''}. Mark it Learned when you can explain it.`,
+          href: nextNote.url,
+          cta: st === 'learning' ? 'Continue' : 'Start',
+        });
+      } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/progress/', cta: 'Progress', done: true });
+
+      // runbook: the one you haven't run for longest
+      const rbs = notes.filter((n) => n.runbook);
+      if (!rbs.length) items.push({ icon: 'play', title: 'Write your first runbook', sub: 'Turn a task you can do into a procedure you can follow under pressure.', href: '/runbooks/', cta: 'Runbooks' });
+      else {
+        const last = (n: N) => s.meta['run:' + n.slug]?.d ?? -1;
+        const rb = [...rbs].sort((a, b) => last(a) - last(b))[0];
+        const d = last(rb);
+        const ranToday = rbs.some((n) => last(n) === t);
+        items.push({
+          icon: 'play',
+          title: `Practise: ${rb.title}`,
+          sub: d < 0 ? 'Not run yet. Run it on a VM, step by step.' : `Last run ${t - d === 0 ? 'today' : t - d === 1 ? 'yesterday' : `${t - d} days ago`}. Run it on a VM, step by step.`,
+          href: rb.url + '?run=1',
+          cta: 'Run',
+          done: ranToday,
+        });
+      }
+
+      // weakest exam objective
+      const examId = localStorage.getItem('exam-tab') || exams[0]?.id;
+      const exam = exams.find((e) => e.id === examId) || exams[0];
+      if (exam) {
+        let weakest: Obj | null = null, low = 2;
+        for (const sec of exam.sections)
+          for (const o of sec.objectives) {
+            if (!o.notes.length) continue;
+            const v = objectiveScore(s, o.notes, cardsOf);
+            if (v < low) (low = v), (weakest = o);
+          }
+        if (weakest) {
+          const w = weakest;
+          const first = w.notes.find((n) => s.notes[n]?.s !== 'learned') || w.notes[0];
+          const note = notes.find((n) => n.slug === first);
+          items.push({
+            icon: 'exam',
+            title: `${exam.name}: ${w.text}`,
+            sub: `Your weakest objective (${Math.round(low * 100)}%). ${note ? `Start with ${note.title}.` : ''}`,
+            href: note ? note.url : `/exams/?exam=${exam.id}`,
+            cta: 'Study',
+            done: low >= 0.8,
+          });
+        }
+      }
+      return items;
+    }
+
+    function renderPlan(s: State) {
+      const items = plan(s);
+      $('plan').innerHTML = items
+        .map(
+          (i) => `<li class="plan-item${i.done ? ' done' : ''}">
+            <span class="plan-icon">${i.done ? ICONS.check : ICONS[i.icon] || ''}</span>
+            <span class="plan-text"><a href="${esc(i.href)}" class="plan-title">${esc(i.title)}</a><span class="muted">${esc(i.sub)}</span></span>
+            <a class="${i.done ? 'btn-text' : 'btn-tonal'} plan-cta" href="${esc(i.href)}" tabindex="-1">${i.cta}</a>
+          </li>`,
+        )
+        .join('');
+    }
+
+    /* ---------- totals ---------- */
+    function renderTotals(s: State) {
+      const t = today();
+      const topics = notes.filter((n) => n.spine && !n.isSpine && !n.runbook);
+      const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
+      const learning = topics.filter((n) => s.notes[n.slug]?.s === 'learning').length;
+      const taskTotal = notes.reduce((a, n) => a + n.checks, 0);
+      const tasks = Object.values(s.checks).filter((c) => c.d).length;
+      const cardTotal = notes.reduce((a, n) => a + n.cards, 0);
+      const mastered = Object.values(s.cards).filter((c) => (c.ivl || 0) >= MASTERED_DAYS).length;
+      const drilled = Object.values(s.drill).filter((c) => c.ease !== 0);
+      const drillStrong = drilled.filter((c) => (c.ivl || 0) >= MASTERED_DAYS).length;
+      const rbs = notes.filter((n) => n.runbook);
+      const ran = rbs.filter((n) => s.meta['run:' + n.slug]).length;
+      const runs = rbs.reduce((a, n) => a + (s.meta['run:' + n.slug]?.n || 0), 0);
+      const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+      const kpi = (label: string, value: string, p: number, sub: string, href: string) =>
+        `<a class="kpi kpi-link" href="${href}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${p >= 0 ? `<span class="pbar"><i style="width:${p}%"></i></span>` : ''}<div class="muted">${sub}</div></a>`;
+      $('totals').innerHTML = [
+        kpi('Topics learned', `${learned}<small> / ${topics.length}</small>`, pct(learned, topics.length), `${learning} in progress`, '/progress/'),
+        kpi('Tasks done', `${Math.min(tasks, taskTotal)}<small> / ${taskTotal}</small>`, pct(tasks, taskTotal), 'checklist items in the notes', '/progress/'),
+        kpi('Cards mastered', `${mastered}<small> / ${cardTotal}</small>`, pct(mastered, cardTotal), `${Object.keys(s.cards).length} seen, ${Object.values(s.cards).filter((c) => c.due <= t).length} due`, '/review/'),
+        kpi('Commands drilled', `${drilled.length}`, -1, `${drillStrong} mastered (${MASTERED_DAYS}+ day interval)`, '/drill/'),
+        kpi('Runbooks practised', `${ran}<small> / ${rbs.length}</small>`, pct(ran, rbs.length), `${plural(runs, 'run')} in total`, '/runbooks/'),
+      ].join('');
+    }
+
+    function renderExams(s: State) {
+      $('exams').innerHTML = exams
+        .map((e) => {
+          const objs = e.sections.flatMap((x) => x.objectives);
+          const raw = objs.length ? (objs.reduce((a, o) => a + objectiveScore(s, o.notes, cardsOf), 0) / objs.length) * 100 : 0;
+          const shown = raw > 0 && raw < 1 ? '&lt;1' : String(Math.round(raw));
+          return `<a class="meter" href="/exams/?exam=${e.id}"><span class="meter-name">${esc(e.name)} <span class="muted">${esc(e.code)}</span></span><span class="pbar"><i style="width:${raw}%"></i></span><span class="meter-val">${shown}%</span></a>`;
+        })
+        .join('');
+    }
+
+    function render() {
+      const s = getState();
+      renderActivity(s);
+      if (!notes.length) return;
+      renderPlan(s);
+      renderTotals(s);
+      renderExams(s);
+    }
+
+    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
+    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
+    subscribe(renderSync);
+    renderSync();
+    subscribe(render);
+    render();
+
+    Promise.all([fetch('/data/study.json').then((r) => r.json()), fetch('/data/exams.json').then((r) => r.json())])
+      .then(([study, ex]) => {
+        notes = study.notes;
+        exams = ex.exams;
+        render();
+      })
+      .catch(() => ($('plan').innerHTML = '<li class="muted">Could not load the study data.</li>'));
+  </script>
+  <template data-icon="cards"><Icon name="cards" size={22} /></template>
+  <template data-icon="keyboard"><Icon name="keyboard" size={22} /></template>
+  <template data-icon="book"><Icon name="book" size={22} /></template>
+  <template data-icon="check"><Icon name="check" size={22} /></template>
+  <template data-icon="play"><Icon name="play" size={22} /></template>
+  <template data-icon="exam"><Icon name="exam" size={22} /></template>
+</Base>

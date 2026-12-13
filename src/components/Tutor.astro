@@ -23,6 +23,7 @@ import Icon from './Icon.astro';
   </div>
 
   <div class="tutor-actions" id="tutor-actions">
+    <button class="chip" data-ask="review" data-runbook-only hidden>Review runbook</button>
     <button class="chip" data-ask="simpler">Explain simpler</button>
     <button class="chip" data-ask="quiz">Quiz me</button>
     <button class="chip" data-ask="lab">Lab task</button>
@@ -72,6 +73,7 @@ import Icon from './Icon.astro';
     quiz: { label: 'Quiz me', ask: 'Quiz me on this note. One question at a time.' },
     lab: { label: 'Lab task', ask: 'Give me a lab task for this note.' },
     cards: { label: 'Make flashcards', ask: 'Make flashcards for the most important things in this note that are easy to forget.' },
+    review: { label: 'Review this runbook', ask: 'Review this runbook as a senior Linux sysadmin would. Point out missing or out-of-order steps, risky or wrong commands, a missing or weak Verify and Roll back section, and RHEL vs Ubuntu differences. Then give the concrete fixes as a short list, with the corrected commands.' },
     summary: { label: 'Key points', ask: 'List the 5 to 7 key points of this note I must remember for the exam and for real work, each with the command that goes with it.' },
   };
 
@@ -102,7 +104,15 @@ import Icon from './Icon.astro';
     $('tutor-actions').hidden = !ok;
     form.hidden = !ok;
   }
-  document.querySelectorAll('[data-tutor-toggle]').forEach((b) => b.addEventListener('click', () => setOpen(panel.hidden)));
+  document.querySelectorAll<HTMLElement>('[data-tutor-toggle]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const p = b.dataset.tutorAsk && PROMPTS[b.dataset.tutorAsk];
+      if (p) {
+        setOpen(true);
+        ask(p.ask, p.label);
+      } else setOpen(panel.hidden);
+    }),
+  );
   $('tutor-close').addEventListener('click', () => setOpen(false));
   // Only one right-hand panel at a time.
   window.addEventListener('rightpanel', (e) => {
@@ -120,6 +130,7 @@ import Icon from './Icon.astro';
     if (panel.contains(t) || t.closest('[data-tutor-toggle], #explain-pop, dialog')) return;
     setOpen(false);
   });
+  if (document.querySelector('[data-runbook]')) document.querySelectorAll<HTMLElement>('[data-runbook-only]').forEach((b) => (b.hidden = false));
   $('tutor-sub').textContent = file ? title : 'General questions';
   input.placeholder = file ? 'Ask about this note...' : 'Ask anything about Linux...';
   if (localStorage.getItem('tutor-open') === '1' && matchMedia('(min-width: 1241px)').matches) setOpen(true, false);
