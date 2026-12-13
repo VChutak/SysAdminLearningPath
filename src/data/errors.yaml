@@ -1,0 +1,379 @@
+# Error-message drill: real errors, what usually causes them and how to fix them.
+# Shown on /drill/ (Errors). Edit freely; the id keeps your review history, so
+# change an id only when the entry becomes a different error.
+#   id      stable key (lowercase, dashes)
+#   error   the message as you would see it
+#   context where you saw it (optional)
+#   cause   the usual cause (Markdown)
+#   fix     how to confirm and fix it (Markdown, commands in backticks or ```bash blocks)
+#   notes   note titles to read (must match note titles; unknown ones are ignored)
+
+- id: ssh-publickey
+  error: "Permission denied (publickey)."
+  context: >-
+    ssh admin@web01
+  cause: >-
+    The server only accepts key authentication and none of your keys is in the user's `~/.ssh/authorized_keys`, or the server ignores the file because its permissions are too open.
+  fix: |
+    Check with `ssh -v admin@web01` which keys are offered. Install the key with `ssh-copy-id`, and on the server make sure `~/.ssh` is `700` and `authorized_keys` is `600` and owned by the user. On RHEL, `restorecon -Rv ~/.ssh` if SELinux labels are wrong.
+  notes: [SSH & Tunneling, File Permissions, SELinux]
+
+- id: ssh-host-key-changed
+  error: "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!"
+  context: >-
+    ssh to a server you have used before
+  cause: >-
+    The server's host key differs from the one stored in `~/.ssh/known_hosts`. Usually the machine was reinstalled or the IP now belongs to another host; rarely, a man-in-the-middle.
+  fix: |
+    Confirm the new fingerprint out of band, then remove the old entry with `ssh-keygen -R web01` and connect again.
+  notes: [SSH & Tunneling]
+
+- id: connection-refused
+  error: "connect to host 10.0.0.5 port 22: Connection refused"
+  cause: >-
+    The host is reachable but nothing listens on that port (service stopped, listening on another port or only on localhost). A firewall `reject` rule gives the same message.
+  fix: |
+    On the server: `systemctl status sshd` and `ss -tlnp | grep :22`. Check the firewall with `firewall-cmd --list-all`.
+  notes: [netstat & ss, Network Troubleshooting, Firewall]
+
+- id: connection-timed-out
+  error: "connect to host 10.0.0.5 port 443: Connection timed out"
+  cause: >-
+    Packets get no answer at all. Typical causes are a firewall that drops traffic, a wrong route, or a host that is down.
+  fix: |
+    Test reachability with `ping` and `traceroute`, then the port with `nc -zv 10.0.0.5 443`. Look for `drop` rules on the path and in the host firewall.
+  notes: [Network Troubleshooting, Firewall & Packet Filtering, Traceroute]
+
+- id: no-route-to-host
+  error: "No route to host"
+  cause: >-
+    Either no route exists for the destination, or (very often on RHEL) firewalld rejects the connection with an ICMP host-prohibited message.
+  fix: |
+    `ip route get 10.0.0.5` shows which route is used. On the target, check `firewall-cmd --list-all` and open the service or port.
+  notes: [IP Routing, Firewall, ICMP]
+
+- id: name-resolution
+  error: "Could not resolve host: repo.example.com"
+  context: >-
+    curl, dnf or apt
+  cause: >-
+    DNS resolution fails. The resolver in `/etc/resolv.conf` is wrong or unreachable, or the name really does not exist.
+  fix: |
+    `getent hosts repo.example.com` uses the same path as applications; `dig repo.example.com` asks DNS directly. Check `resolvectl status` or `/etc/resolv.conf`, and `nmcli` DNS settings.
+  notes: [DNS & Name Resolution, Network Configuration]
+
+- id: address-in-use
+  error: "bind() to 0.0.0.0:80 failed (98: Address already in use)"
+  context: >-
+    nginx failing to start
+  cause: >-
+    Another process already listens on port 80, often an old instance or a second web server.
+  fix: |
+    `ss -tlnp 'sport = :80'` shows the process. Stop it, or move one of the services to another port.
+  notes: [netstat & ss, Web Servers & Reverse Proxy]
+
+- id: selinux-port-denied
+  error: "nginx: [emerg] bind() to 0.0.0.0:8081 failed (13: Permission denied)"
+  context: >-
+    RHEL, nginx on a non-standard port, running as root
+  cause: >-
+    SELinux does not allow the web server domain to bind that port, because 8081 is not labelled `http_port_t`.
+  fix: |
+    `ausearch -m AVC -ts recent` shows the denial. Allow the port with `semanage port -a -t http_port_t -p tcp 8081`.
+  notes: [SELinux]
+
+- id: selinux-file-context
+  error: "403 Forbidden"
+  context: >-
+    RHEL, Apache serving files you moved into /var/www/html from your home directory
+  cause: >-
+    Files moved with `mv` keep their old SELinux label (`user_home_t`), which httpd may not read.
+  fix: |
+    Check with `ls -Z`. Restore the right label with `restorecon -Rv /var/www/html`. For a custom directory, add a rule with `semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"` and then `restorecon`.
+  notes: [SELinux, Web Servers & Reverse Proxy]
+
+- id: no-space
+  error: "No space left on device"
+  cause: >-
+    The file system is full, or it has run out of inodes (many small files) even though `df -h` shows free space. A deleted file still held open by a process also keeps using space.
+  fix: |
+    `df -h` and `df -i` on the mount. Find big directories with `du -xh --max-depth=1 / | sort -h`. Find deleted-but-open files with `lsof +L1`, then restart that process.
+  notes: [Available Memory - Disk, Inodes (Links & Deleted Files), Inodes]
+
+- id: read-only-fs
+  error: "Read-only file system"
+  cause: >-
+    The kernel remounted the file system read-only after I/O or file system errors, or it was mounted `ro` (for example in rescue mode).
+  fix: |
+    Look at `dmesg` and `journalctl -k` for disk errors. In rescue, `mount -o remount,rw /`. For a damaged file system, unmount it and run `fsck` (ext4) or `xfs_repair` (XFS).
+  notes: [Filesystems, Mounts, Diagnosing System Issues]
+
+- id: target-busy
+  error: "umount: /data: target is busy."
+  cause: >-
+    A process has a file open or its current directory inside the mount, which may be your own shell.
+  fix: |
+    `fuser -vm /data` or `lsof +f -- /data` lists the processes. `cd` out, stop them, then unmount.
+  notes: [Mounts]
+
+- id: wrong-fs-type
+  error: "mount: /mnt: wrong fs type, bad option, bad superblock on /dev/vdb1, missing codepage or helper program, or other error."
+  cause: >-
+    The device has no file system yet, a different type than given, a typo in the options, or the helper for that type (`mount.nfs`, `mount.cifs`) is not installed.
+  fix: |
+    `lsblk -f` or `blkid /dev/vdb1` shows the real type. Format it if empty, fix the options, or install `nfs-utils` or `cifs-utils`.
+  notes: [Filesystems, Mounts, "NFS, autofs & Samba"]
+
+- id: emergency-mode-fstab
+  error: "You are in emergency mode. After logging in, type \"journalctl -xb\" to view system logs"
+  context: >-
+    after adding a line to /etc/fstab and rebooting
+  cause: >-
+    A mount listed in `/etc/fstab` failed at boot (wrong UUID, typo, missing disk), and it was not marked `nofail`.
+  fix: |
+    Log in as root, `journalctl -xb` to find the failed mount, `mount -o remount,rw /`, fix `/etc/fstab`, check with `findmnt --verify` and `mount -a`, then reboot.
+  notes: [Mounts, Boot Sequence & Kernel, systemd Targets]
+
+- id: device-busy-partition
+  error: "Error: Partition(s) 1 on /dev/sdb have been written, but we have been unable to inform the kernel of the change"
+  cause: >-
+    The disk is in use (a partition is mounted or part of LVM or RAID), so the kernel kept the old partition table.
+  fix: |
+    Run `partprobe /dev/sdb` or `udevadm settle`. If it is still in use, unmount or deactivate it first, or reboot.
+  notes: [Adding Disks]
+
+- id: lvm-no-free-extents
+  error: "Insufficient free space: 2560 extents needed, but only 1279 available"
+  context: >-
+    lvextend or lvcreate
+  cause: >-
+    The volume group does not have enough free space for that size.
+  fix: |
+    `vgs` shows free space. Use `-l +100%FREE` for what is left, or add a disk with `pvcreate` and `vgextend`.
+  notes: [LVM]
+
+- id: lv-resized-fs-not
+  error: "df still shows the old size after lvextend"
+  cause: >-
+    The logical volume grew but the file system inside it was not resized.
+  fix: |
+    Next time use `lvextend -r`. Now: `xfs_growfs /mountpoint` for XFS, or `resize2fs /dev/vg/lv` for ext4.
+  notes: [LVM, Filesystems]
+
+- id: xfs-shrink
+  error: "xfs_growfs: XFS_IOC_FSGROWFSDATA xfsctl failed: Invalid argument"
+  context: >-
+    trying to make an XFS file system smaller
+  cause: >-
+    XFS can grow but never shrink.
+  fix: |
+    Back up, recreate the file system at the smaller size, and restore. Use ext4 if you need to shrink.
+  notes: [Filesystems, LVM]
+
+- id: permission-denied-script
+  error: "bash: ./deploy.sh: Permission denied"
+  cause: >-
+    The script has no execute permission, or it lives on a file system mounted `noexec`.
+  fix: |
+    `chmod +x deploy.sh`, or run it with `bash deploy.sh`. Check `findmnt -no OPTIONS /path` for `noexec`.
+  notes: [File Permissions, Writing Scripts]
+
+- id: bad-interpreter
+  error: "/bin/bash^M: bad interpreter: No such file or directory"
+  cause: >-
+    The script has Windows line endings (CRLF), so the shebang line ends in a carriage return.
+  fix: |
+    `sed -i 's/\r$//' script.sh` or `dos2unix script.sh`. `cat -A script.sh` shows `^M` at line ends.
+  notes: [Writing Scripts, tr]
+
+- id: command-not-found
+  error: "bash: semanage: command not found"
+  cause: >-
+    The program is not installed, or its directory is not in `$PATH` (for example `/usr/sbin` for a normal user).
+  fix: |
+    Find the package with `dnf provides '*/semanage'` (here `policycoreutils-python-utils`) or `apt-file search`. Check `echo $PATH` and `type -a semanage`.
+  notes: [Command Path, Install - Remove - Upgrade Packages]
+
+- id: sudoers-not-allowed
+  error: "alice is not in the sudoers file. This incident will be reported."
+  cause: >-
+    The user is not in a group that sudo allows (`wheel` on RHEL, `sudo` on Ubuntu) and has no rule of their own.
+  fix: |
+    As root: `usermod -aG wheel alice` (Ubuntu: `sudo`), then log in again. Edit rules only with `visudo`.
+  notes: [Sudoers & PAM, Users and Groups]
+
+- id: sudoers-syntax
+  error: ">>> /etc/sudoers.d/ops: syntax error near line 3 <<<"
+  cause: >-
+    A sudoers file has a syntax error. With an error anywhere, sudo can refuse to work for everyone.
+  fix: |
+    Always edit with `visudo -f /etc/sudoers.d/ops`, and check all files with `visudo -c`. If sudo is broken, fix it from a root shell or `pkexec`.
+  notes: [Sudoers & PAM]
+
+- id: account-expired
+  error: "Your account has expired; please contact your system administrator"
+  cause: >-
+    The account expiry date set with `chage -E` or `useradd -e` has passed.
+  fix: |
+    `chage -l alice` shows the dates. Extend or clear with `chage -E -1 alice` or a new date.
+  notes: [Create - Delete - Update Users, Users and Groups]
+
+- id: authentication-failure-locked
+  error: "su: Authentication failure"
+  context: >-
+    the password is right, other users can log in
+  cause: >-
+    The account is locked (`passwd -l`, `usermod -L` or pam_faillock after failed attempts), or the shell is `nologin`.
+  fix: |
+    `passwd -S alice`, `faillock --user alice` and `getent passwd alice`. Unlock with `passwd -u alice` or `faillock --user alice --reset`.
+  notes: [Sudoers & PAM, Authentication Logs]
+
+- id: unit-not-found
+  error: "Failed to start myapp.service: Unit myapp.service not found."
+  cause: >-
+    There is no unit file with that name, or systemd has not reloaded since you created it.
+  fix: |
+    `systemctl daemon-reload` after adding or editing unit files. Check the name with `systemctl list-unit-files | grep myapp`.
+  notes: [Creating New Services, Starting - Stopping Services]
+
+- id: start-limit-hit
+  error: "myapp.service: Start request repeated too quickly."
+  cause: >-
+    The service crashed and was restarted so often that systemd's start limit stopped it. The real error is earlier in the log.
+  fix: |
+    `journalctl -u myapp -b` to find the first failure, fix it, then `systemctl reset-failed myapp` and start it again.
+  notes: [Checking Service Logs, Checking Service Status]
+
+- id: exec-status-203
+  error: "Main process exited, code=exited, status=203/EXEC"
+  cause: >-
+    systemd could not execute `ExecStart`: wrong path, a relative path, a missing execute bit, a bad shebang, or SELinux blocking it.
+  fix: |
+    Use an absolute path in `ExecStart`, check `ls -l` and the shebang, and look for AVC denials with `ausearch -m AVC -ts recent`.
+  notes: [Creating New Services, SELinux]
+
+- id: exec-status-217
+  error: "Main process exited, code=exited, status=217/USER"
+  cause: >-
+    The `User=` in the unit does not exist.
+  fix: |
+    Create the account (for example `useradd -r -s /sbin/nologin myapp`) or fix the name in the unit.
+  notes: [Creating New Services, Create - Delete - Update Users]
+
+- id: dnf-nothing-provides
+  error: "Error: Problem: conflicting requests - nothing provides libfoo.so.3()(64bit) needed by app-2.1-1.el9.x86_64"
+  cause: >-
+    A dependency is not in any enabled repository, often because a repo (EPEL, CRB, the vendor's) is missing or the package was built for another release.
+  fix: |
+    `dnf repolist` to see enabled repos, `dnf provides 'libfoo.so.3()(64bit)'` to find it. Enable the right repo (for example `dnf config-manager --set-enabled crb`).
+  notes: [Package Repositories, Install - Remove - Upgrade Packages]
+
+- id: dnf-gpg
+  error: "GPG check FAILED"
+  cause: >-
+    The repository's signing key is not imported, or the package is not signed by it.
+  fix: |
+    Import the vendor's key with `rpm --import URL`, or set `gpgkey=` in the `.repo` file. Do not turn off `gpgcheck` to make it go away.
+  notes: [Package Repositories]
+
+- id: apt-lock
+  error: "Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 1234 (unattended-upgr)"
+  cause: >-
+    Another package process is running, usually unattended-upgrades right after boot.
+  fix: |
+    Wait for it (`ps -p 1234`). Only if the process is gone, run `dpkg --configure -a`. Never delete the lock file while it runs.
+  notes: [Install - Remove - Upgrade Packages, Patch Management]
+
+- id: apt-held-broken
+  error: "The following packages have unmet dependencies"
+  cause: >-
+    A dependency cannot be installed at the needed version: mixed repositories, held packages or an interrupted upgrade.
+  fix: |
+    `apt -f install`, `apt-mark showhold`, and check `/etc/apt/sources.list.d/` for repos from another release.
+  notes: [Package Repositories, Install - Remove - Upgrade Packages]
+
+- id: oom-killed
+  error: "Out of memory: Killed process 4321 (java) total-vm:..., anon-rss:..."
+  context: >-
+    dmesg or journalctl -k
+  cause: >-
+    The system ran out of RAM and swap, so the kernel OOM killer ended the process using the most memory.
+  fix: |
+    `journalctl -k | grep -i oom`, `free -h`, and the process's memory over time. Add memory or swap, cap the application, or set `MemoryMax=` on its unit.
+  notes: [Available Memory - Disk, Swap Space, cgroups]
+
+- id: too-many-open-files
+  error: "Too many open files"
+  cause: >-
+    The process hit its open file descriptor limit (`ulimit -n`), often 1024 by default.
+  fix: |
+    `cat /proc/PID/limits` and `ls /proc/PID/fd | wc -l`. Raise it with `LimitNOFILE=` in the unit, or in `/etc/security/limits.conf` for login sessions.
+  notes: [ulimits, Creating New Services]
+
+- id: argument-list-too-long
+  error: "bash: /usr/bin/rm: Argument list too long"
+  cause: >-
+    The glob expanded to more arguments than the kernel allows for one command.
+  fix: |
+    `find /path -name '*.log' -delete`, or `find ... -print0 | xargs -0 rm`.
+  notes: [Creating & Deleting Files - Dirs]
+
+- id: cron-env
+  error: "The script works in my shell but does nothing from cron"
+  cause: >-
+    Cron runs with a minimal environment: a short `PATH`, no profile, a different working directory, and `%` has a special meaning in crontab lines.
+  fix: |
+    Use absolute paths, set `PATH=` at the top of the crontab, escape `%` as `\%`, and log output with `>> /tmp/job.log 2>&1`. Check `journalctl -u crond` (Ubuntu: `cron`).
+  notes: [Cron Jobs, Environment Variables]
+
+- id: grub-rescue
+  error: "error: unknown filesystem. Entering rescue mode... grub rescue>"
+  cause: >-
+    GRUB cannot find or read the partition with its files, usually after a partition change or a deleted or damaged `/boot`.
+  fix: |
+    Boot rescue media, mount the system, `chroot`, then reinstall the boot loader and regenerate the config (`grub2-mkconfig -o /boot/grub2/grub.cfg` on RHEL, `update-grub` on Ubuntu).
+  notes: [GRUB, Boot Sequence & Kernel]
+
+- id: kernel-panic-vfs
+  error: "Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)"
+  cause: >-
+    The kernel cannot mount the root file system, typically a missing or broken initramfs or a wrong `root=` parameter.
+  fix: |
+    Boot an older kernel from the GRUB menu, then rebuild the initramfs with `dracut -f` (Ubuntu: `update-initramfs -u`) and check `root=` in the kernel command line.
+  notes: ["Kernel Modules, sysctl & initramfs", Boot Sequence & Kernel]
+
+- id: tls-verify
+  error: "SSL certificate problem: unable to get local issuer certificate"
+  context: >-
+    curl https://internal.example.com
+  cause: >-
+    The server's certificate is signed by a CA your system does not trust (an internal CA), or the server does not send its intermediate certificates.
+  fix: |
+    `openssl s_client -connect internal.example.com:443 -showcerts` to see the chain. Add the internal CA to the trust store (`update-ca-trust` on RHEL, `update-ca-certificates` on Ubuntu), or fix the server's chain.
+  notes: [TLS Certificates, HTTP Clients & File Transfers]
+
+- id: nfs-access-denied
+  error: "mount.nfs: access denied by server while mounting nas:/export/data"
+  cause: >-
+    The export does not include your client's IP or network, or the path is wrong.
+  fix: |
+    `showmount -e nas` lists the exports. On the server, fix `/etc/exports` and run `exportfs -ra`.
+  notes: ["NFS, autofs & Samba"]
+
+- id: container-port-privileged
+  error: "Error: rootlessport cannot expose privileged port 80, you can add 'net.ipv4.ip_unprivileged_port_start=80' to /etc/sysctl.conf"
+  context: >-
+    podman run -p 80:80 as a normal user
+  cause: >-
+    Rootless containers cannot bind ports below 1024.
+  fix: |
+    Publish a high port (`-p 8080:80`) and put a reverse proxy or firewall forward in front, or lower `net.ipv4.ip_unprivileged_port_start`.
+  notes: [Podman, Containers]
+
+- id: git-push-rejected
+  error: "! [rejected] main -> main (fetch first)"
+  cause: >-
+    The remote has commits you do not have locally.
+  fix: |
+    `git pull --rebase` (or merge), resolve any conflicts, then push. Do not force-push a shared branch.
+  notes: [Git for Sysadmins]

@@ -6,6 +6,7 @@ import { getSite, spineParts } from '../lib/site.mjs';
 import { describe } from '../lib/text.mjs';
 import { getStudy } from '../lib/study.mjs';
 import RunMode from './RunMode.astro';
+import ExplainBack from './ExplainBack.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -93,7 +94,11 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
             <Icon name="cards" size={18} /> {study.cards} flashcards
           </a>
         )}
+        <button type="button" class="chip" data-explain-back title="Explain this note from memory and get it graded">
+          <Icon name="edit" size={18} /> Explain it back <span data-exp-score hidden></span>
+        </button>
         <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> Ask the tutor</button>
+        <span class="muted exp-nudge" data-exp-nudge hidden>Marked Learned: check it with Explain it back.</span>
         {study && study.checks > 0 && <span class="muted">{study.checks} hands-on tasks: tick them off as you go</span>}
       </div>
     )
@@ -138,6 +143,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     }
 
     {isRunbook && <RunMode title={title} slug={slug} />}
+    {!isIndex && !isRunbook && <ExplainBack title={title} slug={slug} />}
 
     <nav class="pager">
       {

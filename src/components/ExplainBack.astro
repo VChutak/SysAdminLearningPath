@@ -1,0 +1,191 @@
+---
+// "Explain it back": write what you know about the note from memory, as if
+// teaching a colleague, and the tutor grades it against the note. The last
+// score is kept in your synced progress (meta "exp:<slug>").
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  slug: string;
+}
+const { title, slug } = Astro.props;
+---
+
+<dialog class="dlg dlg-wide exp-dlg" id="exp-dlg" data-slug={slug} aria-labelledby="exp-h">
+  <div class="exp-head">
+    <h3 id="exp-h">Explain it back</h3>
+    <button type="button" class="icon-btn" id="exp-close" title="Close" aria-label="Close"><Icon name="close" /></button>
+  </div>
+  <p class="muted exp-sub">
+    <b>{title}</b>: explain it from memory, as if to a junior colleague. Don't scroll up. Cover what it is, why it matters, how you
+    do it (the commands) and what typically goes wrong.
+  </p>
+  <div id="exp-write">
+    <textarea id="exp-text" rows="12" placeholder="Start typing. Rough is fine: it's the recall that counts."></textarea>
+    <div class="row">
+      <span class="muted" id="exp-count">0 words</span>
+      <button type="button" class="btn-text" id="exp-cancel">Cancel</button>
+      <button type="button" class="btn-filled" id="exp-go">Grade it</button>
+    </div>
+  </div>
+  <div id="exp-result" hidden>
+    <div class="exp-score" id="exp-score" hidden>
+      <span class="exp-num" id="exp-num"></span>
+      <span><b id="exp-band"></b><span class="muted" id="exp-prev"></span></span>
+    </div>
+    <div class="tmsg assistant exp-body" id="exp-body"></div>
+    <details class="exp-yours">
+      <summary>What you wrote</summary>
+      <p id="exp-yours"></p>
+    </details>
+    <div class="row">
+      <span class="muted" id="exp-status"></span>
+      <button type="button" class="btn-text" id="exp-again">Edit and try again</button>
+      <button type="button" class="btn-filled" id="exp-done">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { Marked } from 'marked';
+  import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
+
+  const dlg = document.getElementById('exp-dlg') as HTMLDialogElement | null;
+  if (dlg) {
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const slug = dlg.dataset.slug!;
+    const file = document.body.dataset.file || '';
+    const title = document.body.dataset.current || document.title;
+    const text = $<HTMLTextAreaElement>('exp-text');
+    const draftKey = 'exp-draft:' + slug;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const md = new Marked({ gfm: true });
+    md.use({ renderer: { html: (t: any) => esc(t.text ?? t.raw ?? '') } });
+    const pw = () => localStorage.getItem('editPassword') || '';
+    const band = (n: number) => (n >= 90 ? 'You could teach this' : n >= 70 ? 'Solid' : n >= 40 ? 'The main idea, with gaps' : 'Not there yet');
+    let busy: AbortController | null = null;
+
+    const words = () => (text.value.trim().match(/\S+/g) || []).length;
+    const count = () => ($('exp-count').textContent = `${words()} word${words() === 1 ? '' : 's'}`);
+    text.value = localStorage.getItem(draftKey) || '';
+    count();
+    text.addEventListener('input', () => {
+      localStorage.setItem(draftKey, text.value);
+      count();
+    });
+
+    // the chips in the study bar show the last score
+    function renderChips() {
+      const r = getState().meta['exp:' + slug];
+      document.querySelectorAll<HTMLElement>('[data-exp-score]').forEach((el) => {
+        el.textContent = r ? `${r.n}%` : '';
+        el.hidden = !r;
+        el.className = 'exp-chip-score' + (r && r.n >= 70 ? ' good' : '');
+      });
+      const learned = getState().notes[slug]?.s === 'learned';
+      document.querySelectorAll<HTMLElement>('[data-exp-nudge]').forEach((el) => (el.hidden = !learned || !!(r && r.n >= 70)));
+    }
+    subscribe(renderChips);
+    renderChips();
+
+    function open() {
+      if (!pw()) {
+        // the tutor needs the edit password: open the unlock dialog instead
+        document.getElementById('lock-btn')?.click();
+        return;
+      }
+      showWrite();
+      dlg!.showModal();
+      text.focus();
+    }
+    function showWrite() {
+      $('exp-write').hidden = false;
+      $('exp-result').hidden = true;
+    }
+    function close() {
+      busy?.abort();
+      dlg!.close();
+    }
+    document.querySelectorAll('[data-explain-back]').forEach((b) => b.addEventListener('click', open));
+    $('exp-close').addEventListener('click', close);
+    $('exp-cancel').addEventListener('click', close);
+    $('exp-done').addEventListener('click', close);
+    $('exp-again').addEventListener('click', () => {
+      showWrite();
+      text.focus();
+    });
+    dlg.addEventListener('cancel', () => busy?.abort());
+
+    async function grade() {
+      if (busy) return;
+      if (words() < 15) {
+        $('exp-count').textContent = 'Write a bit more first (at least a few sentences).';
+        return;
+      }
+      const yours = text.value.trim();
+      $('exp-write').hidden = true;
+      $('exp-result').hidden = false;
+      $('exp-score').hidden = true;
+      $('exp-yours').textContent = yours;
+      $('exp-body').innerHTML = '<p class="muted">Reading the note and your explanation…</p>';
+      $('exp-status').textContent = '';
+      const prev = getState().meta['exp:' + slug];
+      busy = new AbortController();
+      let out = '';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          signal: busy.signal,
+          headers: { 'content-type': 'application/json', 'x-edit-password': pw() },
+          body: JSON.stringify({ file, title, task: 'explain', messages: [{ role: 'user', content: `My explanation of "${title}":\n\n${yours}` }] }),
+        });
+        if (!res.ok || !res.body) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          out += dec.decode(value, { stream: true });
+          paint(out);
+        }
+        const err = out.match(/\[\[error\]\]\s*([\s\S]*)$/);
+        if (err) throw new Error(err[1].trim());
+        const m = out.match(/SCORE:\s*(\d{1,3})/);
+        if (!m) throw new Error('The tutor did not return a score. Try again.');
+        const score = Math.min(100, Number(m[1]));
+        update((s) => {
+          s.meta['exp:' + slug] = { n: score, d: today(), u: now() };
+          logActivity(s, 2);
+        });
+        $('exp-prev').textContent = prev ? ` · last time ${prev.n}%` : '';
+        $('exp-status').textContent = score >= 70 ? 'Nice. Mark the note as Learned if you haven\'t.' : 'Read the gaps, re-read those parts of the note, then try again tomorrow.';
+        localStorage.removeItem(draftKey);
+      } catch (e: any) {
+        if (e?.name === 'AbortError') return;
+        $('exp-body').innerHTML = `<p class="tmsg-error">${esc(e?.message || 'Network error.')}</p>`;
+        $('exp-status').textContent = 'Your text is kept: Edit and try again.';
+      } finally {
+        busy = null;
+      }
+    }
+    function paint(out: string) {
+      const m = out.match(/SCORE:\s*(\d{1,3})/);
+      if (m) {
+        const n = Math.min(100, Number(m[1]));
+        $('exp-num').textContent = n + '%';
+        $('exp-band').textContent = band(n);
+        $('exp-score').hidden = false;
+        $('exp-score').classList.toggle('good', n >= 70);
+      }
+      const body = out.replace(/^[\s\S]*?SCORE:\s*\d{1,3}\s*/, '').replace(/\n*\[\[error\]\][\s\S]*$/, '');
+      if (body.trim()) $('exp-body').innerHTML = md.parse(body) as string;
+    }
+    $('exp-go').addEventListener('click', grade);
+    text.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) (e.preventDefault(), grade());
+    });
+  }
+</script>

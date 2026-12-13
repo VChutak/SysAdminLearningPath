@@ -16,6 +16,19 @@ import Icon from '../components/Icon.astro';
     <li class="muted">Working out your plan…</li>
   </ol>
 
+  <div class="dash-head">
+    <h2 class="section-title">Weekly summary</h2>
+    <div class="segmented small" id="week-pick" role="tablist" aria-label="Which week">
+      <button type="button" data-week="0" aria-selected="true">This week</button>
+      <button type="button" data-week="1" aria-selected="false">Last week</button>
+    </div>
+  </div>
+  <div class="week" id="week"></div>
+
+  <h2 class="section-title">Problem spots</h2>
+  <p class="muted exam-intro">What you keep getting wrong. Reviewing these more often rarely helps: re-read the part of the note, then rewrite the card or practise the command until it makes sense.</p>
+  <div id="problems"><p class="muted">Looking…</p></div>
+
   <h2 class="section-title">Streak and activity</h2>
   <div class="kpis" id="streak-kpis"></div>
   <div class="heat-wrap">
@@ -47,7 +60,8 @@ import Icon from '../components/Icon.astro';
   <script>
     import { getState, subscribe, today, statusText, getStatus, type State } from '../lib/progress-client';
     import { MASTERED_DAYS } from '../lib/srs';
-    import { noteScore, objectiveScore } from '../lib/readiness';
+    import { objectiveScore } from '../lib/readiness';
+    import { buildCommandItems, MODE_OF, type CommandsData, type ErrorItem } from '../lib/drill-items';
 
     type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
     type Obj = { id: string; text: string; notes: string[] };
@@ -184,15 +198,19 @@ import Icon from '../components/Icon.astro';
       });
 
       // command drill
-      const drillDue = Object.values(s.drill).filter((c) => c.ease !== 0 && c.due <= t).length;
-      const drillNewLimit = Number(localStorage.getItem('drill-new-limit') || 15);
+      const dueBy = { cmd: 0, opt: 0, err: 0 };
+      for (const [id, c] of Object.entries(s.drill)) if (c.ease !== 0 && c.due <= t) dueBy[MODE_OF(id)]++;
+      const drillDue = dueBy.cmd + dueBy.opt + dueBy.err;
+      const drillNewLimit = Number(localStorage.getItem('drill-new-limit-cmd') || localStorage.getItem('drill-new-limit') || 15);
       const drillNew = Math.max(0, drillNewLimit - (s.meta[`dnew:${t}`]?.n || 0));
       const drillAny = drillDue + drillNew;
+      const topMode = (Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][0] : 'cmd');
+      const dueParts = [dueBy.cmd && plural(dueBy.cmd, 'command'), dueBy.opt && `${dueBy.opt} option ${dueBy.opt === 1 ? 'item' : 'items'}`, dueBy.err && plural(dueBy.err, 'error')].filter(Boolean).join(', ');
       items.push({
         icon: 'keyboard',
-        title: drillAny ? `Drill ${plural(drillAny, 'command')}` : 'Command drill is done for today',
-        sub: drillAny ? `${drillDue} due, up to ${drillNew} new, typed from memory` : 'Nothing due. Come back tomorrow.',
-        href: '/drill/',
+        title: drillAny ? `Drill ${drillDue ? plural(drillDue, 'item') + ' due' : plural(drillNew, 'new command')}` : 'Drill is done for today',
+        sub: drillAny ? `${dueParts ? dueParts + ' due' : 'Nothing due'}${drillNew ? `; up to ${drillNew} new commands` : ''}. Typed from memory.` : 'Nothing due. Come back tomorrow.',
+        href: `/drill/?mode=${topMode}`,
         cta: drillAny ? 'Drill' : 'Open',
         done: !drillAny,
       });
@@ -292,6 +310,7 @@ import Icon from '../components/Icon.astro';
       const rbs = notes.filter((n) => n.runbook);
       const ran = rbs.filter((n) => s.meta['run:' + n.slug]).length;
       const runs = rbs.reduce((a, n) => a + (s.meta['run:' + n.slug]?.n || 0), 0);
+      const explained = Object.entries(s.meta).filter(([k]) => k.startsWith('exp:')).map(([, v]) => v);
       const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
       const kpi = (label: string, value: string, p: number, sub: string, href: string) =>
         `<a class="kpi kpi-link" href="${href}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${p >= 0 ? `<span class="pbar"><i style="width:${p}%"></i></span>` : ''}<div class="muted">${sub}</div></a>`;
@@ -300,6 +319,7 @@ import Icon from '../components/Icon.astro';
         kpi('Tasks done', `${Math.min(tasks, taskTotal)}<small> / ${taskTotal}</small>`, pct(tasks, taskTotal), 'checklist items in the notes', '/progress/'),
         kpi('Cards mastered', `${mastered}<small> / ${cardTotal}</small>`, pct(mastered, cardTotal), `${Object.keys(s.cards).length} seen, ${Object.values(s.cards).filter((c) => c.due <= t).length} due`, '/review/'),
         kpi('Commands drilled', `${drilled.length}`, -1, `${drillStrong} mastered (${MASTERED_DAYS}+ day interval)`, '/drill/'),
+        kpi('Notes explained', `${explained.length}`, -1, explained.length ? `average score ${Math.round(explained.reduce((a, r) => a + r.n, 0) / explained.length)}%, ${explained.filter((r) => r.n >= 70).length} at 70% or more` : 'use Explain it back on a note', '/progress/'),
         kpi('Runbooks practised', `${ran}<small> / ${rbs.length}</small>`, pct(ran, rbs.length), `${plural(runs, 'run')} in total`, '/runbooks/'),
       ].join('');
     }
@@ -315,11 +335,188 @@ import Icon from '../components/Icon.astro';
         .join('');
     }
 
+    /* ---------- weekly summary ---------- */
+    let weekOffset = 0;
+    document.querySelectorAll<HTMLButtonElement>('#week-pick [data-week]').forEach((b) =>
+      b.addEventListener('click', () => {
+        weekOffset = Number(b.dataset.week);
+        document.querySelectorAll('#week-pick [data-week]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        renderWeek(getState());
+      }),
+    );
+
+    function weekStats(s: State, act: Map<number, number>, start: number, end: number) {
+      const inR = (d: number) => d >= start && d <= end;
+      let actions = 0, active = 0;
+      for (let d = start; d <= end; d++) {
+        actions += act.get(d) || 0;
+        if (act.get(d)) active++;
+      }
+      const learned = notes.filter((n) => s.notes[n.slug]?.s === 'learned' && inR(dayOf(s.notes[n.slug].u)) && !n.runbook);
+      const tasks = Object.values(s.checks).filter((c) => c.d && inR(dayOf(c.u))).length;
+      const cards = Object.values(s.cards).filter((c) => inR(dayOf(c.u)));
+      const drill = Object.values(s.drill).filter((c) => c.ease !== 0 && inR(dayOf(c.u)));
+      const runs = Object.entries(s.meta).filter(([k, v]) => k.startsWith('run:') && v.d != null && inR(v.d)).length;
+      const exp = Object.entries(s.meta).filter(([k, v]) => k.startsWith('exp:') && v.d != null && inR(v.d)).map(([, v]) => v.n);
+      return { actions, active, learned, tasks, cards: cards.length, drill: drill.length, runs, exp };
+    }
+
+    function renderWeek(s: State) {
+      const act = activity(s);
+      const t = today();
+      const monday = t - ((dateOf(t).getDay() + 6) % 7);
+      const start = monday - weekOffset * 7;
+      const end = Math.min(start + 6, t);
+      const w = weekStats(s, act, start, end);
+      const p = weekStats(s, act, start - 7, start - 1);
+      const days = end - start + 1;
+      const delta = (a: number, b: number) => (b ? ` <span class="muted">(${a >= b ? '+' : ''}${a - b} on the week before)</span>` : '');
+      const tile = (label: string, value: string | number, sub = '') => `<div class="wk-tile"><span class="kpi-label">${label}</span><b>${value}</b>${sub ? `<span class="muted">${sub}</span>` : ''}</div>`;
+      const avgExp = w.exp.length ? Math.round(w.exp.reduce((a, b) => a + b, 0) / w.exp.length) : 0;
+
+      // what to focus on next
+      const focus: string[] = [];
+      const dueNow = Object.values(s.cards).filter((c) => c.due <= t).length + Object.values(s.drill).filter((c) => c.ease !== 0 && c.due <= t).length;
+      if (w.active < Math.min(4, days)) focus.push(`Study on more days: ${w.active} of ${days} so far. Fifteen minutes a day beats two hours once a week.`);
+      if (dueNow > 60) focus.push(`Clear the review backlog first (${dueNow} due) before adding new cards or commands.`);
+      const probs = problemNotes(s).slice(0, 2);
+      if (probs.length) focus.push(`Re-read ${probs.map((x) => `<a href="${esc(x.note.url)}">${esc(x.note.title)}</a>`).join(' and ')}: that is where most of your misses come from.`);
+      if (!w.runs && notes.some((n) => n.runbook)) focus.push('Run one runbook on a VM. Doing the task end to end is what the exam tests.');
+      if (!w.exp.length && w.learned.length) focus.push(`You marked ${plural(w.learned.length, 'note')} Learned. Check one with Explain it back.`);
+      else if (w.exp.length && avgExp < 70) focus.push('Your explanations averaged under 70%. Read the gaps the tutor listed, then explain the same notes again in a few days.');
+      const weak = weakestObjective(s);
+      if (weak && focus.length < 4) focus.push(`Spend one session on ${esc(weak.exam.name)}: ${esc(weak.obj.text)} (${Math.round(weak.score * 100)}%).`);
+      if (!focus.length) focus.push('A good week. Keep the same rhythm and add a few new notes.');
+
+      $('week').innerHTML = `
+        <p class="wk-range">${fmt(start, { weekday: 'short', day: 'numeric', month: 'short' })} to ${fmt(end, { weekday: 'short', day: 'numeric', month: 'short' })}: <b>${plural(w.actions, 'action')}</b> on ${w.active} of ${days} days${delta(w.actions, p.actions)}</p>
+        <div class="wk-tiles">
+          ${tile('Notes learned', w.learned.length)}
+          ${tile('Tasks ticked', w.tasks)}
+          ${tile('Cards reviewed', w.cards)}
+          ${tile('Drill items', w.drill)}
+          ${tile('Runbooks run', w.runs)}
+          ${tile('Explained', w.exp.length, w.exp.length ? `average ${avgExp}%` : '')}
+        </div>
+        ${w.learned.length ? `<p class="wk-learned"><span class="muted">Learned:</span> ${w.learned.map((n) => `<a class="rb-tag" href="${esc(n.url)}">${esc(n.title)}</a>`).join(' ')}</p>` : ''}
+        <h3 class="wk-h">${weekOffset ? 'Focus for this week' : 'Suggested focus'}</h3>
+        <ul class="wk-focus">${focus.slice(0, 4).map((f) => `<li>${f}</li>`).join('')}</ul>`;
+    }
+
+    function weakestObjective(s: State) {
+      const examId = localStorage.getItem('exam-tab') || exams[0]?.id;
+      const exam = exams.find((e) => e.id === examId) || exams[0];
+      if (!exam) return null;
+      let best: { exam: Exam; obj: Obj; score: number } | null = null;
+      for (const sec of exam.sections)
+        for (const o of sec.objectives) {
+          if (!o.notes.length) continue;
+          const v = objectiveScore(s, o.notes, cardsOf);
+          if (!best || v < best.score) best = { exam, obj: o, score: v };
+        }
+      return best;
+    }
+
+    /* ---------- problem spots ---------- */
+    type Card = State['cards'][string];
+    const isLeech = (c: Card) => c.ease !== 0 && (c.lapses >= 2 || (c.reps >= 3 && c.ease <= 1.7));
+    let cardText: Map<string, { q: string; slug: string }> | null = null;
+    let drillText: Map<string, { text: string; url: string; slug: string; label: string }> | null = null;
+    let loadingText = false;
+
+    /** Notes behind most misses: lapses on their cards and commands, plus low explain scores. */
+    function problemNotes(s: State) {
+      const by = new Map<string, { misses: number; exp?: number }>();
+      const add = (slug: string, n: number) => by.set(slug, { ...(by.get(slug) || { misses: 0 }), misses: (by.get(slug)?.misses || 0) + n });
+      for (const [id, c] of Object.entries(s.cards)) if (c.lapses) add(id.split(':')[0], c.lapses);
+      if (drillText) for (const [id, c] of Object.entries(s.drill)) if (c.lapses && c.ease !== 0 && drillText.get(id)?.slug) add(drillText.get(id)!.slug, c.lapses);
+      for (const [k, v] of Object.entries(s.meta))
+        if (k.startsWith('exp:') && v.n < 70) {
+          const slug = k.slice(4);
+          by.set(slug, { misses: by.get(slug)?.misses || 0, exp: v.n });
+        }
+      return [...by.entries()]
+        .map(([slug, v]) => ({ note: notes.find((n) => n.slug === slug)!, ...v, weight: v.misses + (v.exp != null ? (70 - v.exp) / 10 : 0) }))
+        .filter((x) => x.note && x.weight >= 2)
+        .sort((a, b) => b.weight - a.weight);
+    }
+
+    async function loadTexts(needCards: boolean, needDrill: boolean) {
+      if (loadingText) return;
+      loadingText = true;
+      try {
+        if (needCards && !cardText) {
+          const cards: { id: string; slug: string; q: string }[] = await fetch('/data/cards.json').then((r) => r.json());
+          const tmp = document.createElement('div');
+          cardText = new Map(cards.map((c) => ((tmp.innerHTML = c.q), [c.id, { q: tmp.textContent || '', slug: c.slug }])));
+        }
+        if (needDrill && !drillText) {
+          const [cd, errs]: [CommandsData, ErrorItem[]] = await Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json())]);
+          const built = buildCommandItems(cd);
+          drillText = new Map();
+          const slug = (u: string) => u.replace(/^\/|\/$/g, '');
+          for (const x of [...built.cmd, ...built.opt]) {
+            const n = cd.notes[x.note];
+            drillText.set(x.id, { text: `${x.desc}: ${x.code}`, url: n.u + (x.anchor ? '#' + x.anchor : ''), slug: slug(n.u), label: x.kind === 'opt' ? 'Options' : 'Command' });
+          }
+          for (const e of errs) drillText.set(e.id, { text: e.error, url: e.notes[0]?.u || '/drill/?mode=err', slug: e.notes[0]?.s || '', label: 'Error' });
+        }
+      } catch {
+        /* the list still works without the texts */
+      }
+      loadingText = false;
+      render();
+    }
+
+    function renderProblems(s: State) {
+      const cardL = Object.entries(s.cards).filter(([, c]) => isLeech(c));
+      const drillL = Object.entries(s.drill).filter(([, c]) => isLeech(c));
+      if ((cardL.length && !cardText) || (drillL.length && !drillText)) loadTexts(cardL.length > 0, drillL.length > 0);
+      const rows = [
+        ...cardL.map(([id, c]) => {
+          const x = cardText?.get(id);
+          const n = notes.find((m) => m.slug === (x?.slug || id.split(':')[0]));
+          return { c, label: 'Flashcard', text: x?.q || 'Flashcard', url: n ? `/review/?note=${n.slug}` : '/review/', note: n };
+        }),
+        ...drillL.map(([id, c]) => {
+          const x = drillText?.get(id);
+          const n = x ? notes.find((m) => m.slug === x.slug) : undefined;
+          return { c, label: x?.label || { cmd: 'Command', opt: 'Options', err: 'Error' }[MODE_OF(id)], text: x?.text || 'Drill item', url: x?.url || '/drill/', note: n };
+        }),
+      ]
+        .sort((a, b) => b.c.lapses - a.c.lapses || a.c.ease - b.c.ease)
+        .slice(0, 8);
+      const pn = problemNotes(s).slice(0, 5);
+      if (!rows.length && !pn.length) {
+        $('problems').innerHTML = '<p class="muted">Nothing stands out yet. Items show up here once you have missed them twice.</p>';
+        return;
+      }
+      $('problems').innerHTML =
+        (pn.length
+          ? `<h3 class="wk-h">Notes to revisit</h3><ul class="prob-notes">${pn
+              .map(
+                (x) =>
+                  `<li><a href="${esc(x.note.url)}">${esc(x.note.title)}</a><span class="muted">${[x.misses ? plural(x.misses, 'miss').replace('misss', 'misses') : '', x.exp != null ? `explained ${x.exp}%` : ''].filter(Boolean).join(', ')}</span>${x.note.cards ? `<a class="btn-text prob-act" href="/review/?note=${x.note.slug}">Its cards</a>` : ''}</li>`,
+              )
+              .join('')}</ul>`
+          : '') +
+        (rows.length
+          ? `<h3 class="wk-h">Items you keep missing</h3><ul class="prob-items">${rows
+              .map(
+                (r) =>
+                  `<li><span class="prob-kind">${r.label}</span><a class="prob-text" href="${esc(r.url)}">${esc(r.text.length > 160 ? r.text.slice(0, 157) + '...' : r.text)}</a><span class="muted prob-meta">missed ${r.c.lapses}x${r.note ? ` · ${esc(r.note.title)}` : ''}</span></li>`,
+              )
+              .join('')}</ul>`
+          : '');
+    }
+
     function render() {
       const s = getState();
       renderActivity(s);
       if (!notes.length) return;
       renderPlan(s);
+      renderWeek(s);
+      renderProblems(s);
       renderTotals(s);
       renderExams(s);
     }

@@ -1,8 +1,11 @@
 ---
-// Command drill: read what a command does, type the command from memory.
-// Items come from the same build-time extraction as the cheat sheet (a shell
-// line plus its comment), scheduled with the same spaced repetition as the
-// flashcards and synced with the rest of your progress.
+// Drill: three kinds of active recall, all scheduled with spaced repetition
+// and synced with the rest of your progress.
+//   Commands  read what a command does, type the command
+//   Options   the command with its options blanked out, type the options
+//   Errors    a real error message, recall the cause and the fix
+// Commands and options come from the cheat-sheet extraction (a shell line plus
+// its comment); errors come from src/data/errors.yaml.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
@@ -10,15 +13,18 @@ import { getSite, spineParts } from '../lib/site.mjs';
 const site = getSite();
 ---
 
-<Base title="Command drill" description="Type the command from memory, with spaced repetition." indexable={false} wide>
+<Base title="Drill" description="Commands, options and error messages, from memory, with spaced repetition." indexable={false} wide>
   <div class="page-head">
-    <h1>Command drill</h1>
+    <h1>Drill</h1>
     <p class="muted sync-status" data-sync-status></p>
   </div>
-  <p class="muted exam-intro">
-    You get what a command does, taken from the comments in your notes. Type the command from memory and press Enter.
-    Commands you get right come back later and later; the ones you miss come back tomorrow.
-  </p>
+
+  <div class="segmented drill-modes" id="modes" role="tablist" aria-label="What to drill">
+    <button type="button" role="tab" data-mode="cmd">Commands <span class="badge" data-due="cmd" hidden></span></button>
+    <button type="button" role="tab" data-mode="opt">Options <span class="badge" data-due="opt" hidden></span></button>
+    <button type="button" role="tab" data-mode="err">Errors <span class="badge" data-due="err" hidden></span></button>
+  </div>
+  <p class="muted exam-intro" id="intro"></p>
 
   <div class="review-controls">
     <div class="field compact">
@@ -27,7 +33,7 @@ const site = getSite();
         <option value="all">All notes</option>
         {site.spines.map((s: any, i: number) => <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
       </select>
-      <label for="src">Commands from</label>
+      <label for="src">From</label>
     </div>
     <div class="field compact narrow">
       <input type="number" id="new-limit" min="0" max="200" placeholder=" " />
@@ -36,13 +42,15 @@ const site = getSite();
     <div class="stats" id="stats"></div>
   </div>
 
+  <!-- commands and options -->
   <section class="flashcard drill-card" id="card" hidden>
     <div class="fc-meta"><span class="fc-spine" id="d-spine"></span><a id="d-note"></a><span id="d-head"></span></div>
     <div class="fc-q" id="d-q"></div>
+    <pre class="cmd-code drill-template" id="d-template" hidden><code></code></pre>
     <div class="drill-hint" id="d-hint" hidden></div>
     <form class="drill-form" id="d-form" autocomplete="off">
-      <span class="drill-prompt" aria-hidden="true">$</span>
-      <input id="d-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type the command" placeholder="type the command" />
+      <span class="drill-prompt" id="d-prompt" aria-hidden="true">$</span>
+      <input id="d-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your answer" />
     </form>
     <div class="fc-actions" id="ask-row">
       <button type="submit" form="d-form" class="btn-filled">Check <kbd>Enter</kbd></button>
@@ -55,47 +63,81 @@ const site = getSite();
       <div class="drill-line"><span class="muted">Answer</span><pre class="cmd-code"><code id="d-answer"></code></pre></div>
       <div class="drill-line" id="d-yours-row"><span class="muted">Yours</span><pre class="cmd-code"><code id="d-yours"></code></pre></div>
       <p class="muted drill-note" id="d-note-txt"></p>
-      <div class="fc-actions grades" id="grade-row">
-        <button class="grade g1" data-grade="1"><b>Missed</b><span></span><kbd>1</kbd></button>
-        <button class="grade g2" data-grade="2"><b>Hard</b><span></span><kbd>2</kbd></button>
-        <button class="grade g3" data-grade="3"><b>Good</b><span></span><kbd>3</kbd></button>
-        <button class="grade g4" data-grade="4"><b>Easy</b><span></span><kbd>4</kbd></button>
-      </div>
     </div>
   </section>
+
+  <!-- errors -->
+  <section class="flashcard drill-card" id="ecard" hidden>
+    <div class="fc-meta"><span class="fc-spine">Error message</span><span id="e-context"></span></div>
+    <pre class="drill-error" id="e-error"></pre>
+    <p class="fc-q drill-eq">What is the likely cause, and how do you confirm and fix it?</p>
+    <div class="field drill-guess">
+      <textarea id="e-guess" rows="3" placeholder="Your diagnosis (optional, but writing it down makes it stick)"></textarea>
+    </div>
+    <div class="fc-actions" id="e-ask-row">
+      <button type="button" class="btn-filled" id="e-show">Show answer <kbd>Ctrl+Enter</kbd></button>
+      <button type="button" class="btn-text drill-skip" id="e-skip" title="Never show this one again">Skip for good</button>
+    </div>
+    <div class="drill-result" id="e-result" hidden>
+      <h3 class="drill-h">Cause</h3>
+      <div class="note-body drill-md" id="e-cause"></div>
+      <h3 class="drill-h">Confirm and fix</h3>
+      <div class="note-body drill-md" id="e-fix"></div>
+      <p class="drill-links" id="e-notes"></p>
+    </div>
+  </section>
+
+  <div class="fc-actions grades drill-grades" id="grade-row" hidden>
+    <button class="grade g1" data-grade="1"><b>Missed</b><span></span><kbd>1</kbd></button>
+    <button class="grade g2" data-grade="2"><b>Hard</b><span></span><kbd>2</kbd></button>
+    <button class="grade g3" data-grade="3"><b>Good</b><span></span><kbd>3</kbd></button>
+    <button class="grade g4" data-grade="4"><b>Easy</b><span></span><kbd>4</kbd></button>
+  </div>
 
   <section class="fc-done" id="done" hidden>
     <h2>All done for now</h2>
     <p id="done-text"></p>
     <div class="row-btns">
-      <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> Drill 10 more new commands</button>
+      <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> 10 more new ones</button>
       <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
     </div>
   </section>
 
-  <p class="muted" id="loading">Loading commands…</p>
+  <p class="muted" id="loading">Loading…</p>
 
   <script>
     import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
-    import { schedule, preview, type Grade } from '../lib/srs';
+    import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
+    import { addCopyButton } from '../lib/study-ui';
+    import { buildCommandItems, tokens, optionSet, type CommandsData, type ErrorItem, type CmdItem, type Mode } from '../lib/drill-items';
 
-    type Item = [string, string, number, string, string];
-    type Data = { commands: { name: string; items: Item[] }[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
-    type D = { id: string; code: string; desc: string; note: number; anchor: string; heading: string; name: string };
+    type Item = CmdItem | (ErrorItem & { kind: 'err' });
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const params = new URLSearchParams(location.search);
     const srcSel = $('src') as HTMLSelectElement;
     const limitIn = $('new-limit') as HTMLInputElement;
     const input = $('d-in') as HTMLInputElement;
+    const guess = $('e-guess') as HTMLTextAreaElement;
+
+    const INTRO: Record<Mode, string> = {
+      cmd: 'You get what a command does, taken from the comments in your notes. Type the command from memory and press Enter. Ones you get right come back later and later; the ones you miss come back tomorrow.',
+      opt: 'The command is there, its options are blanked out. Type just the options, in any order: -la, -l -a and -a -l all count.',
+      err: 'A real error message. Say (or write) what causes it and how you would confirm and fix it, then compare and grade yourself honestly.',
+    };
+    const NEW_DEFAULT: Record<Mode, number> = { cmd: 15, opt: 15, err: 5 };
+    const NEW_KEY: Record<Mode, string> = { cmd: 'dnew', opt: 'onew', err: 'enew' };
+
+    let mode: Mode = (['cmd', 'opt', 'err'].includes(params.get('mode') || '') ? params.get('mode') : localStorage.getItem('drill-mode') || 'cmd') as Mode;
     srcSel.value = localStorage.getItem('drill-src') || 'mine';
     if (!srcSel.value) srcSel.value = 'mine';
-    limitIn.value = localStorage.getItem('drill-new-limit') || '15';
 
-    let data: Data;
-    let all: D[] = [];
-    let queue: D[] = [];
-    let current: D | null = null;
+    let data: CommandsData;
+    let errors: ErrorItem[] = [];
+    let items: Record<Mode, Item[]> = { cmd: [], opt: [], err: [] };
+    let queue: Item[] = [];
+    let current: Item | null = null;
     let hints = 0;
     let checked = false;
     let suggested: Grade = 3;
@@ -103,124 +145,85 @@ const site = getSite();
     let doneCount = 0;
     let rightCount = 0;
 
-    /* ---------- items ---------- */
-    function hash(s: string) {
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < s.length; i++) {
-        const c = s.charCodeAt(i);
-        h1 = Math.imul(h1 ^ c, 2654435761);
-        h2 = Math.imul(h2 ^ c, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-    }
-    function norm(s: string) {
-      return s
-        .replace(/[‘’]/g, "'")
-        .replace(/[“”]/g, '"')
-        .replace(/^\s*[$#]\s+/, '')
-        .replace(/^sudo\s+/, '')
-        .replace(/\s+/g, ' ')
-        .replace(/\s*;\s*$/, '')
-        .trim();
-    }
-    const tokens = (s: string) => norm(s).replace(/"/g, "'").split(' ').filter(Boolean);
-    // demo lines whose "description" is really their output (echo "abc"  # abc) don't make good prompts
-    const DEMO = new Set(['echo', 'printf', 'cd', 'true', 'false', 'exit']);
-    function goodDesc(desc: string, code: string) {
-      const d = desc.replace(/^\d+[.)]\s*/, '').trim();
-      const words = d.match(/[A-Za-z]{2,}/g) || [];
-      if (words.length < 2 || d.length < 8) return false;
-      if (code.includes(d) || !/^[A-Za-z]/.test(d)) return false;
-      return true;
-    }
-    function build(d: Data) {
-      const seen = new Set<string>();
-      const out: D[] = [];
-      for (const c of d.commands) {
-        if (DEMO.has(c.name)) continue;
-        for (const it of c.items) {
-          const [code, desc, note, anchor, heading] = it;
-          if (!desc || code.includes('\n') || code.length > 100 || /^[A-Za-z_]\w*=/.test(code) || !goodDesc(desc, code)) continue;
-          const n = norm(code);
-          if (seen.has(n)) continue;
-          seen.add(n);
-          out.push({ id: 'cmd:' + hash(n), code, desc: desc.replace(/^\d+[.)]\s*/, '').replace(/:\s*$/, ''), note, anchor, heading, name: c.name });
-        }
-      }
-      return out;
-    }
-
-    /* ---------- queue ---------- */
-    const newKey = () => `dnew:${today()}`;
-    const newSeenToday = () => getState().meta[newKey()]?.n || 0;
-    const slugOf = (i: number) => data.notes[i].u.replace(/^\/|\/$/g, '');
-    function inSource(x: D) {
+    /* ---------- which items ---------- */
+    const slugOfUrl = (u: string) => u.replace(/^\/|\/$/g, '');
+    const spineOfUrl = new Map<string, number>();
+    function inSource(x: Item) {
       const v = srcSel.value;
       if (v === 'all') return true;
+      const s = getState();
+      if (x.kind === 'err') {
+        if (v === 'mine') return x.notes.some((n) => ['learning', 'learned'].includes(s.notes[n.s]?.s));
+        return x.notes.some((n) => spineOfUrl.get(n.u) === Number(v.slice(1)));
+      }
       if (v === 'mine') {
-        const st = getState().notes[slugOf(x.note)]?.s;
+        const st = s.notes[slugOfUrl(data.notes[x.note].u)]?.s;
         return st === 'learning' || st === 'learned';
       }
       return data.notes[x.note].s === Number(v.slice(1));
     }
+    const skipped = (x: Item) => getState().drill[x.id]?.ease === 0;
+    const newKey = () => `${NEW_KEY[mode]}:${today()}`;
+    const newSeenToday = () => getState().meta[newKey()]?.n || 0;
+    const dueIn = (m: Mode) => {
+      const s = getState(), t = today();
+      return items[m].filter((x) => s.drill[x.id] && s.drill[x.id].ease !== 0 && s.drill[x.id].due <= t);
+    };
+
     function buildQueue() {
       const s = getState();
-      const t = today();
-      const pool = all.filter(inSource);
-      // due items count wherever they came from, so a drilled command never gets lost
-      const due = all.filter((x) => s.drill[x.id] && s.drill[x.id].due <= t).sort((a, b) => s.drill[a.id].due - s.drill[b.id].due);
+      // due items count wherever they came from, so a drilled one never gets lost
+      const due = dueIn(mode).sort((a, b) => s.drill[a.id].due - s.drill[b.id].due);
       const limit = Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
-      // new ones in note order: the order you learn them in
-      const fresh = pool.filter((x) => !s.drill[x.id]).slice(0, Math.max(0, limit));
+      const fresh = items[mode].filter((x) => inSource(x) && !s.drill[x.id]).slice(0, Math.max(0, limit));
       queue = [...due, ...fresh];
       stats();
     }
-    const skipped = (x: D) => getState().drill[x.id]?.ease === 0;
-    function skip() {
-      if (!current) return;
-      const x = current;
-      update((s) => {
-        s.drill[x.id] = { due: today() + 36500, ivl: 0, ease: 0, reps: 0, lapses: 0, u: now() };
-      });
-      next();
-    }
     function stats() {
       const s = getState();
-      const t = today();
-      const pool = all.filter((x) => inSource(x) && !skipped(x));
-      const due = all.filter((x) => s.drill[x.id] && s.drill[x.id].due <= t).length;
+      const pool = items[mode].filter((x) => inSource(x) && !skipped(x));
       const seen = pool.filter((x) => s.drill[x.id]).length;
-      const strong = pool.filter((x) => (s.drill[x.id]?.ivl || 0) >= 21).length;
+      const strong = pool.filter((x) => (s.drill[x.id]?.ivl || 0) >= MASTERED_DAYS).length;
       $('stats').innerHTML =
-        `<span><b>${queue.length}</b> in this session</span><span><b>${due}</b> due</span>` +
-        `<span><b>${seen}</b> / ${pool.length} drilled</span><span><b>${strong}</b> mastered</span>`;
+        `<span><b>${queue.length}</b> in this session</span><span><b>${dueIn(mode).length}</b> due</span>` +
+        `<span><b>${seen}</b> / ${pool.length} practised</span><span><b>${strong}</b> mastered</span>`;
+      (['cmd', 'opt', 'err'] as Mode[]).forEach((m) => {
+        const b = document.querySelector<HTMLElement>(`[data-due="${m}"]`)!;
+        const n = dueIn(m).length;
+        b.textContent = String(n);
+        b.hidden = !n;
+      });
     }
 
-    /* ---------- one item ---------- */
+    /* ---------- showing one item ---------- */
     function next() {
       current = queue.shift() || null;
+      hints = 0;
+      checked = false;
+      $('grade-row').hidden = true;
+      ($('d-hint-btn') as HTMLButtonElement).disabled = false;
       if (!current) {
-        $('card').hidden = true;
+        $('card').hidden = $('ecard').hidden = true;
         $('done').hidden = false;
-        const pool = all.filter(inSource);
+        const pool = items[mode].filter((x) => inSource(x) && !skipped(x));
         const unseen = pool.filter((x) => !getState().drill[x.id]).length;
-        let msg = doneCount
-          ? `You drilled ${doneCount} command${doneCount === 1 ? '' : 's'} and typed ${rightCount} right first time.`
-          : 'Nothing is due right now.';
+        let msg = doneCount ? `You practised ${doneCount} and got ${rightCount} right first time.` : 'Nothing is due right now.';
         if (!pool.length && srcSel.value === 'mine')
-          msg += ' No notes are marked as learning or learned yet: mark a note as learning (the bar at the top of each note), or drill all notes.';
-        else if (unseen) msg += ` ${unseen} commands in this set are still new.`;
+          msg += ' None of the notes you marked as learning or learned have any of these yet: mark a note as Learning (the bar at the top of each note), or choose All notes.';
+        else if (unseen) msg += ` ${unseen} in this set are still new.`;
         $('done-text').textContent = msg;
         ($('more-new') as HTMLButtonElement).hidden = !unseen;
         stats();
         return;
       }
-      const x = current;
-      hints = 0;
-      checked = false;
       $('done').hidden = true;
+      if (current.kind === 'err') showError(current);
+      else showCommand(current);
+      stats();
+    }
+
+    function showCommand(x: CmdItem) {
+      $('ecard').hidden = true;
       $('card').hidden = false;
       const note = data.notes[x.note];
       const sp = data.spines[note.s];
@@ -231,6 +234,18 @@ const site = getSite();
       a.href = note.u + (x.anchor ? '#' + x.anchor : '');
       $('d-head').textContent = x.heading && x.heading !== note.t ? x.heading : '';
       $('d-q').textContent = x.desc;
+      const tpl = $('d-template');
+      if (x.kind === 'opt') {
+        const ts = tokens(x.code);
+        tpl.querySelector('code')!.innerHTML = ts.map((t, i) => (x.blanks!.includes(i) ? '<span class="blank">___</span>' : esc(t))).join(' ');
+        tpl.hidden = false;
+        input.placeholder = `type the ${x.blanks!.length === 1 ? 'option' : `${x.blanks!.length} options`}`;
+        $('d-prompt').textContent = 'options';
+      } else {
+        tpl.hidden = true;
+        input.placeholder = 'type the command';
+        $('d-prompt').textContent = '$';
+      }
       $('d-hint').hidden = true;
       $('d-result').hidden = true;
       $('ask-row').hidden = false;
@@ -238,25 +253,39 @@ const site = getSite();
       input.readOnly = false;
       input.classList.remove('ok', 'bad');
       input.focus();
-      stats();
     }
 
+    function showError(x: ErrorItem) {
+      $('card').hidden = true;
+      $('ecard').hidden = false;
+      $('e-error').textContent = x.error;
+      $('e-context').textContent = x.context;
+      $('e-result').hidden = true;
+      $('e-ask-row').hidden = false;
+      guess.value = '';
+      guess.readOnly = false;
+      guess.focus();
+    }
+
+    /* ---------- hints ---------- */
+    const shape = (t: string) => t.replace(/^(-{0,2}.)(.*)$/, (_m, a, b) => a + b.replace(/[^\s/=.:,]/g, '_'));
     function hint() {
-      if (!current || checked) return;
+      if (!current || checked || current.kind === 'err') return;
       hints++;
-      const toks = tokens(current.code);
+      const x = current;
+      const ts = tokens(x.code);
       let h: string;
-      if (hints === 1) h = `It starts with <code>${esc(current.name)}</code>`;
-      else {
-        const sk = toks.map((t, i) => (i === 0 || hints > 2 ? t : t.replace(/^(-{0,2}.)(.*)$/, (_m, a, b) => a + b.replace(/[^\s/=.:,]/g, '_')))).join(' ');
-        h = `Shape: <code>${esc(sk)}</code>`;
-      }
+      if (x.kind === 'opt') {
+        const opts = x.blanks!.map((i) => ts[i]);
+        h = hints === 1 ? `${opts.length === 1 ? 'One option' : `${opts.length} options`}: <code>${esc(opts.map((o) => o.replace(/^(-{1,2}).*/, '$1…')).join(' '))}</code>` : `Shape: <code>${esc(opts.map(shape).join(' '))}</code>`;
+      } else h = hints === 1 ? `It starts with <code>${esc(x.name)}</code>` : `Shape: <code>${esc(ts.map((t, i) => (i === 0 ? t : shape(t))).join(' '))}</code>`;
       $('d-hint').innerHTML = h;
       $('d-hint').hidden = false;
       if (hints >= 2) ($('d-hint-btn') as HTMLButtonElement).disabled = true;
       input.focus();
     }
 
+    /* ---------- checking ---------- */
     // longest common subsequence over tokens, to mark what was missing or extra
     function diff(want: string[], got: string[]) {
       const m = want.length, n = got.length;
@@ -268,23 +297,40 @@ const site = getSite();
         else if (L[i + 1][j] >= L[i][j + 1]) i++;
         else j++;
       }
-      return { keepW, keepG, score: L[0][0] };
+      return { keepW, keepG };
     }
 
     function check(giveUp = false) {
-      if (!current || checked) return;
-      const want = tokens(current.code);
+      if (!current || checked || current.kind === 'err') return;
+      const x = current;
       const got = tokens(input.value);
       if (!got.length && !giveUp) return void input.focus();
+      const want = tokens(x.code);
+      let right = false, sameSet = false;
+      let answerHtml: string, yoursHtml: string;
+      if (x.kind === 'opt') {
+        const wantOpts = x.blanks!.map((i) => want[i]);
+        const ws = optionSet(wantOpts), gs = optionSet(got);
+        right = !giveUp && ws.join(' ') === gs.join(' ');
+        const gotSet = new Set(gs);
+        const wantSet = new Set(ws);
+        const hit = (o: string) => optionSet([o]).every((p) => gotSet.has(p));
+        answerHtml = want.map((t, i) => (x.blanks!.includes(i) ? (right || hit(t) ? `<b>${esc(t)}</b>` : `<mark>${esc(t)}</mark>`) : esc(t))).join(' ');
+        yoursHtml = got.map((t) => (optionSet([t]).every((p) => wantSet.has(p)) ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
+        $('d-yours-row').hidden = !got.length || right;
+      } else {
+        const exact = got.join(' ') === want.join(' ');
+        sameSet = !exact && got.length === want.length && [...got].sort().join(' ') === [...want].sort().join(' ');
+        right = !giveUp && (exact || sameSet);
+        const { keepW, keepG } = diff(want, got);
+        answerHtml = want.map((t, i) => (keepW.has(i) || right ? esc(t) : `<mark>${esc(t)}</mark>`)).join(' ');
+        yoursHtml = got.map((t, i) => (keepG.has(i) || right ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
+        $('d-yours-row').hidden = !got.length || exact;
+      }
       checked = true;
       input.readOnly = true;
-      const exact = got.join(' ') === want.join(' ');
-      const sameSet = !exact && got.length === want.length && [...got].sort().join(' ') === [...want].sort().join(' ');
-      const right = !giveUp && (exact || sameSet);
-      const { keepW, keepG } = diff(want, got);
-      $('d-answer').innerHTML = want.map((t, i) => (keepW.has(i) || right ? esc(t) : `<mark>${esc(t)}</mark>`)).join(' ');
-      $('d-yours').innerHTML = got.map((t, i) => (keepG.has(i) || right ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
-      $('d-yours-row').hidden = !got.length || exact;
+      $('d-answer').innerHTML = answerHtml;
+      $('d-yours').innerHTML = yoursHtml;
       input.classList.add(right ? 'ok' : 'bad');
       suggested = giveUp || !got.length ? 1 : right ? (hints ? 2 : 3) : 1;
       $('d-verdict').innerHTML = giveUp
@@ -292,23 +338,41 @@ const site = getSite();
         : right
           ? `<b class="ok">Correct.</b>${sameSet ? ' Same words in a different order.' : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
           : `<b class="bad">Not quite.</b> Marked: what the answer has that yours doesn't. If yours does the same thing, grade it yourself.`;
-      $('d-note-txt').textContent = sudoNote(current.code, input.value);
-      const prev = getState().drill[current.id];
-      document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) => {
+      const needsSudo = x.kind === 'cmd' && /^\s*sudo\s/.test(x.code) && !/^\s*sudo\s/.test(input.value) && input.value.trim();
+      $('d-note-txt').textContent = needsSudo ? 'Note: this one needs root (sudo), which the check ignores.' : '';
+      $('ask-row').hidden = true;
+      $('d-result').hidden = false;
+      showGrades((hints > 0 || giveUp) ? 2 : 4);
+      if (right && !hints) rightCount++;
+    }
+
+    function revealError() {
+      if (!current || checked || current.kind !== 'err') return;
+      const x = current;
+      checked = true;
+      guess.readOnly = true;
+      $('e-cause').innerHTML = x.cause;
+      $('e-fix').innerHTML = x.fix;
+      $('e-fix').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+      $('e-notes').innerHTML = x.notes.length ? 'Read more: ' + x.notes.map((n) => `<a class="rb-tag" href="${esc(n.u)}">${esc(n.t)}</a>`).join(' ') : '';
+      $('e-ask-row').hidden = true;
+      $('e-result').hidden = false;
+      suggested = 3;
+      showGrades(4, false);
+    }
+
+    function showGrades(maxGrade: number, focus = true) {
+      const prev = getState().drill[current!.id];
+      document.querySelectorAll<HTMLButtonElement>('#grade-row [data-grade]').forEach((b) => {
         const g = Number(b.dataset.grade) as Grade;
         b.querySelector('span')!.textContent = preview(prev, g, today());
         b.classList.toggle('suggest', g === suggested);
-        (b as HTMLButtonElement).disabled = (hints > 0 || giveUp) && g > 2;
+        b.disabled = g > maxGrade;
       });
-      $('ask-row').hidden = true;
-      $('d-result').hidden = false;
-      (document.querySelector('#grade-row .suggest') as HTMLElement | null)?.focus();
-      if (right && !hints) rightCount++;
-    }
-    function sudoNote(code: string, typed: string) {
-      const needs = /^\s*sudo\s/.test(code), did = /^\s*sudo\s/.test(typed);
-      if (needs && !did && typed.trim()) return 'Note: this one needs root (sudo), which the check ignores.';
-      return '';
+      // the grade buttons sit inside whichever card is showing
+      $(current!.kind === 'err' ? 'ecard' : 'card').append($('grade-row'));
+      $('grade-row').hidden = false;
+      if (focus) document.querySelector<HTMLElement>('#grade-row .suggest')?.focus();
     }
 
     function grade(g: Grade) {
@@ -316,14 +380,40 @@ const site = getSite();
       const x = current;
       const prev = getState().drill[x.id];
       const t = today();
+      const k = newKey();
       update((s) => {
         logActivity(s);
-        if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
+        if (!prev) s.meta[k] = { n: (s.meta[k]?.n || 0) + 1, u: now() };
         s.drill[x.id] = schedule(prev, g, t, now());
       });
       doneCount++;
-      ($('d-hint-btn') as HTMLButtonElement).disabled = false;
+      if (x.kind === 'err' && g >= 3) rightCount++;
       if (g === 1) queue.splice(Math.min(4, queue.length), 0, x);
+      next();
+    }
+
+    function skip() {
+      if (!current) return;
+      const x = current;
+      update((s) => {
+        s.drill[x.id] = { due: today() + 36500, ivl: 0, ease: 0, reps: 0, lapses: 0, u: now() };
+      });
+      next();
+    }
+
+    /* ---------- modes ---------- */
+    function setMode(m: Mode) {
+      mode = m;
+      localStorage.setItem('drill-mode', m);
+      document.querySelectorAll<HTMLElement>('#modes [data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+      $('intro').textContent = INTRO[m];
+      limitIn.value = localStorage.getItem('drill-new-limit-' + m) || (m === 'cmd' && localStorage.getItem('drill-new-limit')) || String(NEW_DEFAULT[m]);
+      const u = new URL(location.href);
+      u.searchParams.set('mode', m);
+      history.replaceState(null, '', u);
+      extraNew = 0;
+      if (!data) return;
+      buildQueue();
       next();
     }
 
@@ -336,17 +426,21 @@ const site = getSite();
     $('d-hint-btn').addEventListener('click', hint);
     $('d-giveup').addEventListener('click', () => check(true));
     $('d-skip').addEventListener('click', skip);
-    document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) =>
-      b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)),
-    );
+    $('e-skip').addEventListener('click', skip);
+    $('e-show').addEventListener('click', revealError);
+    guess.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) (e.preventDefault(), revealError());
+    });
+    document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) => b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)));
+    document.querySelectorAll<HTMLElement>('#modes [data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
     document.addEventListener('keydown', (e) => {
-      if (!checked || document.querySelector('dialog[open]')) return;
+      if (!checked || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
       const tag = (e.target as HTMLElement).tagName;
-      if (['SELECT', 'TEXTAREA'].includes(tag) || (tag === 'INPUT' && e.target !== input)) return;
+      if (tag === 'SELECT' || (tag === 'INPUT' && e.target !== input) || (tag === 'TEXTAREA' && !(e.target as HTMLTextAreaElement).readOnly)) return;
       if (['1', '2', '3', '4'].includes(e.key)) {
         const b = document.querySelector<HTMLButtonElement>(`#grade-row [data-grade="${e.key}"]`);
         if (b && !b.disabled) (e.preventDefault(), grade(Number(e.key) as Grade));
-      }
+      } else if (e.key === 'Enter' && current?.kind === 'err') (e.preventDefault(), grade(suggested));
     });
     input.addEventListener('keydown', (e) => {
       if (!checked && e.key === 'Tab' && !e.shiftKey && !input.value) (e.preventDefault(), hint());
@@ -357,7 +451,7 @@ const site = getSite();
       next();
     });
     limitIn.addEventListener('change', () => {
-      localStorage.setItem('drill-new-limit', limitIn.value);
+      localStorage.setItem('drill-new-limit-' + mode, limitIn.value);
       buildQueue();
       next();
     });
@@ -371,16 +465,19 @@ const site = getSite();
     const renderSync = () => (syncEl.textContent = statusText(getStatus()));
     subscribe(renderSync);
     renderSync();
+    setMode(mode);
 
-    fetch('/data/commands.json')
-      .then((r) => r.json())
-      .then((d: Data) => {
+    Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json())])
+      .then(([d, errs]: [CommandsData, ErrorItem[]]) => {
         data = d;
-        all = build(d);
+        errors = errs;
+        d.notes.forEach((n) => spineOfUrl.set(n.u, n.s));
+        const built = buildCommandItems(d);
+        items = { cmd: built.cmd, opt: built.opt, err: errors.map((e) => ({ ...e, kind: 'err' as const })) };
         $('loading').hidden = true;
         buildQueue();
         next();
       })
-      .catch(() => ($('loading').textContent = 'Could not load the commands.'));
+      .catch(() => ($('loading').textContent = 'Could not load the drill items.'));
   </script>
 </Base>

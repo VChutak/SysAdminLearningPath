@@ -29,6 +29,26 @@ Special requests:
 > [!question]- The question?
 > The answer.`;
 
+// "Explain it back": the learner explains the note from memory and gets it graded.
+const EXPLAIN = `This turn is an "explain it back" check. The learner has written, from memory, an explanation of the topic of the note above, as if teaching a junior colleague. Grade it against the note.
+
+Reply in exactly this format and nothing else:
+SCORE: <a whole number from 0 to 100>
+
+## What you got right
+(2 to 4 short bullets, specific)
+
+## Gaps
+(the most important points from the note that are missing, most important first, at most 5 bullets; say why each matters)
+
+## Mistakes
+(anything wrong or misleading, with the correction; write "None." if there are none)
+
+## Try next
+(one sentence: the single most useful thing to review or practise now)
+
+Scoring: 90+ means they could teach it, with nothing important missing or wrong. 70-89: solid, minor gaps. 40-69: the main idea with real gaps. Below 40: mostly missing or wrong. A confident wrong statement costs more than an omission. Judge understanding, not wording, spelling or length. Never use emojis.`;
+
 const notes = new Map<string, { at: number; text: string }>();
 
 async function noteText(file: string) {
@@ -66,11 +86,14 @@ export const POST: APIRoute = ({ request }) =>
     const file = input.file ? validFile(input.file) : '';
     const note = file ? await noteText(file) : '';
 
+    const task = input.task === 'explain' ? 'explain' : '';
+    if (task === 'explain' && !note) throw new HttpError(400, 'Explain it back needs a note.');
     const client = new Anthropic({ apiKey });
     const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: 'text', text: SYSTEM }];
     // The note stays the same for a whole conversation, so it is cached.
     if (note) system.push({ type: 'text', text: `The learner is reading the note "${title}":\n\n<note>\n${note}\n</note>`, cache_control: { type: 'ephemeral' } });
     else system.push({ type: 'text', text: 'The learner is not on a specific note right now.', cache_control: { type: 'ephemeral' } });
+    if (task === 'explain') system.push({ type: 'text', text: EXPLAIN });
 
     const stream = client.beta.messages.stream({
       model: MODEL,
