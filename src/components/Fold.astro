@@ -1,0 +1,142 @@
+---
+// Collapse / expand note sections by heading, like folding in Obsidian.
+// Nothing is restructured: blocks under a folded heading only get a class, so
+// the editing "+", the outline and the tutor keep working on the same DOM.
+// Folds are remembered per note (localStorage "fold:<slug>"). Jumping to a
+// heading or anchor (outline, search, links) unfolds what is around it.
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<div hidden data-fold-slug={slug}></div>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-fold-slug]');
+  const article = document.querySelector<HTMLElement>('.note-body');
+  if (host && article) {
+    const key = 'fold:' + host.dataset.foldSlug;
+    const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>';
+    const level = (el: Element) => (/^H[2-6]$/.test(el.tagName) ? Number(el.tagName[1]) : 0);
+    const heads = [...article.children].filter((el) => level(el) && el.id) as HTMLElement[];
+    let folded = new Set<string>();
+    try {
+      folded = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+    } catch {}
+
+    function apply() {
+      const stack: { lv: number; el: HTMLElement }[] = [];
+      let lastShown: HTMLElement | null = null;
+      for (const el of [...article!.children] as HTMLElement[]) {
+        const lv = level(el);
+        if (lv) while (stack.length && stack[stack.length - 1].lv >= lv) stack.pop();
+        const hiddenBy = stack.find((h) => folded.has(h.el.id));
+        el.classList.toggle('fold-hidden', !!hiddenBy);
+        // folded headings in a row sit closer together, like a table of contents
+        el.classList.toggle('fold-tight', !hiddenBy && !!lv && !!lastShown && folded.has(lastShown.id));
+        if (!hiddenBy) lastShown = el;
+        if (lv && el.id) stack.push({ lv, el });
+      }
+      for (const h of heads) {
+        const isF = folded.has(h.id);
+        h.classList.toggle('folded', isF);
+        const b = h.querySelector<HTMLButtonElement>(':scope > .fold-btn');
+        b?.setAttribute('aria-expanded', String(!isF));
+        b?.setAttribute('aria-label', `${isF ? 'Expand' : 'Collapse'} section`);
+        let more = h.querySelector<HTMLButtonElement>(':scope > .fold-more');
+        if (isF) {
+          if (!more) {
+            more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'fold-more';
+            more.title = 'Expand section';
+            more.addEventListener('click', () => toggle(h.id, false));
+            h.append(more);
+          }
+          more.textContent = '…';
+        } else more?.remove();
+      }
+      localStorage.setItem(key, JSON.stringify([...folded]));
+    }
+    function toggle(id: string, fold = !folded.has(id)) {
+      if (fold) folded.add(id);
+      else folded.delete(id);
+      apply();
+    }
+
+    for (const h of heads) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fold-btn';
+      b.innerHTML = CHEV;
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Alt-click folds or unfolds every section at this level
+        if (e.altKey) {
+          const lv = level(h);
+          const fold = !folded.has(h.id);
+          heads.filter((x) => level(x) === lv).forEach((x) => (fold ? folded.add(x.id) : folded.delete(x.id)));
+          apply();
+        } else toggle(h.id);
+      });
+      h.prepend(b);
+    }
+    // forget folds of headings that no longer exist
+    folded = new Set([...folded].filter((id) => heads.some((h) => h.id === id)));
+    apply();
+
+    /** Unfold every section that contains `el` (and `el` itself if it is a heading). */
+    function reveal(el: HTMLElement | null) {
+      if (!el || !article!.contains(el)) return;
+      let block: HTMLElement | null = el;
+      while (block && block.parentElement !== article) block = block.parentElement;
+      if (!block) return;
+      let changed = folded.delete(block.id);
+      let min = level(block) || 7;
+      for (let p = block.previousElementSibling as HTMLElement | null; p && min > 2; p = p.previousElementSibling as HTMLElement | null) {
+        const lv = level(p);
+        if (lv && lv < min) {
+          min = lv;
+          if (folded.delete(p.id)) changed = true;
+        }
+      }
+      if (changed) apply();
+    }
+    const fromHash = (hash: string) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
+    // blocks can be wrapped or added later (copy buttons, previews): fold them too
+    let pendingApply = false;
+    new MutationObserver(() => {
+      if (pendingApply) return;
+      pendingApply = true;
+      queueMicrotask(() => {
+        pendingApply = false;
+        article!.querySelectorAll(':scope > * .fold-hidden').forEach((el) => el.classList.remove('fold-hidden'));
+        apply();
+      });
+    }).observe(article, { childList: true });
+    reveal(fromHash(location.hash));
+    if (location.hash) requestAnimationFrame(() => fromHash(location.hash)?.scrollIntoView());
+    // before the browser jumps to an in-page link, open its section
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as HTMLElement).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+        if (a && a.pathname === location.pathname) reveal(fromHash(a.hash));
+      },
+      true,
+    );
+    addEventListener('hashchange', () => {
+      const t = fromHash(location.hash);
+      reveal(t);
+      t?.scrollIntoView();
+    });
+    // the outline's Collapse all / Expand all
+    addEventListener('fold', (e) => {
+      const what = (e as CustomEvent).detail;
+      if (what === 'all') heads.forEach((h) => folded.add(h.id));
+      else if (what === 'none') folded.clear();
+      apply();
+    });
+  }
+</script>

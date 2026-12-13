@@ -1,0 +1,323 @@
+# Break-fix lab scenarios (/breakfix/). The tutor plays the broken machine.
+# The learner only sees: title, area, level, host and ticket. The rest stays on
+# the server and is revealed in the debrief.
+#   id        stable key (keeps your history)
+#   level     1 easy, 2 medium, 3 hard
+#   host      hostname and distribution the simulation pretends to be
+#   ticket    what the user reports, as the learner sees it
+#   fault     the hidden root cause, in detail, so the simulation stays consistent
+#   evidence  what the key commands show on this machine
+#   fix       the correct fix and how to verify it
+#   notes     note titles to read afterwards
+
+- id: web-selinux-port
+  title: The new port does not work
+  area: SELinux / web
+  level: 2
+  host: web01, RHEL 9, nginx, SELinux enforcing
+  ticket: >-
+    We changed nginx to listen on port 8081 for the new internal dashboard. Since the
+    restart this morning the site is down and nginx won't start. Nothing else changed.
+  fault: >-
+    /etc/nginx/conf.d/dashboard.conf has "listen 8081;". The config is valid. SELinux
+    is enforcing and port 8081/tcp is not labelled http_port_t, so nginx gets
+    "Permission denied" on bind() and exits. The firewall also does not have 8081 open
+    yet (a second, smaller problem that shows up once nginx runs).
+  evidence: >-
+    systemctl status nginx: failed, "bind() to 0.0.0.0:8081 failed (13: Permission denied)".
+    nginx -t: syntax is ok, test is successful. getenforce: Enforcing.
+    ausearch -m AVC -ts recent / journalctl: avc denied { name_bind } src=8081 scontext=system_u:system_r:httpd_t.
+    semanage port -l | grep http_port_t: 80, 81, 443, 488, 8008, 8009, 8443, 9000 (no 8081).
+    firewall-cmd --list-all: services ssh http https, no 8081.
+  fix: >-
+    semanage port -a -t http_port_t -p tcp 8081, then systemctl restart nginx and check
+    with ss -tlnp. Then firewall-cmd --permanent --add-port=8081/tcp and --reload.
+    Do not set SELinux to permissive.
+  notes: [SELinux, Web Servers & Reverse Proxy, Firewall]
+
+- id: disk-full-deleted-log
+  title: Disk full, but nothing big is there
+  area: Disks / processes
+  level: 2
+  host: app02, Ubuntu 22.04, a Java service "orders"
+  ticket: >-
+    Monitoring says / is 100% full on app02. I deleted the huge log in /var/log/orders
+    an hour ago but the disk is still full and the app keeps throwing write errors.
+  fault: >-
+    The orders service (java, PID 2214, user orders) still holds the deleted
+    /var/log/orders/orders.log open (about 18 GB). The space is only freed when the
+    file descriptor is closed. du finds nothing large because the file has no name.
+  evidence: >-
+    df -h /: 40G size, 40G used, 0 avail, 100%. du -xh --max-depth=1 / | sort -h: the
+    biggest directories add up to about 21G. lsof +L1 or lsof | grep deleted:
+    java 2214 orders 7w REG ... 19327352832 0 ... /var/log/orders/orders.log (deleted).
+    ls -l /proc/2214/fd/7 points to the deleted file. df -i is fine.
+  fix: >-
+    Restart the service (systemctl restart orders) to release the file, or truncate it
+    through the descriptor: : > /proc/2214/fd/7. Verify with df -h. Prevent it with
+    logrotate (copytruncate or a postrotate signal) instead of deleting live logs.
+  notes: [Inodes (Links & Deleted Files), Available Memory - Disk, Log Rotation]
+
+- id: fstab-emergency
+  title: Server stuck in emergency mode
+  area: Boot / mounts
+  level: 2
+  host: db03, RHEL 9 (you are on the console)
+  ticket: >-
+    A colleague added a new data disk on db03 yesterday and rebooted it tonight for
+    patching. It never came back on the network. The console shows emergency mode.
+  fault: >-
+    /etc/fstab has a new line "UUID=6f1c... /data xfs defaults 0 0" with a typo in the
+    UUID (the real UUID of /dev/vdb1 is 6f1d...). The mount times out, local-fs.target
+    fails and systemd drops to emergency mode. The root file system is mounted read-only.
+  evidence: >-
+    The prompt is "Give root password for maintenance". journalctl -xb: "Timed out waiting
+    for device /dev/disk/by-uuid/6f1c...", "Dependency failed for /data",
+    "Dependency failed for Local File Systems". blkid /dev/vdb1 shows UUID 6f1d... TYPE xfs.
+    findmnt --verify reports the /data source as not found. touch /etc/x fails: read-only.
+  fix: >-
+    mount -o remount,rw /, correct the UUID in /etc/fstab (copy it from blkid), add
+    nofail if the disk is optional, run systemctl daemon-reload, findmnt --verify and
+    mount -a, then reboot or systemctl default.
+  notes: [Mounts, systemd Targets, Boot Sequence & Kernel]
+
+- id: ssh-key-perms
+  title: Key login stopped working for one user
+  area: SSH / permissions
+  level: 1
+  host: bastion, Rocky Linux 9
+  ticket: >-
+    Since yesterday deploy@bastion can't log in with the SSH key any more ("Permission
+    denied (publickey)"). Other users are fine. Someone was "cleaning up permissions" in
+    /home yesterday.
+  fault: >-
+    /home/deploy was changed to mode 777 (chmod -R 777 /home/deploy by mistake).
+    sshd's StrictModes rejects authorized_keys because the home directory and ~/.ssh
+    are group/world writable. The key itself is correct.
+  evidence: >-
+    ls -ld /home/deploy /home/deploy/.ssh: drwxrwxrwx for both, authorized_keys -rwxrwxrwx.
+    journalctl -u sshd: "Authentication refused: bad ownership or modes for directory
+    /home/deploy". ssh -v from the client shows the key is offered and rejected.
+  fix: >-
+    chmod 755 (or 700) /home/deploy, chmod 700 ~/.ssh, chmod 600 ~/.ssh/authorized_keys,
+    owned by deploy. restorecon -Rv /home/deploy/.ssh. Test a new login before closing
+    your session.
+  notes: [SSH & Tunneling, File Permissions]
+
+- id: dns-resolv
+  title: Can ping IPs but not names
+  area: Networking / DNS
+  level: 1
+  host: build04, Ubuntu 24.04 with systemd-resolved
+  ticket: >-
+    apt update fails on build04 with "Temporary failure resolving 'archive.ubuntu.com'".
+    Pinging 8.8.8.8 works fine.
+  fault: >-
+    Someone replaced the /etc/resolv.conf symlink with a plain file containing
+    "nameserver 10.0.0.53", an internal DNS server that was decommissioned last week.
+    systemd-resolved itself is healthy and has the right upstream servers from DHCP.
+  evidence: >-
+    ls -l /etc/resolv.conf: a regular file, not a symlink to ../run/systemd/resolve/stub-resolv.conf.
+    cat /etc/resolv.conf: nameserver 10.0.0.53. dig archive.ubuntu.com: ";; connection timed out;
+    no servers could be reached". dig @127.0.0.53 archive.ubuntu.com works. resolvectl status:
+    current DNS server 192.168.1.1. ping 10.0.0.53: Destination Host Unreachable.
+  fix: >-
+    Restore the symlink: ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf.
+    Verify with getent hosts archive.ubuntu.com and apt update.
+  notes: [DNS & Name Resolution, Network Configuration]
+
+- id: service-203
+  title: The new service fails instantly
+  area: systemd
+  level: 1
+  host: tools01, RHEL 9
+  ticket: >-
+    I wrote a unit for our backup-agent but it fails right away and I can't see why.
+    The script runs fine when I start it by hand from /opt/backup-agent.
+  fault: >-
+    /etc/systemd/system/backup-agent.service has ExecStart=bin/agent.sh (a relative path)
+    and the script has no execute bit (mode 644). Running "bash bin/agent.sh" by hand hid
+    both problems.
+  evidence: >-
+    systemctl status backup-agent: "Main process exited, code=exited, status=203/EXEC".
+    journalctl -u backup-agent: "Failed to locate executable bin/agent.sh" or, after fixing
+    the path, "Failed to execute /opt/backup-agent/bin/agent.sh: Permission denied".
+    ls -l /opt/backup-agent/bin/agent.sh: -rw-r--r--. head -1 shows #!/bin/bash.
+  fix: >-
+    ExecStart=/opt/backup-agent/bin/agent.sh (absolute path), chmod 755 the script,
+    systemctl daemon-reload, systemctl restart backup-agent, then status and journal.
+  notes: [Creating New Services, Checking Service Logs, File Permissions]
+
+- id: load-io-wait
+  title: Everything is slow, CPU is idle
+  area: Performance
+  level: 3
+  host: files02, RHEL 9, an NFS server
+  ticket: >-
+    Users say files02 is extremely slow since 10:00. Load average is over 20, but top
+    shows the CPUs mostly idle. Nobody deployed anything.
+  fault: >-
+    A nightly rsync backup job that ran late is hammering /dev/sdb (the data disk) with
+    reads, and the disk is also degraded: the RAID-1 (md0) lost a member (sdc) at 09:58,
+    so all reads hit one disk. Processes pile up in D state waiting for I/O, which raises
+    the load without using CPU.
+  evidence: >-
+    uptime: load 21.4. top: %Cpu 3 us, 2 sy, 68 wa. ps -eo stat,pid,cmd | grep ^D: many nfsd
+    threads and rsync in D state. iostat -x 1: md0/sdb %util 100, high await. iotop: rsync
+    reading 140 MB/s. cat /proc/mdstat: md0 [2/1] [U_]. dmesg: "md/raid1:md0: Disk failure
+    on sdc, disabling device". The rsync was started by cron at 02:00 and is still running.
+  fix: >-
+    Short term: pause or renice/ionice the rsync (ionice -c3 -p PID) or stop it. Then
+    replace the failed disk: mdadm --manage /dev/md0 --remove /dev/sdc, add the new one
+    with --add, watch /proc/mdstat. Look into why the job overran.
+  notes: [Uptime and Load, Software RAID (mdadm), Analyzing Disk Performance]
+
+- id: cron-not-running
+  title: The nightly report never arrives
+  area: Cron / scripting
+  level: 2
+  host: report01, Ubuntu 22.04
+  ticket: >-
+    I added a cron job for the nightly report three days ago. It works when I run the
+    script myself, but no report has arrived since.
+  fault: >-
+    The crontab line is "0 2 * * * /home/ana/bin/report.sh > /tmp/report-$(date +%F).log".
+    The unescaped % ends the command in crontab, so the line is cut at "date +" and fails
+    every night. Also the script calls "psql" which is in /usr/local/pgsql/bin, not in
+    cron's PATH.
+  evidence: >-
+    crontab -l -u ana shows the line. grep CRON /var/log/syslog or journalctl -u cron:
+    "(ana) CMD (/home/ana/bin/report.sh > /tmp/report-$(date +)" every night at 02:00.
+    With MAILTO unset, errors are lost; /var/mail/ana has "/bin/sh: 1: Syntax error:
+    end of file unexpected (expecting ")")". which psql in a login shell: /usr/local/pgsql/bin/psql.
+  fix: >-
+    Escape it: $(date +\%F), or move the redirection into the script. Set PATH at the top of
+    the crontab or use absolute paths. Test with the same environment: env -i /bin/sh -c '...'.
+  notes: [Cron Jobs, Environment Variables, Writing Scripts]
+
+- id: firewall-reload-lost
+  title: Port worked yesterday, not today
+  area: Firewall
+  level: 1
+  host: api03, RHEL 9 with firewalld
+  ticket: >-
+    Yesterday I opened port 9090 so the team could reach the metrics endpoint. Today
+    after a reboot nobody can connect again.
+  fault: >-
+    The port was added at runtime only (firewall-cmd --add-port=9090/tcp, without
+    --permanent), so the reboot dropped it. The service itself listens fine.
+  evidence: >-
+    ss -tlnp | grep 9090: LISTEN 0.0.0.0:9090 (node_exporter). curl localhost:9090/metrics works.
+    firewall-cmd --list-ports: empty. firewall-cmd --permanent --list-ports: empty.
+    From another host: curl: (7) Failed to connect ... No route to host.
+  fix: >-
+    firewall-cmd --permanent --add-port=9090/tcp and firewall-cmd --reload (or add it
+    runtime and run --runtime-to-permanent). Verify with --list-ports and from a client.
+  notes: [Firewall, Firewall & Packet Filtering]
+
+- id: user-cant-sudo
+  title: New admin can't use sudo
+  area: Users / sudo
+  level: 1
+  host: ops01, Rocky Linux 9
+  ticket: >-
+    We added priya as an admin this morning (usermod -G wheel priya). She says sudo
+    says she is not in the sudoers file, and she also lost access to the "dev" shared folder.
+  fault: >-
+    usermod -G without -a replaced all of priya's supplementary groups with only wheel,
+    which removed her from "dev". She is in wheel now, but her existing SSH session still
+    has the old group list, so sudo fails until she logs in again.
+  evidence: >-
+    id priya (fresh lookup): groups=1005(priya),10(wheel). In her session, id shows
+    groups=1005(priya),2001(dev) (the old list). getent group dev: dev:x:2001:tom,li (no priya).
+    grep wheel /etc/sudoers: %wheel ALL=(ALL) ALL is enabled.
+  fix: >-
+    usermod -aG dev priya to restore the group (append with -a), then she logs out and in
+    (or uses newgrp) to pick up both. Verify with id priya and sudo -l -U priya.
+  notes: [Users and Groups, Sudoers & PAM]
+
+- id: oom-killer
+  title: The app dies every afternoon
+  area: Memory
+  level: 2
+  host: app05, RHEL 9, a Python API under systemd
+  ticket: >-
+    The pricing API restarts itself a few times a day, usually in the afternoon peak.
+    No errors in its own log, it just stops and systemd starts it again.
+  fault: >-
+    The host has 4 GB RAM and no swap. Under load the API workers grow to about 3.5 GB in
+    total and the kernel OOM killer kills the largest process (the API, gunicorn). The
+    app's own log shows nothing because SIGKILL cannot be caught.
+  evidence: >-
+    journalctl -k | grep -i oom: "Out of memory: Killed process 3311 (gunicorn) total-vm:...
+    anon-rss:3480000kB". systemctl status pricing-api: "Main process exited, code=killed,
+    status=9/KILL", restarts counter 4. free -h: 3.8Gi total, swap 0B. sar -r for the
+    afternoon shows %memused near 98.
+  fix: >-
+    Short term: add swap (a swap file) and limit workers or set MemoryMax= in the unit so
+    it fails predictably. Long term: fix the memory growth or add RAM. Verify with free -h
+    and by watching memory during the peak.
+  notes: [Available Memory - Disk, Swap Space, cgroups]
+
+- id: time-drift-tls
+  title: HTTPS calls fail with certificate errors
+  area: Time / TLS
+  level: 3
+  host: legacy07, RHEL 8 virtual machine
+  ticket: >-
+    Since this morning every outbound HTTPS call from legacy07 fails with certificate
+    errors, even to Google. Other servers are fine.
+  fault: >-
+    The VM was restored from a snapshot and its clock is now set to 2019. chronyd is
+    installed but disabled, so time never corrected. Certificates look "not yet valid".
+  evidence: >-
+    curl https://www.google.com: "SSL certificate problem: certificate is not yet valid".
+    date: Tue Mar 12 2019. timedatectl: System clock synchronized: no, NTP service: inactive.
+    systemctl status chronyd: disabled, inactive.
+  fix: >-
+    systemctl enable --now chronyd, chronyc makestep (or chronyc -a makestep), check
+    chronyc tracking and timedatectl, then retry curl.
+  notes: [Time, Hostname & Locale, TLS Certificates]
+
+- id: lvm-full-var
+  title: /var is full and the database stopped
+  area: LVM
+  level: 2
+  host: db07, RHEL 9, PostgreSQL, LVM
+  ticket: >-
+    PostgreSQL on db07 stopped writing: "could not extend file: No space left on device".
+    /var is full. The VM team says they already added a 20 GB disk this morning.
+  fault: >-
+    /var is an XFS logical volume vg_sys/lv_var of 10 GB, 100% used. The new disk
+    /dev/sdc (20 GB) is attached but not yet part of the volume group: no PV was created.
+  evidence: >-
+    df -h /var: 10G 10G 0 100% /dev/mapper/vg_sys-lv_var. lsblk: sdc 20G with no partitions
+    and no children. vgs: vg_sys VFree 0. pvs: only /dev/sda2. du -sh /var/lib/pgsql: 9.4G.
+  fix: >-
+    pvcreate /dev/sdc, vgextend vg_sys /dev/sdc, lvextend -r -L +15G /dev/vg_sys/lv_var
+    (-r grows the XFS file system), check df -h, then start PostgreSQL. Do not delete
+    database files to make room.
+  notes: [LVM, Adding Disks, Filesystems]
+
+- id: nfs-autofs
+  title: Home directories missing on the new server
+  area: NFS / autofs
+  level: 3
+  host: ws12, RHEL 9 client of an NFS server nfs01
+  ticket: >-
+    On the new workstation ws12, users log in but their home directory is missing
+    ("Could not chdir to home directory /home/remote/alice"). On the old workstation it works.
+  fault: >-
+    autofs is installed and the map is correct, but the autofs service is not enabled or
+    started on ws12. Also nfs-utils is missing, so even a manual mount fails with
+    "wrong fs type, bad option".
+  evidence: >-
+    cat /etc/auto.master.d/remote.autofs: /home/remote /etc/auto.remote.
+    cat /etc/auto.remote: * -rw,sync nfs01:/export/home/&. systemctl status autofs: inactive (dead),
+    disabled. ls /home/remote: empty. mount -t nfs nfs01:/export/home/alice /mnt: "mount: /mnt: bad
+    option; for several filesystems (e.g. nfs, cifs) you might need a /sbin/mount.<type> helper program."
+    rpm -q nfs-utils: package nfs-utils is not installed. showmount -e nfs01 (also missing).
+  fix: >-
+    dnf install nfs-utils, systemctl enable --now autofs, then cd /home/remote/alice to
+    trigger the mount and check with mount | grep remote.
+  notes: ["NFS, autofs & Samba", Starting - Stopping Services]

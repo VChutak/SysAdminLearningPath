@@ -93,6 +93,7 @@ export function addCopyButton(pre: HTMLElement, getText = () => pre.querySelecto
       const v = pre.getAttribute(a);
       if (v != null) (wrap.setAttribute(a, v), pre.removeAttribute(a));
     }
+    if (pre.classList.contains('fold-hidden')) (pre.classList.remove('fold-hidden'), wrap.classList.add('fold-hidden'));
     pre.replaceWith(wrap);
     wrap.appendChild(pre);
   }

@@ -4,11 +4,14 @@
 import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
 import { checkAuth, env, handle, HttpError, readFile, validFile } from '../../lib/server';
+import YAML from 'yaml';
+import scenariosRaw from '../../data/scenarios.yaml?raw';
 
 export const prerender = false;
 
 const MODEL = 'claude-opus-5-5';
 const MAX_TURNS = 40;
+const MAX_TURNS_LAB = 160;
 const MAX_CHARS = 20_000;
 
 const SYSTEM = `You are a patient Linux system administration tutor inside a personal study site. The learner is working through their own notes towards RHCSA and CompTIA Linux+ and real sysadmin work on RHEL and Ubuntu.
@@ -49,6 +52,54 @@ SCORE: <a whole number from 0 to 100>
 
 Scoring: 90+ means they could teach it, with nothing important missing or wrong. 70-89: solid, minor gaps. 40-69: the main idea with real gaps. Below 40: mostly missing or wrong. A confident wrong statement costs more than an omission. Judge understanding, not wording, spelling or length. Never use emojis.`;
 
+// Break-fix lab: the model plays a broken Linux machine. The scenario's hidden
+// fault is only ever sent to the model, never to the browser before the debrief.
+type Scenario = { id: string; title: string; host: string; ticket: string; fault: string; evidence: string; fix: string };
+const SCENARIOS: Scenario[] = YAML.parse(scenariosRaw) || [];
+const scenarioText = (sc: Scenario, withFix: boolean) =>
+  `<scenario>\nTitle: ${sc.title}\nHost: ${sc.host}\nTicket (what the learner was told): ${sc.ticket}\nHidden fault: ${sc.fault}\nEvidence on this machine: ${sc.evidence}${withFix ? `\nCorrect fix: ${sc.fix}` : ''}\n</scenario>`;
+
+const SIMULATE = `You are simulating a broken Linux server for a troubleshooting exercise. The learner is logged in as root on the host described in the scenario below and types shell commands.
+
+Rules:
+- Reply with ONLY the exact terminal output of the command, as the real system would print it. No Markdown, no code fences, no commentary, no prompt line.
+- Stay consistent with the scenario and with everything you printed before: same PIDs, sizes, timestamps, UUIDs, hostnames. Invent realistic but boring details for everything the scenario does not mention.
+- Never reveal or hint at the fault beyond what real output would show. Real output often does show it: that is fine.
+- A command that prints nothing prints nothing: reply with exactly (no output).
+- Interactive or full-screen programs (vim, nano, top, htop, less, watch, ssh to another host) cannot run here: reply with one line in square brackets saying so and suggesting a non-interactive form, e.g. [interactive: try top -bn1 | head -20].
+- Commands that change the system really change it for the rest of the session. If the learner fixes the fault correctly, later commands show the healthy state. A wrong or dangerous change has realistic consequences.
+- If the input is not a command but a question or a note to themselves, reply with one line in square brackets: [this is a shell: type commands, or use "I found it" when you are ready].
+- Keep long outputs realistic but trimmed (at most about 60 lines).`;
+
+const DEBRIEF = `You are a senior Linux system administrator debriefing a troubleshooting exercise. Below are the scenario (including the hidden fault and the correct fix), the commands the learner ran with the outputs they saw, and their final diagnosis.
+
+Reply in exactly this format and nothing else:
+RESULT: <SOLVED, PARTLY or NOT YET>
+SCORE: <a whole number from 0 to 100>
+
+## What was wrong
+(2 to 4 sentences: the root cause, plainly)
+
+## Your approach
+(bullets: what they did well, what they checked too late or not at all, wasted or risky steps. Be specific and quote their commands.)
+
+## How a senior admin would do it
+(the shortest sensible path as a numbered list of commands with one-line reasons, ending with the fix and how to verify it)
+
+## Remember
+(one or two sentences: the lesson to take away)
+
+Scoring: SOLVED needs the right root cause and a correct fix (applied in the session or described precisely). Score the method too: going from symptom to evidence, reading logs early, changing one thing at a time, verifying, not doing anything destructive. Taking many steps costs a little; a risky step (disabling SELinux, deleting data, rebooting blindly) costs a lot. Never use emojis.`;
+
+const COMMAND = `You explain Linux shell commands to a learner preparing for RHCSA and real sysadmin work. The learner pastes one command or pipeline.
+
+Reply in Markdown with these parts:
+1. One sentence: what the whole command does.
+2. "Piece by piece": a bullet for each part (the command, every option and argument, each pipe stage, redirections, globs and quoting), in order, saying exactly what it does. Group bundled short options (-xvf) per letter.
+3. "Watch out": anything dangerous, surprising or easy to get wrong (data loss, recursion, globbing, running as root, portability between RHEL and Ubuntu, GNU vs BSD). Write "Nothing special." if there is nothing.
+4. "Try it safely": one or two commands to experiment with it without risk.
+If the input is not a valid command, say what is wrong and suggest the likely intended command. Keep it compact. Never use emojis.`;
+
 const notes = new Map<string, { at: number; text: string }>();
 
 async function noteText(file: string) {
@@ -60,9 +111,9 @@ async function noteText(file: string) {
   return f.content;
 }
 
-function cleanMessages(input: unknown): Anthropic.Beta.BetaMessageParam[] {
+function cleanMessages(input: unknown, max = MAX_TURNS): Anthropic.Beta.BetaMessageParam[] {
   if (!Array.isArray(input) || !input.length) throw new HttpError(400, 'No question.');
-  const msgs = input.slice(-MAX_TURNS).map((m: any) => {
+  const msgs = input.slice(-max).map((m: any) => {
     if ((m?.role !== 'user' && m?.role !== 'assistant') || typeof m.content !== 'string' || !m.content.trim())
       throw new HttpError(400, 'Bad message.');
     return { role: m.role, content: m.content.slice(0, MAX_CHARS) } as Anthropic.Beta.BetaMessageParam;
@@ -81,24 +132,37 @@ export const POST: APIRoute = ({ request }) =>
       throw new HttpError(503, 'The tutor is not set up: add ANTHROPIC_API_KEY in Vercel and redeploy.');
 
     const input = await request.json().catch(() => ({}));
-    const messages = cleanMessages(input.messages);
+    const task = ['explain', 'breakfix', 'debrief', 'command'].includes(input.task) ? (input.task as string) : '';
+    const messages = cleanMessages(input.messages, task === 'breakfix' ? MAX_TURNS_LAB : MAX_TURNS);
     const title = typeof input.title === 'string' ? input.title.slice(0, 200) : '';
-    const file = input.file ? validFile(input.file) : '';
+    const file = input.file && !['breakfix', 'debrief', 'command'].includes(task) ? validFile(input.file) : '';
     const note = file ? await noteText(file) : '';
-
-    const task = input.task === 'explain' ? 'explain' : '';
     if (task === 'explain' && !note) throw new HttpError(400, 'Explain it back needs a note.');
+    const scenario = task === 'breakfix' || task === 'debrief' ? SCENARIOS.find((x) => x.id === input.scenario) : undefined;
+    if ((task === 'breakfix' || task === 'debrief') && !scenario) throw new HttpError(400, 'Unknown scenario.');
+
     const client = new Anthropic({ apiKey });
-    const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: 'text', text: SYSTEM }];
-    // The note stays the same for a whole conversation, so it is cached.
-    if (note) system.push({ type: 'text', text: `The learner is reading the note "${title}":\n\n<note>\n${note}\n</note>`, cache_control: { type: 'ephemeral' } });
-    else system.push({ type: 'text', text: 'The learner is not on a specific note right now.', cache_control: { type: 'ephemeral' } });
-    if (task === 'explain') system.push({ type: 'text', text: EXPLAIN });
+    const system: Anthropic.Beta.BetaTextBlockParam[] = [];
+    if (task === 'breakfix') {
+      // the simulation prompt and scenario stay the same all session: cached
+      system.push({ type: 'text', text: SIMULATE }, { type: 'text', text: scenarioText(scenario!, false), cache_control: { type: 'ephemeral' } });
+    } else if (task === 'debrief') {
+      system.push({ type: 'text', text: DEBRIEF }, { type: 'text', text: scenarioText(scenario!, true) });
+    } else if (task === 'command') {
+      system.push({ type: 'text', text: COMMAND });
+    } else {
+      system.push({ type: 'text', text: SYSTEM });
+      // The note stays the same for a whole conversation, so it is cached.
+      if (note) system.push({ type: 'text', text: `The learner is reading the note "${title}":\n\n<note>\n${note}\n</note>`, cache_control: { type: 'ephemeral' } });
+      else system.push({ type: 'text', text: 'The learner is not on a specific note right now.', cache_control: { type: 'ephemeral' } });
+      if (task === 'explain') system.push({ type: 'text', text: EXPLAIN });
+    }
 
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 16000,
-      output_config: { effort: 'medium' },
+      // the simulated shell should answer fast; everything else thinks a bit more
+      output_config: { effort: task === 'breakfix' ? 'low' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system,

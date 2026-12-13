@@ -61,6 +61,7 @@ import Icon from '../components/Icon.astro';
     import { getState, subscribe, today, statusText, getStatus, type State } from '../lib/progress-client';
     import { MASTERED_DAYS } from '../lib/srs';
     import { objectiveScore } from '../lib/readiness';
+    import { dueRereads } from '../lib/reread';
     import { buildCommandItems, MODE_OF, type CommandsData, type ErrorItem } from '../lib/drill-items';
 
     type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
@@ -77,6 +78,7 @@ import Icon from '../components/Icon.astro';
 
     let notes: N[] = [];
     let exams: Exam[] = [];
+    let scenarios: { id: string; title: string; level: number; area: string }[] = [];
     const cardsOf = (slug: string) => notes.find((n) => n.slug === slug)?.cards || 0;
 
     /* ---------- activity ---------- */
@@ -236,6 +238,20 @@ import Icon from '../components/Icon.astro';
         });
       } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/progress/', cta: 'Progress', done: true });
 
+      // spaced re-reading of learned notes
+      const rr = dueRereads(s, notes.filter((n) => n.spine && !n.runbook && !n.isSpine).map((n) => n.slug));
+      if (rr.length) {
+        const first = notes.find((n) => n.slug === rr[0].slug)!;
+        const names = rr.slice(0, 3).map((x) => notes.find((n) => n.slug === x.slug)?.title).filter(Boolean).join(', ');
+        items.push({
+          icon: 'book',
+          title: `Re-read ${plural(rr.length, 'learned note')}`,
+          sub: `${names}${rr.length > 3 ? ` and ${rr.length - 3} more` : ''}. A quick skim keeps them from fading.`,
+          href: first.url,
+          cta: 'Re-read',
+        });
+      }
+
       // runbook: the one you haven't run for longest
       const rbs = notes.filter((n) => n.runbook);
       if (!rbs.length) items.push({ icon: 'play', title: 'Write your first runbook', sub: 'Turn a task you can do into a procedure you can follow under pressure.', href: '/runbooks/', cta: 'Runbooks' });
@@ -252,6 +268,22 @@ import Icon from '../components/Icon.astro';
           cta: 'Run',
           done: ranToday,
         });
+      }
+
+      // break-fix lab: the next scenario not solved yet, easiest first
+      if (scenarios.length) {
+        const unsolved = scenarios.filter((x) => (s.meta['bf:' + x.id]?.n ?? -1) < 70).sort((a, b) => a.level - b.level);
+        const solvedToday = scenarios.some((x) => s.meta['bf:' + x.id]?.d === t);
+        const sc = unsolved[0];
+        if (sc)
+          items.push({
+            icon: 'restart',
+            title: `Troubleshoot: ${sc.title}`,
+            sub: `${sc.area}. A simulated broken server: find the cause, fix it, get a debrief on your method.`,
+            href: `/breakfix/?s=${sc.id}`,
+            cta: 'Start',
+            done: solvedToday,
+          });
       }
 
       // weakest exam objective
@@ -528,10 +560,15 @@ import Icon from '../components/Icon.astro';
     subscribe(render);
     render();
 
-    Promise.all([fetch('/data/study.json').then((r) => r.json()), fetch('/data/exams.json').then((r) => r.json())])
-      .then(([study, ex]) => {
+    Promise.all([
+      fetch('/data/study.json').then((r) => r.json()),
+      fetch('/data/exams.json').then((r) => r.json()),
+      fetch('/data/scenarios.json').then((r) => r.json()).catch(() => []),
+    ])
+      .then(([study, ex, scs]) => {
         notes = study.notes;
         exams = ex.exams;
+        scenarios = scs;
         render();
       })
       .catch(() => ($('plan').innerHTML = '<li class="muted">Could not load the study data.</li>'));
@@ -540,6 +577,7 @@ import Icon from '../components/Icon.astro';
   <template data-icon="keyboard"><Icon name="keyboard" size={22} /></template>
   <template data-icon="book"><Icon name="book" size={22} /></template>
   <template data-icon="check"><Icon name="check" size={22} /></template>
+  <template data-icon="restart"><Icon name="restart" size={22} /></template>
   <template data-icon="play"><Icon name="play" size={22} /></template>
   <template data-icon="exam"><Icon name="exam" size={22} /></template>
 </Base>

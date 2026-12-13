@@ -1,0 +1,51 @@
+---
+// Shown on a Learned note when it is due for a re-read (see src/lib/reread.ts).
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<div class="reread" id="reread" data-slug={slug} hidden data-pagefind-ignore>
+  <div class="reread-text">
+    <b>Time to re-read this note</b>
+    <span class="muted" id="reread-sub"></span>
+  </div>
+  <div class="reread-btns">
+    <button type="button" class="btn-text" id="reread-forgot">I'd forgotten parts</button>
+    <button type="button" class="btn-tonal" id="reread-clear">Still clear</button>
+  </div>
+</div>
+<p class="muted reread-next" id="reread-next" hidden></p>
+
+<script>
+  import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
+  import { rereadOf, markReread, INTERVALS, inDays } from '../lib/reread';
+
+  const box = document.getElementById('reread');
+  if (box) {
+    const slug = box.dataset.slug!;
+    const $ = (id: string) => document.getElementById(id)!;
+    const ORD = ['first', 'second', 'third', 'fourth', 'fifth'];
+    function render() {
+      const r = rereadOf(getState(), slug);
+      const t = today();
+      box!.hidden = !r || r.due > t;
+      $('reread-next').hidden = !r || r.due <= t;
+      if (!r) return;
+      if (r.due <= t) {
+        const next = INTERVALS[Math.min(r.stage + 1, INTERVALS.length - 1)];
+        $('reread-sub').textContent = `The ${ORD[r.stage] || 'next'} spaced re-read. Skim it top to bottom (or try Explain it back). If it is still clear, it comes back ${inDays(next)}.`;
+      } else $('reread-next').textContent = `Learned. Next re-read ${inDays(r.due - t)}.`;
+    }
+    const mark = (clear: boolean) =>
+      update((s) => {
+        markReread(s, slug, clear, now());
+        logActivity(s);
+      });
+    $('reread-clear').addEventListener('click', () => mark(true));
+    $('reread-forgot').addEventListener('click', () => mark(false));
+    subscribe(render);
+    render();
+  }
+</script>

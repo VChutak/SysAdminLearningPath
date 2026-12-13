@@ -50,6 +50,8 @@ const tree = roots.length ? render(roots, 1) : '';
             </button>
           ))}
         </div>
+        <button type="button" class="icon-btn ol-fold" data-fold-all="all" title="Collapse all sections in the note" aria-label="Collapse all sections"><Icon name="unfoldLess" size={18} /></button>
+        <button type="button" class="icon-btn ol-fold" data-fold-all="none" title="Expand all sections in the note" aria-label="Expand all sections"><Icon name="unfoldMore" size={18} /></button>
         <button type="button" class="icon-btn ol-close" data-outline-toggle title="Hide outline" aria-label="Hide outline">
           <Icon name="close" size={18} />
         </button>
@@ -140,6 +142,12 @@ const tree = roots.length ? render(roots, 1) : '';
       revealActive(false);
     }
     panel.querySelectorAll<HTMLElement>('[data-level-btn]').forEach((b) => b.addEventListener('click', () => showLevel(Number(b.dataset.levelBtn))));
+    panel.querySelectorAll<HTMLElement>('[data-fold-all]').forEach((b) =>
+      b.addEventListener('click', () => {
+        dispatchEvent(new CustomEvent('fold', { detail: b.dataset.foldAll }));
+        track();
+      }),
+    );
 
     /* ---------- filter ---------- */
     const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -190,6 +198,7 @@ const tree = roots.length ? render(roots, 1) : '';
       const top = parseFloat(getComputedStyle(root).scrollPaddingTop) || 80;
       let cur: HTMLElement | null = null;
       for (const t of targets) {
+        if (t.classList.contains('fold-hidden')) continue; // inside a folded section
         if (t.getBoundingClientRect().top - top <= 8) cur = t;
         else break;
       }

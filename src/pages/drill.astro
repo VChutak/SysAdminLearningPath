@@ -339,7 +339,7 @@ const site = getSite();
           ? `<b class="ok">Correct.</b>${sameSet ? ' Same words in a different order.' : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
           : `<b class="bad">Not quite.</b> Marked: what the answer has that yours doesn't. If yours does the same thing, grade it yourself.`;
       const needsSudo = x.kind === 'cmd' && /^\s*sudo\s/.test(x.code) && !/^\s*sudo\s/.test(input.value) && input.value.trim();
-      $('d-note-txt').textContent = needsSudo ? 'Note: this one needs root (sudo), which the check ignores.' : '';
+      $('d-note-txt').innerHTML = (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Explain this command</a>`;
       $('ask-row').hidden = true;
       $('d-result').hidden = false;
       showGrades((hints > 0 || giveUp) ? 2 : 4);

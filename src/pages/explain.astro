@@ -1,0 +1,131 @@
+---
+// Command explainer: paste any command. Instantly shows where your notes use
+// the same command and options; the tutor (when unlocked) explains every part.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const examples = [
+  'find / -xdev -type f -size +100M -exec ls -lh {} + 2>/dev/null',
+  "ps -eo pid,user,%mem,rss,comm --sort=-rss | head -n 11",
+  'tar -czvf /backup/etc-$(date +%F).tar.gz -C / etc',
+  "awk -F: '$3 >= 1000 && $7 !~ /nologin/ {print $1}' /etc/passwd",
+  'rsync -aHAX --delete --dry-run /srv/data/ backup01:/srv/data/',
+  'journalctl -u nginx --since "1 hour ago" -p err --no-pager',
+];
+---
+
+<Base title="Command explainer" description="Paste a Linux command and get it explained piece by piece." indexable={false} wide>
+  <div class="page-head">
+    <h1>Command explainer</h1>
+  </div>
+  <p class="muted exam-intro">Paste a command from a tutorial, a log or a colleague. You see right away where your notes use the same command and options; the tutor explains every part, what can go wrong and how to try it safely.</p>
+
+  <form class="drill-form xp-form" id="xp-form" autocomplete="off">
+    <span class="drill-prompt" aria-hidden="true">$</span>
+    <input id="xp-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Command to explain" placeholder="paste a command" />
+    <button type="submit" class="btn-filled xp-go">Explain</button>
+  </form>
+  <div class="rb-ideas xp-examples">
+    {examples.map((e) => <button type="button" class="chip xp-ex" data-cmd={e}><code>{e.length > 48 ? e.slice(0, 46) + '…' : e}</code></button>)}
+  </div>
+
+  <div class="xp-out" id="xp-out" hidden>
+    <section class="xp-col">
+      <h2 class="wk-h">Explained</h2>
+      <div class="tmsg assistant xp-answer" id="xp-answer"></div>
+    </section>
+    <section class="xp-col">
+      <h2 class="wk-h">In your notes</h2>
+      <div id="xp-notes"></div>
+    </section>
+  </div>
+
+  <script>
+    import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
+    import { addCopyButton } from '../lib/study-ui';
+    import { isOption, type CommandsData } from '../lib/drill-items';
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const input = $<HTMLInputElement>('xp-in');
+    let data: CommandsData | null = null;
+    let busy: AbortController | null = null;
+    const load = () => (data ? Promise.resolve(data) : fetch('/data/commands.json').then((r) => r.json()).then((d) => (data = d)));
+
+    /** Command words of each stage of a pipeline or list: "sudo find ... | xargs rm" -> find, xargs, rm. */
+    function stages(cmd: string) {
+      const out: { name: string; opts: string[] }[] = [];
+      for (const part of cmd.split(/\|\|?|&&|;|\$\(|`/)) {
+        const w = part.trim().split(/\s+/).filter(Boolean);
+        let i = 0;
+        while (w[i] && (/^(sudo|doas|time|nohup|env|exec|command|xargs)$/.test(w[i]) || /^[A-Za-z_]\w*=/.test(w[i]) || (i > 0 && w[i].startsWith('-') && /^(sudo|env|xargs)$/.test(w[i - 1])))) {
+          if (w[i] === 'xargs') out.push({ name: 'xargs', opts: [] });
+          i++;
+          while (w[i]?.startsWith('-')) i++;
+        }
+        if (!w[i] || !/^[A-Za-z0-9._+-]+$/.test(w[i])) continue;
+        out.push({ name: w[i].replace(/^.*\//, ''), opts: w.slice(i + 1).filter(isOption).map((o) => o.replace(/=.*$/, '')) });
+      }
+      return out;
+    }
+
+    async function local(cmd: string) {
+      const d = await load().catch(() => null);
+      if (!d) return void ($('xp-notes').innerHTML = '<p class="muted">Could not load your notes.</p>');
+      const parts = stages(cmd);
+      if (!parts.length) return void ($('xp-notes').innerHTML = '<p class="muted">No command found to look up.</p>');
+      $('xp-notes').innerHTML = parts
+        .map((p) => {
+          const c = d.commands.find((x) => x.name === p.name);
+          if (!c) return `<div class="xp-cmd"><h3><code>${esc(p.name)}</code></h3><p class="muted">Not used in your notes yet.</p></div>`;
+          const noteIdx = [...new Set(c.items.map((it) => it[2]))];
+          const notes = noteIdx.slice(0, 6).map((i) => `<a class="rb-tag" href="${d.notes[i].u}">${esc(d.notes[i].t)}</a>`).join(' ');
+          // for each option, the note examples that use it (or the same letter in a bundle like -xvf)
+          const uses = (o: string) =>
+            c.items.filter((it) => it[0].split(/\s+/).some((t) => t === o || (/^-[A-Za-z]$/.test(o) && /^-[A-Za-z]{2,}$/.test(t) && t.includes(o[1]))));
+          const opts = [...new Set(p.opts)]
+            .map((o) => {
+              const ex = uses(o).filter((it) => it[1]).slice(0, 2);
+              return `<li><code>${esc(o)}</code> ${ex.length ? ex.map((it) => `<a href="${d.notes[it[2]].u}${it[3] ? '#' + it[3] : ''}" title="${esc(it[0])}">${esc(it[1])}</a>`).join('; ') : '<span class="muted">not in your notes</span>'}</li>`;
+            })
+            .join('');
+          return `<div class="xp-cmd"><h3><code>${esc(p.name)}</code> <span class="muted">${c.items.length} example${c.items.length === 1 ? '' : 's'} in ${noteIdx.length} note${noteIdx.length === 1 ? '' : 's'}</span></h3>
+            ${opts ? `<ul class="xp-opts">${opts}</ul>` : ''}<p class="xp-in-notes">${notes}</p>
+            <a class="btn-text xp-sheet" href="/commands/?q=${encodeURIComponent(p.name)}">All ${esc(p.name)} examples</a></div>`;
+        })
+        .join('');
+    }
+
+    async function explain(cmd: string) {
+      cmd = cmd.trim().replace(/^\s*[$#]\s+/, '');
+      if (!cmd) return void input.focus();
+      input.value = cmd;
+      const u = new URL(location.href);
+      u.searchParams.set('c', cmd);
+      history.replaceState(null, '', u);
+      $('xp-out').hidden = false;
+      local(cmd);
+      busy?.abort();
+      if (!hasKey()) {
+        $('xp-answer').innerHTML = '<p class="muted">The explanation comes from the tutor: unlock editing (lock icon) to see it. Where your notes use this command is shown alongside.</p>';
+        return;
+      }
+      $('xp-answer').innerHTML = '<p class="muted">Explaining…</p>';
+      const ctl = (busy = new AbortController());
+      try {
+        await streamAsk({ task: 'command', messages: [{ role: 'user', content: cmd.slice(0, 2000) }] }, (t) => ($('xp-answer').innerHTML = renderMd(t)), ctl.signal);
+        $('xp-answer').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') $('xp-answer').innerHTML = `<p class="tmsg-error">${esc(e?.message || 'Network error.')}</p>`;
+      }
+    }
+
+    $('xp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      explain(input.value);
+    });
+    document.querySelectorAll<HTMLElement>('.xp-ex').forEach((b) => b.addEventListener('click', () => explain(b.dataset.cmd!)));
+    const start = new URLSearchParams(location.search).get('c');
+    if (start) explain(start);
+    else input.focus();
+  </script>
+</Base>

@@ -7,6 +7,8 @@ import { describe } from '../lib/text.mjs';
 import { getStudy } from '../lib/study.mjs';
 import RunMode from './RunMode.astro';
 import ExplainBack from './ExplainBack.astro';
+import Fold from './Fold.astro';
+import Reread from './Reread.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -103,6 +105,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       </div>
     )
   }
+  {!isIndex && !isRunbook && <Reread slug={slug} />}
 
   <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`} data-runbook={isRunbook ? '' : undefined}>
     {isRunbook && <span hidden data-pagefind-filter="spine">Runbooks</span>}
@@ -144,6 +147,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
 
     {isRunbook && <RunMode title={title} slug={slug} />}
     {!isIndex && !isRunbook && <ExplainBack title={title} slug={slug} />}
+    {!isRunbook && <Fold slug={slug} />}
 
     <nav class="pager">
       {

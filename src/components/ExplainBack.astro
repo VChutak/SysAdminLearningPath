@@ -49,6 +49,7 @@ const { title, slug } = Astro.props;
 <script>
   import { Marked } from 'marked';
   import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
+  import { rereadOf, markReread } from '../lib/reread';
 
   const dlg = document.getElementById('exp-dlg') as HTMLDialogElement | null;
   if (dlg) {
@@ -158,6 +159,9 @@ const { title, slug } = Astro.props;
         const score = Math.min(100, Number(m[1]));
         update((s) => {
           s.meta['exp:' + slug] = { n: score, d: today(), u: now() };
+          // a good explanation of a note that is due for re-reading counts as the re-read
+          const rr = rereadOf(s, slug);
+          if (rr && rr.due <= today() && score >= 70) markReread(s, slug, true, now());
           logActivity(s, 2);
         });
         $('exp-prev').textContent = prev ? ` · last time ${prev.n}%` : '';

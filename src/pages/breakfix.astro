@@ -1,0 +1,341 @@
+---
+// Break-fix lab: the tutor plays a broken server. You get a ticket, type shell
+// commands and see realistic output, find the cause, fix it, and get a debrief
+// on your method. Scenarios live in src/data/scenarios.yaml.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Break-fix lab" description="Troubleshoot simulated broken Linux servers and get a debrief on your method." indexable={false} wide>
+  <div class="page-head">
+    <h1>Break-fix lab</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+
+  <!-- list of scenarios -->
+  <section id="bf-list">
+    <p class="muted exam-intro">
+      Each scenario is a broken server and a ticket from a user. Type commands as root and the tutor answers with what that machine would
+      print. Go from symptom to evidence to cause, fix it, verify it, then say what you found. The debrief scores your diagnosis and your
+      method, and shows how a senior admin would have done it.
+    </p>
+    <p class="muted edit-hint">The lab uses the tutor: unlock editing (lock icon) first.</p>
+    <div class="bf-grid" id="bf-grid"><p class="muted">Loading scenarios…</p></div>
+  </section>
+
+  <!-- one session -->
+  <section id="bf-run" hidden>
+    <div class="bf-top">
+      <button type="button" class="btn-text" id="bf-back"><Icon name="arrow" size={18} class="flip" /> All scenarios</button>
+      <span class="muted" id="bf-meta"></span>
+    </div>
+    <h2 class="bf-title" id="bf-title"></h2>
+    <div class="callout bf-ticket" data-callout="note">
+      <div class="bf-ticket-head">Ticket <span class="muted" id="bf-host"></span></div>
+      <p id="bf-ticket"></p>
+    </div>
+    <div class="bf-term" id="bf-term" aria-live="polite">
+      <div class="bf-log" id="bf-log"></div>
+      <form class="bf-line" id="bf-form" autocomplete="off">
+        <span class="bf-prompt" id="bf-prompt"></span>
+        <input id="bf-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Command" placeholder="type a command, Enter to run" />
+      </form>
+    </div>
+    <div class="row-btns bf-actions" id="bf-actions">
+      <button type="button" class="btn-filled" id="bf-found"><Icon name="check" size={18} /> I found it</button>
+      <button type="button" class="btn-text" id="bf-giveup">Give up and show me</button>
+      <button type="button" class="btn-text" id="bf-reset">Start over</button>
+      <span class="muted bf-tip">Up and down arrows recall commands. Fix it in the shell, check it worked, then click I found it.</span>
+    </div>
+
+    <form class="bf-diag" id="bf-diag" hidden>
+      <h3>What was wrong, and how did you fix it?</h3>
+      <div class="field drill-guess">
+        <textarea id="bf-diag-text" rows="4" placeholder="Root cause, the evidence that showed it, and the fix (and how you verified it)."></textarea>
+      </div>
+      <div class="row-btns">
+        <button type="submit" class="btn-filled">Get the debrief</button>
+        <button type="button" class="btn-text" id="bf-diag-cancel">Keep investigating</button>
+      </div>
+    </form>
+
+    <section class="bf-debrief" id="bf-debrief" hidden>
+      <div class="exp-score" id="bf-score" hidden><span class="exp-num" id="bf-num"></span><b id="bf-result"></b></div>
+      <div class="tmsg assistant" id="bf-debrief-body"></div>
+      <p class="drill-links" id="bf-notes"></p>
+      <div class="row-btns">
+        <button type="button" class="btn-tonal" id="bf-next">Next scenario</button>
+        <button type="button" class="btn-text" id="bf-again">Try this one again</button>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    import { getState, subscribe, update, now, today, statusText, getStatus, logActivity } from '../lib/progress-client';
+    import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
+
+    type Sc = { id: string; title: string; area: string; level: number; host: string; ticket: string; notes: { t: string; u: string }[] };
+    type Turn = { cmd: string; out: string };
+    type Session = { turns: Turn[]; started: number; done?: { text: string; score: number; result: string } };
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const input = $<HTMLInputElement>('bf-in');
+    const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
+    let list: Sc[] = [];
+    let sc: Sc | null = null;
+    let sess: Session = { turns: [], started: 0 };
+    let busy: AbortController | null = null;
+    let hist = -1;
+
+    const key = (id: string) => 'bf-session:' + id;
+    const hostName = (h: string) => h.split(/[ ,]/)[0];
+    const promptOf = () => `[root@${hostName(sc!.host)} ~]#`;
+    const save = () => sc && localStorage.setItem(key(sc.id), JSON.stringify(sess));
+
+    /* ---------- list ---------- */
+    function renderList() {
+      const s = getState();
+      $('bf-grid').innerHTML = list
+        .map((x) => {
+          const r = s.meta['bf:' + x.id];
+          const inProgress = !r && localStorage.getItem(key(x.id));
+          const status = r ? `${r.n}%${r.n >= 70 ? ', solved' : ''}` : inProgress ? 'In progress' : 'Not tried';
+          return `<button type="button" class="bf-card${r && r.n >= 70 ? ' solved' : ''}" data-id="${x.id}">
+            <span class="bf-card-top"><span class="rb-tag">${esc(x.area)}</span><span class="bf-level l${x.level}">${LEVEL[x.level] || ''}</span></span>
+            <b>${esc(x.title)}</b>
+            <span class="muted bf-card-ticket">${esc(x.ticket)}</span>
+            <span class="bf-card-foot"><span class="muted">${esc(hostName(x.host))}</span><span class="bf-status">${status}</span></span>
+          </button>`;
+        })
+        .join('');
+    }
+    $('bf-grid').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (b) open(b.dataset.id!);
+    });
+
+    /* ---------- a session ---------- */
+    function open(id: string, push = true) {
+      sc = list.find((x) => x.id === id) || null;
+      if (!sc) return;
+      const u = new URL(location.href);
+      u.searchParams.set('s', id);
+      if (push && u.href !== location.href) history.pushState(null, '', u);
+      try {
+        sess = JSON.parse(localStorage.getItem(key(id)) || '') as Session;
+      } catch {
+        sess = { turns: [], started: now() };
+      }
+      if (!sess?.turns) sess = { turns: [], started: now() };
+      $('bf-list').hidden = true;
+      $('bf-run').hidden = false;
+      $('bf-title').textContent = sc.title;
+      $('bf-ticket').textContent = sc.ticket;
+      $('bf-host').textContent = sc.host;
+      $('bf-prompt').textContent = promptOf();
+      renderRun();
+      scrollTo({ top: 0 });
+      if (!sess.done) input.focus();
+    }
+    function close() {
+      busy?.abort();
+      sc = null;
+      const u = new URL(location.href);
+      u.searchParams.delete('s');
+      history.pushState(null, '', u);
+      $('bf-run').hidden = true;
+      $('bf-list').hidden = false;
+      renderList();
+    }
+    function renderLog() {
+      const log = $('bf-log');
+      const intro = `<div class="bf-sys">Connected to ${esc(sc!.host)}. You are root. Investigate the ticket above.</div>`;
+      log.innerHTML =
+        intro +
+        sess.turns.map((t) => `<div class="bf-cmd"><span>${esc(promptOf())}</span> ${esc(t.cmd)}</div><pre class="bf-out">${esc(t.out)}</pre>`).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+    function renderRun() {
+      renderLog();
+      const done = !!sess.done;
+      $('bf-form').hidden = done;
+      $('bf-actions').hidden = done;
+      $('bf-diag').hidden = true;
+      $('bf-debrief').hidden = !done;
+      if (done) showDebrief(sess.done!.text);
+      meta();
+    }
+    function meta() {
+      const mins = sess.started ? Math.max(0, Math.round((now() - sess.started) / 60000)) : 0;
+      $('bf-meta').textContent = `${sess.turns.length} command${sess.turns.length === 1 ? '' : 's'}${sess.turns.length ? `, ${mins} min` : ''}`;
+    }
+
+    async function run(cmd: string) {
+      if (busy || !sc || sess.done) return;
+      if (!hasKey()) return void (document.getElementById('lock-btn') as HTMLElement | null)?.click();
+      if (cmd === 'clear') {
+        $('bf-log').innerHTML = '';
+        return;
+      }
+      if (!sess.started || !sess.turns.length) sess.started = now();
+      const turn: Turn = { cmd, out: '' };
+      sess.turns.push(turn);
+      renderLog();
+      const pre = $('bf-log').lastElementChild as HTMLElement;
+      pre.classList.add('busy');
+      input.disabled = true;
+      busy = new AbortController();
+      // the conversation: each command, then the output the model printed for it
+      const messages = sess.turns.flatMap((t, i) => (i === sess.turns.length - 1 ? [{ role: 'user', content: t.cmd }] : [{ role: 'user', content: t.cmd }, { role: 'assistant', content: t.out || '(no output)' }]));
+      try {
+        await streamAsk({ task: 'breakfix', scenario: sc.id, messages }, (txt) => {
+          turn.out = txt;
+          pre.textContent = txt;
+          $('bf-log').scrollTop = $('bf-log').scrollHeight;
+        }, busy.signal);
+        turn.out = turn.out.trim() === '(no output)' ? '' : turn.out.replace(/\s+$/, '');
+        pre.textContent = turn.out;
+        save();
+      } catch (e: any) {
+        sess.turns.pop();
+        renderLog();
+        if (e?.name !== 'AbortError') $('bf-log').insertAdjacentHTML('beforeend', `<div class="bf-sys tmsg-error">${esc(e?.message || 'Network error.')}</div>`);
+        input.value = cmd;
+      } finally {
+        busy = null;
+        pre.classList.remove('busy');
+        input.disabled = false;
+        input.focus();
+        meta();
+      }
+    }
+    $('bf-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cmd = input.value.trim();
+      if (!cmd) return;
+      input.value = '';
+      hist = -1;
+      run(cmd);
+    });
+    input.addEventListener('keydown', (e) => {
+      const cmds = sess.turns.map((t) => t.cmd);
+      if (e.key === 'ArrowUp' && cmds.length) {
+        e.preventDefault();
+        hist = hist < 0 ? cmds.length - 1 : Math.max(0, hist - 1);
+        input.value = cmds[hist];
+      } else if (e.key === 'ArrowDown' && hist >= 0) {
+        e.preventDefault();
+        hist = hist + 1 >= cmds.length ? -1 : hist + 1;
+        input.value = hist < 0 ? '' : cmds[hist];
+      }
+    });
+
+    /* ---------- debrief ---------- */
+    $('bf-found').addEventListener('click', () => {
+      $('bf-diag').hidden = false;
+      $('bf-diag-text').focus();
+      $('bf-diag').scrollIntoView({ block: 'nearest' });
+    });
+    $('bf-diag-cancel').addEventListener('click', () => ($('bf-diag').hidden = true));
+    $('bf-diag').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = $<HTMLTextAreaElement>('bf-diag-text').value.trim();
+      if (t.length < 10) return void $('bf-diag-text').focus();
+      debrief(t);
+    });
+    $('bf-giveup').addEventListener('click', () => debrief('(I gave up. Show me what was wrong and how to find it.)'));
+
+    async function debrief(diagnosis: string) {
+      if (!sc || busy) return;
+      if (!hasKey()) return void (document.getElementById('lock-btn') as HTMLElement | null)?.click();
+      $('bf-diag').hidden = true;
+      $('bf-actions').hidden = true;
+      $('bf-form').hidden = true;
+      $('bf-debrief').hidden = false;
+      $('bf-score').hidden = true;
+      $('bf-debrief-body').innerHTML = '<p class="muted">Reviewing your session…</p>';
+      $('bf-notes').innerHTML = '';
+      const mins = Math.max(1, Math.round((now() - (sess.started || now())) / 60000));
+      // keep the transcript inside the request limit: long outputs are trimmed
+      const transcript = sess.turns.map((t, i) => `[${i + 1}] $ ${t.cmd}\n${t.out.length > 900 ? t.out.slice(0, 900) + '\n...(trimmed)' : t.out}`).join('\n\n');
+      const content = `Session: ${sess.turns.length} commands in about ${mins} minutes.\n\n<transcript>\n${transcript.slice(-17000)}\n</transcript>\n\nMy diagnosis and fix:\n${diagnosis}`;
+      busy = new AbortController();
+      try {
+        const out = await streamAsk({ task: 'debrief', scenario: sc.id, messages: [{ role: 'user', content }] }, showDebrief, busy.signal);
+        const score = Math.min(100, Number(out.match(/SCORE:\s*(\d{1,3})/)?.[1] || 0));
+        const result = out.match(/RESULT:\s*(SOLVED|PARTLY|NOT YET)/i)?.[1]?.toUpperCase() || '';
+        sess.done = { text: out, score, result };
+        save();
+        const id = sc.id;
+        update((s) => {
+          s.meta['bf:' + id] = { n: score, d: today(), u: now() };
+          logActivity(s, 3);
+        });
+        showDebrief(out);
+      } catch (e: any) {
+        if (e?.name === 'AbortError') return;
+        $('bf-debrief-body').innerHTML = `<p class="tmsg-error">${esc(e?.message || 'Network error.')}</p>`;
+        $('bf-actions').hidden = false;
+        $('bf-form').hidden = false;
+        $('bf-debrief').hidden = true;
+      } finally {
+        busy = null;
+      }
+    }
+    function showDebrief(out: string) {
+      const score = out.match(/SCORE:\s*(\d{1,3})/)?.[1];
+      const result = out.match(/RESULT:\s*(SOLVED|PARTLY|NOT YET)/i)?.[1]?.toUpperCase();
+      if (score) {
+        $('bf-num').textContent = Math.min(100, Number(score)) + '%';
+        $('bf-result').textContent = result === 'SOLVED' ? 'Solved' : result === 'PARTLY' ? 'Partly solved' : result ? 'Not solved yet' : '';
+        $('bf-score').hidden = false;
+        $('bf-score').classList.toggle('good', result === 'SOLVED');
+      }
+      const body = out.replace(/^[\s\S]*?SCORE:\s*\d{1,3}\s*/, '');
+      if (/SCORE:/.test(out) && body.trim()) $('bf-debrief-body').innerHTML = renderMd(body);
+      if (sc?.notes.length) $('bf-notes').innerHTML = 'Read next: ' + sc.notes.map((n) => `<a class="rb-tag" href="${esc(n.u)}">${esc(n.t)}</a>`).join(' ');
+    }
+    $('bf-again').addEventListener('click', () => {
+      if (!sc) return;
+      localStorage.removeItem(key(sc.id));
+      sess = { turns: [], started: now() };
+      renderRun();
+      input.focus();
+    });
+    $('bf-reset').addEventListener('click', () => {
+      if (!sc || !sess.turns.length || !confirm('Start this scenario over? Your commands so far are cleared.')) return;
+      localStorage.removeItem(key(sc.id));
+      sess = { turns: [], started: now() };
+      renderRun();
+      input.focus();
+    });
+    $('bf-next').addEventListener('click', () => {
+      const s = getState();
+      const i = list.findIndex((x) => x.id === sc?.id);
+      const next = [...list.slice(i + 1), ...list.slice(0, i)].find((x) => !s.meta['bf:' + x.id]) || list[(i + 1) % list.length];
+      open(next.id);
+    });
+    $('bf-back').addEventListener('click', close);
+    addEventListener('popstate', () => {
+      const id = new URLSearchParams(location.search).get('s');
+      if (id && list.some((x) => x.id === id)) open(id, false);
+      else if (sc) close();
+    });
+
+    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
+    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
+    subscribe(renderSync);
+    renderSync();
+    subscribe(() => !sc && list.length && renderList());
+
+    fetch('/data/scenarios.json')
+      .then((r) => r.json())
+      .then((d: Sc[]) => {
+        list = d;
+        renderList();
+        const id = new URLSearchParams(location.search).get('s');
+        if (id && list.some((x) => x.id === id)) open(id, false);
+      })
+      .catch(() => ($('bf-grid').innerHTML = '<p class="muted">Could not load the scenarios.</p>'));
+  </script>
+</Base>
