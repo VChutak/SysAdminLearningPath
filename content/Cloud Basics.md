@@ -1,0 +1,141 @@
+---
+title: "Cloud Basics"
+parent: "[[22 - Cloud & Virtualization]]"
+status: sub-node
+aliases:
+  - "Cloud Fundamentals"
+tags: [devops, linux, cloud, aws, azure, iam, storage, cloud-basics]
+category: Linux Roadmap
+---
+
+# 🟠 Cloud Basics: VMs, IAM, Storage (AWS/Azure)
+
+**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+
+> [!info] Sub-Node
+> [[Virtualization: KVM & libvirt|KVM & libvirt]] covered virtualization on a single host you directly manage. This note is the conceptual bridge from that to a **public cloud provider** — AWS and Azure specifically, since those are the two most commonly encountered in real job postings — where the same core idea (a VM running on a hypervisor) is wrapped in a much larger platform of managed services, identity controls, and storage tiers. This is a map of the vocabulary and mental models, not a hands-on walkthrough of either console — the goal is recognizing what something is called and roughly what it's for, so an actual job or a free-tier account becomes navigable rather than overwhelming.
+
+---
+
+## 1. The Core Reframe: Renting Infrastructure Instead of Owning It
+
+Everything covered so far in [[22 - Cloud & Virtualization]] assumes physical hardware a sysadmin can touch, or at minimum, a single host running KVM that they fully control. Public cloud inverts this: the actual physical servers belong to the provider (AWS, Azure, GCP), and what's rented is a slice of that capacity — a VM, some storage, a network — build on **hypervisors functionally very similar to KVM, run by the provider, that the customer never sees or administers directly**. The sysadmin's job shifts from "manage physical machines" to "correctly configure what the provider's platform offers," which is a different, though related, skill set.
+
+| Traditional on-prem | Public cloud |
+| :--- | :--- |
+| Buy/own physical servers | Rent compute capacity, billed by usage |
+| Full control over the hypervisor itself | The hypervisor is the provider's, invisible to you |
+| Capacity planning means literally ordering hardware | Capacity is requested and released on demand, in minutes |
+| Networking is physical cabling/switches you manage | Networking is software-defined, configured via API/console |
+
+---
+
+## 2. Compute — Virtual Machines by Another Name
+
+| Concept | AWS name | Azure name |
+| :--- | :--- | :--- |
+| A virtual machine | **EC2 instance** | **Virtual Machine (VM)** |
+| The VM's "size" (CPU/RAM combination) | **Instance type** (e.g. `t3.micro`) | **VM size** (e.g. `Standard_B1s`) |
+| The disk image an instance boots from | **AMI** (Amazon Machine Image) | **VM Image** |
+
+Conceptually, none of this is new — an EC2 instance or Azure VM is still, under the hood, a VM running on a hypervisor, booting from a disk image, exactly like the KVM VMs already covered, just managed through the provider's API/console rather than `virsh`. The genuinely new vocabulary is mostly just the provider-specific naming on top of ideas already learned.
+
+```bash
+# The AWS CLI equivalent of "list my running VMs" — conceptually the same as `virsh list`
+aws ec2 describe-instances
+```
+
+---
+
+## 3. IAM — Identity and Access Management
+
+**IAM** is the cloud's answer to "who is allowed to do what" — the direct cloud-scale analog of [[Sudoers & PAM]]'s local sudo/PAM model, just applied to an entire cloud account's resources (launching VMs, reading storage, deleting a database) rather than to commands on one single Linux host.
+
+- **Users**: an individual identity (a person, or a specific application) that can authenticate.
+- **Roles**: a set of permissions that can be *assumed* temporarily — critically, a VM itself can be assigned a role, letting an application running on it access other cloud resources (reading from storage, for instance) **without ever needing a long-lived, hardcoded credential stored on the VM itself**.
+- **Policies**: the actual, explicit, usually JSON-formatted documents defining exactly which actions are allowed or denied on which resources.
+
+```json
+{
+  "Effect": "Allow",
+  "Action": "s3:GetObject",
+  "Resource": "arn:aws:s3:::my-backup-bucket/*"
+}
+```
+
+> [!warning] The single most important real IAM principle: least privilege, and never hardcoded long-lived credentials on a server
+> This is the direct cloud-scale restatement of the same "scoped sudo, never blanket `NOPASSWD: ALL`" argument already made in [[Sudoers & PAM]] — granting a VM or application only the exact specific permissions it actually needs (read access to one specific storage location, say) rather than broad administrative access "to be safe," and using **roles assumed by the VM itself** rather than embedding a long-lived access key directly in application code or a config file on disk, is the standard, expected real-world practice. A leaked hardcoded cloud credential in a public code repository is one of the most common, well-documented real security incident categories in cloud environments — almost always traceable directly back to this exact IAM anti-pattern.
+
+---
+
+## 4. Storage — Several Genuinely Different Tiers, Not Interchangeable
+
+Cloud storage isn't one single thing — it's several distinct services, each suited to a different access pattern, and confusing them is a common real mistake:
+
+| Type | AWS name | Azure name | What it's actually for |
+| :--- | :--- | :--- | :--- |
+| **Block storage** | EBS (Elastic Block Store) | Managed Disks | A virtual hard drive attached to one specific VM — exactly analogous to the qcow2 disks already covered in [[Virtualization: KVM & libvirt]], just provider-managed instead of a local file |
+| **Object storage** | S3 (Simple Storage Service) | Blob Storage | Storing files/objects accessed over HTTP(S), not mounted as a filesystem at all — backups, static website assets, large datasets; conceptually closer to a key-value store of files than a traditional disk |
+| **File storage** | EFS (Elastic File System) | Azure Files | A network filesystem (NFS/SMB) that can be mounted by multiple VMs simultaneously — for genuinely shared file access across several instances at once |
+
+> [!tip] The practical test: "does this need to be mounted as a disk by one VM, shared across many VMs, or just fetched/stored over HTTP?"
+> This single question resolves most real confusion about which storage tier to reach for. An application's own root OS disk is always block storage (EBS/Managed Disks). Static assets, backups, and large datasets accessed by key rather than mounted as a filesystem path belong in object storage (S3/Blob). A shared directory that multiple separate VMs all need to read/write simultaneously belongs in file storage (EFS/Azure Files) — reaching for block storage for that last case specifically doesn't work, since a traditional block-storage volume is designed to be attached to exactly one VM at a time.
+
+---
+
+## 5. Networking — The Software-Defined Equivalent of a Physical Network
+
+| Concept | AWS name | Azure name | Directly analogous to |
+| :--- | :--- | :--- | :--- |
+| An isolated private network | **VPC** (Virtual Private Cloud) | **VNet** (Virtual Network) | A subnet/network segment, same concepts as [[Subnetting]]/[[IP Routing]] |
+| A subdivision within it | **Subnet** | **Subnet** | Exactly the same subnetting concepts already covered, CIDR notation and all |
+| A firewall applied to instances | **Security Group** | **Network Security Group (NSG)** | Conceptually similar to `iptables`/`firewalld` rules, just applied at the cloud platform level rather than inside the guest OS |
+
+The genuinely reassuring point here: the actual networking *concepts* — subnets, CIDR ranges, routing, firewall rules — are **identical** to what's already been covered in [[Subnetting]], [[IP Routing]], and [[Ethernet & ARP/RARP|Ethernet and ARP]]. A VPC/VNet is still fundamentally a subnet with a CIDR range; a Security Group is still fundamentally an allow/deny firewall rule set. What's new is purely the management interface (API/console instead of `ip`/`iptables` commands) and the specific provider vocabulary layered on top — not a different set of underlying principles to learn from scratch.
+
+---
+
+## 6. Managed Services — The Thing Cloud Actually Adds Beyond "Someone Else's VMs"
+
+Beyond simply renting VMs (which is really just KVM-at-scale with a different interface), the genuinely distinctive value cloud providers add is **managed services** — a database, a load balancer, a message queue — where the provider handles patching, scaling, and failover automatically, and the customer interacts with it as a service rather than administering the underlying server(s) running it at all.
+
+- **RDS** (AWS) / **Azure SQL Database**: a managed relational database — patching ([[Patch Management]]'s whole concern), backups, and failover are handled by the provider, removing an entire category of ongoing sysadmin work for that specific database.
+- **Load Balancers** (AWS ELB / Azure Load Balancer): the managed-service equivalent of [[Web Servers & Reverse Proxy]]'s HAProxy, just operated by the provider rather than a server the customer patches and maintains themselves.
+- **Managed Kubernetes** (EKS / AKS): exactly the [[Kubernetes Basics]] control plane already covered, with the provider operating the control plane specifically, leaving the customer responsible mainly for worker-node-level and application-level concerns, not etcd/API-server administration.
+
+This is the real, substantive tradeoff worth understanding clearly: a managed service costs more directly in billing than self-hosting the equivalent on a raw VM, in exchange for genuinely removing operational burden (patching, high-availability failover, backup management) that would otherwise fall on the sysadmin's own time and attention.
+
+---
+
+## 7. What You Will Actually Encounter at Work
+
+- **Being handed access to an existing AWS/Azure account** with no documentation, and needing to understand what's actually running — `aws ec2 describe-instances` / the Azure equivalent, combined with checking IAM roles actually attached to each resource, is the practical first-orientation step, directly analogous to running `virsh list --all` on an unfamiliar KVM host.
+- **A leaked or overly broad IAM credential** causing a real security incident — reviewing least-privilege scoping (Section 3) on existing roles/policies is a routine, recurring security-hardening task, not a one-time initial setup step.
+- **Choosing the wrong storage tier for a task** — mounting what should be shared file storage as several separate block volumes with manual sync scripts between them, for instance, instead of simply using EFS/Azure Files as designed for exactly that access pattern.
+- **An unexpectedly large cloud bill**, often traced to forgotten/unused running instances, over-provisioned storage, or a managed service's convenience cost not being weighed against actual usage — cost awareness is a genuinely routine, ongoing part of real cloud sysadmin work, not a one-time budgeting exercise.
+- **Translating on-prem KVM/libvirt experience directly into cloud terminology** during an interview or a new job — recognizing that an EC2 instance, a VPC, and a Security Group are the exact same underlying concepts as a KVM VM, a subnet, and a firewall rule set, just renamed and exposed through a different management interface, is often the single fastest way to feel oriented in an unfamiliar cloud console.
+
+---
+
+## 8. Advanced / Troubleshooting
+
+- **Multi-cloud and cloud-agnostic tooling**: [[Terraform Intro|Infrastructure as Code: Terraform Intro]]'s provider model is precisely what makes managing AWS, Azure, and on-prem KVM through one consistent workflow genuinely practical, rather than learning each provider's own bespoke CLI/console in isolation for every single task.
+- **Spot/preemptible instances**: significantly discounted compute capacity the provider can reclaim with little notice when it's needed elsewhere — suitable for fault-tolerant, interruptible workloads (batch processing, some CI/CD runners), but a real operational mismatch if mistakenly used for something that genuinely needs to stay running continuously.
+- **Reserved/committed-use pricing**: committing in advance to a certain amount of usage over a period (a year, typically) in exchange for a substantial discount versus on-demand pricing — a cost-optimization lever specifically worth knowing exists for genuinely steady-state, predictable workloads.
+- **Cross-account/cross-subscription IAM boundaries**: larger organizations commonly split workloads across multiple separate AWS accounts/Azure subscriptions specifically as a security and billing isolation boundary, with IAM roles then explicitly granting access *across* those boundaries where genuinely needed — a more advanced IAM pattern than the single-account model this note otherwise focuses on.
+- **The shared responsibility model**: cloud providers are explicitly responsible for security *of* the cloud (physical security, hypervisor isolation) while the customer remains responsible for security *in* the cloud (IAM configuration, OS-level patching inside their own VMs, application security) — a foundational concept worth internalizing early, since it directly clarifies which hardening/patching responsibilities from earlier in this roadmap ([[CIS Baselines & OpenSCAP]], [[Patch Management]]) don't simply disappear just because a workload moved to the cloud.
+
+---
+
+## Hands-On Checklist
+- [ ] Create a free-tier account on AWS or Azure and launch a single small VM, connecting to it the same way you would any other Linux server
+- [ ] Create an IAM role with a narrowly-scoped policy (read-only access to one specific storage location) and attach it to that VM, rather than using a hardcoded access key
+- [ ] Create one object-storage bucket/container and one block-storage volume, and articulate in your own words why each is suited to a different use case
+- [ ] Create a VPC/VNet with a subnet and a Security Group/NSG, and map each concept back explicitly to the matching term from [[Subnetting]] and [[IP Routing]]
+- [ ] Review the provider's billing dashboard for your free-tier account and identify what, if anything, would actually cost money at a larger scale
+
+---
+
+## Connections
+- **Parent Node:** [[22 - Cloud & Virtualization]]
+- **Related Notes:** [[Virtualization: KVM & libvirt]], [[Terraform Intro|Infrastructure as Code: Terraform Intro]], [[Sudoers & PAM]], [[Subnetting]], [[IP Routing]], [[Kubernetes Basics]], [[Web Servers & Reverse Proxy]], [[Patch Management]], [[CIS Baselines & OpenSCAP]]

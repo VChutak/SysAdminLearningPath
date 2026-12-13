@@ -1,0 +1,140 @@
+---
+title: "fail2ban & Brute-Force Defence"
+parent: "[[18 - Security Hardening]]"
+status: sub-node
+aliases:
+  - "Fail2ban"
+  - "Fail2ban and Brute Force Defence"
+  - "fail2ban"
+tags: [devops, linux, security, fail2ban, brute-force, ssh, firewall, hardening]
+category: Linux Roadmap
+---
+
+# 🟠 fail2ban & Brute-Force Defence
+
+**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+
+> [!info] Sub-Node
+> [[Sudoers & PAM]] covered `pam_faillock` — locking an *account* out after repeated failed local login attempts. fail2ban addresses a related but distinct problem: a remote attacker hammering a *network-facing service* (most commonly SSH) with repeated login attempts from the outside. Rather than locking the account, fail2ban blocks the **source IP** at the firewall level, which is both more effective against this specific threat and avoids a nasty side effect PAM-based lockouts have in this scenario (Section 5).
+
+---
+
+## 1. The Threat: Automated Brute-Force and Credential Stuffing
+
+Any server with SSH exposed to the internet will, within minutes of going online, start receiving automated login attempts — not from a targeted human attacker, but from botnets continuously scanning the entire internet for any reachable SSH port and trying common usernames (`root`, `admin`, `ubuntu`) and password lists. This isn't a hypothetical; it's one of the most universally observed phenomena in real-world sysadmin work — checking `/var/log/auth.log` or `/var/log/secure` on literally any internet-facing server reveals this traffic almost immediately.
+
+```bash
+grep "Failed password" /var/log/auth.log | tail -20
+```
+A single weak or reused password, left exposed long enough, will eventually be guessed by sheer automated volume. fail2ban's purpose is narrow and specific: **notice this pattern happening and automatically block the source before it succeeds** — not to replace strong passwords/key-based auth, but to add a second, automated layer behind them.
+
+---
+
+## 2. How fail2ban Actually Works, Conceptually
+
+```
+Log file (auth.log/secure)  →  Filter (regex pattern)  →  Match counted  →  Threshold exceeded  →  Action (ban)
+```
+fail2ban is fundamentally a **log-watching daemon**. It doesn't intercept connections directly or sit in the network path itself — it continuously tails specific log files, applies a regex pattern (a "filter") to recognize a failed-attempt line, counts matches per source IP within a configurable time window, and once a threshold is crossed, executes an "action" — almost always inserting a firewall rule that drops all further traffic from that IP.
+
+This log-watching design has one important practical consequence worth understanding early: **fail2ban reacts after the fact.** A handful of attempts always get through before a ban takes effect — it reduces the volume of a sustained attack dramatically, rather than preventing the very first attempt. This is why it's described as a *layer*, not a replacement for actually strong authentication.
+
+---
+
+## 3. Core Concepts: Jails, Filters, and Actions
+
+| Concept | What it is | Where it lives |
+| :--- | :--- | :--- |
+| **Jail** | A complete monitoring rule for one specific service — which log to watch, which filter to apply, the threshold, the ban duration | `/etc/fail2ban/jail.conf` (never edit directly) and `/etc/fail2ban/jail.local` (your overrides) |
+| **Filter** | The regex pattern defining what counts as a "failed attempt" in that service's log format | `/etc/fail2ban/filter.d/*.conf` |
+| **Action** | What actually happens on a ban — almost always a firewall rule insertion | `/etc/fail2ban/action.d/*.conf` |
+
+> [!warning] Never edit `jail.conf` directly
+> Exactly the same principle as never hand-editing `/etc/sudoers` directly ([[Sudoers & PAM]]) — `jail.conf` is the package-maintained default file, overwritten on every fail2ban update. All real customization belongs in `jail.local`, which fail2ban reads *after* `jail.conf` and which package upgrades never touch. This is a recurring, important pattern across Linux configuration generally: a `.conf` default plus a `.local`/`.d` override convention protects customizations from being silently wiped by the next update.
+
+---
+
+## 4. A Real, Minimal `jail.local`
+
+```ini
+# /etc/fail2ban/jail.local
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+
+[sshd]
+enabled = true
+port    = ssh
+logpath = %(sshd_log)s
+backend = %(sshd_backend)s
+```
+- `maxretry = 5`, `findtime = 10m`: if 5 failed attempts are seen from the same IP within a 10-minute window, it's banned.
+- `bantime = 1h`: the ban lasts one hour, after which the IP is automatically unbanned and can try again — deliberately not permanent by default, since banning indefinitely can lock out a legitimate user who simply mistyped a password a few times, or punish an entire shared NAT'd network (an office, a university) for one bad actor behind the same public IP.
+- `[sshd]` enables the pre-built jail specifically for SSH — fail2ban ships with ready-made filters for SSH and many other common services (nginx auth, Postfix, WordPress login pages) out of the box; enabling a jail is usually this short, since the actual regex pattern already exists in `filter.d/sshd.conf`.
+
+```bash
+systemctl status fail2ban
+fail2ban-client status                 # list active jails
+fail2ban-client status sshd            # show currently banned IPs for the sshd jail specifically
+fail2ban-client set sshd unbanip 203.0.113.50   # manually unban a specific IP
+```
+
+---
+
+## 5. Why Blocking the IP (Not the Account) Is the Right Layer Here
+
+A tempting-sounding alternative is "just lock the account after N failures," which is exactly what `pam_faillock` already does for *local* logins (see [[Sudoers & PAM]]). Applied naively to a public-facing SSH service, this backfires badly:
+
+> [!danger] Account-lockout-based defense against a remote attacker is a self-inflicted denial of service
+> If failed SSH attempts locked the *account* rather than blocking the *source IP*, an attacker could deliberately and repeatedly fail logins as a **legitimate username** (your actual admin's username, which is often guessable or already known) purely to lock that real account out — denying the legitimate admin access, with zero need to ever guess the actual password. Blocking the IP instead means the attacker only ever hurts their own ability to connect, never the legitimate account's ability to log in from anywhere else.
+
+This is the core reason fail2ban (IP-based, firewall-level) and `pam_faillock` (account-based, local) are complementary tools solving genuinely different problems, not interchangeable options for the same one.
+
+---
+
+## 6. fail2ban Is a Layer, Not a Substitute for Real Hardening
+
+> [!tip] The actual highest-impact SSH hardening step
+> The single most effective real-world defense against SSH brute-forcing isn't fail2ban at all — it's **disabling password authentication entirely** (`PasswordAuthentication no` in `/etc/ssh/sshd_config`) and requiring key-based authentication only. A correctly-configured SSH key simply cannot be brute-forced in any practical timeframe, which makes the entire attack category irrelevant rather than merely slowed down. fail2ban remains valuable as defense-in-depth (it still reduces log noise and resource consumption from constant failed attempts, and covers any service where key-only auth isn't an option), but it should never be the *only* layer relied on for SSH specifically.
+
+Other complementary layers commonly seen together in a real hardened configuration:
+- Moving SSH off port 22 (reduces automated scanner noise significantly, though it's "security through obscurity" — not a real barrier against a targeted attacker who simply port-scans)
+- A firewall allowlist restricting SSH to known source IP ranges where feasible (an office VPN range, for instance)
+- `PermitRootLogin no` — forcing even legitimate admins to authenticate as a named user and `sudo` from there, directly tying back into [[Sudoers & PAM]]'s accountability argument for sudo in the first place
+
+---
+
+## 7. What You Will Actually Encounter at Work
+
+- **"I can't SSH in anymore from this network" — and it's your own fail2ban ban.** An extremely common real self-inflicted incident: typing a password wrong a few times in a row (a genuinely different keyboard layout after connecting from a new location, for instance) and getting auto-banned by your own server's fail2ban. Recovery means reaching it another way (console access, a different network, or an already-open session) to run `fail2ban-client set sshd unbanip <your IP>`.
+- **Reviewing `fail2ban-client status sshd` after an incident** to see which IPs were banned and how often — a quick, concrete way to gauge how much automated attack traffic a given server actually receives, often surprising to someone new to running an internet-facing service.
+- **A shared office/NAT IP getting banned, affecting multiple legitimate users at once.** A real tradeoff of IP-based banning — worth whitelisting known-trusted IP ranges (`ignoreip` in `jail.local`) for exactly this reason.
+- **Extending fail2ban to a custom application's own login log**, not just SSH — writing a new filter regex matching that application's specific "login failed" log line format, and a matching jail definition, is a common real task when a custom web app's login page itself becomes a brute-force target.
+- **Confirming fail2ban's bans are actually reaching the firewall.** fail2ban typically manages this via `iptables`/`nftables` rules (or sometimes `firewalld` directly on RHEL-family systems) — if bans in `fail2ban-client status` don't seem to actually block traffic, checking the underlying firewall rule table directly (`iptables -L` or `nft list ruleset`) is the next troubleshooting step, since fail2ban itself has no independent enforcement power beyond inserting those rules.
+
+---
+
+## 8. Advanced / Troubleshooting
+
+- **Escalating ban times**: `bantime.increment = true` in `jail.local` makes each subsequent ban for the same IP progressively longer — turns a persistent attacker's bans from "1 hour, 1 hour, 1 hour..." into exponentially growing durations, without permanently banning a possibly-legitimate user on a single mistake.
+- **`findtime` vs `bantime` vs `maxretry` interaction**: these three settings together define the actual detection sensitivity — a very short `findtime` with a high `maxretry` can effectively disable the jail (the attacker's attempts fall outside the window before reaching the threshold), while overly aggressive settings on a very short `findtime`/low `maxretry` increase false positives against legitimate users who occasionally mistype.
+- **fail2ban vs. `sshguard` and `sshd` built-in options**: `sshguard` is a lighter-weight alternative with a similar goal; `sshd_config`'s own `MaxAuthTries` and `LoginGraceTime` directives provide some native, simpler mitigation without a separate daemon at all — worth knowing these alternatives exist, even if fail2ban remains the most common and flexible real-world choice due to its multi-service filter library.
+- **Cloud/cluster environments and ephemeral IPs**: in environments behind a load balancer or reverse proxy (see [[Web Servers & Reverse Proxy]]), the IP fail2ban sees in the log may be the proxy's own IP, not the real client's, unless the application/proxy is correctly configured to log the real originating IP (`X-Forwarded-For`) — a real, commonly-missed gotcha that silently makes fail2ban useless (it ends up "banning" the trusted proxy itself) until the logging chain is fixed.
+- **IPv6 considerations**: a ban on an IPv4 address doesn't automatically cover an attacker's IPv6 range, and vice versa — modern fail2ban versions support both, but jail configuration and the underlying firewall backend need to be confirmed to actually be handling both address families, tying back to [[IPv6 Basics]]'s broader point that IPv6 is easy to overlook when hardening was originally designed IPv4-only.
+- **Centralizing fail2ban alerts**: fail2ban can be configured to send a ban notification (email, or forwarded to a central logging/alerting pipeline — see [[Centralized Logging]]) rather than only recording it locally, which matters at fleet scale where nobody is routinely checking `fail2ban-client status` on every individual host by hand.
+
+---
+
+## Hands-On Checklist
+- [ ] Install fail2ban and confirm the `sshd` jail is enabled by default (`fail2ban-client status`)
+- [ ] Create a `jail.local` overriding `bantime`/`findtime`/`maxretry`, and confirm `jail.conf` itself remains untouched
+- [ ] Deliberately fail an SSH login several times from a test machine and confirm the IP actually appears banned, then manually unban it
+- [ ] Check which firewall backend fail2ban is using on your system (`iptables -L` or `nft list ruleset`) and locate the rule it inserted
+- [ ] Compare `PasswordAuthentication no` (key-only SSH) against fail2ban alone, and articulate why the former eliminates the threat category rather than merely slowing it down
+
+---
+
+## Connections
+- **Parent Node:** [[18 - Security Hardening]]
+- **Related Notes:** [[Sudoers & PAM]], [[TLS Certificates|TLS Certificates (openssl, certbot)]], [[Web Servers & Reverse Proxy]], [[Centralized Logging]], [[IPv6 Basics]]

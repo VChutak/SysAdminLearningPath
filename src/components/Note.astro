@@ -1,0 +1,115 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { getSite, spineParts } from '../lib/site.mjs';
+import { describe } from '../lib/text.mjs';
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const site = getSite();
+const file = entry.filePath ? entry.filePath.split('/').pop() : null;
+const title: string = entry.data.title || file?.replace(/\.md$/, '') || entry.id;
+const note = site.byTitle.get(title);
+const isIndex = title === 'Linux Roadmap';
+const isSpine = site.isSpine(title);
+
+// breadcrumb
+const crumbs: any[] = [];
+let p = site.parentOf(title);
+const guard = new Set();
+while (p && !guard.has(p)) {
+  guard.add(p);
+  const n = site.byTitle.get(p);
+  if (n) crumbs.unshift(n);
+  p = site.parentOf(p);
+}
+
+const kids = site.children(title);
+const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.parentOf(title));
+const pos = site.reading.indexOf(note);
+const prev = pos > 0 ? site.reading[pos - 1] : null;
+const next = pos >= 0 && pos < site.reading.length - 1 ? site.reading[pos + 1] : null;
+const spine = site.spineOf(title);
+const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spineParts(t).name}` : t);
+---
+
+<Base title={title} description={describe(entry.body || '')} current={title} file={file} toc={headings}>
+  <div class="note-head">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      {
+        crumbs.map((c) => (
+          <>
+            <a href={c.url}>{c.title === 'Linux Roadmap' ? 'Home' : label(c.title)}</a>
+            <span>›</span>
+          </>
+        ))
+      }
+      {!isIndex && <span class="here">{label(title)}</span>}
+    </nav>
+    <div class="note-actions edit-only">
+      <button class="chip" data-action="add-subpage">＋ Sub-page</button>
+      <button class="chip" data-action="edit-page">✎ Edit</button>
+    </div>
+  </div>
+
+  {isSpine && <div class="spine-badge" data-pagefind-ignore>Spine {spineParts(title).num} of {site.spines.length}</div>}
+
+  <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`}>
+    {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
+    <Content />
+  </article>
+
+  <div data-pagefind-ignore>
+    {
+      kids.length > 0 && (
+        <section class="kids">
+          <h2>{isIndex ? 'All spines' : isSpine ? 'Topics in this spine' : 'Sub-pages'}</h2>
+          <div class="card-grid">
+            {kids.map((k: any) => (
+              <a class="card" href={k.url}>
+                <span class="card-title">{label(k.title)}</span>
+                {site.children(k.title).length > 0 && <span class="muted">{site.children(k.title).length} topics</span>}
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      backlinks.length > 0 && (
+        <section class="backlinks">
+          <h2>Linked from</h2>
+          <ul>
+            {backlinks.map((b: any) => (
+              <li>
+                <a href={b.url}>{label(b.title)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <nav class="pager">
+      {
+        prev ? (
+          <a class="prev" href={prev.url}>
+            <span class="muted">← Previous</span>
+            <span>{label(prev.title)}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a class="next" href={next.url}>
+            <span class="muted">Next →</span>
+            <span>{label(next.title)}</span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</Base>

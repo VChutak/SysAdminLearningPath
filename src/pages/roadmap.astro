@@ -1,0 +1,107 @@
+---
+// Renders content/Linux-Roadmap.canvas (Obsidian JSON Canvas) as an interactive map.
+import Base from '../layouts/Base.astro';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import remarkVault from '../lib/remark-vault.mjs';
+import { loadCanvas } from '../lib/vault.mjs';
+
+const canvas = loadCanvas() || { nodes: [], edges: [] };
+const md = await createMarkdownProcessor({ remarkPlugins: [remarkVault], syntaxHighlight: false, smartypants: false } as any);
+
+const PAD = 40;
+const minX = Math.min(...canvas.nodes.map((n: any) => n.x)) - PAD;
+const minY = Math.min(...canvas.nodes.map((n: any) => n.y)) - PAD;
+const maxX = Math.max(...canvas.nodes.map((n: any) => n.x + n.width)) + PAD;
+const maxY = Math.max(...canvas.nodes.map((n: any) => n.y + n.height)) + PAD;
+const W = maxX - minX;
+const H = maxY - minY;
+
+const nodes = await Promise.all(
+  canvas.nodes.map(async (n: any) => ({
+    ...n,
+    left: n.x - minX,
+    top: n.y - minY,
+    html: n.type === 'text' ? (await md.render(n.text || '')).code : '',
+  })),
+);
+const byId = new Map(nodes.map((n: any) => [n.id, n]));
+
+function anchor(n: any, side: string) {
+  const cx = n.left + n.width / 2;
+  const cy = n.top + n.height / 2;
+  switch (side) {
+    case 'left': return [n.left, cy];
+    case 'right': return [n.left + n.width, cy];
+    case 'top': return [cx, n.top];
+    case 'bottom': return [cx, n.top + n.height];
+    default: return [cx, cy];
+  }
+}
+const dir: Record<string, number[]> = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+const edges = (canvas.edges || [])
+  .map((e: any) => {
+    const a = byId.get(e.fromNode);
+    const b = byId.get(e.toNode);
+    if (!a || !b) return null;
+    const [x1, y1] = anchor(a, e.fromSide);
+    const [x2, y2] = anchor(b, e.toSide);
+    const k = Math.max(40, Math.hypot(x2 - x1, y2 - y1) / 3);
+    const d1 = dir[e.fromSide] || [0, 0];
+    const d2 = dir[e.toSide] || [0, 0];
+    return { d: `M${x1},${y1} C${x1 + d1[0] * k},${y1 + d1[1] * k} ${x2 + d2[0] * k},${y2 + d2[1] * k} ${x2},${y2}`, color: e.color, label: e.label };
+  })
+  .filter(Boolean);
+---
+
+<Base title="Visual Roadmap" description="The whole Linux roadmap as a map: 22 spine nodes and every topic under them." current={null} wide>
+  <div class="roadmap-head">
+    <h1>🗺️ Visual Roadmap</h1>
+    <div class="zoom">
+      <button class="chip" data-z="-1">−</button>
+      <button class="chip" data-z="0">Fit</button>
+      <button class="chip" data-z="1">＋</button>
+    </div>
+  </div>
+  <p class="muted">The Obsidian canvas, rendered live from <code>content/Linux-Roadmap.canvas</code>. Click any topic to open it.</p>
+  <div class="canvas-wrap" id="canvas-wrap">
+    <div class="canvas" id="canvas" style={`width:${W}px;height:${H}px`}>
+      <svg class="edges" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {edges.map((e: any) => <path d={e.d} class={`c${e.color || 0}`} />)}
+      </svg>
+      {
+        nodes
+          .filter((n: any) => n.type === 'group')
+          .map((n: any) => (
+            <div class={`cv-group c${n.color || 0}`} style={`left:${n.left}px;top:${n.top}px;width:${n.width}px;height:${n.height}px`}>
+              {n.label && <span class="cv-label">{n.label}</span>}
+            </div>
+          ))
+      }
+      {
+        nodes
+          .filter((n: any) => n.type !== 'group')
+          .map((n: any) => (
+            <div class={`cv-node c${n.color || 0}`} style={`left:${n.left}px;top:${n.top}px;width:${n.width}px;min-height:${n.height}px`} set:html={n.html} />
+          ))
+      }
+    </div>
+  </div>
+
+  <script>
+    const wrap = document.getElementById('canvas-wrap')!;
+    const canvas = document.getElementById('canvas')!;
+    const baseW = canvas.offsetWidth;
+    let z = 1;
+    const fit = () => Math.min(1, wrap.clientWidth / baseW);
+    const apply = () => ((canvas.style as any).zoom = String(z));
+    z = Math.max(fit(), Math.min(1, 0.85));
+    apply();
+    document.querySelectorAll<HTMLButtonElement>('[data-z]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const d = Number(b.dataset.z);
+        z = d === 0 ? fit() : Math.max(0.2, Math.min(2, z * (d > 0 ? 1.25 : 0.8)));
+        apply();
+      }),
+    );
+  </script>
+</Base>

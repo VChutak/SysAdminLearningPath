@@ -1,0 +1,128 @@
+---
+title: "09 - Service Management (systemd)"
+parent: "[[Linux Roadmap]]"
+order: 9
+status: core-concept
+aliases:
+  - "09 - Service Management systemd"
+tags: [devops, linux, systemd, systemctl, journalctl, daemons, services]
+category: Linux Roadmap
+---
+
+# 🟡 09 - Service Management (systemd)
+
+**Parent:** [[Linux Roadmap]] | **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+
+> [!info] Core Spine Node
+> **systemd** is the modern init system (`PID 1`) and service manager across virtually all enterprise Linux distributions ([[Ubuntu - Debian]], [[RHEL - Derivatives]], SUSE, Arch). It parallelizes boot startup, supervises background daemons with automatic restart policies, enforces cgroup resource limits, and centralizes structured logs via **`journald`**.
+
+---
+
+## 1. Starting, Stopping & Checking Service Status (`systemctl`)
+
+```bash
+# Check live service status, PID, memory footprint, cgroup tree & recent log lines
+systemctl status nginx
+
+# Start, stop, restart, or gracefully reload configuration without dropping connections
+sudo systemctl start nginx
+sudo systemctl stop nginx
+sudo systemctl restart nginx
+sudo systemctl reload nginx
+
+# Enable (start automatically on boot) vs. Disable
+sudo systemctl enable nginx
+sudo systemctl disable nginx
+
+# Enable AND start immediately in one command!
+sudo systemctl enable --now nginx
+
+# Mask (symlink to /dev/null — prevents manual or dependency-triggered startup)
+sudo systemctl mask postfix
+```
+
+---
+
+## 2. Checking Service Logs (`journalctl`)
+
+**`journalctl`** queries binary structured logs captured by `systemd-journald`:
+
+```bash
+# Follow (-f) live logs for a specific unit (-u)
+sudo journalctl -u nginx -f
+
+# View logs since the last boot (-b) with timestamps and priority >= error (-p err)
+sudo journalctl -b -p err --no-pager
+
+# Filter logs by exact time window
+sudo journalctl -u orders-api --since "2026-11-19 20:00:00" --until "2026-11-19 21:30:00"
+
+# Check disk space consumed by systemd journal & vacuum logs older than 7 days
+journalctl --disk-usage
+sudo journalctl --vacuum-time=7d
+```
+
+---
+
+## 3. Creating New Custom Services (`/etc/systemd/system/*.service`)
+
+Never run production web apps or exporters inside `tmux`/`screen` or ad-hoc `nohup` commands—wrap them in a **systemd unit file** with automatic restarts, non-root execution, and resource limits:
+
+### Example: `/etc/systemd/system/orders-api.service`
+```ini
+[Unit]
+Description=Orders REST API Service
+Documentation=https://wiki.internal/orders-api
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orders
+Group=orders
+WorkingDirectory=/opt/orders-api
+EnvironmentFile=/etc/orders-api/prod.env
+ExecStart=/opt/orders-api/bin/server --port 8080
+
+# Self-healing automatic restart policy
+Restart=always
+RestartSec=5s
+StartLimitIntervalSec=60s
+StartLimitBurst=5
+
+# Resource & Security Hardening
+LimitNOFILE=65536
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/orders-api
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### Activating or Modifying Unit Files
+Whenever you create or edit any `.service` file, you **must** reload the systemd manager daemon before restarting the service:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now orders-api
+sudo systemctl status orders-api
+```
+
+> [!tip] Safe Overrides with `systemctl edit`
+> Never edit vendor unit files in `/usr/lib/systemd/system/` directly—package upgrades will overwrite your changes! Run **`sudo systemctl edit nginx`**, which creates an override drop-in at `/etc/systemd/system/nginx.service.d/override.conf` that survives package updates.
+
+---
+
+## 4. Hands-On Checklist
+- [ ] Inspect `systemctl status sshd` (or `ssh`), `systemctl list-dependencies nginx`, and `systemctl --failed`
+- [ ] Query service logs using `journalctl -u <service> --since "1 hour ago" -p warning`
+- [ ] Write a custom `/etc/systemd/system/myapp.service` unit running as a dedicated non-root user with `Restart=always`, run `systemctl daemon-reload`, and test auto-recovery by killing its PID (`sudo kill -9 <PID>`)
+
+---
+
+## Connections
+- **Parent:** [[Linux Roadmap]]
+- **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]]
+- **Related Notes:** [[06 - Server Review]], [[08 - User Management]], [[12 - Booting Linux]], [[16 - Containerization]]

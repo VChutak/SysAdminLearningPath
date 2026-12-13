@@ -1,0 +1,219 @@
+---
+import '../styles/global.css';
+import { getSite, spineParts } from '../lib/site.mjs';
+import EditTools from '../components/EditTools.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: string | null; // note title
+  file?: string | null; // source file name inside /content
+  toc?: { depth: number; slug: string; text: string }[];
+  wide?: boolean;
+  indexable?: boolean;
+}
+const { title, description = 'Personal Linux & sysadmin learning notes.', current = null, file = null, toc = [], wide = false, indexable = true } = Astro.props;
+const site = getSite();
+const currentSpine = current ? site.spineOf(current) : null;
+const pageTitle = title === 'Linux Roadmap' ? 'SysAdmin Learning Path · Linux Roadmap' : `${title} · SysAdmin Learning Path`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const tocItems = toc.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+function subtree(t: string, depth = 0): { note: any; depth: number }[] {
+  if (depth > 3) return [];
+  return site.children(t).flatMap((c: any) => (site.isSpine(c.title) ? [] : [{ note: c, depth }, ...subtree(c.title, depth + 1)]));
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {!indexable && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      (function () {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        if (localStorage.getItem('editPassword')) document.documentElement.classList.add('can-edit');
+      })();
+    </script>
+  </head>
+  <body data-current={current ?? ''} data-file={file ?? ''}>
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="nav-toggle" aria-label="Toggle navigation">☰</button>
+      <a class="brand" href="/"><span class="logo">🐧</span><span>SysAdmin<b>Path</b></span></a>
+      <nav class="topnav">
+        <div class="mega">
+          <button class="mega-btn" id="mega-btn" aria-expanded="false" aria-controls="mega-panel">Spines <span aria-hidden="true">▾</span></button>
+          <div class="mega-panel" id="mega-panel" hidden>
+            {
+              site.spines.map((s: any) => {
+                const p = spineParts(s.title);
+                const count = subtree(s.title).length;
+                return (
+                  <a href={s.url} class:list={['mega-item', { active: s.title === currentSpine }]}>
+                    <span class="num">{p.num}</span>
+                    <span class="name">{p.name}</span>
+                    <span class="count">{count}</span>
+                  </a>
+                );
+              })
+            }
+          </div>
+        </div>
+        <a href="/roadmap/" class:list={[{ active: Astro.url.pathname.startsWith('/roadmap') }]}>Roadmap</a>
+      </nav>
+      <button class="search-btn" id="search-open" aria-label="Search">
+        <span>🔍 Search notes…</span><kbd>/</kbd>
+      </button>
+      <div class="tools">
+        <button class="chip edit-only" id="new-page-btn" title="Create a new page">＋ New page</button>
+        <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked">🔒</span><span class="unlocked">🔓</span></button>
+        <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+      </div>
+    </header>
+
+    <div class:list={['shell', { wide }]}>
+      <aside class="sidebar" id="sidebar">
+        <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}>🏠 Master index</a>
+        <a href="/roadmap/" class="side-home">🗺️ Visual roadmap</a>
+        <ol class="spine-list">
+          {
+            site.spines.map((s: any) => {
+              const p = spineParts(s.title);
+              const open = s.title === currentSpine;
+              return (
+                <li class:list={{ open }}>
+                  <a href={s.url} class:list={['spine-link', { active: s.title === current }]}>
+                    <span class="num">{p.num}</span>
+                    {p.name}
+                  </a>
+                  {open && (
+                    <ul class="sub-list">
+                      {subtree(s.title).map(({ note, depth }) => (
+                        <li style={`--d:${depth}`}>
+                          <a href={note.url} class:list={{ active: note.title === current }}>
+                            {note.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })
+          }
+        </ol>
+      </aside>
+
+      <main class="main" id="main">
+        <slot />
+      </main>
+
+      {
+        !wide && (
+          <aside class="toc">
+            {tocItems.length > 1 && (
+              <>
+                <div class="toc-title">On this page</div>
+                <ul>
+                  {tocItems.map((h) => (
+                    <li class={`d${h.depth}`}>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </aside>
+        )
+      }
+    </div>
+
+    <div class="search-modal" id="search-modal" hidden>
+      <div class="search-box">
+        <div id="search-ui"></div>
+        <p class="search-hint">Esc to close · <a href="/search/">full search page</a></p>
+      </div>
+    </div>
+
+    <EditTools />
+
+    <script>
+      const root = document.documentElement;
+      document.getElementById('theme-btn')!.addEventListener('click', () => {
+        const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = t;
+        localStorage.setItem('theme', t);
+      });
+      document.getElementById('nav-toggle')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+
+      // mega menu
+      const megaBtn = document.getElementById('mega-btn')!;
+      const megaPanel = document.getElementById('mega-panel')!;
+      const setMega = (open: boolean) => {
+        megaPanel.hidden = !open;
+        megaBtn.setAttribute('aria-expanded', String(open));
+      };
+      megaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMega(megaPanel.hidden);
+      });
+      document.addEventListener('click', (e) => {
+        if (!megaPanel.contains(e.target as Node)) setMega(false);
+      });
+
+      // search (Pagefind UI, loaded on demand)
+      const modal = document.getElementById('search-modal')!;
+      let loaded = false;
+      async function openSearch() {
+        modal.hidden = false;
+        if (!loaded) {
+          loaded = true;
+          try {
+            const css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = '/pagefind/pagefind-ui.css';
+            document.head.appendChild(css);
+            // @ts-ignore - generated at build time
+            await import(/* @vite-ignore */ '/pagefind/pagefind-ui.js');
+            // @ts-ignore
+            new window.PagefindUI({ element: '#search-ui', showSubResults: true, showImages: false, resetStyles: false, autofocus: true });
+          } catch {
+            document.getElementById('search-ui')!.innerHTML = '<p>Search index is built by <code>npm run build</code>; it is not available in dev mode.</p>';
+          }
+        }
+        setTimeout(() => (modal.querySelector('input') as HTMLInputElement | null)?.focus(), 50);
+      }
+      document.getElementById('search-open')!.addEventListener('click', openSearch);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.hidden = true;
+      });
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target as HTMLElement).tagName;
+        if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(tag) && !document.querySelector('dialog[open]')) {
+          e.preventDefault();
+          openSearch();
+        }
+        if (e.key === 'Escape') {
+          modal.hidden = true;
+          setMega(false);
+        }
+      });
+
+      // keep the active sidebar entry in view
+      const side = document.getElementById('sidebar')!;
+      const act = side.querySelector('a.active') as HTMLElement | null;
+      if (act) side.scrollTop = act.offsetTop - side.clientHeight / 2;
+    </script>
+  </body>
+</html>

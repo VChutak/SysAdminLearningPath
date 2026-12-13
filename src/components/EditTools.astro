@@ -1,0 +1,276 @@
+---
+// Editing UI: unlock, "add a page here" (+ after any block), new page, edit page.
+// Everything talks to /api/* which commits to GitHub; Vercel then rebuilds,
+// which regenerates the search index and the sitemap.
+---
+
+<button class="block-add edit-only" id="block-add" title="Add a new page here" hidden>＋</button>
+<div class="toast" id="toast" hidden></div>
+
+<dialog id="unlock-dlg" class="dlg">
+  <form method="dialog" id="unlock-form">
+    <h3>Unlock editing</h3>
+    <p class="muted">Enter the <code>EDIT_PASSWORD</code> you set in Vercel. It is kept in this browser only.</p>
+    <input type="password" id="unlock-pw" placeholder="Password" autocomplete="current-password" required />
+    <p class="err" id="unlock-err"></p>
+    <div class="row">
+      <button value="cancel" formnovalidate class="ghost">Cancel</button>
+      <button id="unlock-go" value="default" class="primary">Unlock</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="create-dlg" class="dlg">
+  <form method="dialog" id="create-form">
+    <h3>New page</h3>
+    <label>Page name
+      <input type="text" id="create-title" maxlength="120" placeholder="e.g. sed" required autocomplete="off" />
+    </label>
+    <p class="muted" id="create-where"></p>
+    <label class="parent-pick">Parent
+      <select id="create-parent"></select>
+    </label>
+    <details>
+      <summary>Starter content (optional, Markdown)</summary>
+      <textarea id="create-body" rows="8" placeholder="Leave empty to start with a template."></textarea>
+    </details>
+    <p class="err" id="create-err"></p>
+    <div class="row">
+      <button value="cancel" formnovalidate class="ghost">Cancel</button>
+      <button id="create-go" value="default" class="primary">Create page</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="edit-dlg" class="dlg dlg-wide">
+  <form method="dialog" id="edit-form">
+    <h3>Edit <span id="edit-name"></span></h3>
+    <textarea id="edit-text" spellcheck="false"></textarea>
+    <p class="err" id="edit-err"></p>
+    <div class="row">
+      <span class="muted">Saving commits to GitHub; the site rebuilds in about a minute.</span>
+      <button value="cancel" formnovalidate class="ghost">Cancel</button>
+      <button id="edit-go" value="default" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  type Anchor = { end: string; hash: string } | null;
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = document.documentElement;
+  const body = document.body;
+  const pw = () => localStorage.getItem('editPassword') || '';
+  const currentTitle = body.dataset.current || '';
+  const currentFile = body.dataset.file || '';
+
+  function toast(msg: string, ms = 4000) {
+    const t = $('toast');
+    t.innerHTML = msg;
+    t.hidden = false;
+    clearTimeout((t as any)._h);
+    if (ms) (t as any)._h = setTimeout(() => (t.hidden = true), ms);
+  }
+
+  async function api(path: string, init: RequestInit = {}) {
+    const res = await fetch(path, {
+      ...init,
+      headers: { 'content-type': 'application/json', 'x-edit-password': pw(), ...(init.headers || {}) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      localStorage.removeItem('editPassword');
+      root.classList.remove('can-edit');
+    }
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  /* ---------- unlock ---------- */
+  const unlockDlg = $<HTMLDialogElement>('unlock-dlg');
+  $('lock-btn').addEventListener('click', () => {
+    if (root.classList.contains('can-edit')) {
+      localStorage.removeItem('editPassword');
+      root.classList.remove('can-edit');
+      toast('Editing locked.');
+      return;
+    }
+    $('unlock-err').textContent = '';
+    unlockDlg.showModal();
+  });
+  $('unlock-go').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const value = $<HTMLInputElement>('unlock-pw').value;
+    try {
+      const res = await fetch('/api/auth', { method: 'POST', headers: { 'x-edit-password': value } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Wrong password');
+      localStorage.setItem('editPassword', value);
+      root.classList.add('can-edit');
+      unlockDlg.close();
+      toast('Editing unlocked. Hover any paragraph and click <b>＋</b> to add a page there.');
+    } catch (err: any) {
+      $('unlock-err').textContent = err.message;
+    }
+  });
+
+  /* ---------- create ---------- */
+  const createDlg = $<HTMLDialogElement>('create-dlg');
+  const parentSel = $<HTMLSelectElement>('create-parent');
+  let anchor: Anchor = null;
+  let parentsLoaded = false;
+  const fileOf = new Map<string, string>();
+
+  async function loadParents() {
+    if (parentsLoaded) return;
+    parentsLoaded = true;
+    try {
+      const res = await fetch('/pages.json');
+      const pages: { title: string; file: string }[] = await res.json();
+      pages.forEach((p) => fileOf.set(p.title, p.file));
+      parentSel.innerHTML = pages.map((p) => `<option>${p.title.replace(/</g, '&lt;')}</option>`).join('');
+    } catch {}
+    parentSel.value = currentTitle || 'Linux Roadmap';
+  }
+
+  async function openCreate(opts: { title?: string; anchor?: Anchor; where?: string }) {
+    anchor = opts.anchor ?? null;
+    $<HTMLInputElement>('create-title').value = opts.title || '';
+    $<HTMLTextAreaElement>('create-body').value = '';
+    $('create-err').textContent = '';
+    $('create-where').textContent = opts.where || '';
+    await loadParents();
+    parentSel.value = currentTitle || 'Linux Roadmap';
+    (document.querySelector('.parent-pick') as HTMLElement).hidden = !!anchor;
+    createDlg.showModal();
+    $<HTMLInputElement>('create-title').focus();
+  }
+
+  $('new-page-btn').addEventListener('click', () => openCreate({ where: 'A link to it will be added under “Sub-pages” on the parent page.' }));
+  document.querySelectorAll('[data-action="add-subpage"]').forEach((b) =>
+    b.addEventListener('click', () => openCreate({ where: `It will be linked under “Sub-pages” on this page.` })),
+  );
+
+  async function waitForPage(url: string) {
+    toast(`⏳ Created! Waiting for Vercel to rebuild… <a href="${url}">${url}</a>`, 0);
+    for (let i = 0; i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      try {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (r.ok) {
+          location.href = url;
+          return;
+        }
+      } catch {}
+    }
+    toast(`The page was committed but the deploy is taking long. Check Vercel, then open <a href="${url}">${url}</a>.`, 0);
+  }
+
+  $('create-go').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const title = $<HTMLInputElement>('create-title').value.trim();
+    if (!title) return;
+    const btn = $<HTMLButtonElement>('create-go');
+    btn.disabled = true;
+    btn.textContent = 'Creating…';
+    try {
+      const data = await api('/api/create', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          parentTitle: anchor ? currentTitle : parentSel.value,
+          parentFile: anchor ? currentFile : fileOf.get(parentSel.value) || null,
+          anchor,
+          body: $<HTMLTextAreaElement>('create-body').value,
+        }),
+      });
+      createDlg.close();
+      // show the link immediately where it will appear
+      if (anchor) {
+        const el = document.querySelector(`[data-src-end="${anchor.end}"]`);
+        el?.insertAdjacentHTML('afterend', `<p class="pending-link">→ <a href="${data.url}">${title.replace(/</g, '&lt;')}</a> <span class="muted">(building…)</span></p>`);
+      }
+      waitForPage(data.url);
+    } catch (err: any) {
+      $('create-err').textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create page';
+    }
+  });
+
+  /* ---------- "+" button after each block ---------- */
+  const addBtn = $('block-add');
+  let hoverBlock: HTMLElement | null = null;
+  const article = document.querySelector('.note-body');
+  if (article && currentFile) {
+    article.addEventListener('mouseover', (e) => {
+      if (!root.classList.contains('can-edit')) return;
+      const el = (e.target as HTMLElement).closest('[data-src-end]') as HTMLElement | null;
+      if (!el || !article.contains(el) || el.parentElement !== article) return;
+      hoverBlock = el;
+      const r = el.getBoundingClientRect();
+      addBtn.style.top = `${r.bottom + scrollY - 12}px`;
+      addBtn.style.left = `${r.left + scrollX - 34}px`;
+      addBtn.hidden = false;
+    });
+    addBtn.addEventListener('click', () => {
+      if (!hoverBlock) return;
+      const snippet = (hoverBlock.textContent || '').trim().slice(0, 70);
+      openCreate({
+        anchor: { end: hoverBlock.dataset.srcEnd!, hash: hoverBlock.dataset.srcHash! },
+        where: `A link will be inserted on “${currentTitle}” right after: “${snippet}${snippet.length >= 70 ? '…' : ''}”`,
+      });
+    });
+  }
+
+  /* ---------- links to notes that don't exist yet ---------- */
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a.wikilink.missing') as HTMLAnchorElement | null;
+    if (!a) return;
+    e.preventDefault();
+    if (root.classList.contains('can-edit')) {
+      openCreate({ title: a.dataset.missing, where: 'This link already exists on the page; the new note will make it live.' });
+    } else {
+      toast(`“${a.dataset.missing}” hasn't been written yet.`);
+    }
+  });
+
+  /* ---------- edit page source ---------- */
+  const editDlg = $<HTMLDialogElement>('edit-dlg');
+  let editSha = '';
+  document.querySelectorAll('[data-action="edit-page"]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      $('edit-err').textContent = '';
+      $('edit-name').textContent = currentTitle;
+      const ta = $<HTMLTextAreaElement>('edit-text');
+      ta.value = 'Loading latest version from GitHub…';
+      editDlg.showModal();
+      try {
+        const data = await api(`/api/page?file=${encodeURIComponent(currentFile)}`);
+        ta.value = data.content;
+        editSha = data.sha;
+      } catch (err: any) {
+        $('edit-err').textContent = err.message;
+      }
+    }),
+  );
+  $('edit-go').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('edit-go');
+    btn.disabled = true;
+    try {
+      await api('/api/page', {
+        method: 'PUT',
+        body: JSON.stringify({ file: currentFile, content: $<HTMLTextAreaElement>('edit-text').value, sha: editSha }),
+      });
+      editDlg.close();
+      toast('✅ Saved. The page will update after the rebuild (~1 min).', 8000);
+    } catch (err: any) {
+      $('edit-err').textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>

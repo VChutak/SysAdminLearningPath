@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vercel/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+# Obsidian per-device state
+content/.obsidian/workspace*.json
+content/.trash/

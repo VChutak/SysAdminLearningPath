@@ -1,0 +1,135 @@
+---
+title: "TCP/IP Stack"
+parent: "[[13 - Networking]]"
+status: sub-node
+aliases:
+  - "TCP-IP Stack"
+tags: [devops, linux, networking, tcp-ip, osi, fundamentals, mtu, congestion-control]
+category: Linux Roadmap
+---
+
+# 🟠 The TCP/IP Stack
+
+**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+
+> [!info] Sub-Node
+> Every other networking note in this vault — [[DHCP]], [[ICMP]], [[ping]], [[netstat & ss|netstat]], [[Packet Analysis]], [[Firewall]] — is really a close-up on one layer of this stack. This note is the map that shows where each of those pieces actually sits, so "why does a firewall rule and a DNS problem feel so different to debug" stops being mysterious: they're different layers, with different tools and different failure signatures, and most real troubleshooting is really a process of figuring out *which layer* is actually broken before reaching for a tool.
+
+---
+
+## 1. The Four (or Seven) Layers, and Why Two Models Exist
+
+Two models get taught, and they describe the same reality at different resolutions:
+
+| OSI (7 layers, theoretical/teaching model) | TCP/IP (4 layers, what's actually implemented) | What lives here | Covered in this vault |
+| :--- | :--- | :--- | :--- |
+| 7 Application, 6 Presentation, 5 Session | **Application** | HTTP, DNS, SSH, TLS | [[SSH & Tunneling]], DNS notes |
+| 4 Transport | **Transport** | TCP, UDP — ports, reliability, flow control | [[netstat & ss\|netstat]], [[Packet Analysis]] |
+| 3 Network | **Internet** | IP addressing, routing | [[DHCP]], [[Network Configuration]] |
+| 2 Data Link, 1 Physical | **Link** | Ethernet, MAC addresses, the actual cable/radio | rarely touched directly as a sysadmin |
+
+> [!note] Why this matters practically, not just for an exam
+> The OSI model's extra layers (Presentation, Session) rarely map to anything you'll actually configure directly on Linux — TLS, for instance, which "should" live at Presentation, is in practice just a library a Transport-layer application uses. The **4-layer TCP/IP model is the one that matches real Linux tooling and real troubleshooting** — this note uses it from here on, because it's the one where "what layer is broken" has an actual, actionable answer.
+
+---
+
+## 2. Encapsulation: What Actually Happens to a Byte of Data
+
+When an application sends data, each layer wraps it in its own header on the way down, and the receiving host unwraps one header per layer on the way up:
+
+```
+Application data (e.g. "GET / HTTP/1.1...")
+        │  Transport layer wraps it:
+        ▼
+[ TCP header | Application data ]                    ← now called a "segment"
+        │  Internet layer wraps it:
+        ▼
+[ IP header | TCP header | Application data ]         ← now called a "packet"
+        │  Link layer wraps it:
+        ▼
+[ Ethernet header | IP header | TCP header | data ]   ← now called a "frame"
+```
+This is exactly what [[Packet Analysis]]'s real `tcpdump -X` hex dump showed: a captured packet is a literal nesting of headers, Ethernet on the outside, then IP, then TCP, then the raw application bytes — not an abstraction, an actual byte layout on the wire. Each layer's header carries exactly the information that layer is responsible for: the Ethernet header carries MAC addresses (Link layer's job — getting the frame across one physical hop), the IP header carries IP addresses (Internet layer's job — getting the packet across the whole route), the TCP header carries port numbers and sequence numbers (Transport layer's job — getting the byte stream reliably to the right application).
+
+---
+
+## 3. Internet Layer: IP Addressing and the MTU Ceiling
+
+The Internet layer's job is purely "get this packet from source IP to destination IP," hop by hop, with no guarantee of delivery and no concept of a "connection" at all — that reliability is deliberately pushed up to the Transport layer (Section 4).
+
+```bash
+ip addr show eth0       # this host's own address and the interface it's bound to
+ip route                # how this host decides where to send packets it doesn't have a direct link to
+```
+Tested on this sandbox: `eth0` carries `192.0.2.2/24`, and `ip route` shows `default via 192.0.2.1 dev eth0` — meaning any packet destined outside `192.0.2.0/24` gets handed to `192.0.2.1` (the default gateway) to figure out the next hop, exactly the "get it one hop closer, let the next router work out the rest" model that makes the whole global Internet route without any single device knowing the full path in advance.
+
+The **MTU** (Maximum Transmission Unit) is this layer's hard ceiling on packet size, enforced at the Link layer underneath it. Already tested directly in [[ping]] Section 3: this sandbox's `eth0` has an MTU of **1400** bytes (not the "standard" 1500), and `ping -s 2000 -M do` was refused locally with `message too long, mtu=1400` before a single byte reached the wire — the Internet layer (via Path MTU Discovery) and the application above it are supposed to cooperate to keep packets under this ceiling, and when that cooperation breaks (an ICMP "Fragmentation Needed" message gets blocked somewhere), you get the classic "small requests work, large ones hang" bug covered in [[ICMP]] Section 7.
+
+---
+
+## 4. Transport Layer: TCP vs. UDP, and What "Reliable" Actually Means
+
+| | TCP | UDP |
+| :--- | :--- | :--- |
+| Connection | Yes — explicit handshake, explicit teardown | No — just fire packets |
+| Reliability | Guaranteed delivery and ordering (retransmits lost data) | None — lost packets are just gone |
+| Overhead | Higher (handshake, acknowledgments, sequence tracking) | Minimal |
+| Typical use | HTTP, SSH, database connections — anything where losing data silently is unacceptable | DNS queries, video/voice streaming, anything where a late retransmit is worse than a dropped packet |
+
+The three-way handshake already captured for real in [[Packet Analysis]] Section 1 (`[S]` → `[S.]` → `[.]`) **is** TCP doing its reliability setup work before a single byte of actual application data moves — establishing sequence numbers both sides will use to detect and recover from any packet that goes missing later in the conversation. [[netstat & ss|netstat]] Section 5's state table (`ESTABLISHED`, `TIME_WAIT`, `CLOSE_WAIT`) is the Transport layer's own internal bookkeeping for exactly this connection lifecycle, visible directly from the socket table.
+
+```bash
+sysctl net.ipv4.tcp_congestion_control
+```
+Tested: this host runs **BBR** congestion control, not the historically more commonly taught CUBIC — a real, current detail worth knowing, since TCP's reliability guarantee (retransmit lost data) is a separate concern from its congestion-avoidance behavior (how aggressively to send, to avoid overwhelming the path) — the algorithm governing the latter has been actively evolving, and BBR vs. CUBIC genuinely changes throughput behavior under packet loss, not just a cosmetic kernel setting.
+
+> [!warning] "UDP is unreliable" doesn't mean "UDP is broken when packets are missing"
+> DNS, covered elsewhere in this vault, runs over UDP by design and already handles its own retries at the application layer — a missing DNS reply isn't a bug, it's the expected behavior of a protocol choosing to accept occasional loss in exchange for lower overhead and no handshake delay, then handling the rare miss itself rather than asking the Transport layer to guarantee delivery it doesn't need.
+
+---
+
+## 5. Link Layer: The One Layer Most Sysadmin Work Doesn't Touch Directly
+
+The Link layer (Ethernet frames, MAC addresses, ARP resolving an IP to a MAC on the local segment) is almost always handled entirely by the kernel and the network driver without any sysadmin intervention — until something at this layer breaks, at which point it's often confusing precisely because it's normally invisible.
+
+```bash
+ip neigh show    # the ARP table: which MAC address this host currently believes corresponds to which local IP
+```
+
+> [!note] Not independently tested here
+> This sandbox's simplified container networking means ARP behavior isn't representative of a real physical or virtual LAN segment, so this section is intentionally brief rather than demonstrating ARP resolution with potentially misleading sandbox-specific output. On a real network, `arp -n` or `ip neigh` showing a stale or duplicate MAC-to-IP mapping (an ARP conflict) is the classic Link-layer failure mode — two devices claiming the same IP, confusing every other host's ARP cache.
+
+---
+
+## 6. What You Will Stumble Upon at Work
+
+- **"The network is broken" tickets that are actually layer-specific.** `ping` working (Internet layer reachable) but a specific application failing (Transport/Application layer issue) is an entirely different problem than `ping` itself failing — always establish which layer is actually failing before guessing at a fix. [[ping]] and [[netstat & ss|netstat]] together usually narrow this down in under a minute.
+- **A VPN or overlay network changing the effective MTU.** Exactly the 1400-vs-1500 situation tested in Section 3 — VPN encapsulation overhead eats into the usable MTU, and anything that assumes a flat 1500 everywhere (some older hardcoded application configs do) breaks specifically over VPN links.
+- **"It works on TCP but not UDP" (or vice versa) through a firewall or NAT device.** A classic Transport-layer-specific firewall misconfiguration — a rule written for TCP that someone assumed would "just also work" for UDP, when the two are entirely separate protocols requiring entirely separate firewall rules.
+- **A networking issue that's actually a routing table problem, misdiagnosed as a firewall problem.** `ip route` showing a missing or wrong route is an Internet-layer problem; a firewall `DROP` rule is a policy decision layered on top of working routing — conflating the two wastes time chasing firewall rules when the real issue is that the packet never had a route to follow in the first place.
+- **Congestion control algorithm mismatches on especially high-latency or lossy links (satellite, intercontinental).** Worth knowing BBR vs. CUBIC exists as a tunable at all — a default that's fine on a typical datacenter network can perform surprisingly differently on an unusual path, and `sysctl net.ipv4.tcp_congestion_control` is the first thing to check, not something most people think to look at.
+
+---
+
+## 7. Advanced / Troubleshooting
+
+- **`ip -s link show <iface>`**: per-interface Link-layer statistics — RX/TX errors, dropped packets, collisions — the first place to look when suspecting a genuine physical/driver-level problem rather than anything happening further up the stack.
+- **Jumbo frames**: some networks (particularly storage/SAN networks) deliberately raise MTU well above 1500 (to 9000, "jumbo frames") to reduce per-packet overhead for large transfers — but only where **every** device in the path supports it; a single device still capped at 1500 anywhere along the route silently breaks this, producing exactly the fragmentation/PMTUD symptoms covered in Section 3 and [[ICMP]].
+- **Nagle's algorithm and `TCP_NODELAY`**: TCP by default buffers small writes briefly to combine them into fewer, larger packets (reducing overhead) — great for bulk transfer, actively harmful for latency-sensitive request/response patterns (like a terminal session), which is why interactive protocols like SSH explicitly disable this with the `TCP_NODELAY` socket option.
+- **Dual-stack IPv4/IPv6 troubleshooting**: a host with both protocols configured may prefer one over the other in ways that aren't obvious, and a service reachable over IPv4 but silently failing over IPv6 (or vice versa) looks identical to "intermittent" failure unless you explicitly test both (`ping -4` / `ping -6`, `curl -4` / `curl -6`) separately.
+- **`ethtool <iface>`**: shows and configures actual physical/driver-level settings (speed, duplex, link status) — the genuine Link-layer troubleshooting tool for "is this interface actually negotiating the speed it should be."
+
+---
+
+## Hands-On Checklist
+- [ ] Draw the four-layer stack from memory and name one real tool from this vault that operates at each layer
+- [ ] Capture a packet with `tcpdump -X` and manually identify the Ethernet, IP, and TCP headers by their byte offsets
+- [ ] Check your own system's MTU and congestion control algorithm, and explain what each one actually governs
+- [ ] Deliberately cause a Transport-layer failure (connect to a closed port) and an Internet-layer failure (route to a nonexistent subnet) and compare how differently each one manifests
+- [ ] Explain, in your own words, why DNS runs over UDP but a file download runs over TCP
+
+---
+
+## Connections
+- **Parent Node:** [[13 - Networking]]
+- **Related Notes:** [[DHCP]], [[ICMP]], [[ping]], [[netstat & ss|netstat]], [[Packet Analysis]], [[Network Configuration]], [[Firewall]]

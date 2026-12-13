@@ -1,0 +1,2208 @@
+{
+	"nodes": [
+		{
+			"id": "net-group",
+			"type": "group",
+			"x": 460,
+			"y": 4152,
+			"width": 966,
+			"height": 518,
+			"label": "Networking"
+		},
+		{
+			"id": "df-group",
+			"type": "group",
+			"x": 460,
+			"y": 3336,
+			"width": 966,
+			"height": 428,
+			"label": "Disks & Filesystems"
+		},
+		{
+			"id": "tp-group",
+			"type": "group",
+			"x": 460,
+			"y": 1182,
+			"width": 982,
+			"height": 404,
+			"label": "Text Processing"
+		},
+		{
+			"id": "tr-group",
+			"type": "group",
+			"x": 460,
+			"y": 5058,
+			"width": 966,
+			"height": 338,
+			"label": "Troubleshooting"
+		},
+		{
+			"id": "pkg-group",
+			"type": "group",
+			"x": 460,
+			"y": 2928,
+			"width": 966,
+			"height": 338,
+			"label": "Packages"
+		},
+		{
+			"id": "log-group",
+			"type": "group",
+			"x": 460,
+			"y": 4740,
+			"width": 966,
+			"height": 248,
+			"label": "Logs"
+		},
+		{
+			"id": "cont-group",
+			"type": "group",
+			"x": 460,
+			"y": 5466,
+			"width": 966,
+			"height": 248,
+			"label": "Containers"
+		},
+		{
+			"id": "boot-group",
+			"type": "group",
+			"x": 460,
+			"y": 3834,
+			"width": 966,
+			"height": 248,
+			"label": "Booting"
+		},
+		{
+			"id": "sh-group",
+			"type": "group",
+			"x": 460,
+			"y": 546,
+			"width": 966,
+			"height": 248,
+			"label": "Shell"
+		},
+		{
+			"id": "wf-group",
+			"type": "group",
+			"x": 460,
+			"y": 864,
+			"width": 966,
+			"height": 248,
+			"label": "Working with Files"
+		},
+		{
+			"id": "um-group",
+			"type": "group",
+			"x": 460,
+			"y": 2292,
+			"width": 658,
+			"height": 248,
+			"label": "Users"
+		},
+		{
+			"id": "sm-group",
+			"type": "group",
+			"x": 460,
+			"y": 2610,
+			"width": 658,
+			"height": 248,
+			"label": "Services (systemd)"
+		},
+		{
+			"id": "sr-group",
+			"type": "group",
+			"x": 460,
+			"y": 1656,
+			"width": 658,
+			"height": 248,
+			"label": "Server Review"
+		},
+		{
+			"id": "pm-group",
+			"type": "group",
+			"x": 460,
+			"y": 1974,
+			"width": 658,
+			"height": 248,
+			"label": "Processes"
+		},
+		{
+			"id": "nav-group",
+			"type": "group",
+			"x": 460,
+			"y": 0,
+			"width": 658,
+			"height": 248,
+			"label": "Navigation"
+		},
+		{
+			"id": "ed-group",
+			"type": "group",
+			"x": 460,
+			"y": 318,
+			"width": 658,
+			"height": 158,
+			"label": "Editing"
+		},
+		{
+			"id": "sp-group",
+			"type": "group",
+			"x": 460,
+			"y": 5784,
+			"width": 966,
+			"height": 338,
+			"label": "Shell Programming & Scheduling"
+		},
+		{
+			"id": "sec-group",
+			"type": "group",
+			"x": 460,
+			"y": 6192,
+			"width": 966,
+			"height": 338,
+			"label": "Security"
+		},
+		{
+			"id": "auto-group",
+			"type": "group",
+			"x": 460,
+			"y": 6600,
+			"width": 658,
+			"height": 248,
+			"label": "Automation"
+		},
+		{
+			"id": "mon-group",
+			"type": "group",
+			"x": 460,
+			"y": 6918,
+			"width": 966,
+			"height": 158,
+			"label": "Monitoring"
+		},
+		{
+			"id": "bak-group",
+			"type": "group",
+			"x": 460,
+			"y": 7146,
+			"width": 966,
+			"height": 158,
+			"label": "Backup & Recovery"
+		},
+		{
+			"id": "cloud-group",
+			"type": "group",
+			"x": 460,
+			"y": 7374,
+			"width": 966,
+			"height": 158,
+			"label": "Cloud & Virtualization"
+		},
+		{
+			"id": "booting-linux",
+			"type": "text",
+			"text": "[[12 - Booting Linux]]",
+			"x": 0,
+			"y": 3926,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "disks-filesystems",
+			"type": "text",
+			"text": "[[11 - Disks and Filesystems]]",
+			"x": 0,
+			"y": 3518,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "package-mgmt",
+			"type": "text",
+			"text": "[[10 - Package Management]]",
+			"x": 0,
+			"y": 3065,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "service-mgmt",
+			"type": "text",
+			"text": "[[09 - Service Management (systemd)]]",
+			"x": 0,
+			"y": 2702,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "user-mgmt",
+			"type": "text",
+			"text": "[[08 - User Management]]",
+			"x": 0,
+			"y": 2384,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "process-mgmt",
+			"type": "text",
+			"text": "[[07 - Process Management|07 Process Management]]",
+			"x": 0,
+			"y": 2066,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "n-git",
+			"type": "text",
+			"text": "⭐ P9  [[Git for Sysadmins|Git for Sysadmins]]",
+			"x": 490,
+			"y": 6656,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "sp-literals",
+			"type": "text",
+			"text": "[[Literals]]",
+			"x": 798,
+			"y": 5840,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-cron",
+			"type": "text",
+			"text": "⭐ P3  [[Cron Jobs|Cron, at & systemd Timers]]\n[[Cron Jobs]]",
+			"x": 798,
+			"y": 6020,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "sp-conditionals",
+			"type": "text",
+			"text": "[[Conditionals]]",
+			"x": 798,
+			"y": 5930,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sp-variables",
+			"type": "text",
+			"text": "[[Variables]]",
+			"x": 1106,
+			"y": 5840,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sp-debugging",
+			"type": "text",
+			"text": "[[Debugging]]",
+			"x": 1106,
+			"y": 5930,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-python",
+			"type": "text",
+			"text": "[[Python_for_Sysadmins|Python for Sysadmins]]",
+			"x": 1106,
+			"y": 6020,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-cloudinit",
+			"type": "text",
+			"text": "[[cloud-init & Images]]",
+			"x": 490,
+			"y": 6746,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-monitor",
+			"type": "text",
+			"text": "⭐ P10  [[Monitoring]]",
+			"x": 490,
+			"y": 6974,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-snapshots",
+			"type": "text",
+			"text": "[[Snapshots & Restore Testing]]",
+			"x": 798,
+			"y": 7202,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-dr",
+			"type": "text",
+			"text": "[[Disaster Recovery]]",
+			"x": 1106,
+			"y": 7202,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-cloudbasics",
+			"type": "text",
+			"text": "[[Cloud Basics]]",
+			"x": 798,
+			"y": 7430,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-cockpit",
+			"type": "text",
+			"text": "[[Cockpit Web Console|Cockpit]]",
+			"x": 1106,
+			"y": 7430,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "footer-roadmaps",
+			"type": "text",
+			"text": "Continue learning with following roadmaps\n\n- [[Linux Roadmap|DevOps]]\n- [[Containers|Docker]]\n- Backend",
+			"x": -120,
+			"y": 7602,
+			"width": 580,
+			"height": 150
+		},
+		{
+			"id": "n-ansible",
+			"type": "text",
+			"text": "⭐ P8  [[Ansible Basics]]",
+			"x": 798,
+			"y": 6656,
+			"width": 290,
+			"height": 68,
+			"color": "4"
+		},
+		{
+			"id": "n-terraform",
+			"type": "text",
+			"text": "[[Terraform Intro]]",
+			"x": 798,
+			"y": 6746,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-sysstat",
+			"type": "text",
+			"text": "[[sar, sysstat & tuned|Sysstat and Tuning]]",
+			"x": 798,
+			"y": 6974,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-backup",
+			"type": "text",
+			"text": "⭐ P7   [[Backups]]",
+			"x": 490,
+			"y": 7202,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-kvm",
+			"type": "text",
+			"text": "[[Virtualization: KVM & libvirt|KVM and libvirt]]",
+			"x": 490,
+			"y": 7430,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "monitoring",
+			"type": "text",
+			"text": "[[20 - Monitoring & Observability]]",
+			"x": 0,
+			"y": 6965,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "backup",
+			"type": "text",
+			"text": "[[21 - Backup & Recovery]]",
+			"x": 0,
+			"y": 7193,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "cloud",
+			"type": "text",
+			"text": "[[22 - Cloud & Virtualization]]",
+			"x": 0,
+			"y": 7421,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "automation",
+			"type": "text",
+			"text": "[[19 - Automation & Config Management]]",
+			"x": -20,
+			"y": 6692,
+			"width": 380,
+			"height": 68,
+			"color": "3"
+		},
+		{
+			"id": "n-writing",
+			"type": "text",
+			"text": "[[Writing Scripts|Writing Scripts]]",
+			"x": 490,
+			"y": 6020,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-selinux",
+			"type": "text",
+			"text": "⭐ P1  [[SELinux]]",
+			"x": 490,
+			"y": 6248,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-sudopam",
+			"type": "text",
+			"text": "[[Sudoers & PAM]]",
+			"x": 490,
+			"y": 6338,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-tls",
+			"type": "text",
+			"text": "[[TLS Certificates]]",
+			"x": 490,
+			"y": 6428,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-apparmor",
+			"type": "text",
+			"text": "[[AppArmor]]",
+			"x": 798,
+			"y": 6248,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-fail2ban",
+			"type": "text",
+			"text": "[[fail2ban & Brute-Force Defence]]",
+			"x": 798,
+			"y": 6338,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-firewall",
+			"type": "text",
+			"text": "⭐ P2   [[Firewall|Firewall]]",
+			"x": 1088,
+			"y": 6192,
+			"width": 308,
+			"height": 128,
+			"color": "4"
+		},
+		{
+			"id": "n-hardening",
+			"type": "text",
+			"text": "[[CIS Baselines & OpenSCAP|Hardening_Baselines]]",
+			"x": 798,
+			"y": 6428,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-incident",
+			"type": "text",
+			"text": "[[Incident Response & Runbooks]]",
+			"x": 1106,
+			"y": 6974,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-auditd",
+			"type": "text",
+			"text": "[[Auditd]]",
+			"x": 1106,
+			"y": 6338,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "security",
+			"type": "text",
+			"text": "[[18 - Security Hardening]]",
+			"x": 0,
+			"y": 6329,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "shell-programming",
+			"type": "text",
+			"text": "[[17 - Shell Programming|Shell Programming]]",
+			"x": 0,
+			"y": 5921,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "n-bash17",
+			"type": "text",
+			"text": "[[17 - Shell Programming]]",
+			"x": 490,
+			"y": 5840,
+			"width": 290,
+			"height": 72,
+			"color": "3"
+		},
+		{
+			"id": "sp-loops",
+			"type": "text",
+			"text": "[[Loops]]",
+			"x": 490,
+			"y": 5930,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "wf-permissions",
+			"type": "text",
+			"text": "[[File Permissions]]",
+			"x": 490,
+			"y": 920,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "nav-creating",
+			"type": "text",
+			"text": "[[Creating & Deleting Files / Dirs]]",
+			"x": 490,
+			"y": 146,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "nav-dir-hierarchy",
+			"type": "text",
+			"text": "[[Directory Hierarchy Overview]]",
+			"x": 798,
+			"y": 146,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "nav-basic-cmds",
+			"type": "text",
+			"text": "[[Basic Commands]]",
+			"x": 490,
+			"y": 56,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "nav-moving",
+			"type": "text",
+			"text": "[[Moving Files / Directories]]",
+			"x": 798,
+			"y": 56,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "roadmap-sh-promo",
+			"type": "text",
+			"text": "Find the interactive version of this roadmap and more roadmaps at\n\nroadmap.sh",
+			"x": 460,
+			"y": -420,
+			"width": 380,
+			"height": 150
+		},
+		{
+			"id": "edit-vim",
+			"type": "text",
+			"text": "[[Vim]]",
+			"x": 490,
+			"y": 374,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "edit-nano",
+			"type": "text",
+			"text": "[[Nano]]",
+			"x": 798,
+			"y": 374,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "wf-copying",
+			"type": "text",
+			"text": "[[Copying and Renaming]]",
+			"x": 798,
+			"y": 920,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "wf-links",
+			"type": "text",
+			"text": "[[Soft Links / Hard Links]]",
+			"x": 1106,
+			"y": 920,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "shell-redirects",
+			"type": "text",
+			"text": "[[Redirects]]",
+			"x": 490,
+			"y": 692,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "shell-superuser",
+			"type": "text",
+			"text": "[[Super User]]",
+			"x": 798,
+			"y": 692,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "shell-cmd-path",
+			"type": "text",
+			"text": "[[Command Path]]",
+			"x": 490,
+			"y": 602,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "shell-env-vars",
+			"type": "text",
+			"text": "[[Environment Variables]]",
+			"x": 798,
+			"y": 602,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "shell-cmd-help",
+			"type": "text",
+			"text": "[[Command Help]]",
+			"x": 1106,
+			"y": 602,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-acl",
+			"type": "text",
+			"text": "⭐ P6   [[ACLs, umask & Special Permissions]]",
+			"x": 798,
+			"y": 1010,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "wf-archiving",
+			"type": "text",
+			"text": "[[Archiving and Compressing]]",
+			"x": 490,
+			"y": 1010,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "tp-stdio",
+			"type": "text",
+			"text": "[[stdout / stdin / stderr]]",
+			"x": 460,
+			"y": 1238,
+			"width": 200,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-tee",
+			"type": "text",
+			"text": "[[tee]]",
+			"x": 678,
+			"y": 1238,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-sort",
+			"type": "text",
+			"text": "[[sort]]",
+			"x": 866,
+			"y": 1238,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-tr",
+			"type": "text",
+			"text": "[[tr]]",
+			"x": 1054,
+			"y": 1238,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-nl",
+			"type": "text",
+			"text": "[[nl]]",
+			"x": 1242,
+			"y": 1238,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-pipe",
+			"type": "text",
+			"text": "[[pipe]]",
+			"x": 866,
+			"y": 1322,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-wc",
+			"type": "text",
+			"text": "[[wc]]",
+			"x": 1054,
+			"y": 1322,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-uniq",
+			"type": "text",
+			"text": "[[uniq]]",
+			"x": 490,
+			"y": 1322,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-awk",
+			"type": "text",
+			"text": "[[awk]]",
+			"x": 678,
+			"y": 1322,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-grep",
+			"type": "text",
+			"text": "[[grep]]",
+			"x": 1242,
+			"y": 1322,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-split",
+			"type": "text",
+			"text": "[[split]]",
+			"x": 866,
+			"y": 1406,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-expand",
+			"type": "text",
+			"text": "[[expand]]",
+			"x": 1054,
+			"y": 1406,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-join",
+			"type": "text",
+			"text": "[[join]]",
+			"x": 490,
+			"y": 1406,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-tail",
+			"type": "text",
+			"text": "[[tail]]",
+			"x": 678,
+			"y": 1406,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-cut",
+			"type": "text",
+			"text": "[[cut]]",
+			"x": 1242,
+			"y": 1406,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-head",
+			"type": "text",
+			"text": "[[head]]",
+			"x": 490,
+			"y": 1490,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-unexpand",
+			"type": "text",
+			"text": "[[unexpand]]",
+			"x": 866,
+			"y": 1490,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "tp-paste",
+			"type": "text",
+			"text": "[[paste]]",
+			"x": 678,
+			"y": 1490,
+			"width": 170,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "n-streams",
+			"type": "text",
+			"text": "[[Standard Streams, Pipes & tee]]",
+			"x": 1054,
+			"y": 1490,
+			"width": 342,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "sr-uptime",
+			"type": "text",
+			"text": "[[Uptime and Load]]",
+			"x": 490,
+			"y": 1712,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sr-auth-logs",
+			"type": "text",
+			"text": "[[Authentication Logs]]",
+			"x": 798,
+			"y": 1712,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sr-services",
+			"type": "text",
+			"text": "[[Services Running]]",
+			"x": 490,
+			"y": 1802,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sr-mem-disk",
+			"type": "text",
+			"text": "[[Available Memory / Disk]]",
+			"x": 798,
+			"y": 1802,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "working-files",
+			"type": "text",
+			"text": "[[04 - Working with Files]]",
+			"x": 0,
+			"y": 956,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "text-processing",
+			"type": "text",
+			"text": "[[05 - Text Processing|05 Text Processing]]",
+			"x": 0,
+			"y": 1352,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "shell-basics",
+			"type": "text",
+			"text": "[[03 - Shell and Other Basics]]",
+			"x": 0,
+			"y": 638,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "nav-basics",
+			"type": "text",
+			"text": "[[01 - Navigation Basics]]",
+			"x": 0,
+			"y": 92,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "editing-files",
+			"type": "text",
+			"text": "[[02 - Editing Files]]",
+			"x": 0,
+			"y": 365,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "server-review",
+			"type": "text",
+			"text": "[[06 - Server Review]]",
+			"x": 0,
+			"y": 1748,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "linux-title",
+			"type": "text",
+			"text": "# Linux",
+			"x": 60,
+			"y": -300,
+			"width": 220,
+			"height": 65
+		},
+		{
+			"id": "related-roadmaps-box",
+			"type": "text",
+			"text": "### Related Roadmaps\n- [[Linux Roadmap|DevOps Roadmap]]\n- [[Containers|Docker Roadmap]]\n- [[Kubernetes Basics|Kubernetes Roadmap]]\n- Backend Roadmap",
+			"x": -480,
+			"y": -420,
+			"width": 340,
+			"height": 170
+		},
+		{
+			"id": "legend",
+			"type": "text",
+			"text": "### How to read this map\n\n- 🟨 **Yellow**: topic hub (follow the spine top to bottom)\n- 🟪 **Purple**: note exists\n- 🟧 **Orange**: topic on the roadmap, no note yet\n- 🟩 **Green**: planned note (to write)\n- ⭐ **P1-P10**: the ten I recommend writing first\n\nHubs 14 and 17-22 are new; everything from the old canvas is kept.",
+			"x": -480,
+			"y": -220,
+			"width": 340,
+			"height": 250
+		},
+		{
+			"id": "pm-listing",
+			"type": "text",
+			"text": "[[Listing / Finding Processes]]",
+			"x": 490,
+			"y": 2030,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pm-bg-fg",
+			"type": "text",
+			"text": "[[Background / Foreground Processes]]",
+			"x": 798,
+			"y": 2030,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pm-signals",
+			"type": "text",
+			"text": "[[Process Signals & Killing Processes]]",
+			"x": 460,
+			"y": 2120,
+			"width": 320,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pm-priorities",
+			"type": "text",
+			"text": "[[Process Priorities & Process Forking|Process Priorities Forking]]",
+			"x": 798,
+			"y": 2120,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "um-crud",
+			"type": "text",
+			"text": "[[Create / Delete / Update Users|Create - Delete - Update]]",
+			"x": 490,
+			"y": 2348,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "um-users-groups",
+			"type": "text",
+			"text": "[[Users and Groups]]",
+			"x": 798,
+			"y": 2348,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "um-perms",
+			"type": "text",
+			"text": "[[Managing Permissions]]",
+			"x": 490,
+			"y": 2438,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-identity",
+			"type": "text",
+			"text": "[[Identity_LDAP_SSSD|Central Identity: LDAP, SSSD, FreeIPA]]",
+			"x": 798,
+			"y": 2438,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "sm-logs",
+			"type": "text",
+			"text": "[[Checking Service Logs]]",
+			"x": 798,
+			"y": 2666,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sm-new",
+			"type": "text",
+			"text": "[[Creating New Services]]",
+			"x": 490,
+			"y": 2666,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sm-start-stop",
+			"type": "text",
+			"text": "[[Starting / Stopping Services]]",
+			"x": 490,
+			"y": 2756,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sm-status",
+			"type": "text",
+			"text": "[[Checking Service Status]]",
+			"x": 798,
+			"y": 2756,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pkg-repos",
+			"type": "text",
+			"text": "[[Package Repositories]]",
+			"x": 490,
+			"y": 2984,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pkg-find-install",
+			"type": "text",
+			"text": "Finding & Installing Packages",
+			"x": 798,
+			"y": 2984,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "pkg-crud",
+			"type": "text",
+			"text": "[[Install / Remove / Upgrade Packages]]",
+			"x": 490,
+			"y": 3074,
+			"width": 350,
+			"height": 66,
+			"color": "6"
+		},
+		{
+			"id": "n-patching",
+			"type": "text",
+			"text": "[[Patch Management]]",
+			"x": 490,
+			"y": 3164,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "df-inodes",
+			"type": "text",
+			"text": "[[Inodes]]",
+			"x": 490,
+			"y": 3392,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "df-filesystems",
+			"type": "text",
+			"text": "[[Filesystems]]",
+			"x": 798,
+			"y": 3392,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "df-mounts",
+			"type": "text",
+			"text": "[[Mounts]]",
+			"x": 1106,
+			"y": 3392,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pkg-listing",
+			"type": "text",
+			"text": "[[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]]",
+			"x": 1106,
+			"y": 2984,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-snap",
+			"type": "text",
+			"text": "[[Snap, Flatpak & AppImage|Snap, Flatpak & ApoImage]]",
+			"x": 1106,
+			"y": 3074,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "df-adding-disks",
+			"type": "text",
+			"text": "[[Adding Disks]]",
+			"x": 1106,
+			"y": 3482,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "df-lvm",
+			"type": "text",
+			"text": "[[LVM|LVM_exp]]",
+			"x": 490,
+			"y": 3482,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "df-swap",
+			"type": "text",
+			"text": "[[Swap Space|Swap]]",
+			"x": 798,
+			"y": 3482,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-diskperf",
+			"type": "text",
+			"text": "[[Analyzing Disk Performance]]",
+			"x": 490,
+			"y": 3572,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-nfs",
+			"type": "text",
+			"text": "⭐ P4 [[NFS, autofs & Samba]]",
+			"x": 798,
+			"y": 3572,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-raid",
+			"type": "text",
+			"text": "[[Software RAID (mdadm)|RAID mdadm]]",
+			"x": 1106,
+			"y": 3572,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-luks",
+			"type": "text",
+			"text": "[[LUKS Disk Encryption|LUKS Encryption]]",
+			"x": 490,
+			"y": 3662,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-quota",
+			"type": "text",
+			"text": "[[Disk_Quotas|Disk Quotas]]",
+			"x": 798,
+			"y": 3662,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-bootseq",
+			"type": "text",
+			"text": "[[Boot Sequence & Kernel]]",
+			"x": 1106,
+			"y": 3890,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "boot-loaders",
+			"type": "text",
+			"text": "[[GRUB]]",
+			"x": 798,
+			"y": 3890,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "boot-logs",
+			"type": "text",
+			"text": "Logs",
+			"x": 490,
+			"y": 3890,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-kernel",
+			"type": "text",
+			"text": "[[Kernel Modules, sysctl & initramfs|Kernel Modules and initramfs]]",
+			"x": 798,
+			"y": 3980,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-targets",
+			"type": "text",
+			"text": "[[systemd Targets]]",
+			"x": 490,
+			"y": 3980,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "net-ethernet",
+			"type": "text",
+			"text": "[[Ethernet & ARP/RARP|Ethernet_and_ARP]]",
+			"x": 1106,
+			"y": 4208,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-subnetting",
+			"type": "text",
+			"text": "[[Subnetting]]",
+			"x": 798,
+			"y": 4208,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-tcpip",
+			"type": "text",
+			"text": "[[TCP/IP Stack]]",
+			"x": 490,
+			"y": 4208,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-ip-routing",
+			"type": "text",
+			"text": "[[IP Routing]]",
+			"x": 798,
+			"y": 4298,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-dhcp",
+			"type": "text",
+			"text": "[[DHCP]]",
+			"x": 490,
+			"y": 4298,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-dns",
+			"type": "text",
+			"text": "[[DNS & Name Resolution|DNS Resolution]]",
+			"x": 1106,
+			"y": 4298,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-ssh",
+			"type": "text",
+			"text": "[[SSH & Tunneling|SSH]]",
+			"x": 798,
+			"y": 4388,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-netfilter",
+			"type": "text",
+			"text": "[[Firewall|Netfilter]]",
+			"x": 490,
+			"y": 4388,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "net-file-transfer",
+			"type": "text",
+			"text": "File Transfer",
+			"x": 1106,
+			"y": 4388,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "n-netcfg",
+			"type": "text",
+			"text": "[[Network Configuration]]",
+			"x": 490,
+			"y": 4478,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-vpn",
+			"type": "text",
+			"text": "[[VPN & Overlay Networking]]",
+			"x": 798,
+			"y": 4478,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-sshtun",
+			"type": "text",
+			"text": "[[SSH & Tunneling]]",
+			"x": 1106,
+			"y": 4478,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-web",
+			"type": "text",
+			"text": "[[Web Servers & Reverse Proxy]]",
+			"x": 798,
+			"y": 4568,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-chrony",
+			"type": "text",
+			"text": "⭐ P5  [[Time, Hostname & Locale]]",
+			"x": 490,
+			"y": 4568,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-ipv6",
+			"type": "text",
+			"text": "[[IPv6 Basics]]",
+			"x": 1106,
+			"y": 4568,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "n-syslog",
+			"type": "text",
+			"text": "[[System Logging|System Logging rsyslog journald]]",
+			"x": 798,
+			"y": 4796,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-logloc",
+			"type": "text",
+			"text": "[[Logs Location]]",
+			"x": 490,
+			"y": 4796,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-readlogs",
+			"type": "text",
+			"text": "[[Reading & Filtering Logs]]",
+			"x": 1106,
+			"y": 4796,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-logrotate",
+			"type": "text",
+			"text": "[[Log Rotation|Log Rotation logrotate]]",
+			"x": 490,
+			"y": 4886,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-central-log",
+			"type": "text",
+			"text": "[[Centralized Logging]]",
+			"x": 798,
+			"y": 4886,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "tr-traceroute",
+			"type": "text",
+			"text": "[[Traceroute]]",
+			"x": 1106,
+			"y": 5114,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "tr-ping",
+			"type": "text",
+			"text": "[[ping]]",
+			"x": 798,
+			"y": 5114,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "tr-icmp",
+			"type": "text",
+			"text": "[[ICMP]]",
+			"x": 490,
+			"y": 5114,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "tr-netstat",
+			"type": "text",
+			"text": "[[netstat & ss|netstat]]",
+			"x": 490,
+			"y": 5204,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "tr-packet",
+			"type": "text",
+			"text": "[[Packet Analysis]]",
+			"x": 798,
+			"y": 5204,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "n-nettrouble",
+			"type": "text",
+			"text": "[[Network Troubleshooting]]",
+			"x": 1106,
+			"y": 5204,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-netdiag",
+			"type": "text",
+			"text": "[[Network Diagnostics & Packet Capture]]",
+			"x": 490,
+			"y": 5294,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-topnote",
+			"type": "text",
+			"text": "[[Using top & htop]]",
+			"x": 798,
+			"y": 5294,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "cont-ulimits",
+			"type": "text",
+			"text": "[[ulimits|ulimits]]",
+			"x": 490,
+			"y": 5522,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "cont-cgroups",
+			"type": "text",
+			"text": "[[cgroups]]",
+			"x": 798,
+			"y": 5522,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "networking",
+			"type": "text",
+			"text": "[[13 - Networking]]",
+			"x": 0,
+			"y": 4379,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "log-mgmt",
+			"type": "text",
+			"text": "[[14 - Logs Management]]",
+			"x": 0,
+			"y": 4832,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "troubleshooting",
+			"type": "text",
+			"text": "[[15 - Troubleshooting]]",
+			"x": 0,
+			"y": 5195,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "containerization",
+			"type": "text",
+			"text": "[[16 - Containerization]]",
+			"x": 0,
+			"y": 5558,
+			"width": 340,
+			"height": 64,
+			"color": "3"
+		},
+		{
+			"id": "cont-docker",
+			"type": "text",
+			"text": "[[Containers|Docker]]",
+			"x": 490,
+			"y": 5612,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		},
+		{
+			"id": "n-podman",
+			"type": "text",
+			"text": "[[Podman]]",
+			"x": 798,
+			"y": 5612,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "n-k8s",
+			"type": "text",
+			"text": "[[Kubernetes Basics]]",
+			"x": 1106,
+			"y": 5612,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "cont-runtime",
+			"type": "text",
+			"text": "Container Runtime",
+			"x": 1106,
+			"y": 5522,
+			"width": 290,
+			"height": 72,
+			"color": "2"
+		}
+	],
+	"edges": [
+		{
+			"id": "e-nav-basics-grp",
+			"fromNode": "nav-basics",
+			"fromSide": "right",
+			"toNode": "nav-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-editing-files-grp",
+			"fromNode": "editing-files",
+			"fromSide": "right",
+			"toNode": "ed-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-nav-basics-editing-files",
+			"toFloating": false,
+			"fromNode": "nav-basics",
+			"fromSide": "bottom",
+			"toNode": "editing-files",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-shell-basics-grp",
+			"fromNode": "shell-basics",
+			"fromSide": "right",
+			"toNode": "sh-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-editing-files-shell-basics",
+			"fromNode": "editing-files",
+			"fromSide": "bottom",
+			"toNode": "shell-basics",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-working-files-grp",
+			"fromNode": "working-files",
+			"fromSide": "right",
+			"toNode": "wf-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-shell-basics-working-files",
+			"fromNode": "shell-basics",
+			"fromSide": "bottom",
+			"toNode": "working-files",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-text-processing-grp",
+			"fromNode": "text-processing",
+			"fromSide": "right",
+			"toNode": "tp-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-working-files-text-processing",
+			"fromNode": "working-files",
+			"fromSide": "bottom",
+			"toNode": "text-processing",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-server-review-grp",
+			"toFloating": false,
+			"fromNode": "server-review",
+			"fromSide": "right",
+			"toNode": "sr-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-text-processing-server-review",
+			"fromNode": "text-processing",
+			"fromSide": "bottom",
+			"toNode": "server-review",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-process-mgmt-grp",
+			"fromNode": "process-mgmt",
+			"fromSide": "right",
+			"toNode": "pm-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-server-review-process-mgmt",
+			"fromNode": "server-review",
+			"fromSide": "bottom",
+			"toNode": "process-mgmt",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-user-mgmt-grp",
+			"fromNode": "user-mgmt",
+			"fromSide": "right",
+			"toNode": "um-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-process-mgmt-user-mgmt",
+			"fromNode": "process-mgmt",
+			"fromSide": "bottom",
+			"toNode": "user-mgmt",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-service-mgmt-grp",
+			"fromNode": "service-mgmt",
+			"fromSide": "right",
+			"toNode": "sm-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-user-mgmt-service-mgmt",
+			"fromNode": "user-mgmt",
+			"fromSide": "bottom",
+			"toNode": "service-mgmt",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-package-mgmt-grp",
+			"fromNode": "package-mgmt",
+			"fromSide": "right",
+			"toNode": "pkg-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-service-mgmt-package-mgmt",
+			"fromNode": "service-mgmt",
+			"fromSide": "bottom",
+			"toNode": "package-mgmt",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-disks-filesystems-grp",
+			"fromNode": "disks-filesystems",
+			"fromSide": "right",
+			"toNode": "df-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-package-mgmt-disks-filesystems",
+			"fromNode": "package-mgmt",
+			"fromSide": "bottom",
+			"toNode": "disks-filesystems",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-booting-linux-grp",
+			"fromNode": "booting-linux",
+			"fromSide": "right",
+			"toNode": "boot-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-disks-filesystems-booting-linux",
+			"fromNode": "disks-filesystems",
+			"fromSide": "bottom",
+			"toNode": "booting-linux",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-networking-grp",
+			"fromNode": "networking",
+			"fromSide": "right",
+			"toNode": "net-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-booting-linux-networking",
+			"fromNode": "booting-linux",
+			"fromSide": "bottom",
+			"toNode": "networking",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-log-mgmt-grp",
+			"fromNode": "log-mgmt",
+			"fromSide": "right",
+			"toNode": "log-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-networking-log-mgmt",
+			"fromFloating": false,
+			"fromNode": "networking",
+			"fromSide": "bottom",
+			"toNode": "log-mgmt",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-troubleshooting-grp",
+			"fromNode": "troubleshooting",
+			"fromSide": "right",
+			"toNode": "tr-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-log-mgmt-troubleshooting",
+			"fromNode": "log-mgmt",
+			"fromSide": "bottom",
+			"toNode": "troubleshooting",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-containerization-grp",
+			"fromNode": "containerization",
+			"fromSide": "right",
+			"toNode": "cont-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-troubleshooting-containerization",
+			"fromNode": "troubleshooting",
+			"fromSide": "bottom",
+			"toNode": "containerization",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-shell-programming-grp",
+			"fromNode": "shell-programming",
+			"fromSide": "right",
+			"toNode": "sp-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-containerization-shell-programming",
+			"fromNode": "containerization",
+			"fromSide": "bottom",
+			"toNode": "shell-programming",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-security-grp",
+			"fromNode": "security",
+			"fromSide": "right",
+			"toNode": "sec-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-shell-programming-security",
+			"fromNode": "shell-programming",
+			"fromSide": "bottom",
+			"toNode": "security",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-automation-grp",
+			"fromNode": "automation",
+			"fromSide": "right",
+			"toNode": "auto-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-security-automation",
+			"fromFloating": false,
+			"fromNode": "security",
+			"fromSide": "bottom",
+			"toNode": "automation",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-monitoring-grp",
+			"fromNode": "monitoring",
+			"fromSide": "right",
+			"toNode": "mon-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-automation-monitoring",
+			"fromNode": "automation",
+			"fromSide": "bottom",
+			"toNode": "monitoring",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-backup-grp",
+			"toFloating": false,
+			"fromNode": "backup",
+			"fromSide": "right",
+			"toNode": "bak-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-monitoring-backup",
+			"fromNode": "monitoring",
+			"fromSide": "bottom",
+			"toNode": "backup",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-cloud-grp",
+			"fromNode": "cloud",
+			"fromSide": "right",
+			"toNode": "cloud-group",
+			"toSide": "left",
+			"color": "5"
+		},
+		{
+			"id": "e-backup-cloud",
+			"fromNode": "backup",
+			"fromSide": "bottom",
+			"toNode": "cloud",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-title-nav",
+			"fromNode": "linux-title",
+			"fromSide": "bottom",
+			"toNode": "nav-basics",
+			"toSide": "top",
+			"color": "1"
+		},
+		{
+			"id": "e-cloud-footer",
+			"fromNode": "cloud",
+			"fromSide": "bottom",
+			"toNode": "footer-roadmaps",
+			"toSide": "top",
+			"color": "5"
+		}
+	],
+	"metadata": {
+		"version": "1.0-1.0",
+		"frontmatter": {}
+	}
+}

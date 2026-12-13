@@ -1,0 +1,81 @@
+---
+title: "21 - Backup & Recovery"
+parent: "[[Linux Roadmap]]"
+order: 21
+status: core-concept
+aliases:
+  - "21 - Backup and Recovery"
+tags: [devops, linux, backups, disaster-recovery, restic, borg, rsync, tar]
+category: Linux Roadmap
+---
+
+# 🟡 21 - Backup & Recovery
+
+**Parent:** [[Linux Roadmap]] | **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+
+> [!info] Core Spine Node
+> Every other skill in this vault — LVM, filesystems, permissions, Ansible, monitoring — is worthless the moment a disk dies, a developer runs `rm -rf` in the wrong place, or ransomware hits, **if there's no way back**. Backups are not a tool, they're a **discipline**: the **3-2-1 rule**, a retention policy you actually enforce, and — above everything else — a **tested restore**. This spine covers the classic Unix tools RHCSA/Linux+ expect (`tar`, `rsync`) and the modern deduplicating, encrypted tools (`restic`, `borg`) real teams run today.
+
+---
+
+## 1. The Discipline Before the Tools
+
+| Rule | Meaning |
+| :--- | :--- |
+| **3** copies | The original + at least two backups |
+| **2** different media/systems | Not two folders on the same disk — one failure takes both |
+| **1** copy offsite | Protects against fire, theft, ransomware, a whole-datacenter incident |
+
+> [!failure] An untested backup is a hope, not a backup
+> Backups can run "successfully" (green checkmarks) for months and still fail the one time a restore is actually needed — wrong tool version, a corrupt archive, an expired key, lost permissions, or backing up the wrong directory the entire time. **Schedule periodic test restores** and verify the result (checksum or `diff`), every time.
+
+---
+
+## 2. The Tools, in One Pass
+
+```bash
+# tar: full + incremental, portable, exam-standard
+tar -czf full.tar.gz  -g snap.snar -C /srv/data .
+tar -czf incr.tar.gz  -g snap.snar -C /srv/data .      # same -g file = only what changed
+
+# rsync: efficient mirroring and space-saving snapshots
+rsync -a -n --delete src/ dst/                          # DRY RUN first, always
+rsync -a --link-dest=/backups/PREV src/ /backups/NEW/   # unchanged files are hard-linked, not copied
+
+# restic: deduplicated, encrypted, every snapshot independently restorable
+restic init
+restic backup /srv/data
+restic restore latest --target /restore/path
+restic check
+restic forget --keep-daily 7 --keep-weekly 4 --dry-run
+```
+> [!warning] Exam tip
+> Know `-c`/`-x`/`-t` (create/extract/table) and that `-f` must come last before the filename. Know that a **trailing slash on an rsync source** changes what gets copied (`src/` = contents, `src` = the directory itself). For strategy questions, the right answer is almost always "test the restore," not "add more backups."
+
+---
+
+## 3. What Actually Fails in Practice
+
+- **Databases need application-consistent backups**, not a raw file copy of a live data directory — use the database's own dump/hot-backup tool, or an **LVM snapshot** taken at one consistent instant ([[LVM]]).
+- **Ransomware targets backups specifically** — a backup reachable and writable by the same compromised host is not a real safety net. Immutable/offsite/air-gapped copies defend against this; a normal writable network share does not.
+- **Permissions and ACLs are silently lost** across `cp`/`tar` without the right flags (`cp -a`, `rsync -A -X`, `tar --acls --xattrs`) — see [[ACLs, umask & Special Permissions]].
+- **The encryption key stored next to the encrypted repo** defeats the whole point — a `restic`/`borg` password needs its own secure, separate storage, same rigor as a root credential.
+
+---
+
+## 4. Hands-On Checklist
+
+- [ ] Do a full + incremental `tar` cycle, restore both in order, and `diff` against the original
+- [ ] Mirror a tree with `rsync -a --delete`, dry-run first
+- [ ] Build two `--link-dest` snapshots and confirm with `ls -i` that unchanged files share an inode
+- [ ] Run a complete `restic init` → `backup` → `restore` → `check` cycle
+- [ ] Simulate corruption (flip one byte) and catch it with `sha256sum` or `restic check --read-data`
+- [ ] Write down, and actually perform, one full test restore to a scratch location
+
+---
+
+## Connections
+- **Parent:** [[Linux Roadmap]]
+- **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]]
+- **Children:** [[Backups]]
+- **Related Notes:** [[LVM]], [[Archiving and Compressing]], [[ACLs, umask & Special Permissions]], [[Cron Jobs]], [[NFS, autofs & Samba]], [[19 - Automation & Config Management]]

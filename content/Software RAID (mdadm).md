@@ -1,0 +1,172 @@
+---
+title: "Software RAID (mdadm)"
+parent: "[[11 - Disks and Filesystems]]"
+status: sub-node
+aliases:
+  - "RAID"
+  - "RAID mdadm"
+  - "mdadm"
+tags: [devops, linux, raid, mdadm, storage, redundancy, rhcsa]
+category: Linux Roadmap
+---
+
+# 🟠 Software RAID (`mdadm`)
+
+**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
+
+> [!info] Sub-Node
+> **RAID** (Redundant Array of Independent Disks) combines multiple physical disks into one logical unit for redundancy, performance, or both. `mdadm` ("multiple disk admin") is the standard Linux tool for **software RAID** — no special hardware controller required, everything managed by the kernel's own `md` (multiple devices) driver. This is directly relevant to real server work (most cloud and on-prem Linux boxes use software RAID, not expensive hardware controllers) and is a named RHCSA objective.
+
+---
+
+## 1. The Core Tradeoff Every RAID Level Makes
+
+Every RAID level is a different answer to the same three competing goals, and no level maximizes all three at once:
+
+| Goal | What it means |
+| :--- | :--- |
+| **Redundancy** | Can the array survive a disk failing without losing data? |
+| **Performance** | Is reading/writing faster than a single disk? |
+| **Capacity efficiency** | How much of the raw disk space is actually usable, versus "spent" on redundancy? |
+
+Understanding RAID is really just understanding which two of these three each level prioritizes, and at what cost to the third.
+
+---
+
+## 2. The RAID Levels That Actually Matter
+
+| Level | Min Disks | Redundancy | Usable Capacity | Read/Write Performance | The one-line summary |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **RAID 0** | 2 | **None** | 100% (all disks combined) | Fastest (data striped across all disks) | Pure speed, zero safety — one disk fails, everything is gone |
+| **RAID 1** | 2 | Survives 1 disk failure (per mirror pair) | 50% (exact mirror) | Fast reads, normal writes | Simple mirroring — the "boring and reliable" choice |
+| **RAID 5** | 3 | Survives 1 disk failure | (N-1)/N (one disk's worth "spent" on parity, spread across all disks) | Good reads, write penalty (parity calculation) | The classic "good enough" compromise — until a second disk fails during rebuild |
+| **RAID 6** | 4 | Survives **2** simultaneous disk failures | (N-2)/N | Similar to RAID 5, slightly more write overhead | RAID 5's answer to its own biggest weakness (see Section 5) |
+| **RAID 10** | 4 | Survives 1 disk per mirrored pair (sometimes more) | 50% | Best overall performance of the redundant levels | Stripe of mirrors — fast **and** redundant, at the cost of capacity |
+
+> [!failure] RAID 0 has zero redundancy — the name is misleading to beginners
+> RAID 0 stripes data across disks for speed with **no** redundancy whatsoever — losing any single disk in the array means losing the entire array's data, no exceptions. It should never be used for anything you can't immediately and completely afford to lose, and it is never, by itself, a backup strategy or a substitute for one (see [[Backups]]).
+
+> [!warning] RAID is not a backup
+> This bears repeating because it's the single most common RAID misunderstanding: RAID protects against a **disk hardware failure**. It does nothing whatsoever to protect against accidental deletion, a bad `rm -rf`, ransomware, a bug that corrupts data, or an administrator's own mistake — all of those get faithfully and instantly replicated (or parity-recalculated) across every disk in the array right along with the data itself. RAID and backups solve two completely different problems.
+
+---
+
+## 3. Creating an Array
+
+```bash
+sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1
+```
+This single command does the real work: `--level` picks the RAID level, `--raid-devices` states how many disks participate, and the device list at the end names them. `mdadm` immediately begins **syncing** the array (for RAID 1, copying data to make both disks identical; for RAID 5/6, calculating and writing initial parity) — a process that can take a meaningful amount of time on large disks and should be allowed to complete before stress-testing a new array.
+
+```bash
+cat /proc/mdstat              # see all md arrays, their state, and sync progress in real time
+sudo mdadm --detail /dev/md0   # full detail: level, state, disks and their roles, UUID
+```
+
+`/proc/mdstat` is the single most useful file for RAID at a glance — it's the first thing to check for "is anything wrong with my array right now":
+```
+Personalities : [raid1]
+md0 : active raid1 sdc1[1] sdb1[0]
+      1048576 blocks super 1.2 [2/2] [UU]
+```
+The `[2/2] [UU]` at the end is worth being able to read instantly: the first number is how many disks *should* be in the array, the second is how many are currently active; `[UU]` means both disks are **U**p — a degraded array with one failed disk would show `[2/1] [U_]` instead, an unmistakable visual signal.
+
+---
+
+## 4. Treating the Array Like Any Other Block Device
+
+Once created, `/dev/md0` behaves exactly like any other block device for every purpose covered elsewhere in this vault:
+
+```bash
+sudo mkfs.ext4 /dev/md0
+sudo mkdir -p /mnt/raid
+sudo mount /dev/md0 /mnt/raid
+```
+
+And it layers with the other storage topics in this vault exactly as you'd expect — LVM can sit on top of an `md` array (combine redundancy from RAID with the flexible resizing of [[LVM]]), and [[LUKS Disk Encryption|LUKS Encryption]] can sit on top of either, for a stack like `mdadm` → LVM → LUKS → filesystem, each layer solving a different problem independently.
+
+---
+
+## 5. Persistent Configuration and Assembly
+
+RAID metadata is normally stored directly on each member disk, so the kernel can usually **auto-assemble** an array at boot just by scanning disks — but an explicit configuration file is still the reliable, standard practice:
+
+```bash
+sudo mdadm --detail --scan >> /etc/mdadm/mdadm.conf     # Debian/Ubuntu path
+sudo mdadm --detail --scan >> /etc/mdadm.conf            # RHEL-family path
+sudo update-initramfs -u                                  # Debian/Ubuntu: the initramfs needs to know about the array too
+sudo dracut -f                                             # RHEL-family equivalent
+```
+This writes the array's UUID and member disks into the config file, which the boot process consults to reliably reassemble the exact same array by UUID rather than hoping disk device names (`/dev/sdb`, `/dev/sdc`) land in the same order every boot — device naming order is **not guaranteed** to be stable across reboots, which is exactly why UUID-based assembly matters here just as much as it does for [[Mounts]]' `/etc/fstab` entries.
+
+```bash
+# /etc/fstab entry -- same UUID-based principle as any other filesystem
+UUID=<array-uuid>   /mnt/raid   ext4   defaults   0   2
+```
+
+---
+
+## 6. Simulating and Recovering From a Disk Failure
+
+This is the scenario the entire point of RAID exists for, and practicing it safely (on a test array, never production) is the single most valuable hands-on exercise for this topic:
+
+```bash
+sudo mdadm --manage /dev/md0 --fail /dev/sdc1      # deliberately mark a disk as failed, for testing
+cat /proc/mdstat                                     # confirm: [2/1] [U_] -- the array is now DEGRADED but still working
+sudo mdadm --manage /dev/md0 --remove /dev/sdc1     # remove the failed disk from the array
+sudo mdadm --manage /dev/md0 --add /dev/sdd1        # add a replacement disk
+cat /proc/mdstat                                     # watch the rebuild/resync progress in real time
+```
+
+> [!note] A degraded array still works — that's the entire point
+> With a disk marked failed and removed, a RAID 1/5/6 array continues serving reads and writes normally (just without the lost redundancy until a replacement is added and resynced) — this is the actual value RAID delivers: a single disk failure becomes a maintenance task to schedule, not an emergency outage to respond to at 3 AM.
+
+> [!failure] The real danger: a second failure during rebuild
+> Rebuilding an array after replacing a failed disk means reading **every single block** off every remaining disk to reconstruct the lost data — this is exactly the moment additional, already-stressed disks (often from the same batch, same age, same usage pattern) are statistically most likely to fail too. For RAID 5 specifically, a second disk failure during rebuild means **total data loss** — this well-known weakness is the entire reason RAID 6 (tolerating two simultaneous failures) exists, and why RAID 5 is increasingly considered a poor choice for large modern disks, where rebuild times have grown long enough to make this scenario meaningfully likely.
+
+---
+
+## 7. Monitoring: Don't Wait to Notice a Failure by Accident
+
+A degraded array that nobody notices defeats the entire purpose — the whole value of RAID depends on someone (or something) actually responding to the first disk failure before a second one happens.
+
+```bash
+sudo mdadm --monitor --daemonise --mail=root@localhost --delay=1800 /dev/md0
+```
+`mdadm`'s own monitor mode watches for state changes and emails on events (disk failure, degraded state, rebuild completion). On most distributions this runs automatically via a systemd service/timer out of the box rather than needing to be started by hand — but the actual, reliable approach in any real production environment is folding array health into your general monitoring stack (see [[Monitoring]]), alerting specifically on `/proc/mdstat` showing anything other than a fully healthy `[UU...]` pattern, rather than depending on email delivery working correctly during an actual incident.
+
+---
+
+## 8. What You Will Stumble Upon at Work
+
+- **"The server feels fine but I was told a disk failed."** Exactly Section 6's point — a degraded array often shows zero symptoms to a user or even a casual admin glance; `cat /proc/mdstat` or a proper monitoring alert is the only reliable way to know, not "did anything break."
+- **Choosing RAID 5 for a large array of big modern disks and regretting it.** The rebuild-time/second-failure risk from Section 6 gets worse as individual disk capacity grows — many shops have moved to RAID 6 or RAID 10 specifically for larger disks, where RAID 5's math simply doesn't age well anymore.
+- **Confusing RAID with backup, discovering the difference during an actual incident.** Already covered in Section 2's warning — worth internalizing before it's tested for real, since this misunderstanding is extremely common and extremely costly when it surfaces.
+- **An array that won't auto-assemble after moving disks to new hardware or a new VM.** Check that `/etc/mdadm.conf`/`mdadm.conf` actually has the right UUID entries and that the initramfs was rebuilt after any configuration change (Section 5) — a classic "it worked on the old box" surprise.
+- **Hardware RAID controllers vs. software RAID confusion.** A server with a genuine hardware RAID controller presents the whole array to Linux as a single disk already — `mdadm` has nothing to do in that case, and trying to layer software RAID on top of an already-RAID'd hardware volume is a sign of a misunderstanding, not a valid configuration.
+
+---
+
+## 9. Advanced / Troubleshooting
+
+- **RAID 10 "far" vs. "near" vs. "offset" layouts**: Linux's software RAID 10 implementation (unlike some hardware controllers' simpler "mirror of stripes") supports several distinct data layouts with different read-performance characteristics — worth knowing this exists as a tunable (`--layout`) rather than assuming all RAID 10 implementations behave identically.
+- **Write-intent bitmaps** (`--bitmap=internal`): dramatically speeds up resync after an **unclean** shutdown (a crash, not a disk failure) by tracking which regions were being written at the time, so only those regions need re-checking instead of the entire array — a meaningful difference on large arrays where a full resync could otherwise take many hours.
+- **`mdadm --grow`**: can add disks to an existing array or change RAID levels on a live array (e.g., RAID 1 to RAID 5) without data loss — a genuinely powerful but equally risky operation that absolutely warrants a verified backup beforehand, same caution as any live storage reconfiguration.
+- **Partition type `fd` / GPT `raid` flag**: on older setups, marking member partitions with the correct RAID partition type signals intent clearly to other tools and recovery utilities, even though modern `mdadm` superblocks (format 1.2, the current default) store enough metadata directly that this matters less than it once did.
+- **Spare disks**: `mdadm --add` can add a disk as a **spare** (not yet active) that the array automatically promotes into service the moment another disk fails, fully automating the "replace the failed disk" half of Section 6's recovery sequence rather than requiring a human to react first.
+
+---
+
+## Hands-On Checklist
+- [ ] Create a small test RAID 1 array from two loopback files or spare partitions and confirm it syncs successfully via `/proc/mdstat`
+- [ ] Format and mount the array, write data to it, and confirm it persists
+- [ ] Deliberately fail and remove a disk, confirm the array is degraded but still serving data, then add a replacement and watch it rebuild
+- [ ] Configure `/etc/mdadm.conf` (or the distribution equivalent) and rebuild the initramfs, then confirm the array reassembles correctly after a reboot
+- [ ] Explain, without looking it up, why RAID 5 is considered riskier than RAID 6 on modern large-capacity disks
+- [ ] Write one sentence explaining to a hypothetical junior admin why their RAID 1 array is not a backup
+
+---
+
+## Connections
+- **Parent Node:** [[11 - Disks and Filesystems]]
+- **Related Notes:** [[LVM]], [[LUKS Disk Encryption|LUKS Encryption]], [[Adding Disks]], [[Mounts]], [[Backups]], [[Monitoring]]

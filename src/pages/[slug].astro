@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import Note from '../components/Note.astro';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.filter((e: any) => e.id !== 'index').map((entry: any) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<Note entry={entry} />

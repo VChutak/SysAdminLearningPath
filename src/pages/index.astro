@@ -1,0 +1,9 @@
+---
+import { getEntry } from 'astro:content';
+import Note from '../components/Note.astro';
+
+const entry = await getEntry('notes', 'index');
+if (!entry) throw new Error('content/Linux Roadmap.md is missing');
+---
+
+<Note entry={entry} />
