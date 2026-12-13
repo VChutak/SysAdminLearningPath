@@ -6,7 +6,7 @@ tags: [devops, linux, bash, scripting, shell, loops, automation, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Loops
+# Loops
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

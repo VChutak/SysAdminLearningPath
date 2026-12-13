@@ -8,7 +8,7 @@ tags: [devops, linux, mv, rename, rsync, atomic-operations, filesystems, sysadmi
 category: Linux Roadmap
 ---
 
-# 🟠 Moving Files / Directories
+# Moving Files / Directories
 
 **Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -152,15 +152,15 @@ The **same command** does different things depending on whether the destination 
 
 | Command | Destination `/opt/backup` does NOT exist | Destination `/opt/backup` ALREADY exists (directory) |
 | :--- | :--- | :--- |
-| **`mv /opt/app /opt/backup`** | Renames `/opt/app` → `/opt/backup` | Moves it **inside**: `/opt/backup/app` ⚠️ |
-| **`mv report.txt /opt/backup/`** (file + trailing `/`) | **Fails** (`Not a directory`) ✅ protects you | Moves into `/opt/backup/report.txt` |
-| **`mv report.txt /opt/backup`** (file, no `/`) | Renames the file to a **file** called `backup` ⚠️ | Moves into `/opt/backup/report.txt` |
+| **`mv /opt/app /opt/backup`** | Renames `/opt/app` → `/opt/backup` | Moves it **inside**: `/opt/backup/app` (!) |
+| **`mv report.txt /opt/backup/`** (file + trailing `/`) | **Fails** (`Not a directory`) ✓ protects you | Moves into `/opt/backup/report.txt` |
+| **`mv report.txt /opt/backup`** (file, no `/`) | Renames the file to a **file** called `backup` (!) | Moves into `/opt/backup/report.txt` |
 | **`mv -T /opt/app /opt/backup`** | Renames `/opt/app` → `/opt/backup` | Replaces it only if `/opt/backup` is **empty**; otherwise fails (`Directory not empty`) |
 
 > [!example] The "where did my directory go?" bug
 > You run the same deploy step twice: `mv /opt/app-new /opt/app`.
-> - 1st run: `/opt/app` doesn't exist → rename ✅
-> - 2nd run: `/opt/app` exists → you now have `/opt/app/app-new` 😱
+> - 1st run: `/opt/app` doesn't exist → rename ✓
+> - 2nd run: `/opt/app` exists → you now have `/opt/app/app-new`
 >
 > Fix: use `mv -T` ("treat destination as a normal name, never go inside"), or check first.
 
@@ -249,7 +249,7 @@ Another common pattern, changing an extension:
 for f in *.jpeg; do [ -e "$f" ] || continue; mv -v -- "$f" "${f%.jpeg}.jpg"; done
 ```
 
-### Method 2: The `rename` command (different on each distro! ⚠️)
+### Method 2: The `rename` command (different on each distro!)
 
 | | **Ubuntu / Debian** | **RHEL / Alma / Rocky** |
 | :--- | :--- | :--- |
@@ -301,8 +301,8 @@ Why `cp -a` in step 2: the temp file starts with the **same owner, permissions**
 
 > [!danger] The RHEL SELinux trap: `mv` keeps the label, `cp` doesn't
 > On RHEL, every file has an SELinux label (context).
-> - **`cp`** creates a new file, which gets the **destination directory's** default label ✅
-> - **`mv`** (same filesystem) **keeps the original label** from where the file was created ⚠️
+> - **`cp`** creates a new file, which gets the **destination directory's** default label ✓
+> - **`mv`** (same filesystem) **keeps the original label** from where the file was created (!)
 >
 > If you create `index.html` in your home directory and `mv` it into `/var/www/html/`, it keeps the `user_home_t` label. Apache is then **denied** access and serves **403 Forbidden**, even though `ls -l` permissions look perfect.
 > ```bash

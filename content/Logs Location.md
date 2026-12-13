@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, logs, var-log, journald, auditd, forens
 category: Linux Roadmap
 ---
 
-# 🟠 Logs Location (`/var/log/`, `journald` Storage, Kernel & Audit Logs Across Distros)
+# Logs Location (`/var/log/`, `journald` Storage, Kernel & Audit Logs Across Distros)
 
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -59,20 +59,20 @@ Remove the test cron job afterwards: `crontab -l | grep -v labcron | crontab -`.
 ```text
   Programs, services, kernel
         │
-        ├──▶ systemd-journald ─────────▶ journal (binary)  /run/log/journal  (volatile)
+        ├──► systemd-journald ─────────► journal (binary)  /run/log/journal  (volatile)
         │        (stdout/stderr of          or /var/log/journal  (persistent)
         │         services, syslog(),
         │         kernel messages)
         │              │ forwards
         │              ▼
-        │          rsyslog ────────────▶ TEXT files: /var/log/messages, secure, syslog, auth.log, ...
+        │          rsyslog ────────────► TEXT files: /var/log/messages, secure, syslog, auth.log, ...
         │        (rules in /etc/rsyslog.conf, /etc/rsyslog.d/)
         │
-        ├──▶ auditd ───────────────────▶ /var/log/audit/audit.log  (SELinux AVCs, security audit events)
+        ├──► auditd ───────────────────► /var/log/audit/audit.log  (SELinux AVCs, security audit events)
         │
-        ├──▶ login system (PAM/utmp) ──▶ /var/log/wtmp, /var/log/btmp, lastlog  (BINARY)
+        ├──► login system (PAM/utmp) ──► /var/log/wtmp, /var/log/btmp, lastlog  (BINARY)
         │
-        └──▶ the application itself ───▶ its own files: /var/log/nginx/, /var/log/httpd/, /var/log/mysql/, ...
+        └──► the application itself ───► its own files: /var/log/nginx/, /var/log/httpd/, /var/log/mysql/, ...
 ```
 
 | Writer | What it captures | Format | Read with |

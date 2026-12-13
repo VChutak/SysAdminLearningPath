@@ -6,7 +6,7 @@ tags: [devops, linux, logging, loki, promtail, vector, fluent-bit, elk, opensear
 category: Linux Roadmap
 ---
 
-# 🟠 Centralized Logging (`Vector`, `Fluent Bit`, `Promtail` → `Grafana Loki` & `OpenSearch/ELK`)
+# Centralized Logging (`Vector`, `Fluent Bit`, `Promtail` → `Grafana Loki` & `OpenSearch/ELK`)
 
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -23,7 +23,7 @@ category: Linux Roadmap
   [ Linux Host / Kubernetes Node ]                   [ Central Log Backend ]
   ┌──────────────────────────────┐
   │ • systemd-journald           │
-  │ • /var/log/auth.log & nginx  │──▶ [ Lightweight Shipper ] ──(HTTPS + TLS + Batching)──▶ ┌──────────────────────┐
+  │ • /var/log/auth.log & nginx  │──► [ Lightweight Shipper ] ──(HTTPS + TLS + Batching)──► ┌──────────────────────┐
   │ • /var/log/pods/*.log        │      • Vector (Rust)                                     │ • Grafana Loki       │
   └──────────────────────────────┘      • Fluent Bit (C)                                    │ • OpenSearch / ELK   │
                                         • Grafana Alloy / Promtail                          │ • S3 Cold Archive    │
@@ -273,18 +273,18 @@ At a few hundred streams, none of this matters. At tens of thousands, the ingest
 
 | Field | As a label? | Why |
 | :--- | :--- | :--- |
-| `env` (prod/staging/dev) | ✅ | 3–5 values |
-| `region` / `cluster` | ✅ | Bounded by your infrastructure |
-| `host` | ✅ | Bounded by fleet size; the workhorse selector |
-| `service` / `app` / `unit` | ✅ | Bounded by number of deployed services |
-| `level` (error/warn/info) | ⚠️ | 4–6 values — acceptable, but it multiplies streams by 6 |
-| `namespace` (k8s) | ✅ | Bounded |
-| `pod` | ❌ | New value per replica per rollout |
-| `user_id`, `request_id`, `trace_id` | ❌ | Unbounded; one stream per request |
-| `client_ip` | ❌ | Unbounded, and often the thing you most want to search |
-| `http_status` | ❌ | 50+ values × everything else |
+| `env` (prod/staging/dev) | ✓ | 3–5 values |
+| `region` / `cluster` | ✓ | Bounded by your infrastructure |
+| `host` | ✓ | Bounded by fleet size; the workhorse selector |
+| `service` / `app` / `unit` | ✓ | Bounded by number of deployed services |
+| `level` (error/warn/info) | (!) | 4–6 values — acceptable, but it multiplies streams by 6 |
+| `namespace` (k8s) | ✓ | Bounded |
+| `pod` | ✗ | New value per replica per rollout |
+| `user_id`, `request_id`, `trace_id` | ✗ | Unbounded; one stream per request |
+| `client_ip` | ✗ | Unbounded, and often the thing you most want to search |
+| `http_status` | ✗ | 50+ values × everything else |
 
-The fields marked ❌ **stay in the log body** and are queried with pipeline filters:
+The fields marked ✗ **stay in the log body** and are queried with pipeline filters:
 
 ```logql
 # Wrong: explodes cardinality

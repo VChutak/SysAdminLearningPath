@@ -7,7 +7,7 @@ tags: [devops, linux, shell, bash, path, environment-variables, redirects, sudo]
 category: Linux Roadmap
 ---
 
-# 🟡 03 - Shell and Other Basics
+# 03 - Shell and Other Basics
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[02 - Editing Files]] | **Next:** [[04 - Working with Files]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -10,7 +10,7 @@ tags: [linux]
 category: Linux Roadmap
 ---
 
-# 🟡 07 - Process Management
+# 07 - Process Management
 
 **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -6,7 +6,7 @@ tags: [devops, linux, systemd, unit-files, daemons, security-hardening, cgroups,
 category: Linux Roadmap
 ---
 
-# 🟠 Creating New Services (`/etc/systemd/system/*.service`)
+# Creating New Services (`/etc/systemd/system/*.service`)
 
 **Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -147,9 +147,9 @@ sudo systemctl enable demo-api                       # start at boot (creates a 
 
 > [!danger] Comments go on their own line, never after a value
 > ```ini
-> MemoryMax=2G     # hard cap      ❌ the comment becomes part of the value → error or wrong behavior
+> MemoryMax=2G     # hard cap      ✗ the comment becomes part of the value → error or wrong behavior
 > # hard cap
-> MemoryMax=2G                     ✅
+> MemoryMax=2G                     ✓
 > ```
 > Lines starting with `#` or `;` are comments. systemd has **no** end-of-line comments.
 

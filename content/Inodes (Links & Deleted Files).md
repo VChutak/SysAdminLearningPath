@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, storage, filesystems, inodes, links, sy
 category: Linux Roadmap
 ---
 
-# 🟠 Inodes (File Metadata, Hard & Symbolic Links, Inode Exhaustion, Deleted-but-Open Files)
+# Inodes (File Metadata, Hard & Symbolic Links, Inode Exhaustion, Deleted-but-Open Files)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

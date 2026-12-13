@@ -9,7 +9,7 @@ tags: [devops, linux, automation, ansible, git, gitops, monitoring, config-manag
 category: Linux Roadmap
 ---
 
-# 🟡 19 - Automation & Config Management
+# 19 - Automation & Config Management
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[18 - Security Hardening]] | **Next:** [[20 - Monitoring & Observability]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

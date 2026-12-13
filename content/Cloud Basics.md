@@ -8,7 +8,7 @@ tags: [devops, linux, cloud, aws, azure, iam, storage, cloud-basics]
 category: Linux Roadmap
 ---
 
-# 🟠 Cloud Basics: VMs, IAM, Storage (AWS/Azure)
+# Cloud Basics: VMs, IAM, Storage (AWS/Azure)
 
 **Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
 

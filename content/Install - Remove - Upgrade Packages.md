@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, dnf, apt, upgrade, rollback, versionloc
 category: Linux Roadmap
 ---
 
-# 🟠 Install / Remove / Upgrade Packages (`dnf`, `apt`, Version Locking, Rollbacks & Kernel Patching)
+# Install / Remove / Upgrade Packages (`dnf`, `apt`, Version Locking, Rollbacks & Kernel Patching)
 
 **Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -72,10 +72,10 @@ sudo apt install --no-install-recommends nginx   # skip "recommended" extras (sm
 
 | | Resolves dependencies from repos? | Use |
 | :--- | :--- | :--- |
-| **`sudo dnf install ./package.rpm`** | ✅ yes | **Preferred** on RHEL |
-| `sudo rpm -ivh package.rpm` | ❌ no (fails on missing deps) | Low-level; `-U` = upgrade, `-e` = erase |
-| **`sudo apt install ./package.deb`** | ✅ yes (the `./` matters!) | **Preferred** on Ubuntu |
-| `sudo dpkg -i package.deb` | ❌ no, then fix with `sudo apt -f install` | Low-level |
+| **`sudo dnf install ./package.rpm`** | ✓ yes | **Preferred** on RHEL |
+| `sudo rpm -ivh package.rpm` | ✗ no (fails on missing deps) | Low-level; `-U` = upgrade, `-e` = erase |
+| **`sudo apt install ./package.deb`** | ✓ yes (the `./` matters!) | **Preferred** on Ubuntu |
+| `sudo dpkg -i package.deb` | ✗ no, then fix with `sudo apt -f install` | Low-level |
 
 ```bash
 dnf download tree                    # fetch an RPM without installing (for practice/offline use)
@@ -165,9 +165,9 @@ sudo apt purge nginx
 
 | Command | Installs **new** packages if needed? | **Removes** packages if needed? |
 | :--- | :--- | :--- |
-| `apt-get upgrade` (classic, scripts) | ❌ | ❌ |
-| **`apt upgrade`** | ✅ (e.g. a new kernel package) | ❌ **never** |
-| **`apt full-upgrade`** = `apt-get dist-upgrade` | ✅ | ✅ (when a dependency change requires it) |
+| `apt-get upgrade` (classic, scripts) | ✗ | ✗ |
+| **`apt upgrade`** | ✓ (e.g. a new kernel package) | ✗ **never** |
+| **`apt full-upgrade`** = `apt-get dist-upgrade` | ✓ | ✓ (when a dependency change requires it) |
 
 Packages that can't be upgraded under those rules are reported as **"kept back"**:
 ```text

@@ -9,7 +9,7 @@ tags: [devops, linux, nginx, haproxy, reverse-proxy, load-balancing, web-server]
 category: Linux Roadmap
 ---
 
-# 🟠 Web Servers & Reverse Proxy (nginx, HAProxy)
+# Web Servers & Reverse Proxy (nginx, HAProxy)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

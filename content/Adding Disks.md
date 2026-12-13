@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, partitioning, fdisk, gdisk, parted, gpt
 category: Linux Roadmap
 ---
 
-# 🟠 Adding Disks (`lsblk`, MBR vs. GPT, `fdisk`, `gdisk`, `parted` & Cloud Volumes)
+# Adding Disks (`lsblk`, MBR vs. GPT, `fdisk`, `gdisk`, `parted` & Cloud Volumes)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

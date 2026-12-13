@@ -9,7 +9,7 @@ tags: [devops, linux, systemd, systemctl, journalctl, daemons, services]
 category: Linux Roadmap
 ---
 
-# 🟡 09 - Service Management (systemd)
+# 09 - Service Management (systemd)
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

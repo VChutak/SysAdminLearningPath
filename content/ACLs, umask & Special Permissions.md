@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, acl, setfacl, getfacl, umask, setuid, s
 category: Linux Roadmap
 ---
 
-# 🟠 ACLs, umask & Special Permissions (`setfacl`, `umask`, SUID/SGID/Sticky)
+# ACLs, umask & Special Permissions (`setfacl`, `umask`, SUID/SGID/Sticky)
 
 **Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

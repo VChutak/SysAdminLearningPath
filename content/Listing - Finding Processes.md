@@ -9,7 +9,7 @@ tags: [devops, linux, processes, ps, pgrep, top, htop, lsof, procfs, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Listing / Finding Processes (`ps`, `pgrep`, `top`, `htop`, `lsof` & `/proc`)
+# Listing / Finding Processes (`ps`, `pgrep`, `top`, `htop`, `lsof` & `/proc`)
 
 **Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -8,7 +8,7 @@ tags: [devops, linux, text-processing, stdin, stdout, stderr, redirection, file-
 category: Linux Roadmap
 ---
 
-# 🟠 stdout / stdin / stderr
+# stdout / stdin / stderr
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -66,10 +66,10 @@ Fields in `access.log`: client IP, `-`, user, `[time]`, `"request"`, status code
 
 ```text
                     ┌───────────────┐
-  keyboard / file ─▶│ 0  stdin      │
+  keyboard / file ─►│ 0  stdin      │
   / pipe            │               │
-                    │   PROGRAM     │──▶ 1  stdout ─▶ screen / file / pipe
-                    │               │──▶ 2  stderr ─▶ screen / file / pipe
+                    │   PROGRAM     │──► 1  stdout ─► screen / file / pipe
+                    │               │──► 2  stderr ─► screen / file / pipe
                     └───────────────┘
 ```
 **Why two output streams?** So you can separate results from problems. In `find / -name '*.conf' > found.txt`, the list goes to the file while the *"Permission denied"* messages (stderr) still appear on screen instead of polluting your results.

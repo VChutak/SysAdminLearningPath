@@ -12,7 +12,7 @@ tags: [devops, linux, rhcsa, linux-plus, firewall, firewalld, ufw, nftables, ipt
 category: Linux Roadmap
 ---
 
-# 🟠 Firewall & Packet Filtering (`firewalld`, `UFW`, `nftables`, `iptables` & Docker Bypass Trap)
+# Firewall & Packet Filtering (`firewalld`, `UFW`, `nftables`, `iptables` & Docker Bypass Trap)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -28,24 +28,24 @@ category: Linux Roadmap
 ```
   ┌─────────────────────────────────────────────────────────────────────┐
   │  HIGH-LEVEL ADMIN FRONTENDS                                         │
-  │   • firewalld (firewall-cmd)  ──▶ Default on RHEL / Rocky / Fedora  │
-  │   • UFW (ufw)                 ──▶ Default on Ubuntu / Debian        │
-  │   • nft (native)              ──▶ Direct nftables access            │
+  │   • firewalld (firewall-cmd)  ──► Default on RHEL / Rocky / Fedora  │
+  │   • UFW (ufw)                 ──► Default on Ubuntu / Debian        │
+  │   • nft (native)              ──► Direct nftables access            │
   └──────────────────────────────────┬──────────────────────────────────┘
                                      ▼
   ┌─────────────────────────────────────────────────────────────────────┐
   │  USERSPACE PACKET FILTER ENGINE                                     │
-  │   • nftables (`nft`)          ──▶ Modern Unified Engine (IPv4+IPv6) │
-  │   • iptables-nft              ──▶ Legacy CLI translated to nftables │
-  │   • iptables-legacy           ──▶ The old kernel xtables (removed)  │
+  │   • nftables (`nft`)          ──► Modern Unified Engine (IPv4+IPv6) │
+  │   • iptables-nft              ──► Legacy CLI translated to nftables │
+  │   • iptables-legacy           ──► The old kernel xtables (removed)  │
   └──────────────────────────────────┬──────────────────────────────────┘
                                      ▼
   ┌─────────────────────────────────────────────────────────────────────┐
   │  LINUX KERNEL NETFILTER HOOKS                                       │
-  │   PREROUTING ──▶ [Routing Decision] ──▶ INPUT (Local Process)       │
+  │   PREROUTING ──► [Routing Decision] ──► INPUT (Local Process)       │
   │                          │                                          │
   │                          ▼                                          │
-  │                       FORWARD ────────▶ POSTROUTING ──▶ Wire        │
+  │                       FORWARD ────────► POSTROUTING ──► Wire        │
   └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -156,11 +156,11 @@ The single most common `firewalld` bug is the **runtime vs. permanent split**, a
 
 | Command | Effect on runtime | Effect on permanent (`--permanent`) | When to use |
 | :--- | :--- | :--- | :--- |
-| `firewall-cmd --add-port=8080/tcp` | ✅ Added to runtime | ❌ Unchanged | Temporary change, or the first step of a "test then commit" |
-| `firewall-cmd --add-port=8080/tcp --permanent` | ❌ Unchanged | ✅ Added to XML | The standard persistent change, but **does not take effect** until `--reload` |
-| `firewall-cmd --reload` | ✅ **Reset from XML** — any runtime-only change is **lost** | ❌ Unchanged | The mandatory step after `--permanent` |
-| `firewall-cmd --runtime-to-permanent` | ❌ Unchanged | ✅ **Copies the current runtime to XML** | After testing a set of changes in runtime and confirming they work |
-| `firewall-cmd --complete-reload` | ✅ Reset from XML + **conntrack table flushed** | ❌ Unchanged | After a change that requires dropping existing connections (rare) |
+| `firewall-cmd --add-port=8080/tcp` | ✓ Added to runtime | ✗ Unchanged | Temporary change, or the first step of a "test then commit" |
+| `firewall-cmd --add-port=8080/tcp --permanent` | ✗ Unchanged | ✓ Added to XML | The standard persistent change, but **does not take effect** until `--reload` |
+| `firewall-cmd --reload` | ✓ **Reset from XML** — any runtime-only change is **lost** | ✗ Unchanged | The mandatory step after `--permanent` |
+| `firewall-cmd --runtime-to-permanent` | ✗ Unchanged | ✓ **Copies the current runtime to XML** | After testing a set of changes in runtime and confirming they work |
+| `firewall-cmd --complete-reload` | ✓ Reset from XML + **conntrack table flushed** | ✗ Unchanged | After a change that requires dropping existing connections (rare) |
 
 The **`--runtime-to-permanent`** command is the one that resolves the "I made a change and it worked but forgot `--permanent` and it will not survive reboot" bug. The workflow is:
 

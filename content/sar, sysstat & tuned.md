@@ -11,7 +11,7 @@ tags: [devops, linux, performance, sysstat, sar, tuned, monitoring, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 sar, sysstat & tuned
+# sar, sysstat & tuned
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

@@ -10,7 +10,7 @@ tags: [linux]
 category: Linux Roadmap
 ---
 
-# 🟡 13 - Networking
+# 13 - Networking
 
 **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

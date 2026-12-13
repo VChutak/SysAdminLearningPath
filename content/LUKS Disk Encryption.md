@@ -8,7 +8,7 @@ tags: [devops, linux, security, luks, cryptsetup, disk-encryption, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 LUKS Disk Encryption
+# LUKS Disk Encryption
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
 

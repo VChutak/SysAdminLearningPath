@@ -8,7 +8,7 @@ tags: [devops, linux, tar, gzip, zstd, xz, zip, archiving, compression, backups,
 category: Linux Roadmap
 ---
 
-# 🟠 Archiving and Compressing (`tar`, `gzip`, `zstd`, `xz`, `zip`)
+# Archiving and Compressing (`tar`, `gzip`, `zstd`, `xz`, `zip`)
 
 **Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -67,10 +67,10 @@ sudo apt install tar gzip bzip2 xz-utils zstd zip unzip
 
 Combined: **`tar` bundles, then a compressor shrinks**:
 ```text
-project/  ──tar──▶  project.tar  ──gzip──▶  project.tar.gz   (also written .tgz)
-                                  ──bzip2─▶  project.tar.bz2  (.tbz2)
-                                  ──xz────▶  project.tar.xz   (.txz)
-                                  ──zstd──▶  project.tar.zst  (.tzst)
+project/  ──tar──►  project.tar  ──gzip──►  project.tar.gz   (also written .tgz)
+                                  ──bzip2─►  project.tar.bz2  (.tbz2)
+                                  ──xz────►  project.tar.xz   (.txz)
+                                  ──zstd──►  project.tar.zst  (.tzst)
 ```
 `.zip` is different: one tool does **both**, per file, Windows-style (section 7).
 

@@ -261,7 +261,7 @@
 		{
 			"id": "n-git",
 			"type": "text",
-			"text": "⭐ P9  [[Git for Sysadmins|Git for Sysadmins]]",
+			"text": "P9  [[Git for Sysadmins|Git for Sysadmins]]",
 			"x": 490,
 			"y": 6656,
 			"width": 290,
@@ -281,7 +281,7 @@
 		{
 			"id": "n-cron",
 			"type": "text",
-			"text": "⭐ P3  [[Cron Jobs|Cron, at & systemd Timers]]\n[[Cron Jobs]]",
+			"text": "P3  [[Cron Jobs|Cron, at & systemd Timers]]\n[[Cron Jobs]]",
 			"x": 798,
 			"y": 6020,
 			"width": 290,
@@ -341,7 +341,7 @@
 		{
 			"id": "n-monitor",
 			"type": "text",
-			"text": "⭐ P10  [[Monitoring]]",
+			"text": "P10  [[Monitoring]]",
 			"x": 490,
 			"y": 6974,
 			"width": 290,
@@ -400,7 +400,7 @@
 		{
 			"id": "n-ansible",
 			"type": "text",
-			"text": "⭐ P8  [[Ansible Basics]]",
+			"text": "P8  [[Ansible Basics]]",
 			"x": 798,
 			"y": 6656,
 			"width": 290,
@@ -430,7 +430,7 @@
 		{
 			"id": "n-backup",
 			"type": "text",
-			"text": "⭐ P7   [[Backups]]",
+			"text": "P7   [[Backups]]",
 			"x": 490,
 			"y": 7202,
 			"width": 290,
@@ -500,7 +500,7 @@
 		{
 			"id": "n-selinux",
 			"type": "text",
-			"text": "⭐ P1  [[SELinux]]",
+			"text": "P1  [[SELinux]]",
 			"x": 490,
 			"y": 6248,
 			"width": 290,
@@ -550,7 +550,7 @@
 		{
 			"id": "n-firewall",
 			"type": "text",
-			"text": "⭐ P2   [[Firewall|Firewall]]",
+			"text": "P2   [[Firewall|Firewall]]",
 			"x": 1088,
 			"y": 6192,
 			"width": 308,
@@ -779,7 +779,7 @@
 		{
 			"id": "n-acl",
 			"type": "text",
-			"text": "⭐ P6   [[ACLs, umask & Special Permissions]]",
+			"text": "P6   [[ACLs, umask & Special Permissions]]",
 			"x": 798,
 			"y": 1010,
 			"width": 290,
@@ -1107,7 +1107,7 @@
 		{
 			"id": "legend",
 			"type": "text",
-			"text": "### How to read this map\n\n- 🟨 **Yellow**: topic hub (follow the spine top to bottom)\n- 🟪 **Purple**: note exists\n- 🟧 **Orange**: topic on the roadmap, no note yet\n- 🟩 **Green**: planned note (to write)\n- ⭐ **P1-P10**: the ten I recommend writing first\n\nHubs 14 and 17-22 are new; everything from the old canvas is kept.",
+			"text": "### How to read this map\n\n- **Yellow**: topic hub (follow the spine top to bottom)\n- **Purple**: note exists\n- **Orange**: topic on the roadmap, no note yet\n- **Green**: planned note (to write)\n- **P1-P10**: the ten I recommend writing first\n\nHubs 14 and 17-22 are new; everything from the old canvas is kept.",
 			"x": -480,
 			"y": -220,
 			"width": 340,
@@ -1366,7 +1366,7 @@
 		{
 			"id": "n-nfs",
 			"type": "text",
-			"text": "⭐ P4 [[NFS, autofs & Samba]]",
+			"text": "P4 [[NFS, autofs & Samba]]",
 			"x": 798,
 			"y": 3572,
 			"width": 290,
@@ -1586,7 +1586,7 @@
 		{
 			"id": "n-chrony",
 			"type": "text",
-			"text": "⭐ P5  [[Time, Hostname & Locale]]",
+			"text": "P5  [[Time, Hostname & Locale]]",
 			"x": 490,
 			"y": 4568,
 			"width": 290,

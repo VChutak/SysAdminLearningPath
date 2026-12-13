@@ -8,7 +8,7 @@ tags: [devops, linux, rhel, cockpit, web-console, gui, sysadmin, virtualization]
 category: Linux Roadmap
 ---
 
-# 🟠 Cockpit Web Console
+# Cockpit Web Console
 
 **Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
 

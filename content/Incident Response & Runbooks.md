@@ -9,7 +9,7 @@ tags: [devops, linux, troubleshooting, incident-response, runbooks, process, onc
 category: Linux Roadmap
 ---
 
-# 🟠 Incident Response & Runbooks
+# Incident Response & Runbooks
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

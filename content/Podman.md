@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, podman, rootless, quadlet, systemd, sel
 category: Linux Roadmap
 ---
 
-# 🟠 Podman (RHCSA EX200 Core: Rootless Containers, SELinux `:Z`/`:z`, Pods & `systemd` Quadlets)
+# Podman (RHCSA EX200 Core: Rootless Containers, SELinux `:Z`/`:z`, Pods & `systemd` Quadlets)
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

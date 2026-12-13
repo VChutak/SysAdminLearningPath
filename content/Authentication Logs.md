@@ -8,7 +8,7 @@ tags: [devops, linux, authentication-logs, security, ssh, pam, sudo, auditd, jou
 category: Linux Roadmap
 ---
 
-# 🟠 Authentication Logs (`auth.log`, `secure`, `journalctl` & Login Forensics)
+# Authentication Logs (`auth.log`, `secure`, `journalctl` & Login Forensics)
 
 **Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

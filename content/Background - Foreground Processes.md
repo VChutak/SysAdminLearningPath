@@ -8,7 +8,7 @@ tags: [devops, linux, processes, jobs, foreground, background, nohup, disown, tm
 category: Linux Roadmap
 ---
 
-# 🟠 Background / Foreground Processes (`&`, `jobs`, `fg`, `bg`, `nohup`, `disown`, `tmux`)
+# Background / Foreground Processes (`&`, `jobs`, `fg`, `bg`, `nohup`, `disown`, `tmux`)
 
 **Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -49,11 +49,11 @@ Open **two** SSH sessions to your VM: one to run things in, one to watch from (`
 ## 1. Interactive Shell Job Control (`&`, `Ctrl+Z`, `jobs`, `fg`, `bg`)
 
 ```
-  [ Foreground Process ]  ──(Ctrl + Z: sends SIGTSTP)──▶  [ Stopped / Suspended Job ]
+  [ Foreground Process ]  ──(Ctrl + Z: sends SIGTSTP)──►  [ Stopped / Suspended Job ]
           ▲                                                          │
           │                                                          │ bg %1
     fg %1 │                                                          ▼
-          └──────────────────────(Running in Background)◀────────────┘
+          └──────────────────────(Running in Background)◄────────────┘
                                         ▲
                                         │ command & (starts directly in background)
 ```

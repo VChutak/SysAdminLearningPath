@@ -9,7 +9,7 @@ tags: [linux]
 category: Linux Roadmap
 ---
 
-# 🟡 14 - Logs Management
+# 14 - Logs Management
 
 **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

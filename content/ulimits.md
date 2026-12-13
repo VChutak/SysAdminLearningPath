@@ -8,7 +8,7 @@ tags: [devops, linux, ulimits, resource-limits, containers, cgroups, systemd]
 category: Linux Roadmap
 ---
 
-# 🟠 Ulimits (Resource Limits)
+# Ulimits (Resource Limits)
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
 

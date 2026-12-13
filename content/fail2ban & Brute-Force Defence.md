@@ -10,7 +10,7 @@ tags: [devops, linux, security, fail2ban, brute-force, ssh, firewall, hardening]
 category: Linux Roadmap
 ---
 
-# 🟠 fail2ban & Brute-Force Defence
+# fail2ban & Brute-Force Defence
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
 

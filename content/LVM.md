@@ -11,7 +11,7 @@ tags: [devops, linux, rhcsa, linux-plus, lvm, pvcreate, vgcreate, lvcreate, lvex
 category: Linux Roadmap
 ---
 
-# 🟠 LVM — Logical Volume Manager (`PV` → `VG` → `LV`, Online Resize & Snapshots)
+# LVM — Logical Volume Manager (`PV` → `VG` → `LV`, Online Resize & Snapshots)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

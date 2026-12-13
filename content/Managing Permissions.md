@@ -6,7 +6,7 @@ tags: [devops, linux, permissions, sudoers, acl, pam, limits, capabilities, secu
 category: Linux Roadmap
 ---
 
-# 🟠 Managing Permissions (User-Level Access Control: `sudoers`, ACLs, Resource Limits & PAM)
+# Managing Permissions (User-Level Access Control: `sudoers`, ACLs, Resource Limits & PAM)
 
 **Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -133,8 +133,8 @@ Defaults:%platform-sre timestamp_timeout=5
 sudo visudo -c                       # check everything
 sudo -l -U labdev                    # what labdev may do
 sudo -iu labdev                      # become labdev and test:
-sudo systemctl restart orders-api    #   ✅ allowed
-sudo systemctl restart sshd          #   ❌ "Sorry, user labdev is not allowed to execute ..."
+sudo systemctl restart orders-api    #   ✓ allowed
+sudo systemctl restart sshd          #   ✗ "Sorry, user labdev is not allowed to execute ..."
 exit
 ```
 
@@ -243,8 +243,8 @@ polkit.addRule(function(action, subject) {
 });
 EOF
 sudo -iu labdev
-systemctl restart orders-api        # ✅ no sudo, no password
-systemctl restart sshd              # ❌ asks for authentication
+systemctl restart orders-api        # ✓ no sudo, no password
+systemctl restart sshd              # ✗ asks for authentication
 exit
 ```
 - Rules are JavaScript files in `/etc/polkit-1/rules.d/` (vendor rules in `/usr/share/polkit-1/rules.d/`), and they're picked up automatically.

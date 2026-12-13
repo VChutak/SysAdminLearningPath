@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, swap, mkswap, swapon, swappiness, zram,
 category: Linux Roadmap
 ---
 
-# 🟠 Swap Space (`mkswap`, `swapon`, Swap Partitions vs. Swap Files, `swappiness` & `zram`)
+# Swap Space (`mkswap`, `swapon`, Swap Partitions vs. Swap Files, `swappiness` & `zram`)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -227,7 +227,7 @@ Without `pri=`, the kernel assigns **negative** priorities in activation order (
 # LVM swap volume (RHCSA-style, e.g. the default rhel-swap)
 sudo swapoff /dev/rhel/swap
 sudo lvextend -L +1G /dev/rhel/swap
-sudo mkswap /dev/rhel/swap            # ⚠ creates a NEW UUID: update fstab if it uses UUID=
+sudo mkswap /dev/rhel/swap            # (!) creates a NEW UUID: update fstab if it uses UUID=
 sudo swapon /dev/rhel/swap
 swapon --show
 
@@ -482,7 +482,7 @@ cryptswap  /dev/disk/by-partuuid/<PARTUUID>  /dev/urandom  swap,cipher=aes-xts-p
 # /etc/fstab
 /dev/mapper/cryptswap  none  swap  defaults  0 0
 ```
-⚠ Use a **stable identifier** (PARTUUID/by-id), because the `swap` option re-formats the device at every boot, and a wrong device name could destroy data.
+**Warning:** Use a **stable identifier** (PARTUUID/by-id), because the `swap` option re-formats the device at every boot, and a wrong device name could destroy data.
 
 ### A4. Hibernation and `resume=`
 

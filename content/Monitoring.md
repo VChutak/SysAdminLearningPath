@@ -10,7 +10,7 @@ tags: [devops, linux, rhcsa, linux-plus, monitoring, prometheus, node-exporter, 
 category: Linux Roadmap
 ---
 
-# 🟠 Monitoring (Prometheus, node_exporter, PromQL & Alerting)
+# Monitoring (Prometheus, node_exporter, PromQL & Alerting)
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -8,7 +8,7 @@ tags: [devops, linux, cloud, cloud-init, virtualization, kvm, automation, images
 category: Linux Roadmap
 ---
 
-# 🟠 cloud-init & Images
+# cloud-init & Images
 
 **Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
 

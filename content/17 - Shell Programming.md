@@ -13,7 +13,7 @@ tags: [linux]
 category: Linux Roadmap
 ---
 
-# 🟡 17 - Shell Programming
+# 17 - Shell Programming
 
 **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

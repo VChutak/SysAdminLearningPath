@@ -9,7 +9,7 @@ tags: [devops, linux, backup, lvm, btrfs, snapshots, disaster-recovery, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 Snapshots & Restore Testing (LVM, Btrfs)
+# Snapshots & Restore Testing (LVM, Btrfs)
 
 **Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]]
 

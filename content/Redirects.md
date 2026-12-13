@@ -8,7 +8,7 @@ tags: [devops, linux, redirects, stdio, stdin, stdout, stderr, bash, pipes, sysa
 category: Linux Roadmap
 ---
 
-# 🟠 Redirects (`stdin`, `stdout`, `stderr` & File Descriptors)
+# Redirects (`stdin`, `stdout`, `stderr` & File Descriptors)
 
 **Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -58,9 +58,9 @@ You'll see **both** lines on screen. They look identical, but they arrive throug
 
 ```text
                          ┌─────────────────────────┐
-   stdin  (FD 0) ───────▶│                         │───────▶ stdout (FD 1)  normal output
+   stdin  (FD 0) ───────►│                         │───────► stdout (FD 1)  normal output
    (keyboard / < file)   │     Linux process       │
-                         │  (e.g. grep / rsync)    │───────▶ stderr (FD 2)  errors / diagnostics
+                         │  (e.g. grep / rsync)    │───────► stderr (FD 2)  errors / diagnostics
                          └─────────────────────────┘
        By default, all three are connected to your TERMINAL.
 ```
@@ -130,10 +130,10 @@ Read `2>&1` as **"make FD 2 point to wherever FD 1 points right now"**. The `&` 
 
 Redirections are processed **left to right**:
 
-- ✅ **CORRECT:** `command > output.log 2>&1`
+- ✓ **CORRECT:** `command > output.log 2>&1`
   1. `> output.log`: FD 1 (stdout) now points to `output.log`
   2. `2>&1`: FD 2 copies FD 1's **current** target → `output.log`. **Both go to the file.**
-- ❌ **WRONG (classic bug):** `command 2>&1 > output.log`
+- ✗ **WRONG (classic bug):** `command 2>&1 > output.log`
   1. `2>&1`: FD 2 copies FD 1's current target, which is **the terminal**
   2. `> output.log`: *then* FD 1 moves to the file. **Errors still print on screen**, and they're missing from the log.
 
@@ -307,8 +307,8 @@ sudo grep sshd /var/log/secure             # simpler
 ### 7.2 Never read and write the same file in one command
 
 ```bash
-sort hosts.txt > hosts.txt          # ❌ hosts.txt is now EMPTY
-grep -v old hosts.txt > hosts.txt   # ❌ same: data lost
+sort hosts.txt > hosts.txt          # ✗ hosts.txt is now EMPTY
+grep -v old hosts.txt > hosts.txt   # ✗ same: data lost
 ```
 The shell **truncates** `hosts.txt` to 0 bytes **before** `sort` even starts reading. Safe alternatives:
 ```bash

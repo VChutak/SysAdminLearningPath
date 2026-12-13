@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, boot-sequence, kernel, initramfs, dracu
 category: Linux Roadmap
 ---
 
-# 🟠 Boot Sequence & Kernel (`UEFI/BIOS` → `GRUB2` → `vmlinuz` + `initramfs` → `systemd` & `sysctl`)
+# Boot Sequence & Kernel (`UEFI/BIOS` → `GRUB2` → `vmlinuz` + `initramfs` → `systemd` & `sysctl`)
 
 **Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

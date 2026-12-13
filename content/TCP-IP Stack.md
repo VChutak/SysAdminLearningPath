@@ -8,7 +8,7 @@ tags: [devops, linux, networking, tcp-ip, osi, fundamentals, mtu, congestion-con
 category: Linux Roadmap
 ---
 
-# 🟠 The TCP/IP Stack
+# The TCP/IP Stack
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

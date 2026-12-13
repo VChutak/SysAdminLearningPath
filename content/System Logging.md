@@ -11,7 +11,7 @@ tags: [devops, linux, rhcsa, linux-plus, rsyslog, journald, syslog, logger, faci
 category: Linux Roadmap
 ---
 
-# 🟠 System Logging (`rsyslog`, `systemd-journald`, Syslog Facilities/Severities & `logger`)
+# System Logging (`rsyslog`, `systemd-journald`, Syslog Facilities/Severities & `logger`)
 
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -61,13 +61,13 @@ sudo rsyslogd -v | head -2                                   # version
 
 ```
   [ Linux Kernel (kmsg) ] ───────┐
-  [ systemd Units stdout/err ] ──┼──▶ [ systemd-journald ] ──▶ /var/log/journal/ (persistent, indexed binary)
+  [ systemd Units stdout/err ] ──┼──► [ systemd-journald ] ──► /var/log/journal/ (persistent, indexed binary)
   [ Applications (/dev/log) ] ───┘            │                 or /run/log/journal/ (volatile, lost at reboot)
                                               │ (rsyslog reads the journal (imjournal) or journald forwards to a socket)
                                               ▼
-                                       [   rsyslogd   ] ──┬──▶ /var/log/messages (RHEL)  |  /var/log/syslog (Ubuntu)
-                                                          ├──▶ /var/log/secure (RHEL)    |  /var/log/auth.log (Ubuntu)
-                                                          └──▶ Remote SIEM / syslog server (TCP 514, or TLS 6514)
+                                       [   rsyslogd   ] ──┬──► /var/log/messages (RHEL)  |  /var/log/syslog (Ubuntu)
+                                                          ├──► /var/log/secure (RHEL)    |  /var/log/auth.log (Ubuntu)
+                                                          └──► Remote SIEM / syslog server (TCP 514, or TLS 6514)
 ```
 - **`systemd-journald`** is **always** running on systemd systems. It collects kernel messages, service `stdout`/`stderr`, and `syslog()` calls (the `/dev/log` socket belongs to journald), and stores them with **metadata fields** (unit, PID, UID, priority, boot ID, timestamps).
 - **`rsyslog`** is the traditional **syslog daemon**: it filters by facility/severity/program/text, writes **plain-text files**, and **forwards over the network**. It gets messages either by **reading the journal** (module `imjournal`, the RHEL default) or from a **socket** that journald forwards to (`imuxsock`, the Debian/Ubuntu approach).

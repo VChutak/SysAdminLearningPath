@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, filesystems, ext4, xfs, btrfs, mkfs, fs
 category: Linux Roadmap
 ---
 
-# 🟠 Filesystems (`ext4`, `xfs`, `btrfs`, `tmpfs`, Formatting, Repair & Online Resizing)
+# Filesystems (`ext4`, `xfs`, `btrfs`, `tmpfs`, Formatting, Repair & Online Resizing)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -6,7 +6,7 @@ tags: [devops, linux, networking, routing, ip-route, gateway, static-routes]
 category: Linux Roadmap
 ---
 
-# 🟠 IP Routing
+# IP Routing
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, split, large-files, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 split
+# split
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

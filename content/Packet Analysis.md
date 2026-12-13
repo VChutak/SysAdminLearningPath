@@ -9,7 +9,7 @@ tags: [devops, linux, networking, tcpdump, packet-analysis, troubleshooting, pca
 category: Linux Roadmap
 ---
 
-# 🟠 Packet Analysis (tcpdump)
+# Packet Analysis (tcpdump)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

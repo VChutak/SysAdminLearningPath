@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, inodes, filesystems, ext4, xfs, stat, s
 category: Linux Roadmap
 ---
 
-# 🟠 Inodes (`stat`, `df -i`, Directory Entries & Inode Exhaustion Forensics)
+# Inodes (`stat`, `df -i`, Directory Entries & Inode Exhaustion Forensics)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -61,7 +61,7 @@ In Linux, a **directory** is a special file containing a table of **name → ino
   ┌──────────────────────────┐            ┌─────────────────────────────┐          ┌─────────────────────┐
   │ "."          -> #419200  │            │ Mode: 0644 (-rw-r--r--)     │          │ worker_processes 4; │
   │ ".."         -> #128     │            │ UID: 0 (root) | GID: 0      │          │ events { ... }      │
-  │ "nginx.conf" -> #419283  │───────────▶│ Size: 2,418 bytes           │─────────▶│ http { ... }        │
+  │ "nginx.conf" -> #419283  │───────────►│ Size: 2,418 bytes           │─────────►│ http { ... }        │
   └──────────────────────────┘            │ Link Count: 1               │          └─────────────────────┘
                                           │ Timestamps: atime/mtime/ctime│
                                           │ Extent / Block Pointers     │

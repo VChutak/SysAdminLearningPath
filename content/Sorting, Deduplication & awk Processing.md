@@ -9,7 +9,7 @@ tags: [devops, linux, sort, uniq, awk, log-analysis, text-processing, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Sorting, Deduplication & `awk` Processing (`sort`, `uniq`, `awk`)
+# Sorting, Deduplication & `awk` Processing (`sort`, `uniq`, `awk`)
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

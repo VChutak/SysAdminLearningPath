@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, security, selinux, mac, rhel, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)
+# SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -70,9 +70,9 @@ SELinux adds **mandatory access control (MAC)**:
 - The kernel checks the policy **after** the normal permission check. **Both must allow** the action.
 
 ```text
-process  httpd_t  ──read──▶  file httpd_sys_content_t    ALLOWED by policy
-process  httpd_t  ──read──▶  file user_home_t            DENIED  (even if the file is chmod 777)
-process  httpd_t  ──write─▶  file httpd_sys_content_t    DENIED  (read-only by default; needs a boolean or a different type)
+process  httpd_t  ──read──►  file httpd_sys_content_t    ALLOWED by policy
+process  httpd_t  ──read──►  file user_home_t            DENIED  (even if the file is chmod 777)
+process  httpd_t  ──write─►  file httpd_sys_content_t    DENIED  (read-only by default; needs a boolean or a different type)
 ```
 
 I confirmed these three rules with `sesearch` against the reference policy (section 8). The practical meaning: a compromised web server **cannot** read `/home`, `/etc/shadow`, or your SSH keys, because the policy never grants `httpd_t` access to those types. Root-level damage is limited by the label, not by who the process runs as.

@@ -8,7 +8,7 @@ tags: [devops, linux, memory, free, disk, df, du, inodes, oom, swap, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Available Memory / Disk (`free`, `df`, `du`, Page Cache & OOM Diagnostics)
+# Available Memory / Disk (`free`, `df`, `du`, Page Cache & OOM Diagnostics)
 
 **Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

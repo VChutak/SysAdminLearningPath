@@ -7,7 +7,7 @@ tags: [devops, linux, package-management, apt, dnf, yum, snap, repositories]
 category: Linux Roadmap
 ---
 
-# 🟡 10 - Package Management
+# 10 - Package Management
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

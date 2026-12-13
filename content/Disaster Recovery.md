@@ -6,7 +6,7 @@ tags: [devops, linux, backup, disaster-recovery, rto, rpo, runbooks, dr]
 category: Linux Roadmap
 ---
 
-# 🟠 Disaster Recovery: RPO, RTO, Runbooks
+# Disaster Recovery: RPO, RTO, Runbooks
 
 **Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]]
 

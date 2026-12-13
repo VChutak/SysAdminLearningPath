@@ -8,7 +8,7 @@ tags: [devops, linux, cloud, terraform, iac, infrastructure-as-code, automation]
 category: Linux Roadmap
 ---
 
-# 🟠 Infrastructure as Code: Terraform Intro
+# Infrastructure as Code: Terraform Intro
 
 **Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
 

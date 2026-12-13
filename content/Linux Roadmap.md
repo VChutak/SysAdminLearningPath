@@ -10,7 +10,7 @@ tags: [devops, linux, roadmap, index, operating-systems, cli]
 category: Linux Roadmap
 ---
 
-# 🐧 Linux Roadmap Master Index
+# Linux Roadmap Master Index
 
 **Canvas:** [[Linux-Roadmap.canvas|Visual Roadmap]]
 

@@ -6,7 +6,7 @@ tags: [devops, linux, environment-variables, env, bash, systemd, twelve-factor, 
 category: Linux Roadmap
 ---
 
-# 🟠 Environment Variables
+# Environment Variables
 
 **Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -97,8 +97,8 @@ echo "Backup for $TODAY on kernel $KERNEL"
    ├── LOCAL_VAR="hello"          (Shell variable: NOT visible to child processes)
    └── export APP_ENV="prod"      (Environment variable: COPIED into every child process)
           │
-          ├──▶ [ python3 app.py ] (sees APP_ENV="prod", does NOT see LOCAL_VAR)
-          └──▶ [ ./script.sh ]    (sees APP_ENV="prod", does NOT see LOCAL_VAR)
+          ├──► [ python3 app.py ] (sees APP_ENV="prod", does NOT see LOCAL_VAR)
+          └──► [ ./script.sh ]    (sees APP_ENV="prod", does NOT see LOCAL_VAR)
 ```
 
 ```bash
@@ -321,7 +321,7 @@ More in [[Super User]].
 ```bash
 podman run -e APP_ENV=prod -e LOG_LEVEL=debug myimage          # (docker: same flags)
 podman run --env-file ./app.env myimage
-podman inspect <container> --format '{{.Config.Env}}'          # ⚠️ anyone who can inspect sees them
+podman inspect <container> --format '{{.Config.Env}}'          # (!) anyone who can inspect sees them
 ```
 - In a Dockerfile/Containerfile, `ENV` sets variables **baked into the image** (visible to anyone with the image), while `ARG` exists only at build time (but can still leak into image history).
 - Kubernetes sets env vars from **ConfigMaps** (config) and **Secrets**. Prefer mounting Secrets as **files** (see section 8). See [[16 - Containerization]].

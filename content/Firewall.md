@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, security, firewall, nftables, firewalld
 category: Linux Roadmap
 ---
 
-# 🟠 Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)
+# Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -76,8 +76,8 @@ Packets pass through fixed **hook points** in the kernel. A rule set attaches **
 
 ```text
                       ┌────────── forward ──────────┐
- incoming ─▶ prerouting ─▶ routing decision          ├─▶ postrouting ─▶ outgoing
-                      └─▶ input ─▶ local process ─▶ output ─┘
+ incoming ─► prerouting ─► routing decision          ├─► postrouting ─► outgoing
+                      └─► input ─► local process ─► output ─┘
 ```
 
 | Hook | When | Typical use |

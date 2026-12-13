@@ -7,7 +7,7 @@ tags: [devops, linux, permissions, chmod, chown, tar, symlinks, files]
 category: Linux Roadmap
 ---
 
-# 🟡 04 - Working with Files
+# 04 - Working with Files
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[03 - Shell and Other Basics]] | **Next:** [[05 - Text Processing|05 - Text Processing]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

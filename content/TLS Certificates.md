@@ -8,7 +8,7 @@ tags: [devops, linux, security, tls, ssl, openssl, certbot, pki, certificates]
 category: Linux Roadmap
 ---
 
-# 🟠 TLS Certificates (openssl, certbot)
+# TLS Certificates (openssl, certbot)
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
 

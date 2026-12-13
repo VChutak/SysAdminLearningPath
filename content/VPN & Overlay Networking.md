@@ -9,7 +9,7 @@ tags: [devops, linux, linux-plus, vpn, wireguard, ipsec, vxlan, overlay, namespa
 category: Linux Roadmap
 ---
 
-# 🟠 VPN & Overlay Networking (`WireGuard`, `IPsec`, `VXLAN`, Network Namespaces & Container CNI)
+# VPN & Overlay Networking (`WireGuard`, `IPsec`, `VXLAN`, Network Namespaces & Container CNI)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -207,7 +207,7 @@ Every container in [[Containers|Docker]] and [[Podman]] and every Pod in [[Kuber
   ┌─────────────────────────────────┐      ┌──────────────────────────────────┐
   │  Container / Pod netns (app)    │      │  Host root network namespace     │
   │                                 │      │                                  │
-  │   eth0 (10.244.1.15/24) ◀───────┼──────┼──▶ veth8a91b ──▶ [ cni0 bridge ] │
+  │   eth0 (10.244.1.15/24) ◄───────┼──────┼──► veth8a91b ──► [ cni0 bridge ] │
   │   default via 10.244.1.1        │ veth │                     │            │
   └─────────────────────────────────┘ pair └─────────────────────┼────────────┘
                                                                  ▼

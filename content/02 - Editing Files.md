@@ -7,7 +7,7 @@ tags: [devops, linux, vim, nano, editors, cli, terminal]
 category: Linux Roadmap
 ---
 
-# 🟡 02 - Editing Files
+# 02 - Editing Files
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[01 - Navigation Basics]] | **Next:** [[03 - Shell and Other Basics]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

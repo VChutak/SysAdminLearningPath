@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, tee, logging, redirection, sudo, sysadmin
 category: Linux Roadmap
 ---
 
-# 🟠 tee
+# tee
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -52,8 +52,8 @@ echo "x" | tee a.txt b.txt c.txt                # write to several files at once
 echo "quiet" | tee out.txt > /dev/null          # write to the file only, no screen echo
 ```
 ```text
-  command ──▶ [ tee ] ──▶ stdout (screen or next command in the pipe)
-                 └─────▶ file(s)
+  command ──► [ tee ] ──► stdout (screen or next command in the pipe)
+                 └─────► file(s)
 ```
 
 | Option | Meaning |

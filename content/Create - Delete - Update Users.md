@@ -8,7 +8,7 @@ tags: [devops, linux, useradd, usermod, userdel, passwd, chage, users, sysadmin,
 category: Linux Roadmap
 ---
 
-# 🟠 Create / Delete / Update Users (`useradd`, `usermod`, `userdel`, `passwd` & `chage`)
+# Create / Delete / Update Users (`useradd`, `usermod`, `userdel`, `passwd` & `chage`)
 
 **Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -107,7 +107,7 @@ The ranges are configured in `/etc/login.defs` (`UID_MIN`, `UID_MAX`, `SYS_UID_M
 
 | `useradd alice` with no options | **RHEL** | **Ubuntu** |
 | :--- | :--- | :--- |
-| Creates the home directory? | ✅ **Yes** (`CREATE_HOME yes` in `login.defs`) | ❌ **No**: you must add **`-m`** |
+| Creates the home directory? | ✓ **Yes** (`CREATE_HOME yes` in `login.defs`) | ✗ **No**: you must add **`-m`** |
 | Default shell | `/bin/bash` | **`/bin/sh`** (dash): no tab completion, no history arrows. Add **`-s /bin/bash`** |
 | Home directory mode | `700` | `750` |
 | Private group (alice:alice) | Yes | Yes |
@@ -168,7 +168,7 @@ sudo useradd -r -m -d /var/lib/myapp -s /usr/sbin/nologin myapp
 | | RHEL | Ubuntu |
 | :--- | :--- | :--- |
 | `adduser` | **Just a symlink to `useradd`** (same options, same behavior) | An **interactive** helper script: creates the home, asks for the password and full name, uses `/bin/bash` |
-| `adduser alice sudo` | ❌ (not supported) | ✅ adds an existing user to a group |
+| `adduser alice sudo` | ✗ (not supported) | ✓ adds an existing user to a group |
 | Non-interactive use | Use `useradd` | `adduser --disabled-password --gecos "" alice` |
 
 `adduser` is fine for quick **interactive** work on Ubuntu. For **scripts, documentation, Ansible, and the exam**, use `useradd`, because it's predictable across distros.
@@ -415,7 +415,7 @@ Primary vs. supplementary groups, `newgrp`, and how group membership affects fil
 | Admin group | `wheel` | `sudo` |
 | `/etc/shadow` | `000 root:root` | `640 root:shadow` |
 | Default password hash | `$6$` (SHA-512) on RHEL 9; check `ENCRYPT_METHOD` | `$y$` (yescrypt) on current releases |
-| `passwd --stdin` | ✅ | ❌ (use `chpasswd`) |
+| `passwd --stdin` | ✓ | ✗ (use `chpasswd`) |
 | Password quality | `pam_pwquality` active | Install `libpam-pwquality` |
 | Failed-login lockout | `pam_faillock` enabled (`faillock`) | Available, not enabled by default |
 | nologin shell | `/sbin/nologin` (= `/usr/sbin/nologin`) | `/usr/sbin/nologin` |

@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, tail, logs, follow, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 tail
+# tail
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

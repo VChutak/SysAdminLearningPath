@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, chrony, ntp, timedatectl, hostnamectl, 
 category: Linux Roadmap
 ---
 
-# 🟠 Time, Hostname & Locale (`chrony`, `timedatectl`, `hostnamectl`, `localectl`)
+# Time, Hostname & Locale (`chrony`, `timedatectl`, `hostnamectl`, `localectl`)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -8,7 +8,7 @@ tags: [devops, linux, systemd, journalctl, journald, logs, troubleshooting, fore
 category: Linux Roadmap
 ---
 
-# 🟠 Checking Service Logs (`journalctl` & `systemd-journald` Forensics)
+# Checking Service Logs (`journalctl` & `systemd-journald` Forensics)
 
 **Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -9,18 +9,18 @@ A personal Linux / sysadmin learning site built with [Astro](https://astro.build
 - Search is handled by [Pagefind](https://pagefind.app). The index is built after every build, so new pages are searchable straight away. Press `/` to search.
 - `/sitemap-index.xml` and `/robots.txt` are regenerated on every build.
 - `/roadmap/` draws the Obsidian canvas as an interactive map.
-- **Material 3 dark blue theme** by default. The ☀ button switches to the matching light scheme.
+- **Material 3 dark blue theme** by default. The sun/moon button switches to the matching light scheme.
 - **YouTube embeds**: any YouTube link on its own line, or `![caption](https://youtu.be/…)` (Obsidian's embed syntax), becomes a video player. The thumbnail loads first and the player only after a click, using youtube-nocookie. `youtu.be`, `watch?v=`, `shorts/`, `embed/` and `live/` links all work, and `?t=90` / `t=1m30s` start times are kept.
 
 ## Adding pages from the website
 
-1. Click the **🔒** in the top bar and enter your `EDIT_PASSWORD`. The password is kept in that browser only.
+1. Click the lock icon in the top bar and enter your `EDIT_PASSWORD`. The password is kept in that browser only.
 2. Then, on any note:
-   - **Hover any paragraph, list, table or callout and click the green ＋** that appears beside it. Type the new page name and press *Create page*. A `→ [[New page]]` link is inserted **right after that block**, and the new note is created with `parent:` set to the current page.
-   - **＋ Sub-page** (top of the note) or **＋ New page** (top bar) creates a page and adds it to a `## Sub-pages` list on its parent.
+   - **Hover any paragraph, list, table or callout and click the + button** that appears beside it. Type the new page name and press *Create page*. A `→ [[New page]]` link is inserted **right after that block**, and the new note is created with `parent:` set to the current page.
+   - **Sub-page** (top of the note) or **New page** (top bar) creates a page and adds it to a `## Sub-pages` list on its parent.
    - **Orange dashed links** point to notes that don't exist yet. Click one to create that note.
-   - **▶ Video** (top of the note), or **＋ → YouTube video** after any block, embeds a YouTube video. It goes right after that block, or under a `## Videos` section. The new-page dialog also has an optional YouTube link field.
-   - **✎ Edit** opens the note's Markdown, loaded fresh from GitHub, in an editor.
+   - **Video** (top of the note), or **+ → YouTube video** after any block, embeds a YouTube video. It goes right after that block, or under a `## Videos` section. The new-page dialog also has an optional YouTube link field.
+   - **Edit** opens the note's Markdown, loaded fresh from GitHub, in an editor.
 
 Each action is a single commit to this GitHub repo. Vercel redeploys automatically (about a minute), and the new page then appears in the navigation, search and sitemap. The dialog waits for the deploy and then opens the new page.
 

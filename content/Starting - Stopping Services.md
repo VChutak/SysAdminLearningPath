@@ -8,7 +8,7 @@ tags: [devops, linux, systemd, systemctl, reload, restart, enable, mask, daemon-
 category: Linux Roadmap
 ---
 
-# 🟠 Starting / Stopping Services (`systemctl` Lifecycle, Graceful Reloads & Masking)
+# Starting / Stopping Services (`systemctl` Lifecycle, Graceful Reloads & Masking)
 
 **Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -75,18 +75,18 @@ A service can be **running but disabled** (gone after reboot), or **enabled but 
 
 | Command | Affects the running service now? | Affects the next boot? | What it does |
 | :--- | :--- | :--- | :--- |
-| **`systemctl start SVC`** | ✅ starts it | ❌ | Runs `ExecStart=` in the unit's own cgroup |
-| **`systemctl stop SVC`** | ✅ stops it | ❌ | Sends `SIGTERM` (`KillSignal=`), waits `TimeoutStopSec=` (default 90s), then `SIGKILL` |
-| **`systemctl restart SVC`** | ✅ stop + start (**new PID**) | ❌ | Full stop and start: a brief outage; connections are dropped (unless the service is behind a load balancer or uses socket activation) |
-| **`systemctl reload SVC`** | ✅ re-reads its config (**same main PID**) | ❌ | Runs `ExecReload=` (often `SIGHUP`). Usually no outage, but **only if the unit supports it** |
-| **`systemctl reload-or-restart SVC`** | ✅ | ❌ | Reloads if the unit supports it, otherwise restarts |
-| **`systemctl try-restart SVC`** | ✅ only **if already running** | ❌ | Restart without accidentally starting a stopped service |
-| **`systemctl enable SVC`** | ❌ | ✅ starts at boot | Creates a symlink in `/etc/systemd/system/<target>.wants/` |
-| **`systemctl enable --now SVC`** | ✅ starts it | ✅ | `enable` + `start` in one command |
-| **`systemctl disable SVC`** | ❌ | ✅ removes the boot symlink | It can still be started **manually** or **pulled in** by another unit or a socket |
-| **`systemctl disable --now SVC`** | ✅ stops it | ✅ | `disable` + `stop` |
-| **`systemctl mask SVC`** | ❌ (add `--now` to also stop) | ✅ **hard block** | Links the unit name to `/dev/null`: it **cannot be started at all**, manually or as a dependency |
-| **`systemctl unmask SVC`** | ❌ | ✅ | Removes the block (then `enable`/`start` as needed) |
+| **`systemctl start SVC`** | ✓ starts it | ✗ | Runs `ExecStart=` in the unit's own cgroup |
+| **`systemctl stop SVC`** | ✓ stops it | ✗ | Sends `SIGTERM` (`KillSignal=`), waits `TimeoutStopSec=` (default 90s), then `SIGKILL` |
+| **`systemctl restart SVC`** | ✓ stop + start (**new PID**) | ✗ | Full stop and start: a brief outage; connections are dropped (unless the service is behind a load balancer or uses socket activation) |
+| **`systemctl reload SVC`** | ✓ re-reads its config (**same main PID**) | ✗ | Runs `ExecReload=` (often `SIGHUP`). Usually no outage, but **only if the unit supports it** |
+| **`systemctl reload-or-restart SVC`** | ✓ | ✗ | Reloads if the unit supports it, otherwise restarts |
+| **`systemctl try-restart SVC`** | ✓ only **if already running** | ✗ | Restart without accidentally starting a stopped service |
+| **`systemctl enable SVC`** | ✗ | ✓ starts at boot | Creates a symlink in `/etc/systemd/system/<target>.wants/` |
+| **`systemctl enable --now SVC`** | ✓ starts it | ✓ | `enable` + `start` in one command |
+| **`systemctl disable SVC`** | ✗ | ✓ removes the boot symlink | It can still be started **manually** or **pulled in** by another unit or a socket |
+| **`systemctl disable --now SVC`** | ✓ stops it | ✓ | `disable` + `stop` |
+| **`systemctl mask SVC`** | ✗ (add `--now` to also stop) | ✓ **hard block** | Links the unit name to `/dev/null`: it **cannot be started at all**, manually or as a dependency |
+| **`systemctl unmask SVC`** | ✗ | ✓ | Removes the block (then `enable`/`start` as needed) |
 
 ```bash
 sudo systemctl enable --now nginx
@@ -290,7 +290,7 @@ systemctl get-default                          # what the system boots into
 sudo systemctl set-default multi-user.target   # boot to text mode from now on (RHCSA task)
 sudo systemctl set-default graphical.target
 sudo systemctl isolate multi-user.target       # switch NOW (stops units not part of the target; e.g. stops the desktop)
-sudo systemctl isolate rescue.target           # go to maintenance mode NOW (⚠ drops network/SSH sessions!)
+sudo systemctl isolate rescue.target           # go to maintenance mode NOW ((!) drops network/SSH sessions!)
 sudo systemctl rescue                          # shortcut for the above
 systemctl list-units --type=target             # active targets
 ```

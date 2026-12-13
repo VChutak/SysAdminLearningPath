@@ -6,7 +6,7 @@ tags: [devops, linux, uptime, load-average, cpu, iowait, psi, performance, sysad
 category: Linux Roadmap
 ---
 
-# 🟠 Uptime and Load (`uptime`, `w`, `/proc/loadavg` & PSI)
+# Uptime and Load (`uptime`, `w`, `/proc/loadavg` & PSI)
 
 **Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

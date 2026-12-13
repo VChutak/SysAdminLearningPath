@@ -9,7 +9,7 @@ tags: [devops, linux, cloud, virtualization, kvm, libvirt, aws, azure, gcp]
 category: Linux Roadmap
 ---
 
-# 🟡 22 - Cloud & Virtualization
+# 22 - Cloud & Virtualization
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[21 - Backup & Recovery]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

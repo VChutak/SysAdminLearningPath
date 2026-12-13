@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, logs, grep, awk, sed, jq, journalctl, t
 category: Linux Roadmap
 ---
 
-# 🟠 Reading & Filtering Logs (`tail -F`, `zgrep`, `awk`, `jq` & High-Speed Incident Forensics)
+# Reading & Filtering Logs (`tail -F`, `zgrep`, `awk`, `jq` & High-Speed Incident Forensics)
 
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

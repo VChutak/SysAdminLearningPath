@@ -10,7 +10,7 @@ tags: [devops, linux, rhcsa, linux-plus, grub, grub2, grubby, bootloader, root-p
 category: Linux Roadmap
 ---
 
-# 🟠 GRUB2 Bootloader (`grub.cfg`, `grubby`, `update-grub` & Lost `root` Password Recovery)
+# GRUB2 Bootloader (`grub.cfg`, `grubby`, `update-grub` & Lost `root` Password Recovery)
 
 **Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

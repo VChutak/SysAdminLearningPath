@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, expand, tabs, whitespace, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 expand
+# expand
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

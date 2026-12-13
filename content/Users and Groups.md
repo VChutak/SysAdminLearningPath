@@ -6,7 +6,7 @@ tags: [devops, linux, users, groups, passwd, shadow, groupadd, getent, nsswitch,
 category: Linux Roadmap
 ---
 
-# 🟠 Users and Groups (`/etc/passwd`, `/etc/shadow`, `/etc/group`, `getent` & `newgrp`)
+# Users and Groups (`/etc/passwd`, `/etc/shadow`, `/etc/group`, `getent` & `newgrp`)
 
 **Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -201,8 +201,8 @@ id -Gn labalice
 ```
 
 > [!tip] `gpasswd -a/-d` vs. `usermod -aG`
-> - `gpasswd -a user group` / `gpasswd -d user group`: change **one** membership; can't accidentally wipe the others ✅
-> - `usermod -aG g1,g2 user`: add several at once. **Forgetting `-a`** (`usermod -G`) **replaces** all supplementary groups ⚠️
+> - `gpasswd -a user group` / `gpasswd -d user group`: change **one** membership; can't accidentally wipe the others ✓
+> - `usermod -aG g1,g2 user`: add several at once. **Forgetting `-a`** (`usermod -G`) **replaces** all supplementary groups (!)
 > - Removing a user from one group: `gpasswd -d` is the cleanest way.
 
 On **Ubuntu**, `adduser alice docker` and `deluser alice docker` also add and remove memberships (`adduser`/`deluser` are Ubuntu's friendly wrappers; on RHEL `adduser` is just `useradd`).
@@ -224,7 +224,7 @@ Ways to pick up the change:
 
 | Method | Effect |
 | :--- | :--- |
-| Log out and back in (new SSH connection) | ✅ Cleanest |
+| Log out and back in (new SSH connection) | ✓ Cleanest |
 | `newgrp labteam` | Starts a **new shell** with `labteam` as the **primary** group for new files, and in the supplementary list. `exit` returns to the old shell |
 | `exec su -l "$USER"` | Replaces your shell with a fresh login shell (asks for your password) |
 | `sg labteam -c 'command'` | Runs **one** command with that group |

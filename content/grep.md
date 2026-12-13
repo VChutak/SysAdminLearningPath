@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, grep, regex, search, logs, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 grep
+# grep
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -9,7 +9,7 @@ tags: [devops, linux, cgroups, containers, docker, kubernetes, resource-manageme
 category: Linux Roadmap
 ---
 
-# 🟠 cgroups (Control Groups)
+# cgroups (Control Groups)
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
 

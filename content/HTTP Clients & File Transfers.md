@@ -11,7 +11,7 @@ tags: [devops, linux, rhcsa, linux-plus, curl, wget, rsync, scp, sftp, http, tls
 category: Linux Roadmap
 ---
 
-# 🟠 HTTP Clients & File Transfers (`curl`, `wget`, `rsync`, `scp` & `sftp`)
+# HTTP Clients & File Transfers (`curl`, `wget`, `rsync`, `scp` & `sftp`)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

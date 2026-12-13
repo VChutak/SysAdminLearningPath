@@ -6,7 +6,7 @@ tags: [devops, linux, bash, scripting, shell, quoting, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Literals
+# Literals
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

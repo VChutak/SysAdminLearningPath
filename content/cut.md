@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, cut, fields, columns, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 cut
+# cut
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

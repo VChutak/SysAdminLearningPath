@@ -8,7 +8,7 @@ tags: [devops, linux, networking, ethernet, arp, rarp, link-layer, mac-address]
 category: Linux Roadmap
 ---
 
-# 🟠 Ethernet & ARP/RARP
+# Ethernet & ARP/RARP
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

@@ -8,7 +8,7 @@ tags: [devops, linux, security, auditd, auditing, compliance, rhcsa, forensics]
 category: Linux Roadmap
 ---
 
-# 🟠 Auditing with auditd
+# Auditing with auditd
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
 

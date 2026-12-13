@@ -8,7 +8,7 @@ tags: [devops, linux, networking, ping, troubleshooting, latency, mtu]
 category: Linux Roadmap
 ---
 
-# 🟠 ping
+# ping
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

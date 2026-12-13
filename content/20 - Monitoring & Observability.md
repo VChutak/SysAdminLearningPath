@@ -9,7 +9,7 @@ tags: [devops, linux, monitoring, observability, prometheus, metrics, alerting, 
 category: Linux Roadmap
 ---
 
-# 🟡 20 - Monitoring & Observability
+# 20 - Monitoring & Observability
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[19 - Automation & Config Management]] | **Next:** [[21 - Backup & Recovery]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

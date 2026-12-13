@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, wc, counting, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 wc
+# wc
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, ss, tcpdump, mtr, traceroute, nc, troub
 category: Linux Roadmap
 ---
 
-# 🟠 Network Diagnostics & Packet Capture (`ss`, `ping`, `mtr`, `nc`, `tcpdump`, `ethtool`)
+# Network Diagnostics & Packet Capture (`ss`, `ping`, `mtr`, `nc`, `tcpdump`, `ethtool`)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

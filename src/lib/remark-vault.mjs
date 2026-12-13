@@ -222,7 +222,7 @@ function youtubeify(node) {
       // a video image mixed into text: show it as a link
       child.children = child.children.map((c) => {
         const v = c.type === 'image' && ytOf(c);
-        return v ? { type: 'link', url: watchUrl(v.yt), children: [{ type: 'text', value: `▶ ${v.caption || 'YouTube video'}` }] } : c;
+        return v ? { type: 'link', url: watchUrl(v.yt), children: [{ type: 'text', value: `Video: ${v.caption || 'YouTube'}` }] } : c;
       });
     }
     youtubeify(child);

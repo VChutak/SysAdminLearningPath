@@ -8,7 +8,7 @@ tags: [devops, linux, sudo, su, root, security, sudoers, sysadmin, pam]
 category: Linux Roadmap
 ---
 
-# 🟠 Super User (`root`, `sudo`, `su` & Least Privilege)
+# Super User (`root`, `sudo`, `su` & Least Privilege)
 
 **Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -376,7 +376,7 @@ For the RHCSA and most jobs, **classic `sudo` + `sudoers` is what you need to kn
 
 ## 13. Hands-On Checklist
 
-⚠️ Lab VMs only. Take a snapshot first. Keep a second `sudo -i` terminal open while editing sudoers or SSH config.
+**Warning:** Lab VMs only. Take a snapshot first. Keep a second `sudo -i` terminal open while editing sudoers or SSH config.
 
 **Basics**
 - [ ] Run `id`, `id root`, `whoami`, and `sudo whoami`. Note your admin group (`wheel` on RHEL, `sudo` on Ubuntu)

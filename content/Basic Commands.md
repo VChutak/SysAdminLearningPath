@@ -6,7 +6,7 @@ tags: [devops, linux, cli, navigation, posix, sysadmin, bash, coreutils]
 category: Linux Roadmap
 ---
 
-# 🟠 Basic Commands
+# Basic Commands
 
 **Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

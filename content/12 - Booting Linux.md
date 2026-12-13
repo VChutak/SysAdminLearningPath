@@ -7,7 +7,7 @@ tags: [devops, linux, boot, grub, kernel, initramfs, systemd, dmesg]
 category: Linux Roadmap
 ---
 
-# 🟡 12 - Booting Linux
+# 12 - Booting Linux
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[11 - Disks and Filesystems]] | **Next:** [[13 - Networking|13 - Networking]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

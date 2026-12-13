@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, pipe, pipeline, fifo, sigpipe, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 pipe
+# pipe
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -55,7 +55,7 @@ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn
 who | wc -l                      # stdout of 'who' becomes stdin of 'wc': counts logged-in sessions
 ```
 ```text
- who ──stdout──▶ [ kernel pipe buffer ≈ 64 KiB ] ──stdin──▶ wc ──stdout──▶ terminal
+ who ──stdout──► [ kernel pipe buffer ≈ 64 KiB ] ──stdin──► wc ──stdout──► terminal
 ```
 - The shell starts **both programs at the same time** and joins them with a kernel buffer. It is not "finish `who`, then start `wc`".
 - A fast writer **blocks** when the buffer is full, and a reader blocks when it is empty. So you can pipe a 50 GB log through `grep` without storing 50 GB in memory.

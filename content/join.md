@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, join, merge, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 join
+# join
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, bash, scripting, automation, shell, sys
 category: Linux Roadmap
 ---
 
-# 🟠 Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)
+# Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

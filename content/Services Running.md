@@ -8,7 +8,7 @@ tags: [devops, linux, services, systemd, systemctl, ss, ports, daemons, sysadmin
 category: Linux Roadmap
 ---
 
-# 🟠 Services Running (`systemctl`, `ss`, Process Trees & Zombie Daemons)
+# Services Running (`systemctl`, `ss`, Process Trees & Zombie Daemons)
 
 **Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

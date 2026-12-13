@@ -10,7 +10,7 @@ tags: [devops, linux, raid, mdadm, storage, redundancy, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 Software RAID (`mdadm`)
+# Software RAID (`mdadm`)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
 

@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, mount, umount, fstab, findmnt, systemd-
 category: Linux Roadmap
 ---
 
-# 🟠 Mounts (`mount`, `umount`, `/etc/fstab`, `findmnt` & Network Shares)
+# Mounts (`mount`, `umount`, `/etc/fstab`, `findmnt` & Network Shares)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

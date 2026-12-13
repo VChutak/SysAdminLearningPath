@@ -10,7 +10,7 @@ tags: [devops, linux, rhcsa, linux-plus, containers, oci, namespaces, cgroups, o
 category: Linux Roadmap
 ---
 
-# 🟠 Containers (Linux Kernel Internals, OCI Standards, `cgroups v2`, `OverlayFS`, `Docker` & `Podman` Runtime Architecture)
+# Containers (Linux Kernel Internals, OCI Standards, `cgroups v2`, `OverlayFS`, `Docker` & `Podman` Runtime Architecture)
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -628,8 +628,8 @@ ENTRYPOINT ["/usr/local/bin/orders-api"]
 2. **Use Multi-Stage Builds + Minimal Base Images (`distroless`, `ubi9-micro`, `alpine`):** Eliminates compilers, `curl`, `bash`, and package managers from production images—shrinking image size from `900 MB` to `15 MB` and cutting CVE counts by 90%+.
 3. **Never Bake Secrets (`ENV`, `ARG`, `COPY .env`) Into Image Layers:** Even if you run `RUN rm -f .env` in a later `Dockerfile` instruction, the secret **remains permanently inside the earlier immutable `lowerdir` layer** (`docker history` / `podman history` exposes it trivially!). Inject secrets at runtime via `systemd` `EnvironmentFile`, mounted secret files, or Kubernetes Secrets.
 4. **Always Use JSON Exec Form for `ENTRYPOINT` / `CMD`:**
-   - ✅ `ENTRYPOINT ["/usr/local/bin/orders-api"]` → App runs directly as `PID 1` and receives `SIGTERM` cleanly.
-   - ❌ `ENTRYPOINT /usr/local/bin/orders-api` → Wraps command in `/bin/sh -c`, swallowing `SIGTERM` signals during `stop`/rollouts!
+   - ✓ `ENTRYPOINT ["/usr/local/bin/orders-api"]` → App runs directly as `PID 1` and receives `SIGTERM` cleanly.
+   - ✗ `ENTRYPOINT /usr/local/bin/orders-api` → Wraps command in `/bin/sh -c`, swallowing `SIGTERM` signals during `stop`/rollouts!
 
 ### The SIGTERM Problem, Concretely
 When Kubernetes or `podman stop` wants to stop a container, it sends `SIGTERM` to **PID 1**, waits `TimeoutStopSec` (default 10s in systemd, `terminationGracePeriodSeconds: 30` in Kubernetes), then sends `SIGKILL`. The application's ability to receive `SIGTERM` determines whether it shuts down gracefully or is killed mid-request.

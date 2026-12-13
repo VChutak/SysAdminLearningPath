@@ -8,7 +8,7 @@ tags: [devops, linux, containers, kubernetes, orchestration, k8s]
 category: Linux Roadmap
 ---
 
-# 🟠 Kubernetes Basics
+# Kubernetes Basics
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
 

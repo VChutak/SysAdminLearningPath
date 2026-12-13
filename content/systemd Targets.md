@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, systemd, targets, runlevels, rescue-mod
 category: Linux Roadmap
 ---
 
-# 🟠 `systemd` Targets (Replacing Legacy Runlevels, Boot Targets & Rescue/Emergency Recovery)
+# `systemd` Targets (Replacing Legacy Runlevels, Boot Targets & Rescue/Emergency Recovery)
 
 **Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

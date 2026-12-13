@@ -9,7 +9,7 @@ tags: [devops, linux, backups, disaster-recovery, restic, borg, rsync, tar]
 category: Linux Roadmap
 ---
 
-# 🟡 21 - Backup & Recovery
+# 21 - Backup & Recovery
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

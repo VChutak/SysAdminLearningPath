@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, sort, locale, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 sort
+# sort
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

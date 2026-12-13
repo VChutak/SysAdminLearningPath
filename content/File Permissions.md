@@ -8,7 +8,7 @@ tags: [devops, linux, permissions, chmod, chown, umask, acl, capabilities, selin
 category: Linux Roadmap
 ---
 
-# 🟠 File Permissions (`chmod`, `chown`, `umask`, Special Bits & ACLs)
+# File Permissions (`chmod`, `chown`, `umask`, Special Bits & ACLs)
 
 **Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -346,9 +346,9 @@ The kernel checks access in a fixed order, and the **first layer that denies win
 | Layer | Checked by | Can deny what DAC allows | Can allow what DAC denies |
 | :--- | :--- | :--- | :--- |
 | **1. DAC (owner/group/other + ACL)** | `generic_permission()` | N/A (it is the base) | N/A (it is the base) |
-| **2. Immutable/append-only (`chattr`)** | The filesystem | ✅ Denies even `root` | ❌ No |
-| **3. Capabilities (`CAP_*`)** | The kernel, per-syscall | ✅ Can deny (a missing `CAP_DAC_OVERRIDE` blocks `root`) | ❌ No (capabilities are not a grant by themselves; they gate *additional* access on top of DAC) |
-| **4. MAC (SELinux / AppArmor)** | The LSM | ✅ Denies even `root` | ❌ No (MAC is deny-only in the common case; SELinux `allow` rules that expand access beyond DAC are rare and never for a process that DAC already denied) |
+| **2. Immutable/append-only (`chattr`)** | The filesystem | ✓ Denies even `root` | ✗ No |
+| **3. Capabilities (`CAP_*`)** | The kernel, per-syscall | ✓ Can deny (a missing `CAP_DAC_OVERRIDE` blocks `root`) | ✗ No (capabilities are not a grant by themselves; they gate *additional* access on top of DAC) |
+| **4. MAC (SELinux / AppArmor)** | The LSM | ✓ Denies even `root` | ✗ No (MAC is deny-only in the common case; SELinux `allow` rules that expand access beyond DAC are rare and never for a process that DAC already denied) |
 
 The practical consequence: `chmod 777` is the *first* layer only. A file that is `0777` on an SELinux host with the wrong label is still inaccessible to `nginx` — `restorecon` fixes the label, not the mode. A file that is `0777` in an immutable state is still unmodifiable — `chattr -i` unlocks it, not `chmod`. A file that is `0777` on an NFS mount with `root_squash` is still inaccessible to a `root` client — the fix is on the server side. **The `ls -l` shows only layer 1, which is why "the permissions look right" is not the same as "the access works."**
 

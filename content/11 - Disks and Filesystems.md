@@ -7,7 +7,7 @@ tags: [devops, linux, disks, filesystems, lvm, inodes, fstab, mount, swap]
 category: Linux Roadmap
 ---
 
-# 🟡 11 - Disks and Filesystems
+# 11 - Disks and Filesystems
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[10 - Package Management]] | **Next:** [[12 - Booting Linux]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -80,16 +80,16 @@ sudo mount -a
 **LVM** abstracts physical disks into flexible pools so you can resize volumes online or span multiple disks seamlessly:
 
 ```
-  [ Physical Volumes (PV) ]   ──▶  /dev/nvme1n1, /dev/nvme2n1  (pvcreate)
+  [ Physical Volumes (PV) ]   ──►  /dev/nvme1n1, /dev/nvme2n1  (pvcreate)
               │
               ▼
-  [ Volume Group (VG) ]       ──▶  vg_data (Combined storage pool: vgcreate / vgextend)
+  [ Volume Group (VG) ]       ──►  vg_data (Combined storage pool: vgcreate / vgextend)
               │
               ▼
-  [ Logical Volumes (LV) ]    ──▶  /dev/vg_data/lv_postgres, /dev/vg_data/lv_logs (lvcreate)
+  [ Logical Volumes (LV) ]    ──►  /dev/vg_data/lv_postgres, /dev/vg_data/lv_logs (lvcreate)
               │
               ▼
-  [ Filesystem (ext4 / xfs) ] ──▶  Mounted at /var/lib/postgresql
+  [ Filesystem (ext4 / xfs) ] ──►  Mounted at /var/lib/postgresql
 ```
 
 ### Online Storage Expansion Workflow (Zero Downtime!)

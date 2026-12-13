@@ -9,7 +9,7 @@ tags: [devops, linux, networking, netstat, ss, sockets, troubleshooting]
 category: Linux Roadmap
 ---
 
-# 🟠 netstat (and its modern replacement, `ss`)
+# netstat (and its modern replacement, `ss`)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

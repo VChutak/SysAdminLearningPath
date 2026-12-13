@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, paste, columns, merge, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 paste
+# paste
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

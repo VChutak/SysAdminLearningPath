@@ -8,7 +8,7 @@ tags: [devops, linux, networking, dhcp, ip-addressing, dhclient]
 category: Linux Roadmap
 ---
 
-# 🟠 DHCP (Dynamic Host Configuration Protocol)
+# DHCP (Dynamic Host Configuration Protocol)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

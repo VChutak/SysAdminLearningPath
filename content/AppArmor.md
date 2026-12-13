@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, apparmor, mac, mandatory-access-control
 category: Linux Roadmap
 ---
 
-# 🟠 AppArmor (Path-Based Mandatory Access Control on Ubuntu/Debian)
+# AppArmor (Path-Based Mandatory Access Control on Ubuntu/Debian)
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

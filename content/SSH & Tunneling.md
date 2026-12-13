@@ -11,7 +11,7 @@ tags: [devops, linux, rhcsa, linux-plus, ssh, sshd, ssh-keygen, port-forwarding,
 category: Linux Roadmap
 ---
 
-# 🟠 SSH & Tunneling (`sshd` Hardening, `ed25519` Keys, `ProxyJump` Bastions & Port Forwarding)
+# SSH & Tunneling (`sshd` Hardening, `ed25519` Keys, `ProxyJump` Bastions & Port Forwarding)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

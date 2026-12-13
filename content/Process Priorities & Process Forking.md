@@ -10,7 +10,7 @@ tags: [devops, linux, nice, renice, ionice, scheduling, fork, exec, copy-on-writ
 category: Linux Roadmap
 ---
 
-# 🟠 Process Priorities & Process Forking (`nice`, `renice`, `ionice`, `fork()` & `exec()`)
+# Process Priorities & Process Forking (`nice`, `renice`, `ionice`, `fork()` & `exec()`)
 
 **Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -54,7 +54,7 @@ Use a **VM** (snapshot it before the fork-limit experiments in Section 7).
 
 The CPU scheduler divides processor time between runnable tasks. Each normal task has a **nice value** (`NI`), from **`-20`** (most favored) to **`+19`** (most polite), **default `0`**:
 ```
-  -20  ◀──────────────────────────  0 (Default)  ──────────────────────────▶  +19
+  -20  ◄──────────────────────────  0 (Default)  ──────────────────────────►  +19
   Highest priority                                                       Lowest priority
   (root / CAP_SYS_NICE only)                                    (any user can raise niceness)
 ```
@@ -83,10 +83,10 @@ renice -n 19 -p $$                      # you may make your OWN shell nicer; chi
 ### Who may do what?
 | Action | Normal user | root / `CAP_SYS_NICE` |
 | :--- | :--- | :--- |
-| Increase niceness (0 → 19) of own process | ✅ | ✅ |
-| **Decrease** niceness of own process (e.g. 10 → 0) | ❌ by default | ✅ |
-| Negative niceness | ❌ by default | ✅ |
-| Change **other users'** processes | ❌ | ✅ |
+| Increase niceness (0 → 19) of own process | ✓ | ✓ |
+| **Decrease** niceness of own process (e.g. 10 → 0) | ✗ by default | ✓ |
+| Negative niceness | ✗ by default | ✓ |
+| Change **other users'** processes | ✗ | ✓ |
 
 An administrator can grant a user a floor with the **`nice`** item in `/etc/security/limits.conf` or `limits.d/` (`alice  -  nice  -5`), or per service with `LimitNICE=` (this is the `RLIMIT_NICE` resource limit; see `ulimit -e`).
 

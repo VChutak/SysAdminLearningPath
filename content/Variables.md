@@ -6,7 +6,7 @@ tags: [devops, linux, bash, scripting, shell, variables, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Variables
+# Variables
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

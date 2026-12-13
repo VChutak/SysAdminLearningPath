@@ -8,7 +8,7 @@ tags: [devops, linux, virtualization, kvm, libvirt, qemu, hypervisor, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 Virtualization: KVM & libvirt
+# Virtualization: KVM & libvirt
 
 **Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
 

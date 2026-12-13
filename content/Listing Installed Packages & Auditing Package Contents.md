@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, rpm, dpkg, dnf, apt, audit, integrity, 
 category: Linux Roadmap
 ---
 
-# 🟠 Listing Installed Packages & Auditing Package Contents (`rpm`, `dpkg`, `dnf`, `apt`)
+# Listing Installed Packages & Auditing Package Contents (`rpm`, `dpkg`, `dnf`, `apt`)
 
 **Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -177,7 +177,7 @@ rpm -qf "$(command -v ss)"           # iproute-...  (resolve the command's path 
 # Ubuntu
 dpkg -S /usr/bin/dig                 # bind9-dnsutils: /usr/bin/dig
 dpkg -S /etc/ssh/sshd_config         # openssh-server: /etc/ssh/sshd_config
-dpkg -S sshd                         # ⚠ a SUBSTRING search: lists every path containing 'sshd'
+dpkg -S sshd                         # (!) a SUBSTRING search: lists every path containing 'sshd'
 ```
 
 > [!warning] UsrMerge path trap on Ubuntu (`dpkg -S`)

@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, dnf, apt, repositories, gpg, epel, apps
 category: Linux Roadmap
 ---
 
-# 🟠 Package Repositories (`dnf` / `yum`, `apt`, GPG Keys, AppStream & EPEL)
+# Package Repositories (`dnf` / `yum`, `apt`, GPG Keys, AppStream & EPEL)
 
 **Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -250,10 +250,10 @@ RHEL 8 introduced **modules**: several versions ("streams") of software in AppSt
 
 | Ubuntu component | Contains | Supported by Canonical? |
 | :--- | :--- | :--- |
-| **`main`** | Free software, officially supported | ✅ Security updates for the LTS lifetime |
-| **`restricted`** | Proprietary drivers and firmware (e.g. some GPU/Wi-Fi) | ✅ (as far as possible) |
-| **`universe`** | Community-maintained free software (most packages: `htop`, `jq`, `nginx-extras`, …) | ❌ Community best effort (security fixes via **Ubuntu Pro/ESM**) |
-| **`multiverse`** | Software with license or patent restrictions | ❌ |
+| **`main`** | Free software, officially supported | ✓ Security updates for the LTS lifetime |
+| **`restricted`** | Proprietary drivers and firmware (e.g. some GPU/Wi-Fi) | ✓ (as far as possible) |
+| **`universe`** | Community-maintained free software (most packages: `htop`, `jq`, `nginx-extras`, …) | ✗ Community best effort (security fixes via **Ubuntu Pro/ESM**) |
+| **`multiverse`** | Software with license or patent restrictions | ✗ |
 
 For comparison, **Debian** uses `main` (all free software), `contrib` (free software that **depends** on non-free parts), `non-free`, and `non-free-firmware`. Ubuntu's `universe` corresponds roughly to the parts of Debian `main` that Canonical doesn't support, **not** to `contrib`.
 

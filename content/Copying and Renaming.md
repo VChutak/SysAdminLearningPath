@@ -8,7 +8,7 @@ tags: [devops, linux, cp, mv, rsync, scp, backups, filesystems, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Copying and Renaming (`cp`, `rsync`, `install` & Safe Cloning)
+# Copying and Renaming (`cp`, `rsync`, `install` & Safe Cloning)
 
 **Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -89,14 +89,14 @@ This is the most important thing to understand about `cp`:
 
 | Attribute | `cp` / `cp -r` | `cp -p` | **`cp -a`** |
 | :--- | :--- | :--- | :--- |
-| Content | ✅ | ✅ | ✅ |
-| Permissions (mode) | Source mode **filtered by your umask** (an existing destination keeps **its own** mode) | ✅ exact | ✅ exact |
-| Owner / group | ❌ becomes **you** (the person copying) | ✅ (only if root) | ✅ (only if root) |
-| Timestamps | ❌ set to **now** | ✅ | ✅ |
+| Content | ✓ | ✓ | ✓ |
+| Permissions (mode) | Source mode **filtered by your umask** (an existing destination keeps **its own** mode) | ✓ exact | ✓ exact |
+| Owner / group | ✗ becomes **you** (the person copying) | ✓ (only if root) | ✓ (only if root) |
+| Timestamps | ✗ set to **now** | ✓ | ✓ |
 | Symlinks **inside** a copied directory (`-r`) | Copied **as symlinks** | as symlinks | as symlinks |
-| Symlink given **directly** as the source (no `-r`) | ❌ **Follows it**: copies the target's content | follows | ✅ copies the **link itself** |
-| Hard links between files | ❌ become separate copies | ❌ | ✅ kept |
-| ACLs, xattrs, SELinux labels | ❌ | ❌ | ✅ (as far as the destination supports) |
+| Symlink given **directly** as the source (no `-r`) | ✗ **Follows it**: copies the target's content | follows | ✓ copies the **link itself** |
+| Hard links between files | ✗ become separate copies | ✗ | ✓ kept |
+| ACLs, xattrs, SELinux labels | ✗ | ✗ | ✓ (as far as the destination supports) |
 
 **`cp -a`** ("archive") = `-dR --preserve=all`: recursive, don't follow symlinks, and keep everything. Use it for **backups of configs and application directories**:
 ```bash
@@ -113,8 +113,8 @@ stat -c '%h %i %n' copy-r/conf/* copy-a/conf/* # hard-link counts and inodes
 ```
 
 > [!warning] RHEL / SELinux: `cp` vs. `cp -a` labels
-> - **Plain `cp`** gives the new file the **destination directory's default** label ✅ (usually what you want)
-> - **`cp -a`** (or `--preserve=context`) **copies the source's label** ⚠️, just like `mv`
+> - **Plain `cp`** gives the new file the **destination directory's default** label ✓ (usually what you want)
+> - **`cp -a`** (or `--preserve=context`) **copies the source's label** (!), just like `mv`
 >
 > So `cp -a ~/site/* /var/www/html/` brings `user_home_t` labels into the web root and causes **403 Forbidden**. After copying *into* system directories, run `sudo restorecon -Rv /var/www/html` (see [[File Permissions]]). Or copy without `-a` when labels should follow the destination.
 
@@ -274,9 +274,9 @@ Directories like `/etc/nginx/conf.d/`, `/etc/sudoers.d/`, `/etc/sysctl.d/`, `/et
 
 | Directory | Loaded files | A backup named like this is… |
 | :--- | :--- | :--- |
-| `/etc/nginx/conf.d/` | `*.conf` (per the `include` line in nginx.conf) | `api.conf.bak` → ignored ✅ · `api.bak.conf` → **LOADED** ❌ (duplicate server blocks!) |
+| `/etc/nginx/conf.d/` | `*.conf` (per the `include` line in nginx.conf) | `api.conf.bak` → ignored ✓ · `api.bak.conf` → **LOADED** ✗ (duplicate server blocks!) |
 | `/etc/httpd/conf.d/` (RHEL Apache) | `*.conf` | same rule as nginx |
-| `/etc/sudoers.d/` | Every file whose name has **no `.`** and doesn't end in `~` | `10-custom.bak` → ignored ✅ · `10-custom-old` → **LOADED** ❌ |
+| `/etc/sudoers.d/` | Every file whose name has **no `.`** and doesn't end in `~` | `10-custom.bak` → ignored ✓ · `10-custom-old` → **LOADED** ✗ |
 | `/etc/sysctl.d/`, `/etc/modprobe.d/`, `/etc/tmpfiles.d/` | `*.conf` | `x.conf.bak` → ignored · `x-old.conf` → **LOADED** |
 | `/etc/profile.d/` | `*.sh` | `proxy.sh.bak` → ignored · `proxy-old.sh` → **LOADED** |
 | `/etc/yum.repos.d/` (RHEL) | `*.repo` | `epel.repo.bak` → ignored |

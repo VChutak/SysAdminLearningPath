@@ -11,7 +11,7 @@ tags: [devops, linux, linux-plus, snap, snapd, flatpak, appimage, sandbox, ubunt
 category: Linux Roadmap
 ---
 
-# 🟠 Snap (and Universal Linux Packaging: `snap`, `flatpak`, `AppImage`)
+# Snap (and Universal Linux Packaging: `snap`, `flatpak`, `AppImage`)
 
 **Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

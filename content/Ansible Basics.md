@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, ansible, automation, configuration-mana
 category: Linux Roadmap
 ---
 
-# 🟠 Ansible Basics (Playbooks, Inventory, Idempotency & Vault)
+# Ansible Basics (Playbooks, Inventory, Idempotency & Vault)
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

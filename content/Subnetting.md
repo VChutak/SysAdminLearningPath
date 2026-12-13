@@ -6,7 +6,7 @@ tags: [devops, linux, networking, subnetting, cidr, ip-addressing, vlsm]
 category: Linux Roadmap
 ---
 
-# 🟠 Subnetting
+# Subnetting
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

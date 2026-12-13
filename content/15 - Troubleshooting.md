@@ -7,7 +7,7 @@ tags: [devops, linux, troubleshooting, icmp, ping, traceroute, ss, netstat, tcpd
 category: Linux Roadmap
 ---
 
-# 🟡 15 - Troubleshooting
+# 15 - Troubleshooting
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming|14 - Shell Programming]] | **Next:** [[16 - Containerization]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

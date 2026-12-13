@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, backups, rsync, tar, restic, borg, disa
 category: Linux Roadmap
 ---
 
-# 🟠 Backups (`tar`, `rsync`, `restic`/`borg` & Restore Strategy)
+# Backups (`tar`, `rsync`, `restic`/`borg` & Restore Strategy)
 
 **Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

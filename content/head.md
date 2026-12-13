@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, head, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 head
+# head
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

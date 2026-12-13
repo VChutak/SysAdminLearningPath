@@ -7,7 +7,7 @@ tags: [devops, linux, containerization, cgroups, namespaces, ulimits, containerd
 category: Linux Roadmap
 ---
 
-# 🟡 16 - Containerization
+# 16 - Containerization
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[15 - Troubleshooting]] | **Next:** [[17 - Shell Programming]] / [[Kubernetes Basics|Kubernetes]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

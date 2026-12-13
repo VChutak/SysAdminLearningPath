@@ -8,7 +8,7 @@ tags: [devops, linux, man, info, help, tldr, documentation, cli, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Command Help (`man`, `--help`, `info`, `tldr`)
+# Command Help (`man`, `--help`, `info`, `tldr`)
 
 **Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

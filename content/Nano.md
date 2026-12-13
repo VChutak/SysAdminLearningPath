@@ -8,7 +8,7 @@ tags: [devops, linux, nano, editors, cli, sysadmin, ubuntu, debian]
 category: Linux Roadmap
 ---
 
-# 🟠 Nano (GNU `nano`)
+# Nano (GNU `nano`)
 
 **Parent:** [[02 - Editing Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

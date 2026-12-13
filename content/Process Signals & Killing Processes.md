@@ -9,7 +9,7 @@ tags: [devops, linux, signals, kill, pkill, killall, sigterm, sigkill, sighup, s
 category: Linux Roadmap
 ---
 
-# 🟠 Process Signals & Killing Processes (`kill`, `pkill`, `SIGTERM`, `SIGKILL`, `SIGHUP`)
+# Process Signals & Killing Processes (`kill`, `pkill`, `SIGTERM`, `SIGKILL`, `SIGHUP`)
 
 **Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

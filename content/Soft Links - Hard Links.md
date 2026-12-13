@@ -8,7 +8,7 @@ tags: [devops, linux, symlinks, hardlinks, ln, inodes, deployments, filesystems,
 category: Linux Roadmap
 ---
 
-# 🟠 Soft Links / Hard Links (`ln`, Inodes & Zero-Downtime Atomic Swaps)
+# Soft Links / Hard Links (`ln`, Inodes & Zero-Downtime Atomic Swaps)
 
 **Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -86,7 +86,7 @@ df -i .                    # filesystems have a limited number of inodes (see [[
            │ Mode: 0644      │                            │               └──────┬───────┘
            │ [ data blocks ] │                            ▼                      │ resolved by
            └─────────────────┘                   ┌─────────────────┐             │ NAME at use time
-                                                 │   Inode #418    │◀────────────┘
+                                                 │   Inode #418    │◄────────────┘
                                                  │ Links: 1        │
                                                  │ [ data blocks ] │
                                                  └─────────────────┘
@@ -96,8 +96,8 @@ df -i .                    # filesystems have a limited number of inodes (see [[
 | :--- | :--- | :--- |
 | What it is | Another directory entry for the **same inode** | A separate inode whose content is a **path string** |
 | `ls -li` | **Same inode number**; link count ≥ 2 | **Different inode**; shows `link -> target`; type `l` |
-| Across filesystems/partitions? | ❌ **No** (`Invalid cross-device link`): inode numbers are unique only within one filesystem | ✅ **Yes** |
-| To directories? | ❌ **No** (blocked by the kernel to prevent loops; only the system's own `.` and `..` are directory hard links) | ✅ **Yes**: very common |
+| Across filesystems/partitions? | ✗ **No** (`Invalid cross-device link`): inode numbers are unique only within one filesystem | ✓ **Yes** |
+| To directories? | ✗ **No** (blocked by the kernel to prevent loops; only the system's own `.` and `..` are directory hard links) | ✓ **Yes**: very common |
 | Original name deleted | Data **survives**; the link count drops (2 → 1). Space is freed only when the count reaches 0 (and no process has it open) | Becomes a **broken (dangling)** link: `No such file or directory` |
 | Original moved/renamed | Still works (it's the same inode) | **Breaks** (it points to the old *name*) |
 | Permissions in `ls -l` | Identical to the original: they **share** the inode, so `chmod` on either changes both | Always `lrwxrwxrwx` (a dummy value). Access is decided by the **target's** permissions |
@@ -198,12 +198,12 @@ The path stored in a symlink is resolved **relative to the directory where the l
 ```bash
 cd ~/lab/links
 ln -s target.txt /tmp/bad-link     # stores "target.txt"
-cat /tmp/bad-link                  # ❌ No such file or directory, because it looks for /tmp/target.txt!
+cat /tmp/bad-link                  # ✗ No such file or directory, because it looks for /tmp/target.txt!
 ls -l /tmp/bad-link                # /tmp/bad-link -> target.txt   (shown as broken)
 rm /tmp/bad-link
 
-ln -s ~/lab/links/target.txt /tmp/good-abs      # ✅ absolute target
-ln -sr target.txt /tmp/good-rel                 # ✅ ln computes the right relative path for you
+ln -s ~/lab/links/target.txt /tmp/good-abs      # ✓ absolute target
+ln -sr target.txt /tmp/good-rel                 # ✓ ln computes the right relative path for you
 ls -l /tmp/good-abs /tmp/good-rel
 ```
 
@@ -225,7 +225,7 @@ ls -l /tmp/good-abs /tmp/good-rel
 ```bash
 cd ~/lab/links
 ls -l current                     # current -> releases/v1
-ln -sf releases/v2 current        # ❌ WITHOUT -n
+ln -sf releases/v2 current        # ✗ WITHOUT -n
 ls -l current                     # still -> releases/v1  (!!)
 ls -l releases/v1/                # a new link 'v2' appeared INSIDE releases/v1
 ```
@@ -233,7 +233,7 @@ Without `-n`, `ln` **follows** the existing `current` link into the directory it
 
 ```bash
 rm releases/v1/v2                 # clean up the mistake
-ln -sfn releases/v2 current       # ✅ -n: replace the link itself
+ln -sfn releases/v2 current       # ✓ -n: replace the link itself
 ls -l current                     # current -> releases/v2
 ```
 **Always use `ln -sfn`** when replacing a symlink that points to a directory (or use the atomic swap below). On macOS/BSD, the equivalent of `-n` is `-h`.
@@ -265,8 +265,8 @@ rm hard.txt              # removes one NAME; data stays while other hard links e
 ```
 
 > [!danger] Never add a trailing slash when deleting a directory symlink
-> - `rm /srv/current` → removes **only the link** ✅
-> - `rm -rf /srv/current/` → the slash makes the path mean **"the directory the link points to"**, so it **deletes the contents of the live release** (`/srv/releases/v2.5.0/...`) ❌
+> - `rm /srv/current` → removes **only the link** ✓
+> - `rm -rf /srv/current/` → the slash makes the path mean **"the directory the link points to"**, so it **deletes the contents of the live release** (`/srv/releases/v2.5.0/...`) ✗
 > - `rmdir current` fails (`Not a directory`), so use `rm` or `unlink` (without the slash).
 >
 > Tab completion **adds** that slash automatically for directory links, so **delete it before pressing Enter**.

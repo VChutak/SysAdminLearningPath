@@ -8,7 +8,7 @@ tags: [devops, linux, mkdir, touch, rm, rmdir, shred, inodes, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Creating & Deleting Files / Dirs
+# Creating & Deleting Files / Dirs
 
 **Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

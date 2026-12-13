@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, networking, nmcli, netplan, iproute2, v
 category: Linux Roadmap
 ---
 
-# 🟠 Network Configuration (`iproute2`, `nmcli`, `Netplan`, `systemd-networkd`, Bonding & VLANs)
+# Network Configuration (`iproute2`, `nmcli`, `Netplan`, `systemd-networkd`, Bonding & VLANs)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

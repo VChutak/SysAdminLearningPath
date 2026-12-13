@@ -7,7 +7,7 @@ tags: [devops, linux, security, selinux, apparmor, firewall, hardening]
 category: Linux Roadmap
 ---
 
-# 🟡 18 - Security Hardening
+# 18 - Security Hardening
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

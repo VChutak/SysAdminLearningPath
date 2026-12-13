@@ -8,7 +8,7 @@ tags: [devops, linux, kernel, modules, sysctl, initramfs, dracut, rhcsa]
 category: Linux Roadmap
 ---
 
-# 🟠 Kernel Modules, `sysctl` & `initramfs`
+# Kernel Modules, `sysctl` & `initramfs`
 
 **Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]]
 

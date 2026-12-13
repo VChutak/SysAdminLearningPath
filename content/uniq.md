@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, uniq, duplicates, counting, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 uniq
+# uniq
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

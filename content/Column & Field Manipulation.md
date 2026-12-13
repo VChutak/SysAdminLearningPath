@@ -9,7 +9,7 @@ tags: [devops, linux, cut, paste, join, split, tr, expand, unexpand, text-proces
 category: Linux Roadmap
 ---
 
-# 🟠 Column & Field Manipulation (`cut`, `paste`, `join`, `split`, `tr`, `expand`, `unexpand`)
+# Column & Field Manipulation (`cut`, `paste`, `join`, `split`, `tr`, `expand`, `unexpand`)
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

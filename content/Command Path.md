@@ -8,7 +8,7 @@ tags: [devops, linux, path, shell, bash, sysadmin, security, binaries]
 category: Linux Roadmap
 ---
 
-# 🟠 Command Path (`$PATH` & Binary Resolution)
+# Command Path (`$PATH` & Binary Resolution)
 
 **Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

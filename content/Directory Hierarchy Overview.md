@@ -6,7 +6,7 @@ tags: [devops, linux, fhs, filesystem, hierarchy, proc, sys, etc, var, run]
 category: Linux Roadmap
 ---
 
-# 🟠 Directory Hierarchy Overview
+# Directory Hierarchy Overview
 
 **Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

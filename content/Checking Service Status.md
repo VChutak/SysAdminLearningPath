@@ -8,7 +8,7 @@ tags: [devops, linux, systemd, systemctl, status, cgroups, debugging, exit-codes
 category: Linux Roadmap
 ---
 
-# 🟠 Checking Service Status (`systemctl status`, `show`, `is-active` & Exit Code Forensics)
+# Checking Service Status (`systemctl status`, `show`, `is-active` & Exit Code Forensics)
 
 **Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

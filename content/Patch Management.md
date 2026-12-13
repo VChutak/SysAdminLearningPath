@@ -6,7 +6,7 @@ tags: [devops, linux, patch-management, dnf-automatic, unattended-upgrades, live
 category: Linux Roadmap
 ---
 
-# 🟠 Patching: `dnf-automatic`, `unattended-upgrades`, Live Patching
+# Patching: `dnf-automatic`, `unattended-upgrades`, Live Patching
 
 **Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]]
 

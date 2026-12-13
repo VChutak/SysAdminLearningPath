@@ -10,7 +10,7 @@ tags: [devops, linux, rhcsa, linux-plus, dns, systemd-resolved, resolvectl, dig,
 category: Linux Roadmap
 ---
 
-# 🟠 DNS & Name Resolution (`/etc/nsswitch.conf`, `/etc/hosts`, `systemd-resolved`, `dig` & Split-DNS)
+# DNS & Name Resolution (`/etc/nsswitch.conf`, `/etc/hosts`, `systemd-resolved`, `dig` & Split-DNS)
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

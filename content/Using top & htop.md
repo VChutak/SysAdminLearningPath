@@ -11,7 +11,7 @@ tags: [devops, linux, rhcsa, linux-plus, top, htop, btop, cpu, memory, performan
 category: Linux Roadmap
 ---
 
-# 🟠 Using `top` / `htop` (CPU States `us`/`sy`/`wa`/`st`, `VIRT`/`RES`/`SHR` Memory & Live Controls)
+# Using `top` / `htop` (CPU States `us`/`sy`/`wa`/`st`, `VIRT`/`RES`/`SHR` Memory & Live Controls)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

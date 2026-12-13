@@ -6,7 +6,7 @@ tags: [devops, linux, networking, troubleshooting, traceroute, mtr, ttl]
 category: Linux Roadmap
 ---
 
-# 🟠 Traceroute
+# Traceroute
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

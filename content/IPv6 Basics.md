@@ -8,7 +8,7 @@ tags: [devops, linux, networking, ipv6, slaac, ndp, subnetting]
 category: Linux Roadmap
 ---
 
-# 🟠 IPv6 Basics
+# IPv6 Basics
 
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 

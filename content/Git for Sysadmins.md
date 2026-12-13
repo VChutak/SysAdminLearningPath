@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, git, version-control, configuration-man
 category: Linux Roadmap
 ---
 
-# 🟠 Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)
+# Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

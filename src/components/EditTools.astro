@@ -125,7 +125,7 @@ import Icon from './Icon.astro';
       localStorage.setItem('editPassword', value);
       root.classList.add('can-edit');
       unlockDlg.close();
-      toast('Editing unlocked. Hover any paragraph and click <b>＋</b> to add a page or a video there.');
+      toast('Editing unlocked. Hover any paragraph and click <b>+</b> to add a page or a video there.');
     } catch (err: any) {
       $('unlock-err').textContent = err.message;
     }
@@ -200,7 +200,7 @@ import Icon from './Icon.astro';
   );
 
   async function waitForPage(url: string, check?: (html: string) => boolean) {
-    toast(`⏳ Saved! Waiting for Vercel to rebuild… <a href="${url}">${url}</a>`, 0);
+    toast(`Saved. Waiting for Vercel to rebuild… <a href="${url}">${url}</a>`, 0);
     for (let i = 0; i < 60; i++) {
       await new Promise((r) => setTimeout(r, 5000));
       try {
@@ -342,7 +342,7 @@ import Icon from './Icon.astro';
         body: JSON.stringify({ file: currentFile, content: $<HTMLTextAreaElement>('edit-text').value, sha: editSha }),
       });
       editDlg.close();
-      toast('✅ Saved. The page will update after the rebuild (~1 min).', 8000);
+      toast('Saved. The page will update after the rebuild (~1 min).', 8000);
     } catch (err: any) {
       $('edit-err').textContent = err.message;
     } finally {

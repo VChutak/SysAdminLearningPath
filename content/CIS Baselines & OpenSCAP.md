@@ -9,7 +9,7 @@ tags: [devops, linux, security, compliance, cis, openscap, stig, hardening, rhcs
 category: Linux Roadmap
 ---
 
-# 🟠 CIS Baselines & OpenSCAP
+# CIS Baselines & OpenSCAP
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
 

@@ -7,7 +7,7 @@ tags: [devops, linux, users, groups, permissions, sudoers, security, iam]
 category: Linux Roadmap
 ---
 
-# 🟡 08 - User Management
+# 08 - User Management
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[07 - Process Management|07 - Process Management]] | **Next:** [[09 - Service Management (systemd)]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

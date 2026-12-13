@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, cron, crontab, at, systemd-timer, sched
 category: Linux Roadmap
 ---
 
-# 🟠 Cron Jobs (`crontab`, `/etc/cron.d`, `at` & systemd Timers)
+# Cron Jobs (`crontab`, `/etc/cron.d`, `at` & systemd Timers)
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

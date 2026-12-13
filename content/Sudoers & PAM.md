@@ -10,7 +10,7 @@ tags: [devops, linux, security, sudo, sudoers, pam, authentication, rhcsa, linux
 category: Linux Roadmap
 ---
 
-# 🟠 Sudoers & PAM
+# Sudoers & PAM
 
 **Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
 

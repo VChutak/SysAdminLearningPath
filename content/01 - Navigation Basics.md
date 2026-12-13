@@ -7,7 +7,7 @@ tags: [devops, linux, navigation, fhs, filesystem, cli, bash]
 category: Linux Roadmap
 ---
 
-# 🟡 01 - Navigation Basics
+# 01 - Navigation Basics
 
 **Parent:** [[Linux Roadmap]] | **Next:** [[02 - Editing Files]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

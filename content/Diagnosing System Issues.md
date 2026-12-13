@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, troubleshooting, use-method, perf, stra
 category: Linux Roadmap
 ---
 
-# 🟠 Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & `strace`)
+# Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & `strace`)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

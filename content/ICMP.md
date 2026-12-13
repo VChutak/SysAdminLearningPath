@@ -8,7 +8,7 @@ tags: [devops, linux, networking, icmp, ping, traceroute, firewall]
 category: Linux Roadmap
 ---
 
-# 🟠 ICMP (Internet Control Message Protocol)
+# ICMP (Internet Control Message Protocol)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
 

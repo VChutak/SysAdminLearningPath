@@ -8,7 +8,7 @@ tags: [devops, linux, vim, vi, editors, cli, sysadmin, yaml]
 category: Linux Roadmap
 ---
 
-# 🟠 Vim (and `vi`)
+# Vim (and `vi`)
 
 **Parent:** [[02 - Editing Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -70,7 +70,7 @@ Vim is **modal**: the same key does different things depending on the **mode**. 
 
 ```
                      ┌───────────────────────────┐
-           ┌────────▶│       NORMAL MODE         │◀────────┐
+           ┌────────►│       NORMAL MODE         │◄────────┐
            │         │  (Default: Move, Delete,  │         │
       Esc or Ctrl+[  │   Yank, Undo, Search)     │   Esc or Ctrl+[
            │         └───┬───────────────────┬───┘         │

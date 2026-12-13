@@ -9,7 +9,7 @@ tags: [devops, linux, rhcsa, linux-plus, nfs, autofs, samba, cifs, smb, network-
 category: Linux Roadmap
 ---
 
-# 🟠 NFS, autofs & Samba (Network File Sharing)
+# NFS, autofs & Samba (Network File Sharing)
 
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

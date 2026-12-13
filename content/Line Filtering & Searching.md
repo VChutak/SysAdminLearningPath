@@ -9,7 +9,7 @@ tags: [devops, linux, grep, ripgrep, head, tail, wc, nl, logs, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Line Filtering & Searching (`grep`, `head`, `tail`, `wc`, `nl`)
+# Line Filtering & Searching (`grep`, `head`, `tail`, `wc`, `nl`)
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

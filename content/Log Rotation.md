@@ -10,7 +10,7 @@ tags: [devops, linux, rhcsa, linux-plus, logrotate, disk-space, logs, cron, syst
 category: Linux Roadmap
 ---
 
-# 🟠 Log Rotation (`logrotate` Architecture, `copytruncate` vs. `postrotate` & Dry-Run Testing)
+# Log Rotation (`logrotate` Architecture, `copytruncate` vs. `postrotate` & Dry-Run Testing)
 
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

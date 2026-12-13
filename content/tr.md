@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, tr, characters, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 tr
+# tr
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

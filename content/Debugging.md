@@ -6,7 +6,7 @@ tags: [devops, linux, bash, scripting, shell, debugging, shellcheck, troubleshoo
 category: Linux Roadmap
 ---
 
-# 🟠 Debugging
+# Debugging
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

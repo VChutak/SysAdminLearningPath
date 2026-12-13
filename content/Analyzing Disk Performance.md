@@ -8,7 +8,7 @@ tags: [devops, linux, rhcsa, linux-plus, iostat, iotop, fio, disk-performance, i
 category: Linux Roadmap
 ---
 
-# 🟠 Analyzing Disk Performance (`iostat -xz`, `iotop`, `pidstat -d` & Storage Latency Bottlenecks)
+# Analyzing Disk Performance (`iostat -xz`, `iotop`, `pidstat -d` & Storage Latency Bottlenecks)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

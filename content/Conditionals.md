@@ -6,7 +6,7 @@ tags: [devops, linux, bash, scripting, shell, conditionals, exit-codes, sysadmin
 category: Linux Roadmap
 ---
 
-# 🟠 Conditionals
+# Conditionals
 
 **Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -7,7 +7,7 @@ tags: [devops, linux, server-review, troubleshooting, logs, monitoring, sysadmin
 category: Linux Roadmap
 ---
 
-# 🟡 06 - Server Review
+# 06 - Server Review
 
 **Parent:** [[Linux Roadmap]] | **Previous:** [[05 - Text Processing|05 - Text Processing]] | **Next:** [[07 - Process Management|07 - Process Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

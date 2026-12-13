@@ -6,7 +6,7 @@ tags: [devops, linux, text-processing, awk, gawk, mawk, reports, logs, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 awk
+# awk
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

@@ -1,6 +1,7 @@
 ---
 // Renders content/Linux-Roadmap.canvas (Obsidian JSON Canvas) as an interactive map.
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkVault from '../lib/remark-vault.mjs';
 import { loadCanvas } from '../lib/vault.mjs';
@@ -55,11 +56,11 @@ const edges = (canvas.edges || [])
 
 <Base title="Visual Roadmap" description="The whole Linux roadmap as a map: 22 spine nodes and every topic under them." current={null} wide>
   <div class="roadmap-head">
-    <h1>🗺️ Visual Roadmap</h1>
+    <h1>Visual Roadmap</h1>
     <div class="zoom">
-      <button class="chip" data-z="-1">−</button>
+      <button class="icon-btn" data-z="-1" aria-label="Zoom out"><Icon name="remove" /></button>
       <button class="chip" data-z="0">Fit</button>
-      <button class="chip" data-z="1">＋</button>
+      <button class="icon-btn" data-z="1" aria-label="Zoom in"><Icon name="add" /></button>
     </div>
   </div>
   <p class="muted">The Obsidian canvas, rendered live from <code>content/Linux-Roadmap.canvas</code>. Click any topic to open it.</p>

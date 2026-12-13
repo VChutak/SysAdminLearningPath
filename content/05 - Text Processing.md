@@ -11,7 +11,7 @@ tags: [linux]
 category: Linux Roadmap
 ---
 
-# 🟡 05 - Text Processing
+# 05 - Text Processing
 
 **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 

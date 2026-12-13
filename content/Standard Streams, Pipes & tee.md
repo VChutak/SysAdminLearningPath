@@ -8,7 +8,7 @@ tags: [devops, linux, stdio, stdin, stdout, stderr, pipes, tee, bash, sysadmin]
 category: Linux Roadmap
 ---
 
-# 🟠 Standard Streams, Pipes & `tee` (`stdin` / `stdout` / `stderr` / `pipe` / `tee`)
+# Standard Streams, Pipes & `tee` (`stdin` / `stdout` / `stderr` / `pipe` / `tee`)
 
 **Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
@@ -68,7 +68,7 @@ When chaining commands, **only `stdout` (FD 1) travels down a pipe (`|`)**; `std
 
 ```
                       ┌──────────────────────────────┐
-  stdin (FD 0) ──────▶│  grep -r "ERROR" /var/log    │
+  stdin (FD 0) ──────►│  grep -r "ERROR" /var/log    │
    (only if no file   └──────┬────────────────┬──────┘
     argument is given)       │                │
                  stdout (FD 1)               stderr (FD 2)
@@ -106,8 +106,8 @@ nginx -t |& grep -iE "warn|emerg|error"
 | `cmd1 \| cmd2` | cmd1's stdout → cmd2's stdin | `ps aux \| grep nginx` |
 
 > [!danger] Redirection order matters (processed left to right)
-> - `cmd > out.txt 2>&1` → both streams go to the file. ✔
-> - `cmd 2>&1 > out.txt` → stderr goes to **where stdout points now (the terminal)**, then stdout goes to the file. ✘ (checked in a lab with `ls /tmp /does/not/exist`: the first form puts the error message **in the file**, the second prints it **on the screen** and the file gets only the normal listing).
+> - `cmd > out.txt 2>&1` → both streams go to the file. ✓
+> - `cmd 2>&1 > out.txt` → stderr goes to **where stdout points now (the terminal)**, then stdout goes to the file. ✗ (checked in a lab with `ls /tmp /does/not/exist`: the first form puts the error message **in the file**, the second prints it **on the screen** and the file gets only the normal listing).
 > - `> file` **destroys** the file's content immediately, even if the command then fails. Protect important files with `set -o noclobber` (then `>|` forces an overwrite).
 
 **Sending only stderr down a pipe** (swap the two streams using a spare descriptor 3; tested):

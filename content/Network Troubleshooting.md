@@ -6,7 +6,7 @@ tags: [devops, linux, rhcsa, linux-plus, networking, troubleshooting, tcpdump, s
 category: Linux Roadmap
 ---
 
-# 🟠 Network Troubleshooting (End-to-End Incident Playbook: DNS, Sockets, TLS, MTU & Packet Drops)
+# Network Troubleshooting (End-to-End Incident Playbook: DNS, Sockets, TLS, MTU & Packet Drops)
 
 **Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
