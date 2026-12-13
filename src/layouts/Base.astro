@@ -115,23 +115,39 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
             site.spines.map((s: any) => {
               const p = spineParts(s.title);
               const open = s.title === currentSpine;
+              const subs = subtree(s.title);
               return (
-                <li class:list={{ open }}>
-                  <a href={s.url} class:list={['spine-link', { active: s.title === current }]} data-spine={s.slug}>
-                    <span class="num">{p.num}</span>
-                    <span class="spine-name">{p.name}</span>
-                    <span class="spine-bar" aria-hidden="true"><i></i></span>
-                  </a>
-                  {open && (
-                    <ul class="sub-list">
-                      {subtree(s.title).map(({ note, depth }) => (
-                        <li style={`--d:${depth}`}>
-                          <a href={note.url} class:list={{ active: note.title === current }} data-note={note.slug}>
-                            {note.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                <li class:list={['spine-item', { open }]}>
+                  <div class:list={['spine-row', { active: s.title === current }]}>
+                    <button
+                      type="button"
+                      class="spine-link"
+                      aria-expanded={String(open)}
+                      aria-controls={`sub-${s.slug}`}
+                      data-spine={s.slug}
+                      disabled={!subs.length}
+                    >
+                      <span class="num">{p.num}</span>
+                      <span class="spine-name">{p.name}</span>
+                      <span class="spine-bar" aria-hidden="true"><i></i></span>
+                      {subs.length > 0 && <Icon name="expand" size={20} class="spine-chev" />}
+                    </button>
+                    <a href={s.url} class="spine-go" title={`Open ${p.name}`} aria-label={`Open the ${p.name} spine page`}>
+                      <Icon name="arrow" size={18} />
+                    </a>
+                  </div>
+                  {subs.length > 0 && (
+                    <div class="sub-wrap" id={`sub-${s.slug}`}>
+                      <ul class="sub-list">
+                        {subs.map(({ note, depth }) => (
+                          <li style={`--d:${depth}`}>
+                            <a href={note.url} class:list={{ active: note.title === current }} data-note={note.slug} tabindex={open ? undefined : -1}>
+                              {note.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </li>
               );
@@ -170,6 +186,21 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         localStorage.setItem('theme', t);
       });
       document.getElementById('nav-toggle')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+      // spine accordion: a row opens its notes and closes the others; the arrow goes to the spine page
+      const spineItems = [...document.querySelectorAll<HTMLElement>('.spine-item')];
+      const setOpen = (li: HTMLElement, open: boolean) => {
+        li.classList.toggle('open', open);
+        li.querySelector('.spine-link')?.setAttribute('aria-expanded', String(open));
+        li.querySelectorAll<HTMLElement>('.sub-list a').forEach((a) => (open ? a.removeAttribute('tabindex') : (a.tabIndex = -1)));
+      };
+      spineItems.forEach((li) =>
+        li.querySelector('.spine-link')?.addEventListener('click', () => {
+          const open = !li.classList.contains('open');
+          if (open) spineItems.forEach((o) => o !== li && o.classList.contains('open') && setOpen(o, false));
+          setOpen(li, open);
+          if (open) setTimeout(() => li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 240);
+        }),
+      );
       document.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         if (document.body.classList.contains('nav-open') && !t.closest('#sidebar') && !t.closest('#nav-toggle')) document.body.classList.remove('nav-open');

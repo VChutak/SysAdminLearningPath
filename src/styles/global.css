@@ -209,7 +209,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .side-home.active, .spine-link.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .spine-list { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--md-outline-variant); }
 .spine-link { min-height: 44px; line-height: 1.3; }
-.open > .spine-link { color: var(--md-on-surface); }
+/* spine accordion: the row toggles its notes; the arrow opens the spine page */
+.spine-row { display: flex; align-items: center; gap: 2px; border-radius: var(--shape-xl); }
+.spine-row .spine-link {
+  flex: 1; min-width: 0; width: 100%; border: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: 500;
+  text-align: left; cursor: pointer; padding-right: 8px;
+}
+.spine-row .spine-link:disabled { cursor: default; }
+.spine-row .spine-link:disabled:hover { background: none; }
+.spine-chev { flex: none; color: var(--md-on-surface-variant); transition: transform 0.2s; }
+.open .spine-chev { transform: rotate(180deg); }
+.open > .spine-row .spine-link { color: var(--md-on-surface); }
+.spine-row.active { background: var(--md-secondary-container); }
+.spine-row.active .spine-link, .spine-row.active .spine-go { color: var(--md-on-secondary-container); }
+.spine-row.active .spine-link:hover { background: none; }
+.spine-go {
+  flex: none; width: 36px; height: 36px; margin-right: 4px; border-radius: 18px; display: grid; place-items: center;
+  color: var(--md-on-surface-variant);
+}
+.spine-go { opacity: 0.65; }
+.spine-go:hover, .spine-go:focus-visible, .spine-row.active .spine-go { opacity: 1; }
+.spine-go:hover { background: color-mix(in srgb, var(--md-on-surface) 10%, transparent); color: var(--md-primary); text-decoration: none; }
+.sub-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.22s ease; }
+.sub-wrap > .sub-list { overflow: hidden; min-height: 0; margin-top: 0; margin-bottom: 0; }
+.open > .sub-wrap { grid-template-rows: 1fr; }
+.open > .sub-wrap > .sub-list { margin-top: 2px; margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .sub-wrap, .spine-chev { transition: none; } }
 .sub-list { list-style: none; margin: 2px 0 10px 30px; padding: 0 0 0 10px; border-left: 1px solid var(--md-outline-variant); }
 .sub-list li { padding-left: calc(var(--d) * 12px); }
 .sub-list a {
