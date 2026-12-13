@@ -74,3 +74,7 @@ sudo rm -f /var/lib/dbus/machine-id
 > Always use `truncate -s 0 /etc/machine-id` rather than `rm /etc/machine-id`. `systemd` expects the empty file to exist on disk in order to populate a new ID during early boot.
 Use code with caution.
 Would you like to merge this note with your Bash prompt (PS1) note into a single Linux Server Identity & Session Audit Markdown cheat sheet?
+
+## Videos
+
+![](https://www.youtube.com/watch?v=hx7OwjPurCU)
