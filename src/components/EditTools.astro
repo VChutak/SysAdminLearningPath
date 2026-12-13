@@ -5,7 +5,7 @@
 import Icon from './Icon.astro';
 ---
 
-<button class="block-add edit-only" id="block-add" title="Add a page or video here" hidden><Icon name="add" size={20} /></button>
+<button class="block-add edit-only" id="block-add" title="Add a page or video here" aria-label="Add a page or video here" hidden><Icon name="add" size={14} /></button>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="unlock-dlg" class="dlg">
@@ -282,9 +282,13 @@ import Icon from './Icon.astro';
       const el = (e.target as HTMLElement).closest('[data-src-end]') as HTMLElement | null;
       if (!el || el.parentElement !== article) return;
       hoverBlock = el;
+      // centred in the gap below the block, so it never covers text
       const r = el.getBoundingClientRect();
-      addBtn.style.top = `${r.bottom + scrollY - 14}px`;
-      addBtn.style.left = `${r.left + scrollX - 40}px`;
+      const next = el.nextElementSibling?.getBoundingClientRect();
+      const gapMid = next && next.top > r.bottom ? (r.bottom + next.top) / 2 : r.bottom + 8;
+      const size = addBtn.offsetWidth || 22;
+      addBtn.style.top = `${gapMid + scrollY - size / 2}px`;
+      addBtn.style.left = `${r.left + r.width / 2 + scrollX - size / 2}px`;
       addBtn.hidden = false;
     });
     addBtn.addEventListener('click', () => {

@@ -356,11 +356,11 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* ---------- editing ---------- */
 .block-add {
-  position: absolute; z-index: 20; width: 32px; height: 32px; border-radius: var(--shape-m); align-items: center; justify-content: center;
-  background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; box-shadow: var(--elev-3);
-  transition: transform 0.15s var(--ease);
+  position: absolute; z-index: 20; width: 22px; height: 22px; padding: 0; border-radius: 50%; align-items: center; justify-content: center;
+  background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; box-shadow: var(--elev-2);
+  opacity: 0.85; cursor: pointer; transition: transform 0.15s var(--ease), opacity 0.15s;
 }
-.block-add:hover { transform: scale(1.1); }
+.block-add:hover { transform: scale(1.15); opacity: 1; }
 .dlg {
   border: 0; border-radius: var(--shape-xl); background: var(--md-surface-high); color: var(--md-on-surface);
   width: min(560px, 94vw); padding: 24px; box-shadow: var(--elev-3);
