@@ -69,7 +69,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"   # AWS provider major version 6 (2025); pin a major version, let minors update
     }
   }
 }
@@ -115,6 +115,19 @@ Terraform keeps track of everything it has created in a **state file** (`terrafo
 > [!warning] State is sensitive and must never be edited by hand or lost
 > The state file can contain sensitive values (passwords, keys) in plain text, and losing it effectively makes Terraform "forget" everything it previously created — on the next `apply`, it may attempt to recreate resources that already exist, causing duplicates or conflicts. In any real team environment, state is never kept as a single local file on one person's laptop — it's stored in **remote state** (an S3 bucket, Azure Blob Storage, Terraform Cloud, or similar), which also solves the obvious next problem: if two people on a team both ran Terraform from their own local state file at the same time, they'd each have an incomplete, conflicting picture of reality. Remote state with **locking** (preventing two `apply` operations from running concurrently against the same state) is the standard, expected real-world setup, not a local `.tfstate` file committed to git.
 
+A current S3 backend (Terraform 1.10+ and OpenTofu 1.10+ can lock state in S3 itself, replacing the separate DynamoDB lock table that older setups and tutorials use):
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "acme-tfstate"          # versioning enabled, public access blocked
+    key          = "web/terraform.tfstate"
+    region       = "eu-central-1"
+    encrypt      = true
+    use_lockfile = true                    # native S3 locking
+  }
+}
+```
+
 ---
 
 ## 7. What Terraform Does and Doesn't Do — The Boundary with cloud-init/Ansible
@@ -148,6 +161,17 @@ A very common, standard real pipeline chains all three together: Terraform creat
 - **`terraform import`**: brings infrastructure that was created manually (outside Terraform entirely) under Terraform's management retroactively, without destroying and recreating it — directly useful for the "inherited an environment with no IaC at all" real-world scenario.
 - **Policy as code (Sentinel, OPA)**: larger organizations commonly layer automated policy enforcement on top of Terraform (blocking an `apply` that would create a publicly-exposed storage bucket, for instance) — extending the same "catch problems before they happen" philosophy `plan` already provides, but enforced automatically rather than relying on a human reviewer noticing.
 - **Terraform vs. Pulumi/CloudFormation/Bicep**: Terraform's cloud-agnostic, HCL-based approach is the most widely adopted across the industry generally, but cloud-specific alternatives exist (AWS CloudFormation, Azure Bicep) along with Pulumi (same declarative IaC idea, but configuration written in a general-purpose programming language instead of HCL) — worth recognizing these names exist as alternatives serving the same fundamental purpose.
+- **Terraform or OpenTofu?** In 2023 HashiCorp moved Terraform to the Business Source License. The community fork **OpenTofu** (Linux Foundation, open source, command `tofu`) stays compatible with Terraform's language and providers for the features they share, and both are in wide use. Everything in this note applies to both; `tofu init/plan/apply` are drop-in commands. HashiCorp's hosted service is now called **HCP Terraform** (formerly Terraform Cloud).
+- **Config-driven import (1.5+)**: instead of `terraform import` one resource at a time, declare an `import` block and let Terraform write the code:
+  ```hcl
+  import {
+    to = aws_instance.web
+    id = "i-0123456789abcdef0"
+  }
+  ```
+  `terraform plan -generate-config-out=generated.tf` then drafts the matching resource block for you to review.
+- **`moved` blocks** rename or restructure resources without destroying them, and **`terraform test`** runs `.tftest.hcl` tests against modules: both are standard in current codebases.
+- **Policy and security scanning in CI**: Checkov, Trivy (config scanning) or OPA/Conftest check the code and the plan for public buckets, open security groups and missing encryption before anyone approves an apply.
 - **`terraform fmt` and `terraform validate`**: routine hygiene commands — `fmt` auto-formats configuration to the canonical style, `validate` checks syntax and internal consistency without needing any actual provider credentials — both commonly wired into CI pipelines to catch basic mistakes before a human ever runs `plan`.
 
 ---
@@ -158,6 +182,8 @@ A very common, standard real pipeline chains all three together: Terraform creat
 - [ ] Manually change that resource's setting directly in the console/CLI (not through Terraform), then run `plan` again and observe it detect the drift
 - [ ] Add a `variable` block and parameterize at least one value, then run `apply` with a different value supplied via `-var`
 - [ ] Destroy everything cleanly with `terraform destroy` and confirm the resource is actually gone
+- [ ] Repeat the first exercise with OpenTofu (`tofu init/plan/apply`) and note what, if anything, differs
+- [ ] Create a resource by hand, then bring it under management with an `import` block and `plan -generate-config-out`
 
 ---
 

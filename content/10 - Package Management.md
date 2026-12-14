@@ -65,6 +65,19 @@ sudo snap refresh                    # Manually trigger updates for all snaps
 sudo snap revert <package>           # Roll back instantly to the previous working revision!
 ```
 
+### Flatpak (RHCSA on RHEL 10)
+
+Red Hat ships desktop applications as **Flatpaks**: apps plus a shared runtime, installed from **remotes** instead of RPM repositories. On RHEL 10 it is part of the RHCSA *Manage software* group:
+
+```bash
+sudo flatpak remote-add --if-not-exists lab http://repo.lab.example.com/flatpak/lab.flatpakrepo
+flatpak remote-ls --app lab                   # what the remote offers
+sudo flatpak install -y lab org.example.App   # system-wide (all users)
+flatpak list --app ; flatpak info org.example.App
+sudo flatpak uninstall -y org.example.App
+```
+Full coverage, with a local practice repository: [[Flatpak]].
+
 ---
 
 ## 4. Production Best Practices (Golden Images & Containers)
@@ -79,10 +92,11 @@ sudo snap revert <package>           # Roll back instantly to the previous worki
 - [ ] Query installed packages, inspect package dependencies (`apt-cache depends` / `dnf repoquery --requires`), and trace which package owns `/bin/ls`
 - [ ] Add an official third-party repository (e.g., Docker CE or HashiCorp) with scoped GPG key verification (`signed-by=`)
 - [ ] Practice installing, listing, and reverting a package with `snap` on an Ubuntu VM
+- [ ] RHEL 10: add a Flatpak remote, install an app system-wide, verify it with `flatpak list --app`, and remove it (see [[Flatpak]])
 
 ---
 
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
-- **Related Notes:** [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]
+- **Related Notes:** [[Flatpak]], [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]

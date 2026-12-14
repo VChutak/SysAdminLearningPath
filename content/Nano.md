@@ -27,7 +27,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **Create and edit text files** (explicit objective). **Any editor is allowed.** Nano is normally installed on RHEL 8/9, but confirm with `which nano` and know `vi` as a fallback (see [[Vim]]) |
+> | **RHCSA (EX200)** | **Create and edit text files** (explicit objective). **Any editor is allowed.** Nano is normally installed on RHEL 9/10, but confirm with `which nano` and know `vi` as a fallback (see [[Vim]]) |
 > | **CompTIA Linux+** | Text editing in system management and scripting scenarios; expect both `vi`/`vim` and `nano` to be familiar |
 > | **LPIC-1 (103.8)** | Tests **`vi` only**. Nano is not required, so don't skip [[Vim]] |
 > | **LFCS** | Essential commands: create and edit text files, any editor |

@@ -26,7 +26,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | *Create, delete, and modify local groups and group memberships*; *create and configure set-GID directories for collaboration*; *configure superuser access* (admin groups); container tasks (rootless Podman, subordinate UIDs) |
+> | **RHCSA (EX200)** | *Create, delete, and modify local groups and group memberships*; *configure superuser access* (admin groups); *diagnose and correct file permission problems* (shared group directories with the set-GID bit are still a classic task, though no longer a named objective on RHEL 10). Rootless Podman and subordinate UIDs were RHEL 9 container topics |
 > | **CompTIA Linux+** | Services and User Management: users, groups, identity files; Security: privileged groups |
 > | **LPIC-1 (102)** | 107.1 *Manage user and group accounts and related system files* |
 > | **LFCS** | Users and Groups domain |

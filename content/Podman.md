@@ -6,12 +6,14 @@ tags: [devops, linux, rhcsa, linux-plus, podman, rootless, quadlet, systemd, sel
 category: Linux Roadmap
 ---
 
-# Podman (RHCSA EX200 Core: Rootless Containers, SELinux `:Z`/`:z`, Pods & `systemd` Quadlets)
+# Podman (Rootless Containers, SELinux `:Z`/`:z`, Pods & `systemd` Quadlets)
 
 **Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
-> [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 Mandatory Domain!)
-> **Container Management with Podman is an official objective on the Red Hat Certified System Administrator (`RHCSA EX200`) exam**—Red Hat replaced Docker completely in RHEL 8/9+ with the **Podman / Buildah / Skopeo** toolchain. On the RHCSA exam, you are specifically tested on **running rootless containers as a regular non-root user**, **mounting host directories persistently with SELinux `:Z` labels**, **configuring registries in `/etc/containers/registries.conf`**, and **running rootless containers automatically at boot via `systemd` (`Quadlets` / user units + `loginctl enable-linger`)**!
+> [!info] Sub-Node Scope & Certification Focus (Everyday RHEL Work; RHCSA on RHEL 9, EX188)
+> Red Hat replaced Docker in RHEL 8+ with the **Podman / Buildah / Skopeo** toolchain, and Podman is how containers run on RHEL, Fedora and many Ubuntu hosts today: **rootless containers as a regular user**, **host directories mounted with SELinux `:Z` labels**, **registries configured in `/etc/containers/registries.conf`**, and **containers started at boot by systemd (Quadlets + `loginctl enable-linger`)**.
+>
+> **Exam status:** container management was an RHCSA objective group on **RHEL 9**. The **RHEL 10** RHCSA (current) no longer lists it. Containers are now tested in **Red Hat Certified Specialist in Containers (EX188)** and remain core for [[D05 - Containers in Depth]] and the DevOps track. If you are booking an RHCSA based on RHEL 9 at a testing partner, check which version you get.
 
 > [!abstract] What you will be able to do after this note
 > - Explain what a container is (and isn't) and why Podman is **daemonless** and **rootless**
@@ -25,7 +27,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **Manage containers**: find/retrieve images from a registry, inspect, run/start/stop/list, **build from a Containerfile**, persistent storage, **run a container as a systemd service that starts at boot** |
+> | **RHCSA (EX200)** | **RHEL 9 only** (not on the RHEL 10 objectives). The RHEL 9 group was *Manage containers*: find/retrieve images from a registry, inspect, run/start/stop/list, **build from a Containerfile**, persistent storage, **run a container as a systemd service that starts at boot** |
 > | **CompTIA Linux+** | Containers and virtualization concepts: images, registries, `podman`/`docker`, volumes, networking, orchestration basics |
 > | **LPIC-1 / LPIC-2** | Virtualization/containers topics (concepts, `podman`/`docker` basics) |
 > | **LFCS** | Container management basics |
@@ -142,7 +144,7 @@ On RHEL/Rocky/AlmaLinux, Podman does **not** assume unqualified image names (`po
 # /etc/containers/registries.conf
 unqualified-search-registries = ["registry.access.redhat.com", "registry.redhat.io", "docker.io", "quay.io"]
 
-# Example: Configure an internal insecure/HTTP lab registry (RHCSA exam scenario!):
+# Example: Configure an internal insecure/HTTP lab registry (a classic lab and RHEL 9 exam scenario):
 [[registry]]
 location = "registry.lab.example.com:5000"
 insecure = true
@@ -181,9 +183,9 @@ Inside a rootless container, if a directory on the host is owned by `deploy:depl
 
 ---
 
-## 6. Persistent Storage & The Mandatory SELinux `:Z` / `:z` Volume Flag (RHCSA #1 Trap!)
+## 6. Persistent Storage & The Mandatory SELinux `:Z` / `:z` Volume Flag (The #1 Trap)
 
-> [!danger] The #1 RHCSA Container Failure: Forgetting `:Z` on Host Bind Mounts!
+> [!danger] The #1 Podman-on-RHEL Failure: Forgetting `:Z` on Host Bind Mounts!
 > On RHEL/Rocky/AlmaLinux where **SELinux is `Enforcing`**, mounting a host directory into a container (`-v /home/deploy/web:/usr/share/nginx/html`) **fails with `403 Forbidden` or `Permission denied` inside the container**—even if host file permissions are `0777`—because the host directory has SELinux type `user_home_t` instead of `container_file_t`!
 > Always append **`:Z`** (private exclusive label for this container) or **`:z`** (shared label across multiple containers):
 > ```bash
@@ -232,9 +234,9 @@ Key instructions: `FROM` (base), `RUN` (build-time commands, each makes a layer)
 
 ---
 
-## 8. Running Rootless Podman Containers as `systemd` Services at Boot (RHCSA Core!)
+## 8. Running Rootless Podman Containers as `systemd` Services at Boot
 
-On the RHCSA exam, **every container must survive a full server reboot running as a non-root user** (unless the task says to run it as root; in that case use system-level units). You must know both the modern **Podman Quadlet (`.container`)** approach (RHEL 9.2+ / Podman 4.4+ standard) and the classic **`podman generate systemd`** workflow. `--restart=always` alone is **not** enough: Podman doesn't start containers by itself at boot (without a systemd unit or `podman-restart.service`).
+In production (and on the RHEL 9 RHCSA), **a container must survive a full server reboot running as a non-root user** (unless the task says to run it as root; in that case use system-level units). You must know both the modern **Podman Quadlet (`.container`)** approach (RHEL 9.2+ / Podman 4.4+ standard) and the classic **`podman generate systemd`** workflow. `--restart=always` alone is **not** enough: Podman doesn't start containers by itself at boot (without a systemd unit or `podman-restart.service`).
 
 ### Critical Prerequisite: Enable User Lingering (`loginctl enable-linger`)!
 By default, `systemd --user` instances start only when a user logs in via SSH and **terminate immediately when the user logs out**. To allow a non-root user's container services to start automatically at boot without interactive login:
@@ -433,7 +435,7 @@ podman exec -it orders-web /bin/sh
 
 ---
 
-## 14. Hands-On RHCSA Certification Checklist
+## 14. Hands-On Checklist (RHEL 9 RHCSA, EX188 and Work)
 - [ ] Configure `/etc/containers/registries.conf` and verify search registries with `podman info`
 - [ ] Run a **rootless** container as a standard non-root user with a host bind mount labeled **`:Z`**, and verify read/write access under `SELinux Enforcing` (`getenforce`)
 - [ ] Enable user lingering (`sudo loginctl enable-linger $USER`), configure a rootless container via **Podman Quadlet (`~/.config/containers/systemd/app.container`)** (and practice `podman generate systemd --new --files`), reboot the VM, and confirm the container starts automatically without logging in!

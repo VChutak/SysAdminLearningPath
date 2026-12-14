@@ -27,7 +27,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **Create and manage ACLs**; **set up group collaboration using the SGID bit**; manage default file permissions |
+> | **RHCSA (EX200)** | **Manage default file permissions** (`umask`); **diagnose and correct file permission problems**, where ACLs and the SGID bit are the usual fixes. RHEL 10 no longer names ACLs or set-GID directories as separate objectives, but tasks still use them |
 > | **CompTIA Linux+** | **Permissions management**: `chmod`, SUID/SGID/sticky, ACLs, `umask` |
 > | **LPIC-1 (104.6/104.7)** | **ACLs**, special permissions, `umask` |
 > | **LFCS** | Manage access controls, including ACLs |

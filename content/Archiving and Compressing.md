@@ -28,7 +28,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | Explicit objective: *Archive, compress, unpack, and uncompress files using `tar`, `gzip`, and `bzip2`* (check the current list; some versions also mention `star`). Typical task: "Create `/root/backup.tar.bz2` containing `/usr/local`" |
+> | **RHCSA (EX200)** | Explicit objective: *Archive, compress, unpack, and uncompress files using `tar`, `star`, `gzip`, and `bzip2`* (RHEL 10 wording; `star` is covered in Section 6.1). Typical task: "Create `/root/backup.tar.bz2` containing `/usr/local`" |
 > | **CompTIA Linux+** | System Management: archiving, compression, backup tools |
 > | **LPIC-1 (101)** | 103.3 *Perform basic file management* (`tar`, `cpio`, `dd`, `gzip`, `gunzip`, `bzip2`, `xz`) |
 > | **LFCS** | Essential Commands: archive, back up, compress, unpack, and uncompress files |
@@ -262,6 +262,37 @@ sudo tar --acls --xattrs --selinux -xpf /root/etc-*.tar.gz -C /root/restore
 ```
 See [[File Permissions]] for why ACLs, capabilities, and SELinux labels matter.
 
+### 6.1 `star`: the other archiver RHEL 10 names
+
+RHEL 10's RHCSA objective reads *"using tar, **star**, gzip, and bzip2"*. `star` is an older, POSIX-focused tar implementation that Red Hat ships in AppStream. It was the traditional RHEL answer for archiving **ACLs and extended attributes** before GNU tar gained `--acls --xattrs --selinux`. Expect to read or write a basic `star` command; GNU `tar` remains the everyday tool.
+
+```bash
+sudo dnf install -y star                                       # not installed by default
+
+# Create an archive that keeps ACLs and extended attributes (SELinux labels are xattrs)
+star -c -f=/root/etc.star -xattr -acl -H=exustar -C / etc      # -H=exustar: the format that can hold them
+star -t -f=/root/etc.star | head                               # list (always before extracting)
+star -t -v -f=/root/etc.star | head                            # long listing
+star -x -f=/root/etc.star -C /root/restore                     # extract into a scratch directory
+
+# Compressed: -z (gzip) or -bz (bzip2), the same idea as tar -z / tar -j
+star -c -z -f=/root/home.tar.gz -C / home
+```
+
+| Task | GNU `tar` | `star` |
+| :--- | :--- | :--- |
+| Create | `tar -cf a.tar dir` | `star -c -f=a.tar dir` |
+| List | `tar -tf a.tar` | `star -t -f=a.tar` |
+| Extract | `tar -xf a.tar -C dest` | `star -x -f=a.tar -C dest` |
+| gzip / bzip2 | `-z` / `-j` | `-z` / `-bz` |
+| ACLs, xattrs, SELinux | `--acls --xattrs --selinux` | `-acl -xattr -H=exustar` |
+
+> [!warning] Note the syntax differences
+> `star` writes options with a single dash and values with `=` (`-f=file`, `-H=exustar`). The archive it writes is a normal tar file: `tar -tf` can list it. Check `man star` on the exam system: it is installed with the package and is your reference.
+
+> [!note] Not run in this sandbox
+> `star` is not packaged for the Ubuntu sandbox these notes were tested in, and RHEL mirrors were not reachable, so the commands above follow `man star` and Red Hat's documentation but were not executed here. Run them once on a RHEL 10 (or Rocky/Alma 10) VM.
+
 ### Excluding noise
 
 ```bash
@@ -417,6 +448,7 @@ Do these in `~/lab/archive` on **both** VMs.
 **RHCSA drill**
 - [ ] Without notes: create `/root/local.tar.bz2` containing `/usr/local`, verify it with `tar -tjf`, then extract it into `/tmp/check` and compare with `diff -r /usr/local /tmp/check/usr/local`
 - [ ] Same with `/root/etc.tar.gz` containing `/etc`
+- [ ] RHEL 10: install `star`, archive a directory that has an ACL (`setfacl -m u:nobody:r file`) with `star -c -f=/root/acl.star -acl -xattr -H=exustar -C / dir`, extract it to `/tmp/starcheck` and confirm the ACL with `getfacl`
 
 ---
 

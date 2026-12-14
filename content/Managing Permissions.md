@@ -26,7 +26,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | *Configure superuser access*; *create and configure set-GID directories for collaboration*; *diagnose and correct file permission problems*; *manage default file permissions*; SSH access configuration. ACLs and quotas appear in Red Hat's courses and earlier exam versions |
+> | **RHCSA (EX200)** | *Configure superuser access*; *diagnose and correct file permission problems* (set-GID collaboration directories are the usual example; the separate set-GID objective was dropped in RHEL 10); *manage default file permissions*; SSH access configuration. ACLs and quotas appear in Red Hat's courses and earlier exam versions |
 > | **CompTIA Linux+** | Security domain: sudo, PAM, ACLs, `ulimit`, least privilege, hardening |
 > | **LPIC-1** | 102 → 110.1 *Perform security administration tasks* (sudo, `ulimit`, finding SUID files); 101 → 104.5 (permissions) |
 > | **LFCS** | Users and Groups domain: user resource limits, sudo, ACLs |

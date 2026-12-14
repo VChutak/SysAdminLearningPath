@@ -66,6 +66,28 @@ aws ec2 describe-instances
 > [!warning] The single most important real IAM principle: least privilege, and never hardcoded long-lived credentials on a server
 > This is the direct cloud-scale restatement of the same "scoped sudo, never blanket `NOPASSWD: ALL`" argument already made in [[Sudoers & PAM]] — granting a VM or application only the exact specific permissions it actually needs (read access to one specific storage location, say) rather than broad administrative access "to be safe," and using **roles assumed by the VM itself** rather than embedding a long-lived access key directly in application code or a config file on disk, is the standard, expected real-world practice. A leaked hardcoded cloud credential in a public code repository is one of the most common, well-documented real security incident categories in cloud environments — almost always traceable directly back to this exact IAM anti-pattern.
 
+### 3.1 Modern practice: identities for people and for machines
+
+| Who | Old way | Current practice |
+| :--- | :--- | :--- |
+| **People** (you, your team) | An IAM user each, with a password and long-lived access keys in `~/.aws/credentials` | **Single sign-on**: AWS IAM Identity Center or Microsoft Entra ID, MFA, temporary credentials (`aws configure sso`, then `aws sso login`; `az login`) |
+| **Servers** (VMs) | Access keys copied onto the VM | An **instance role** (AWS) or **managed identity** (Azure); the SDK picks up short-lived credentials automatically |
+| **Pipelines** (CI/CD) | Keys stored as CI secrets | **OIDC federation**: the CI job exchanges its own signed token for a short-lived role session (GitHub Actions, GitLab CI) |
+| **Root / global admin** | Used for daily work | Locked away with MFA, used only for the few tasks that need it |
+
+```bash
+aws sts get-caller-identity          # "who am I right now?": the first command on any unfamiliar account
+```
+
+**Instance metadata (IMDS)** is how a VM learns its identity and gets its role credentials, at `169.254.169.254`. Require **IMDSv2** (session tokens), which blocks the classic attack where a vulnerable web app is tricked into fetching credentials from that address (SSRF):
+```bash
+# On the instance: IMDSv2 needs a token first
+TOKEN=$(curl -sX PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id
+# From your laptop: make tokens mandatory on an existing instance (new launch templates should set it)
+aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --http-tokens required
+```
+
 ---
 
 ## 4. Storage — Several Genuinely Different Tiers, Not Interchangeable
@@ -92,6 +114,20 @@ Cloud storage isn't one single thing — it's several distinct services, each su
 | A firewall applied to instances | **Security Group** | **Network Security Group (NSG)** | Conceptually similar to `iptables`/`firewalld` rules, just applied at the cloud platform level rather than inside the guest OS |
 
 The genuinely reassuring point here: the actual networking *concepts* — subnets, CIDR ranges, routing, firewall rules — are **identical** to what's already been covered in [[Subnetting]], [[IP Routing]], and [[Ethernet & ARP/RARP|Ethernet and ARP]]. A VPC/VNet is still fundamentally a subnet with a CIDR range; a Security Group is still fundamentally an allow/deny firewall rule set. What's new is purely the management interface (API/console instead of `ip`/`iptables` commands) and the specific provider vocabulary layered on top — not a different set of underlying principles to learn from scratch.
+
+### 5.1 Reaching instances: from public SSH to identity-based access
+
+Giving every VM a public IP with port 22 open to `0.0.0.0/0` is the pattern to avoid; internet-wide scanners find a new SSH port within minutes. In order of increasing modernity:
+
+| Approach | What you do | Notes |
+| :--- | :--- | :--- |
+| **Bastion host** | One small public instance; private instances accept SSH only from its security group; `ssh -J bastion private-host` | Still common; harden it as in [[SSH & Tunneling]] Section 4.1 |
+| **Mesh VPN** | Instances join Tailscale/NetBird; no public SSH at all | [[VPN & Overlay Networking]] Section 2.6 |
+| **AWS Systems Manager Session Manager** | SSM agent on the instance + role `AmazonSSMManagedInstanceCore`; `aws ssm start-session --target i-0123…` (needs the session-manager plugin locally) | **No inbound port**, no SSH keys, sessions logged to CloudWatch/S3; can also tunnel SSH and ports |
+| **EC2 Instance Connect Endpoint** | `aws ec2-instance-connect ssh --instance-id i-0123… --connection-type eice` | SSH to private instances through an AWS-managed endpoint, controlled by IAM |
+| **Azure Bastion / Google IAP** | Azure Bastion service; `gcloud compute ssh VM --tunnel-through-iap` | The same idea on the other clouds |
+
+The common thread: access is granted by **identity and policy** (IAM, SSO, MFA) and every session is logged, instead of by "who holds a key and can reach port 22".
 
 ---
 
@@ -133,6 +169,9 @@ This is the real, substantive tradeoff worth understanding clearly: a managed se
 - [ ] Create one object-storage bucket/container and one block-storage volume, and articulate in your own words why each is suited to a different use case
 - [ ] Create a VPC/VNet with a subnet and a Security Group/NSG, and map each concept back explicitly to the matching term from [[Subnetting]] and [[IP Routing]]
 - [ ] Review the provider's billing dashboard for your free-tier account and identify what, if anything, would actually cost money at a larger scale
+- [ ] Log in to the CLI with SSO (`aws configure sso` / `az login`) instead of access keys, and run `aws sts get-caller-identity`
+- [ ] On the VM, read the instance ID through IMDSv2 with a token, then set `--http-tokens required` and show that a request without a token fails
+- [ ] Connect to the VM with Session Manager (or Azure Bastion / IAP) and then remove the inbound port 22 rule from its security group
 
 ---
 

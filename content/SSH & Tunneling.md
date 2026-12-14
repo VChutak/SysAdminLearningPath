@@ -226,6 +226,61 @@ ssh -O check 10.0.20.99 ; ssh -O exit 10.0.20.99           # inspect / close the
 > [!bug] Fixed from the original
 > `ControlPath ~/.ssh/cm-%r@%h:%p` can exceed the **UNIX socket path length limit** (about 104-108 characters) with long hostnames and fails with "path too long". `%C` is a short hash of the connection details. Also create the socket directory and keep it private (`700`). `ProxyJump` needs OpenSSH 7.3+ (RHEL 8+ and Ubuntu 18.04+ are fine).
 
+### 4.1 Designing a bastion (jump) host
+
+A **bastion** is the one host reachable from outside a private network; every SSH session to the private hosts passes through it. That makes it the most attacked machine you own and the best place to log who went where. Keep it boring:
+
+- **Nothing else runs on it**: no web server, no database, no build tools, no private keys of other systems. Minimal install, automatic security updates, rebuilt from code rather than patched by hand.
+- **Small exposure**: port 22 open only to known source ranges (office, VPN egress) in the cloud security group *and* the host firewall; everything behind it accepts SSH **only from the bastion**.
+- **Strong login**: keys or SSH certificates only, plus MFA for people (Section A2); no shared accounts.
+- **Jump-only accounts**: most users need to pass *through* the bastion, not log in to it:
+
+```sshconfig
+# /etc/ssh/sshd_config.d/20-bastion.conf on the bastion
+# ProxyJump opens a forwarding channel (like ssh -W), so forwarding must stay on for these users,
+# but they get no shell, no agent and no X11, and may only reach port 22 on internal hosts.
+Match Group jumpusers
+    AllowTcpForwarding yes
+    PermitOpen *:22
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTTY no
+    ForceCommand /usr/sbin/nologin
+```
+
+```bash
+sudo sshd -t && sudo systemctl reload sshd                          # validate, then reload (RHEL: sshd; Ubuntu: ssh)
+ssh -J alice@bastion alice@10.0.20.99                               # works: a forwarding channel through the bastion
+ssh alice@bastion                                                   # refused: "This account is currently not available."
+```
+Tested with two local `sshd` instances (OpenSSH 9.6) using exactly this `Match` block:
+```text
+$ ssh -J alice@bastion alice@target 'echo reached target as $(whoami)'
+reached target as alice
+$ ssh alice@bastion id
+This account is currently not available.
+$ ssh -o ProxyCommand='ssh -W %h:2222 alice@bastion' alice@target     # a port other than 22
+stdio forwarding failed
+```
+- **Logging and audit**: ship `/var/log/secure` (`auth.log` on Ubuntu) and the journal off the host; RHEL can record full sessions with **`tlog`** (configured through SSSD session recording) for the few accounts that get a shell; alert on logins outside working hours (see [[Authentication Logs]]).
+
+> [!warning] Never forward your agent to a bastion
+> With `ssh -A`, root on the bastion can use your agent to log in anywhere your key works, for as long as you are connected. `ProxyJump` needs no agent on the bastion. If a tool insists on agent forwarding, use a separate key for that purpose, confirmed per use (`ssh-add -c`).
+
+### 4.2 Do you still need a bastion? Modern alternatives
+
+Bastions are still common, especially in regulated and on-premises networks, and you will maintain them. New setups often replace the open port 22 with an **identity-aware** path instead:
+
+| Approach | How it works | Typical use |
+| :--- | :--- | :--- |
+| **Bastion + `ProxyJump`** (above) | One hardened SSH host, port 22 open to known ranges | On-premises, simple cloud setups, anywhere without extra tooling |
+| **Mesh VPN + normal SSH** (Tailscale, Headscale, NetBird) | Every admin laptop and server joins an encrypted WireGuard mesh; SSH is reachable only over it, port 22 closed to the internet | Small and medium teams, mixed cloud and home labs ([[VPN & Overlay Networking]], Section 2.6) |
+| **Tailscale SSH** | The mesh agent itself authenticates SSH by identity and policy; no `authorized_keys` to manage | Teams already on Tailscale |
+| **Cloud session managers** (AWS Systems Manager Session Manager, EC2 Instance Connect Endpoint, Google Cloud IAP TCP forwarding, Azure Bastion) | Access through the provider's API with IAM, sessions logged; no inbound port at all for SSM | Cloud fleets ([[Cloud Basics]]) |
+| **Access proxies** (Teleport, HashiCorp Boundary, Cloudflare Access) | Single sign-on, short-lived certificates, per-session approval and recording | Larger organisations, compliance requirements |
+
+What they share is the modern principle: **access follows identity** (SSO, MFA, short-lived credentials, recorded sessions), not "whoever can reach port 22 with a key". Whatever you use, private hosts accept SSH only from that one path.
+
 ---
 
 ## 5. SSH Port Forwarding & Tunneling (`-L`, `-R`, `-D`)
@@ -378,6 +433,7 @@ The server log tells you the **real** reason, for example `Authentication refuse
 - [ ] Trigger and resolve a host-key change warning (`ssh-keygen -R`) after regenerating a lab server's host keys
 - [ ] Use `ssh -vvv`, `sshd -T` and the server log to diagnose a deliberately broken setup
 - [ ] Restrict a key in `authorized_keys` with `from=`, `restrict` and a forced `command=`
+- [ ] Build a bastion in two VMs: apply the `Match Group jumpusers` block from Section 4.1, prove `ssh -J` reaches the private host while a shell on the bastion is refused, and that only port 22 can be reached through it
 
 ---
 
@@ -415,6 +471,12 @@ The server log tells you the **real** reason, for example `Authentication refuse
 
 > [!question]- 11. Where do you find the real reason for a rejected login?
 > The server log: `/var/log/secure` (RHEL) or `/var/log/auth.log` (Ubuntu) / `journalctl -u sshd|ssh`, plus `ssh -vvv` on the client.
+
+> [!question]- 12. Why must `AllowTcpForwarding` stay on for users who only jump through a bastion, and what still stops them using it as a shell?
+> `ProxyJump` opens a forwarding channel (the same as `ssh -W`), so forwarding is required. `ForceCommand /usr/sbin/nologin` and `PermitTTY no` refuse any shell or command, and `PermitOpen *:22` limits forwarding to SSH ports on internal hosts.
+
+> [!question]- 13. Name three ways to reach private servers without exposing port 22 on a bastion.
+> A mesh VPN (Tailscale, Headscale, NetBird) with SSH only over it; a cloud session manager (AWS SSM Session Manager, EC2 Instance Connect Endpoint, Google IAP, Azure Bastion); an identity-aware access proxy (Teleport, Boundary, Cloudflare Access) with short-lived certificates.
 
 ---
 

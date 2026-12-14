@@ -1,4 +1,7 @@
-# RHCSA (EX200) objectives, from Red Hat's published exam page. Check it for changes:
+# RHCSA (EX200) objectives for RHEL 10, from Red Hat's published exam page (checked December 2026).
+# RHEL 10 changes from RHEL 9: a new Manage software group (RPM and Flatpak), systemd timer units
+# next to at and cron, GPT disks only, star next to tar; set-GID directories, SELinux policy
+# violations and the whole Manage containers group were removed. Check the page for changes:
 # https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam
 #
 # How notes are linked to objectives (no note is changed):
@@ -24,8 +27,8 @@ sections:
         match: remote systems|\bssh\b
       - text: Log in and switch users in multiuser targets
         match: switch users|log in and switch|\bsu\b
-      - text: Archive, compress, unpack, and uncompress files using tar, gzip, and bzip2
-        match: archive|compress|\btar\b
+      - text: Archive, compress, unpack, and uncompress files using tar, star, gzip, and bzip2
+        match: archive|compress|\btar\b|\bstar\b
       - text: Create and edit text files
         match: edit text files|create and edit
       - text: Create, delete, copy, and move files and directories
@@ -37,6 +40,18 @@ sections:
         titles: ^File Permissions$|^Managing Permissions$
       - text: Locate, read, and use system documentation including man, info, and files in /usr/share/doc
         match: documentation|\bman\b|/usr/share/doc
+  - name: Manage software
+    objectives:
+      - text: Configure access to RPM repositories
+        match: RPM repositor|repositor(y|ies)|\.repo\b|dnf config-manager
+        skip: [Flatpak, "Snap, Flatpak & AppImage", Background / Foreground Processes]
+      - text: Install and remove RPM software packages
+        match: (install|remove).*(RPM|packages)|\bdnf\b|\brpm\b
+        skip: [Flatpak, "Snap, Flatpak & AppImage", Background / Foreground Processes]
+      - text: Configure access to Flatpak repositories
+        match: flatpak (repositor|remote)|flatpak
+      - text: Install and remove Flatpak software packages
+        match: flatpak
   - name: Create simple shell scripts
     objectives:
       - text: Conditionally execute code (use of if, test, [], etc.)
@@ -71,8 +86,8 @@ sections:
         match: securely transfer|transfer files|\bscp\b|sftp|rsync
   - name: Configure local storage
     objectives:
-      - text: List, create, delete partitions on MBR and GPT disks
-        match: partitions on|MBR|GPT
+      - text: List, create, and delete partitions on GPT disks
+        match: partitions on|GPT|partition
       - text: Create and remove physical volumes
         match: physical volumes
       - text: Assign physical volumes to volume groups
@@ -93,21 +108,19 @@ sections:
         match: autofs
       - text: Extend existing logical volumes
         match: extend existing logical volumes|extend .*logical volume
-      - text: Create and configure set-GID directories for collaboration
-        match: set-?GID|SGID|collaboration
       - text: Diagnose and correct file permission problems
         match: file permission problems|permission problems
   - name: Deploy, configure, and maintain systems
     objectives:
-      - text: Schedule tasks using at and cron
-        match: schedule tasks|\bcron\b|systemd timers
+      - text: Schedule tasks using at, cron and systemd timer units
+        match: schedule tasks|\bcron\b|systemd timers?|timer units?
       - text: Start and stop services and configure services to start automatically at boot
         match: start automatically|start at boot|start and stop services|configure services
       - text: Configure systems to boot into a specific target automatically
         match: default target|specific target
       - text: Configure time service clients
         match: time service|chrony
-      - text: Install and update software packages from Red Hat Network, a remote repository, or from the local file system
+      - text: Install and update software packages from Red Hat Content Delivery Network, a remote repository, or from the local file system
         match: software packages|remote repository
       - text: Modify the system bootloader
         match: bootloader|grub
@@ -149,15 +162,3 @@ sections:
         match: port labels?
       - text: Use boolean settings to modify system SELinux settings
         match: boolean
-      - text: Diagnose and address routine SELinux policy violations
-        match: policy violations|SELinux
-  - name: Manage containers
-    note: Red Hat has changed whether containers are on EX200 between RHEL releases. Check the current objectives.
-    objectives:
-      - text: Find, retrieve, inspect, and run container images; manage containers
-        match: manage containers|container
-      - text: Configure a container to start automatically as a systemd service
-        match: container to start|container.*systemd|systemd.*container
-      - text: Attach persistent storage to a container
-        match: persistent storage to a container|container storage|volumes? to a container
-        titles: ^Podman$

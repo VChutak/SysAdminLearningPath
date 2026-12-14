@@ -28,13 +28,13 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **Schedule tasks using `at` and `cron`**: create user and system cron jobs, use systemd timers |
+> | **RHCSA (EX200)** | **Schedule tasks using `at`, `cron` and systemd timer units** (RHEL 10 wording; RHEL 9 named only `at` and `cron`): user and system cron jobs, one-off `at` jobs, and a `.timer` + `.service` pair written by hand |
 > | **CompTIA Linux+** | **Automate and schedule jobs**: `cron`, `crontab`, `at`, `systemd` timers, access control files |
 > | **LPIC-1 (107.2)** | **Automate system administration tasks by scheduling jobs**: `crontab`, `/etc/cron.*`, `at`, `anacron`, `systemd` timers |
 > | **LFCS** | Schedule tasks with cron and systemd timers |
 
 > [!warning] Exam tip
-> Memorise the field order: **minute hour day-of-month month day-of-week** (`m h dom mon dow`). Know the three places a job can live (`crontab -e`, `/etc/crontab` + `/etc/cron.d/`, `/etc/cron.daily/` etc.) and that **only the system files have a 6th "user" field**. Know `crontab -l/-e/-r`, `crontab -u USER`, `at`/`atq`/`atrm`, and `cron.allow`/`cron.deny`. On RHEL 9 the exam task is usually: "create a cron job for user X that runs a command at HH:MM every weekday".
+> Memorise the field order: **minute hour day-of-month month day-of-week** (`m h dom mon dow`). Know the three places a job can live (`crontab -e`, `/etc/crontab` + `/etc/cron.d/`, `/etc/cron.daily/` etc.) and that **only the system files have a 6th "user" field**. Know `crontab -l/-e/-r`, `crontab -u USER`, `at`/`atq`/`atrm`, and `cron.allow`/`cron.deny`. On RHEL 10, expect both kinds of task: "create a cron job for user X that runs a command at HH:MM every weekday" **and** "create a systemd timer that runs a script daily at HH:MM", written by hand with a correct `OnCalendar=` (check it with `systemd-analyze calendar`). Section 8.8 has worked exam-style tasks.
 
 ---
 
@@ -77,6 +77,16 @@ If `crontab -l` says `no crontab for <user>`, you simply have none yet. That is 
 > [!note] Mental model
 > **cron** = "at this clock time, run this shell line".
 > **systemd timer** = "at this time, *start this service unit*". The timer only triggers; the **service** does the work, so you get all service tooling (`systemctl status`, `journalctl -u`, `Restart=`, sandboxing).
+
+> [!tip] Cron is not going away: learn both
+> New jobs on systemd hosts are usually written as **timers**, and distributions ship their own housekeeping as timers (`systemctl list-timers` on RHEL 10 or Ubuntu shows `logrotate.timer`, `fstrim.timer`, `dnf-makecache.timer` and others). But **cron is still everywhere**: existing servers, vendor software that installs `/etc/cron.d/` files, containers and minimal images without systemd, other Unix systems, and teams that prefer one readable line per job. A working sysadmin reads and writes both, and the RHEL 10 RHCSA tests both.
+>
+> | Choose cron when | Choose a timer when |
+> | :--- | :--- |
+> | The job is one line and the host already uses cron | You need logs in the journal and an exit status to alert on |
+> | You are editing an existing crontab or a vendor's `/etc/cron.d/` file | Missed runs must catch up after downtime (`Persistent=true`) |
+> | There is no systemd (containers, BSD, old appliances) | You need dependencies (network, mounts), resource limits or sandboxing |
+> | A user needs a quick personal job and has no linger set up | Many servers share a schedule and need jitter (`RandomizedDelaySec=`) |
 
 ---
 
@@ -536,6 +546,83 @@ systemd-run --user --on-active=2m --unit=remind echo "stand up"
 ```
 Each creates a temporary timer + service, logged in the journal. They vanish at reboot.
 
+### 8.8 Exam-style tasks (RHEL 10 RHCSA)
+
+Do each one without notes, then **reboot and verify**: the grader checks the state after a reboot.
+
+**Task 1: a cron job.** *User `natasha` must run `/usr/local/bin/report.sh` at 14:23 every weekday.*
+```bash
+sudo crontab -u natasha -e
+#   23 14 * * 1-5 /usr/local/bin/report.sh
+sudo crontab -u natasha -l                       # verify
+systemctl is-enabled crond ; systemctl is-active crond
+```
+
+**Task 2: a system timer.** *Run `/usr/local/bin/cleanup.sh` every day at 03:15; if the machine was off at that time, run it at the next boot.*
+```bash
+sudo tee /etc/systemd/system/cleanup.service >/dev/null <<'EOF'
+[Unit]
+Description=Daily cleanup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cleanup.sh
+EOF
+sudo tee /etc/systemd/system/cleanup.timer >/dev/null <<'EOF'
+[Unit]
+Description=Daily cleanup at 03:15
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+systemd-analyze calendar '*-*-* 03:15:00'                    # check the expression
+sudo systemd-analyze verify /etc/systemd/system/cleanup.{service,timer}
+sudo systemctl daemon-reload
+sudo systemctl enable --now cleanup.timer                    # the TIMER, not the service
+systemctl list-timers cleanup.timer                          # NEXT shows tomorrow 03:15
+sudo systemctl start cleanup.service && journalctl -u cleanup.service -n 5   # test run
+```
+
+**Task 3: a user timer.** *User `bob` must run `~/bin/sync.sh` every 15 minutes, even when he is not logged in.*
+```bash
+# Log in AS bob with a real session: ssh bob@localhost  (or: sudo machinectl shell bob@)
+# 'su - bob' gives no user session bus, and systemctl --user then fails with
+# "Failed to connect to bus".
+mkdir -p ~/.config/systemd/user
+cat > ~/.config/systemd/user/sync.service <<'EOF'
+[Service]
+Type=oneshot
+ExecStart=%h/bin/sync.sh
+EOF
+cat > ~/.config/systemd/user/sync.timer <<'EOF'
+[Timer]
+OnCalendar=*:0/15
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl --user daemon-reload
+systemctl --user enable --now sync.timer
+systemctl --user list-timers
+sudo loginctl enable-linger bob        # as root/admin: keeps bob's timers running without a login and starts them at boot
+loginctl show-user bob -p Linger       # Linger=yes
+```
+`%h` is the user's home directory (a systemd specifier), so the unit works for any user.
+
+**Task 4: a one-off job.** *Shut the system down at 23:30 tonight* (or *run a script once in 10 minutes*).
+```bash
+echo "/usr/sbin/shutdown -h now" | sudo at 23:30
+sudo atq ; sudo at -c <job-number> | tail -3
+# the systemd way: sudo systemd-run --on-calendar='23:30' /usr/sbin/shutdown -h now
+```
+
+> [!warning] Points graders check
+> The timer is **enabled** (survives reboot), the **service** it triggers exists and runs, the schedule matches exactly (`systemctl list-timers` shows the right NEXT time), and for user timers **linger** is on. For cron: the job is in the **right user's** crontab, with no stray sixth field in a user crontab.
+
 ---
 
 ## 9. RHEL vs Ubuntu Differences
@@ -623,6 +710,8 @@ The same logic applies to `at` with `/etc/at.allow` and `/etc/at.deny`. For CIS-
 - [ ] Build a `.service` + `.timer` pair, run `systemd-analyze verify`, enable the timer, and find it in `systemctl list-timers`
 - [ ] Check three `OnCalendar=` expressions with `systemd-analyze calendar`
 - [ ] Use `systemd-run --on-active=1m` to run a command once
+- [ ] Do the four exam-style tasks in Section 8.8 from memory, reboot, and verify each one
+- [ ] Convert one of your cron jobs into a timer and compare: where its output goes, and what `systemctl list-timers` shows
 - [ ] Create `/etc/cron.allow`, test with a non-listed user, then remove it
 
 ---

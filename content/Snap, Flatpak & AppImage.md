@@ -3,7 +3,6 @@ title: "Snap, Flatpak & AppImage"
 parent: "[[10 - Package Management]]"
 status: sub-node
 aliases:
-  - "Flatpak"
   - "Snap"
   - "Snap  Flatpak  ApoImage"
   - "Snap, Flatpak & ApoImage"
@@ -29,7 +28,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **Not tested.** RHCSA covers `dnf`/`rpm`, repositories and (in RHEL 9/10) Flatpak is not an objective either. Know Snap only as background; see [[RHEL - Derivatives]] for what *is* tested |
+> | **RHCSA (EX200)** | **Snap: not tested** (Red Hat does not ship it). **Flatpak: tested on RHEL 10**: *configure access to Flatpak repositories* and *install and remove Flatpak software packages*. Study [[Flatpak]] for the exam; this note is the background and comparison |
 > | **CompTIA Linux+** | Package management concepts, including universal/portable formats (Snap, Flatpak, AppImage). Check the current exam objectives for the exact wording |
 > | **LPIC-1 / LFCS** | Core focus is `dpkg`/`apt` and `rpm`/`dnf`/`yum`; Snap shows up as a practical Ubuntu skill (especially LFCS-style tasks on Ubuntu) |
 
@@ -182,6 +181,9 @@ snap refresh --list                                      # what WOULD be updated
 | **Default distro support** | Pre-installed on **Ubuntu**; EPEL on RHEL-family, `apt` on Debian | Pre-installed on **Fedora Workstation, Linux Mint, Pop!_OS**; in the RHEL AppStream | Runs on most distros (needs `libfuse2`/FUSE) |
 
 ### Flatpak in five commands
+
+This is the short version. Flatpak is an RHCSA objective on RHEL 10, so it has its own note with remotes, system vs user installs and exam tasks: [[Flatpak]].
+
 ```bash
 sudo dnf install -y flatpak            # RHEL-family   |   sudo apt install -y flatpak   # Ubuntu/Debian
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo     # add the Flathub remote (third party)

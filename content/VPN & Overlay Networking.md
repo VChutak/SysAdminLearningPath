@@ -181,6 +181,90 @@ sudo ip netns del wg-a ; sudo ip netns del wg-b      # clean up
 - **systemd-networkd / Netplan** (Ubuntu): `.netdev` and `.network` files or Netplan `tunnels:` entries.
 - **Automation:** Ansible, cloud-init, or a mesh manager (Tailscale, NetBird, `wg-easy`, `Netmaker`) to avoid hand-copying keys.
 
+### 2.6 Mesh VPNs in practice: Tailscale, Headscale and NetBird
+
+Plain WireGuard is fast and simple, but **you** distribute keys, track endpoints and open UDP ports. A **mesh VPN** adds a **coordination server** (control plane) that hands out keys, tells peers how to reach each other, punches through NAT, and enforces access rules. Traffic still flows **directly between peers** over WireGuard (data plane); when a direct path is impossible it goes through an encrypted relay (Tailscale's DERP servers). This is how many teams now reach servers and home labs **without opening SSH to the internet** and often without a bastion (see [[SSH & Tunneling]], Section 4.2).
+
+| Option | Control server | Good for |
+| :--- | :--- | :--- |
+| **Plain WireGuard** | None (you manage keys and endpoints) | Few fixed peers, site-to-site, full control |
+| **Tailscale** | Hosted by Tailscale (free tier for personal use) | Fastest start, SSO login, ACLs, Tailscale SSH, subnet routers, exit nodes |
+| **Headscale** | Self-hosted open-source implementation of Tailscale's control server; uses the normal Tailscale clients | Tailscale's model without a third-party control plane |
+| **NetBird** | Hosted or self-hosted (open source) | Self-hosted mesh with a web UI, SSO and access policies |
+| **ZeroTier** | Hosted or self-hosted controller | Layer-2-style virtual networks |
+
+**Tailscale on a RHEL 10 or Ubuntu server:**
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh        # official script: adds the package repo for your distro and installs
+# (or add the repo yourself from pkgs.tailscale.com and use dnf/apt, which is better for config management)
+sudo systemctl enable --now tailscaled
+
+sudo tailscale up                                        # interactive: prints a login URL (a person's SSO account)
+# Servers: join non-interactively with an auth key created in the admin console, as a TAGGED device
+sudo tailscale up --auth-key=tskey-auth-XXXX --advertise-tags=tag:server
+
+tailscale status                 # peers, their 100.x.y.z addresses, direct or relayed
+tailscale ip -4                  # this node's tailnet address
+tailscale ping web1              # path check: direct, or via DERP relay
+tailscale netcheck               # NAT type, UDP reachability, nearest relays
+ssh admin@web1                   # MagicDNS names work once enabled (web1.<tailnet>.ts.net)
+```
+
+**Reach a whole private subnet through one node (subnet router)**, e.g. cloud hosts that cannot run the agent:
+```bash
+# On the router node: allow forwarding, then advertise the route
+printf 'net.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 1\n' | sudo tee /etc/sysctl.d/99-tailscale.conf
+sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+sudo tailscale set --advertise-routes=10.0.20.0/24
+# Approve the route in the admin console. Linux clients must opt in:
+sudo tailscale set --accept-routes
+```
+An **exit node** (`--advertise-exit-node` on the server, `tailscale set --exit-node=NAME` on a client) sends all of a client's internet traffic through that server, like a classic full-tunnel VPN.
+
+**Access rules live in one policy file** (HuJSON, edited in the admin console or kept in Git and applied by CI). Deny by default, then allow by group and tag:
+```json
+{
+  "groups":    { "group:admins": ["alice@example.com", "bob@example.com"] },
+  "tagOwners": { "tag:server": ["group:admins"] },
+  "acls": [
+    { "action": "accept", "src": ["group:admins"], "dst": ["tag:server:22,443"] }
+  ],
+  "ssh": [
+    { "action": "check", "src": ["group:admins"], "dst": ["tag:server"], "users": ["autogroup:nonroot", "root"] }
+  ]
+}
+```
+The `ssh` block is **Tailscale SSH** (`sudo tailscale set --ssh` on the server): the agent authenticates the SSH session by tailnet identity and policy, so there are no `authorized_keys` to distribute; `check` asks the person to re-authenticate with SSO periodically.
+
+**Close the public SSH port once the mesh works** (RHEL, firewalld). Do this from a console or over the tailnet, and test a new session before removing the old rule:
+```bash
+sudo firewall-cmd --permanent --new-zone=tailnet
+sudo firewall-cmd --permanent --zone=tailnet --add-interface=tailscale0
+sudo firewall-cmd --permanent --zone=tailnet --add-service=ssh
+sudo firewall-cmd --reload
+ssh admin@web1                                           # over the tailnet: must work
+sudo firewall-cmd --permanent --zone=public --remove-service=ssh && sudo firewall-cmd --reload
+```
+Also remove port 22 from the cloud security group. Tailscale needs only **outbound** UDP (41641 preferred) and HTTPS; no inbound port.
+
+**Self-hosted alternatives use the same ideas:**
+```bash
+# Headscale: point the normal Tailscale client at your own control server
+sudo tailscale up --login-server https://headscale.example.com --auth-key <pre-auth key from the headscale CLI>
+# NetBird: join with a setup key (add --management-url for a self-hosted server)
+sudo netbird up --setup-key <KEY>
+netbird status
+```
+
+> [!warning] Operating a mesh VPN safely
+> - **Tag servers** and join them with auth keys; untagged devices belong to the person who logged in and stop working when that person leaves. Device keys of people's devices **expire** (re-login); tagged devices do not by default.
+> - **Default deny**: write ACLs from the start; a fresh tailnet allows everything between devices.
+> - **Trust**: the coordination server sees metadata (who is connected, endpoints), not your traffic. Tailscale's *Tailnet Lock* or a self-hosted Headscale/NetBird removes the need to trust the vendor to hand out keys.
+> - **Overlapping ranges**: advertised subnets must not clash with local networks (`10.0.0.0/24` at home and in the cloud).
+
+> [!note] Not run in this sandbox
+> Tailscale, Headscale and NetBird need their coordination servers, which this sandbox cannot reach, so these commands follow the official documentation but were not executed here. The firewalld commands are standard (see [[Firewall]]). Try the section on two VMs or a VM plus your laptop.
+
 ---
 
 ## 3. IPsec in Practice (Site-to-Site with Libreswan / strongSwan)
@@ -344,6 +428,9 @@ Allow **UDP 4789** between the hosts in firewalls and cloud security groups. Kub
 - [ ] Use `nsenter -t PID -n ip a` to look inside a running container
 - [ ] Create a VXLAN between two VMs, observe UDP 4789 with `tcpdump`, then provoke and fix an MTU problem with `ping -M do -s`
 - [ ] Describe in a few sentences when you would choose WireGuard, IPsec or OpenVPN
+- [ ] Join two machines to a tailnet (Tailscale free tier or your own Headscale), SSH between them by MagicDNS name, then close public SSH with firewalld and prove access still works over `tailscale0`
+- [ ] Write a policy that lets only `group:admins` reach `tag:server` on port 22, and test that another user is refused
+- [ ] Turn one node into a subnet router for a private network and reach a host behind it from another device
 
 ---
 
@@ -379,6 +466,15 @@ Allow **UDP 4789** between the hosts in firewalls and cloud security groups. Kub
 > [!question]- 10. Why must you set `net.ipv4.ip_forward=1` on a VPN gateway?
 > Otherwise the kernel will not route packets between the tunnel and other interfaces.
 
+
+> [!question]- 11. In a mesh VPN such as Tailscale, what does the coordination server do, and where does your traffic actually flow?
+> It distributes keys, peer addresses and access policy, and helps with NAT traversal (control plane). Traffic flows directly between peers over WireGuard (data plane), or through an encrypted relay (DERP) when no direct path exists.
+
+> [!question]- 12. Why should servers join a tailnet with a tagged auth key rather than a person's login?
+> A tagged device belongs to the organisation, not to the person who logged in, so it keeps working when that person leaves; ACLs can target the tag; and its key does not expire like a person's device key.
+
+> [!question]- 13. What is a subnet router, and what must be configured on the router host for it to work?
+> A tailnet node that advertises a private subnet so other devices can reach hosts without the agent. The host needs IP forwarding enabled (`net.ipv4.ip_forward = 1`), the route advertised (`tailscale set --advertise-routes=CIDR`) and approved, and Linux clients must use `--accept-routes`.
 ---
 
 ## 11. Advanced (Read After You're Comfortable With Sections 1-10)

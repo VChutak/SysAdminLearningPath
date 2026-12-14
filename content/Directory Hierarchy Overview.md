@@ -435,7 +435,7 @@ Inside a container, `/` is the container image's root filesystem (an overlay of 
 ### A8. XDG variables and per-user systemd
 
 - `$XDG_CONFIG_HOME` (default `~/.config`), `$XDG_DATA_HOME` (`~/.local/share`), `$XDG_CACHE_HOME` (`~/.cache`), and `$XDG_RUNTIME_DIR` (`/run/user/<UID>`, created at login and removed at logout)
-- **User services**: `systemctl --user` units live in `~/.config/systemd/user/`. Rootless Podman uses this together with `loginctl enable-linger <user>` so a user's containers keep running after logout (relevant to RHCSA container objectives)
+- **User services**: `systemctl --user` units live in `~/.config/systemd/user/`. Rootless Podman uses this together with `loginctl enable-linger <user>` so a user's containers keep running after logout (RHEL 9 RHCSA container objectives; RHEL 10 user timers rely on it too)
 
 ---
 

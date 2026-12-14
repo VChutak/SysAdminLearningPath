@@ -29,7 +29,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | **List, create, delete partitions on MBR and GPT disks**; create and configure file systems; mount persistently by UUID/label; swap partitions; LVM |
+> | **RHCSA (EX200)** | **List, create, and delete partitions on GPT disks** (RHEL 10 wording; RHEL 9 also listed MBR, and Linux+/LPIC still expect it); create and configure file systems; mount persistently by UUID/label; swap partitions; LVM |
 > | **CompTIA Linux+** | Storage: `lsblk`, `fdisk`, `parted`, `partprobe`, `mkfs`, `fstab`, device naming, LVM |
 > | **LPIC-1 (104.1, 104.3)** | Create partitions and filesystems; control mounting (`fdisk`, `gdisk`, `parted`, `mkfs`, `blkid`) |
 > | **LFCS** | Storage management: partitions, filesystems, mounts, LVM |

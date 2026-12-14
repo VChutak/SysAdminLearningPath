@@ -28,7 +28,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | Explicit objective: *Install and update software packages from Red Hat Network, a remote repository, or from the local file system*. Also kernel selection (`grubby`), and services after updates |
+> | **RHCSA (EX200)** | Explicit objective: *Install and update software packages from Red Hat Content Delivery Network, a remote repository, or from the local file system*, plus the RHEL 10 group *Manage software*: RPM repositories and packages, and **Flatpak** remotes and apps (see [[Flatpak]]). Also kernel selection (`grubby`), and services after updates |
 > | **CompTIA Linux+** | System Management: install/remove/update with `dnf`/`apt`/`rpm`/`dpkg`, version locking, updates |
 > | **LPIC-1 (101)** | 102.4 *Use Debian package management*; 102.5 *Use RPM and YUM package management* |
 > | **LFCS** | Operations Deployment: install, update, remove software |

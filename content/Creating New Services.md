@@ -26,7 +26,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | *Start and stop services and configure services to start automatically at boot*; *configure a container to start automatically as a systemd service* (Podman, rootless + `loginctl enable-linger`); *schedule tasks using systemd timers*; services with SELinux contexts |
+> | **RHCSA (EX200)** | *Start and stop services and configure services to start automatically at boot*; *schedule tasks using at, cron and systemd timer units* (RHEL 10 names timers explicitly); containers as services (Podman, rootless + `loginctl enable-linger`) were a RHEL 9 objective and remain everyday work; services with SELinux contexts |
 > | **CompTIA Linux+** | System Management / Services: systemd units, targets, creating and managing services |
 > | **LPIC-1 (101)** | 101.3 *Change runlevels / boot targets* (systemd concepts); unit files appear across the exam |
 > | **LFCS** | Operations Deployment: managing and configuring services |
@@ -504,7 +504,7 @@ journalctl --user -u notes-sync -n 10
 ```
 User services normally stop when the user logs out completely. To keep them running (and start them at boot) without a login:
 ```bash
-sudo loginctl enable-linger "$USER"        # RHCSA: needed for rootless containers as services
+sudo loginctl enable-linger "$USER"        # needed for rootless containers and user timers to run without a login
 loginctl show-user "$USER" -p Linger
 ```
 > [!note] `systemctl --user` needs a real login session
@@ -557,7 +557,7 @@ systemd-analyze calendar '*-*-* 03:30:00'      # check when an OnCalendar expres
 ```
 Compared with cron: logs land in the journal, there are no overlapping runs, `Persistent=true` catches up after downtime, and you get dependencies and sandboxing. Scheduling in depth (cron, `at`, timers) belongs in the scheduling notes.
 
-### 10.4 Containers as services (Podman, RHCSA)
+### 10.4 Containers as services (Podman)
 
 Modern RHEL (9.2+) and recent Ubuntu Podman versions use **Quadlet**: you describe the container in a small file and systemd generates the service:
 ```bash
