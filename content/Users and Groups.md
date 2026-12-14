@@ -95,7 +95,7 @@ Field 2 tells you a lot:
 
 | Value | Meaning |
 | :--- | :--- |
-| `$6$...` | SHA-512 crypt: the **RHEL 9** default (`ENCRYPT_METHOD SHA512` in `/etc/login.defs`) |
+| `$6$...` | SHA-512 crypt: the **RHEL 9 and RHEL 10** default (`ENCRYPT_METHOD SHA512` in `/etc/login.defs`; shadow-utils 4.15 on RHEL 10) |
 | `$y$...` | **yescrypt** (memory-hard, more resistant to GPU cracking): the default on Ubuntu 22.04+ and Debian 11+. RHEL supports it, but check `ENCRYPT_METHOD` |
 | `$5$`, `$1$` | SHA-256 / MD5 crypt: legacy. MD5 is insecure; you'll see it on very old migrated systems |
 | `!$6$...` | **Locked** (an `!` in front of a real hash; `usermod -L` / `passwd -l`) |

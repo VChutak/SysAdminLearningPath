@@ -23,9 +23,9 @@ Linux tracks users by numeric **UID** (`0` = `root`, `1–999` = system/service 
 | File | Permissions | Purpose & Format |
 | :--- | :--- | :--- |
 | **`/etc/passwd`** | `644` (World-readable) | User account metadata: `username:x:UID:GID:comment:home_dir:login_shell` (`x` means password hash is stored safely in `/etc/shadow`) |
-| **`/etc/shadow`** | `640` (`root:shadow` only) | Salted password hashes (`$6$` SHA-512 / `$y$` yescrypt), password aging, and account lock flags (`!` or `*`) |
+| **`/etc/shadow`** | `000 root:root` on RHEL, `640 root:shadow` on Ubuntu/Debian | Salted password hashes (`$6$` SHA-512 / `$y$` yescrypt), password aging, and account lock flags (`!` or `*`) |
 | **`/etc/group`** | `644` (World-readable) | Group definitions and supplementary members: `group_name:x:GID:user1,user2` |
-| **`/etc/gshadow`** | `640` (`root:shadow` only) | Group passwords and group administrators |
+| **`/etc/gshadow`** | `000 root:root` on RHEL, `640 root:shadow` on Ubuntu/Debian | Group passwords and group administrators |
 
 ---
 
@@ -84,8 +84,8 @@ sudo visudo -cf /etc/sudoers.d/deploy-service-restarts
 When standard Owner/Group/Others (`rwx`) permissions aren't granular enough (e.g., granting *two* different service users read access to one directory without adding them to the same primary group), use **POSIX Access Control Lists (`setfacl` / `getfacl`)**:
 
 ```bash
-# Grant user 'promtail' read + traverse (rx) access to /var/log/nginx recursively
-sudo setfacl -R -m u:promtail:rx /var/log/nginx
+# Grant user 'promtail' read access, plus traverse on directories only (capital X), recursively
+sudo setfacl -R -m u:promtail:rX /var/log/nginx
 
 # Set default ACL (-d) so newly rotated log files automatically inherit read access
 sudo setfacl -R -d -m u:promtail:rx /var/log/nginx
@@ -93,6 +93,22 @@ sudo setfacl -R -d -m u:promtail:rx /var/log/nginx
 # Inspect active ACLs on a directory
 getfacl /var/log/nginx
 ```
+
+> [!example] RHCSA (RHEL 10) user and group tasks, in exam form
+> ```bash
+> groupadd -g 3001 sysadmins
+> useradd -u 2001 -G sysadmins sarah            # secondary group; -g would change the primary
+> echo 'sarah:Redhat123' | chpasswd             # or passwd sarah
+> useradd -s /sbin/nologin harry                # no interactive login
+> chage -M 90 -W 7 sarah                        # password expires every 90 days, warn 7 days before
+> chage -d 0 sarah                              # force a password change at next login
+> usermod -e 2027-12-31 sarah                   # account expiry date
+> sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS   60/' /etc/login.defs   # default for users created AFTER this
+> usermod -aG wheel sarah                       # full sudo on RHEL
+> mkdir /srv/share; chgrp sysadmins /srv/share; chmod 2770 /srv/share   # shared group directory
+> echo 'umask 027' > /etc/profile.d/umask.sh    # default file permissions for login shells
+> ```
+> Verify with `id sarah`, `chage -l sarah`, `getent group sysadmins`, `ls -ld /srv/share`. All of these were run on a test system except the `/etc/profile.d` umask line. Note that `login.defs` changes do not touch existing accounts: use `chage` for those.
 
 ---
 

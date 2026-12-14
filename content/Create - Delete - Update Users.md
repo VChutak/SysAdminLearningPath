@@ -414,7 +414,7 @@ Primary vs. supplementary groups, `newgrp`, and how group membership affects fil
 | System UID range | `201–999` | `100–999` |
 | Admin group | `wheel` | `sudo` |
 | `/etc/shadow` | `000 root:root` | `640 root:shadow` |
-| Default password hash | `$6$` (SHA-512) on RHEL 9; check `ENCRYPT_METHOD` | `$y$` (yescrypt) on current releases |
+| Default password hash | `$6$` (SHA-512) on RHEL 9 and 10; check `ENCRYPT_METHOD` | `$y$` (yescrypt) on current releases |
 | `passwd --stdin` | ✓ | ✗ (use `chpasswd`) |
 | Password quality | `pam_pwquality` active | Install `libpam-pwquality` |
 | Failed-login lockout | `pam_faillock` enabled (`faillock`) | Available, not enabled by default |
@@ -566,7 +566,7 @@ Do these on **both** VMs and note the differences.
 ### A1. Password hashes
 
 ```text
-$6$saltsalt$hash...      SHA-512 crypt (RHEL default on 9; ENCRYPT_METHOD SHA512)
+$6$saltsalt$hash...      SHA-512 crypt (RHEL 9 and 10 default; ENCRYPT_METHOD SHA512)
 $y$j9T$salt$hash...      yescrypt (Ubuntu 22.04+, Fedora; memory-hard, preferred today)
 $1$...                   MD5 crypt (legacy, insecure)
 !  or  !!  prefix        locked / never set (RHEL shows '!!' for accounts created without a password)

@@ -284,7 +284,7 @@ alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl res
 
 You'll be asked to do this on the RHCSA: the exam system's root password is unknown, and you must reset it. It needs **console access** (VM console or physical), not SSH.
 
-### RHEL 9 / Alma / Rocky (with `rd.break`)
+### RHEL 9/10, Alma, Rocky (with `rd.break`)
 1. Reboot. In the **GRUB menu**, select the kernel entry and press **`e`** to edit it.
 2. Find the line starting with **`linux`**, go to the **end** of it, and add: **`rd.break`**
    (if the console doesn't show a prompt, also add `console=tty0` and remove `rhgb quiet`).
@@ -302,6 +302,7 @@ You'll be asked to do this on the RHCSA: the exam system's root password is unkn
    ```bash
    touch /.autorelabel
    ```
+   Faster alternative that skips the full relabel: instead of `touch /.autorelabel`, run `exit` once (leave the chroot), then `chroot /sysroot`, `load_policy -i`, `restorecon -v /etc/shadow`. Either way, `/etc/shadow` must end up labelled `shadow_t`.
 7. Run `exit` twice to leave the chroot and the emergency shell. The system relabels (this can take a few minutes) and reboots. Log in with the new password.
 
 > [!note] Alternative for RHEL: `init=/bin/bash`
@@ -452,7 +453,7 @@ For the RHCSA and most jobs, **classic `sudo` + `sudoers` is what you need to kn
 > [!question]- 10. Where are sudo actions logged on RHEL and Ubuntu?
 > `/var/log/secure` (RHEL), `/var/log/auth.log` (Ubuntu), and on both, `journalctl _COMM=sudo`.
 
-> [!question]- 11. What are the key steps to reset the root password on RHEL 9?
+> [!question]- 11. What are the key steps to reset the root password on RHEL 9 or 10?
 > GRUB `e` → add `rd.break` → `Ctrl+X` → `mount -o remount,rw /sysroot` → `chroot /sysroot` → `passwd root` → `touch /.autorelabel` → `exit` twice.
 
 > [!question]- 12. Why is `touch /.autorelabel` needed?
