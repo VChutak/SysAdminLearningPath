@@ -103,7 +103,8 @@ On my test machine without kernel support: `getenforce` printed `Disabled` and `
 **Make a mode permanent:** edit `/etc/selinux/config`:
 
 ```ini
-SELINUX=enforcing           # enforcing | permissive | disabled
+# enforcing | permissive | disabled
+SELINUX=enforcing
 SELINUXTYPE=targeted
 ```
 

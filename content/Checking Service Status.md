@@ -352,7 +352,7 @@ On the RHCSA, the graders check **behavior** (can a client reach the web page, d
 | Web console | **Cockpit** (`cockpit.socket`, port 9090) included | Available (`apt install cockpit`) |
 | Usual `203/EXEC` extra cause | **SELinux** labels | Rarely AppArmor |
 | Userspace OOM killer | Not enabled | `systemd-oomd`, so check `oomctl` and `journalctl -u systemd-oomd` |
-| systemd version (status format details) | RHEL 9: 252 | 24.04: 255 (shows `peak` memory, etc.) |
+| systemd version (status format details) | RHEL 9: 252 · RHEL 10: 257 | 24.04: 255 (shows `peak` memory, etc.) |
 | Crash reports | `coredumpctl` (`systemd-coredump`), `abrt` | `coredumpctl` (if installed), `apport` |
 
 ---

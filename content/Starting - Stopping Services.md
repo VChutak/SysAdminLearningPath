@@ -321,7 +321,7 @@ wall "Maintenance at 23:00, please save your work"   # message to all logged-in 
 - A scheduled `shutdown` creates `/run/nologin` 5 minutes before the time, so new non-root logins are refused (see [[Create / Delete / Update Users|Create - Delete - Update]]).
 - Before rebooting a production server: check **who is logged in** (`w`), whether services are enabled to come back (`systemctl is-enabled ...`), and that you have **console access** if it doesn't come back.
 - After rebooting: `systemctl --failed`, `journalctl -b -p err`, and test the important services.
-- `sudo systemctl reboot --firmware-setup` reboots into the UEFI setup. Newer systemd also offers `systemctl soft-reboot` (restarts userspace only, without the kernel) on recent Ubuntu, but not RHEL 9.
+- `sudo systemctl reboot --firmware-setup` reboots into the UEFI setup. Newer systemd (254+) also offers `systemctl soft-reboot` (restarts userspace only, without the kernel): available on RHEL 10 (systemd 257) and recent Ubuntu, but not RHEL 9 (252). A kernel update still needs a full reboot.
 
 > [!warning] Never "reboot" with the power button or a hard reset if you can avoid it
 > An unclean stop can lose data that hasn't been written to disk, corrupt databases, and require filesystem checks at the next boot. Use `systemctl reboot`. If a server is truly hung, the hypervisor or cloud console "reset" is the last resort. Afterwards, check `journalctl -b -1 -e` (see [[Checking Service Logs]]).

@@ -255,6 +255,8 @@ sudo systemd-tmpfiles --create --prefix /var/log/journal   # sets the right grou
 sudo systemctl restart systemd-journald                    # or: sudo journalctl --flush
 ```
 
+Many RHEL courses edit the main file instead: if `/etc/systemd/journald.conf` exists, uncomment and set `Storage=persistent` in its `[Journal]` section, then restart `systemd-journald`. The drop-in in Method A has the same effect and survives package updates. Check the effective setting with `systemd-analyze cat-config systemd/journald.conf`.
+
 Verify, and verify again after a reboot:
 ```bash
 ls /var/log/journal/                 # a directory named after the machine ID
@@ -596,12 +598,14 @@ Then `journalctl ORDER_ID=A-1042` finds it instantly, with no regex needed. JSON
 In a service unit (via `systemctl edit`):
 ```ini
 [Service]
-LogLevelMax=info                 # drop debug messages from this unit at the source
+# drop debug messages from this unit at the source
+LogLevelMax=info
 LogRateLimitIntervalSec=10s
 LogRateLimitBurst=2000
 SyslogIdentifier=orders
 LogExtraFields=TEAM=payments ENV=prod
-LogNamespace=payments            # a separate journal "namespace" with its own retention (journalctl --namespace=payments)
+# a separate journal "namespace" with its own retention (journalctl --namespace=payments)
+LogNamespace=payments
 ```
 `LogExtraFields=` is handy for routing in central logging (`journalctl TEAM=payments`).
 

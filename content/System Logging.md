@@ -270,14 +270,19 @@ Configuration: `/etc/systemd/journald.conf` (prefer drop-ins in `/etc/systemd/jo
 ```ini
 # /etc/systemd/journald.conf.d/10-local.conf
 [Journal]
-Storage=persistent        # auto (default) | persistent | volatile | none
+# auto (default) | persistent | volatile | none
+Storage=persistent
 Compress=yes
-SystemMaxUse=1G           # cap on /var/log/journal
-SystemKeepFree=2G         # leave this much free on the filesystem
+# cap on /var/log/journal
+SystemMaxUse=1G
+# leave this much free on the filesystem
+SystemKeepFree=2G
 MaxRetentionSec=1month
-ForwardToSyslog=no        # leave 'no' when rsyslog reads the journal itself (imjournal)
+# leave 'no' when rsyslog reads the journal itself (imjournal)
+ForwardToSyslog=no
 RateLimitIntervalSec=30s
-RateLimitBurst=10000      # a service logging faster than this gets messages dropped (watch for "Suppressed N messages")
+# a service logging faster than this gets messages dropped (watch for "Suppressed N messages")
+RateLimitBurst=10000
 ```
 ```bash
 # Make the journal persistent (RHCSA task). Either set Storage=persistent, or create the directory:

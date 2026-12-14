@@ -241,9 +241,12 @@ systemd details worth knowing (see [[Creating New Services]]):
 ```ini
 [Service]
 ExecStart=/usr/local/bin/orders-api
-KillSignal=SIGTERM          # first signal (default)
-TimeoutStopSec=30           # then SIGKILL
-KillMode=control-group      # default: signal ALL processes in the cgroup (process = main only; mixed = TERM to main, KILL to all)
+# first signal (default)
+KillSignal=SIGTERM
+# then SIGKILL
+TimeoutStopSec=30
+# default: signal ALL processes in the cgroup (process = main only; mixed = TERM to main, KILL to all)
+KillMode=control-group
 Restart=on-failure
 ```
 `systemctl stop` also kills the children that `kill PID` would leave behind.

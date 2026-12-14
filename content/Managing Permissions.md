@@ -299,12 +299,18 @@ sudo -iu labdev bash -c 'ulimit -n'              # check a user's session after 
 Daemons started by systemd **don't go through PAM**, so `limits.d` has **no effect** on them. Set limits in the unit (`sudo systemctl edit orders-api`):
 ```ini
 [Service]
-LimitNOFILE=65536        # open files (rlimit)
-LimitNPROC=4096          # processes (rlimit, per user)
-TasksMax=4096            # processes/threads for this unit (cgroup)
-MemoryMax=1G             # hard memory cap (cgroup): OOM-killed above this
-MemoryHigh=800M          # throttle before the hard cap
-CPUQuota=50%             # at most half of one CPU
+# open files (rlimit)
+LimitNOFILE=65536
+# processes (rlimit, per user)
+LimitNPROC=4096
+# processes/threads for this unit (cgroup)
+TasksMax=4096
+# hard memory cap (cgroup): OOM-killed above this
+MemoryMax=1G
+# throttle before the hard cap
+MemoryHigh=800M
+# at most half of one CPU
+CPUQuota=50%
 LimitCORE=0
 ```
 ```bash

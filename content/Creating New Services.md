@@ -169,9 +169,9 @@ sudo systemctl enable demo-api                       # start at boot (creates a 
 | `Type=` | "Started" when… | Use for |
 | :--- | :--- | :--- |
 | **`simple`** (the default) | Immediately after systemd **forks** the process | Programs that stay in the **foreground**. Weakness: a typo'd path still shows "started" briefly |
-| **`exec`** | After the program was **successfully executed** (`execve()` succeeded) | **Recommended default** for foreground programs on modern systemd (RHEL 9, current Ubuntu): missing binaries and permission errors fail **immediately** |
+| **`exec`** | After the program was **successfully executed** (`execve()` succeeded) | **Recommended default** for foreground programs on modern systemd (RHEL 9/10, current Ubuntu): missing binaries and permission errors fail **immediately** |
 | **`notify`** | The program sends **`READY=1`** to systemd (`sd_notify`) when it's really ready (ports bound, DB connected) | Programs with systemd support: PostgreSQL, **RHEL's `httpd`**, many Go/Rust daemons. **Hangs until timeout** if the program doesn't support it |
-| **`notify-reload`** | Like `notify`, plus systemd sends a reload signal and waits for confirmation (systemd 253+) | Newer daemons; not available on RHEL 9's systemd 252 |
+| **`notify-reload`** | Like `notify`, plus systemd sends a reload signal and waits for confirmation (systemd 253+) | Newer daemons; available on RHEL 10 (systemd 257), not on RHEL 9 (252) |
 | **`forking`** | The started process **forks a background child and exits**; systemd tracks the child (use `PIDFile=`) | **Legacy** daemons that "daemonize" themselves (Ubuntu's `apache2`, nginx's packaged unit, old init-style software). If the program has a "run in foreground" option, use that with `exec` instead |
 | **`oneshot`** | When the command **finishes** | One-off tasks: setup at boot, migrations, jobs started by timers. Add **`RemainAfterExit=yes`** if it should look "active" afterwards (e.g. firewall rules loaded) |
 | `dbus` | When it takes a D-Bus name | Desktop and system services using D-Bus |
@@ -207,11 +207,16 @@ EnvironmentFile=-/etc/orders-api/orders.env
 
 ```ini
 [Service]
-StateDirectory=orders-api        # /var/lib/orders-api   (persistent data)
-CacheDirectory=orders-api        # /var/cache/orders-api
-LogsDirectory=orders-api         # /var/log/orders-api   (if the app writes its own log files)
-RuntimeDirectory=orders-api      # /run/orders-api       (sockets, PID files; removed on stop)
-ConfigurationDirectory=orders-api   # /etc/orders-api    (only ensures it exists)
+# /var/lib/orders-api   (persistent data)
+StateDirectory=orders-api
+# /var/cache/orders-api
+CacheDirectory=orders-api
+# /var/log/orders-api   (if the app writes its own log files)
+LogsDirectory=orders-api
+# /run/orders-api       (sockets, PID files; removed on stop)
+RuntimeDirectory=orders-api
+# /etc/orders-api    (only ensures it exists)
+ConfigurationDirectory=orders-api
 ```
 systemd creates these at start, **owned by `User=`** with sane permissions, and passes their paths to the program in variables (`$STATE_DIRECTORY`, …). That means no `mkdir`/`chown` steps in your install docs, and they work with sandboxing (section 8).
 
@@ -219,9 +224,11 @@ systemd creates these at start, **owned by `User=`** with sane permissions, and 
 
 ```ini
 [Service]
-ExecStartPre=/opt/orders-api/bin/server --validate-config     # runs first; failure = start fails
+# runs first; failure = start fails
+ExecStartPre=/opt/orders-api/bin/server --validate-config
 ExecStart=/opt/orders-api/bin/server --port 8080
-ExecReload=/bin/kill -HUP $MAINPID                            # what 'systemctl reload' does
+# what 'systemctl reload' does
+ExecReload=/bin/kill -HUP $MAINPID
 ExecStop=                                                     # (default: send SIGTERM; usually leave it unset)
 TimeoutStartSec=30s
 TimeoutStopSec=30s
@@ -374,13 +381,20 @@ systemd can isolate a service from the rest of the system **without changing the
 
 ```ini
 [Service]
-NoNewPrivileges=yes            # SUID/SGID binaries can't raise privileges
-ProtectSystem=strict           # the whole filesystem (/usr, /etc, ...) becomes READ-ONLY for the service
-ProtectHome=yes                # /home, /root, /run/user are invisible
-PrivateTmp=yes                 # private /tmp and /var/tmp
-PrivateDevices=yes             # minimal /dev (no raw disks)
-ProtectKernelTunables=yes      # no writes to /proc/sys, /sys
-ProtectKernelModules=yes       # can't load kernel modules
+# SUID/SGID binaries can't raise privileges
+NoNewPrivileges=yes
+# the whole filesystem (/usr, /etc, ...) becomes READ-ONLY for the service
+ProtectSystem=strict
+# /home, /root, /run/user are invisible
+ProtectHome=yes
+# private /tmp and /var/tmp
+PrivateTmp=yes
+# minimal /dev (no raw disks)
+PrivateDevices=yes
+# no writes to /proc/sys, /sys
+ProtectKernelTunables=yes
+# can't load kernel modules
+ProtectKernelModules=yes
 ProtectKernelLogs=yes
 ProtectControlGroups=yes
 ProtectClock=yes
@@ -389,7 +403,8 @@ RestrictSUIDSGID=yes
 RestrictNamespaces=yes
 RestrictRealtime=yes
 LockPersonality=yes
-MemoryDenyWriteExecute=yes     # breaks JIT runtimes (Java, Node.js, some Python libs): test first!
+# breaks JIT runtimes (Java, Node.js, some Python libs): test first!
+MemoryDenyWriteExecute=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
@@ -555,7 +570,7 @@ sudo systemctl enable --now demo-cleanup.timer
 systemctl list-timers demo-cleanup.timer
 systemd-analyze calendar '*-*-* 03:30:00'      # check when an OnCalendar expression fires
 ```
-Compared with cron: logs land in the journal, there are no overlapping runs, `Persistent=true` catches up after downtime, and you get dependencies and sandboxing. Scheduling in depth (cron, `at`, timers) belongs in the scheduling notes.
+Compared with cron: logs land in the journal, there are no overlapping runs, `Persistent=true` catches up after downtime, and you get dependencies and sandboxing. Scheduling in depth (cron, `at`, timers, and RHEL 10 exam-style tasks) is in [[Cron Jobs]].
 
 ### 10.4 Containers as services (Podman)
 
@@ -577,7 +592,7 @@ systemctl --user daemon-reload          # Quadlet generates web.service
 systemctl --user start web
 sudo loginctl enable-linger "$USER"     # keep it running without a login, and start at boot
 ```
-Older material (and older RHEL 9 minor releases) uses `podman generate systemd --new --files --name web`, which is now **deprecated** but still appears in guides and exam prep. Know both. See [[16 - Containerization]].
+Older material (and older RHEL 9 minor releases) uses `podman generate systemd --new --files --name web`, which is now **deprecated** but still appears in guides and RHEL 9-era exam prep. Containers are not part of the RHEL 10 RHCSA (they moved to EX188), but you'll meet both forms at work. See [[16 - Containerization]].
 
 ---
 
@@ -593,8 +608,8 @@ Older material (and older RHEL 9 minor releases) uses `podman generate systemd -
 | SSH unit name | `sshd.service` | `ssh.service` (and `ssh.socket` socket activation on 22.10+) |
 | Apache `Type=` | `notify` (`httpd`, mod_systemd) | `forking` (`apache2`) |
 | Executing custom binaries | **SELinux** labels matter (`bin_t`, `usr_t`); `203/EXEC` on wrong labels | AppArmor rarely interferes with custom units |
-| `Type=notify-reload` | Not in RHEL 9 (systemd 252) | Available on 24.04+ (255) |
-| Quadlet (Podman units) | RHEL 9.2+ | Podman 4.4+ (Ubuntu 24.04+) |
+| `Type=notify-reload` | RHEL 10 (257); not in RHEL 9 (252) | Available on 24.04+ (255) |
+| Quadlet (Podman units) | RHEL 9.2+ and RHEL 10 | Podman 4.4+ (Ubuntu 24.04+) |
 | nologin shell | `/sbin/nologin` (= `/usr/sbin/nologin`) | `/usr/sbin/nologin` |
 
 ---

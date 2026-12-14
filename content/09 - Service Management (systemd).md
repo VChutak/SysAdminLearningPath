@@ -16,6 +16,12 @@ category: Linux Roadmap
 > [!info] Core Spine Node
 > **systemd** is the modern init system (`PID 1`) and service manager across virtually all enterprise Linux distributions ([[Ubuntu - Debian]], [[RHEL - Derivatives]], SUSE, Arch). It parallelizes boot startup, supervises background daemons with automatic restart policies, enforces cgroup resource limits, and centralizes structured logs via **`journald`**.
 
+> [!tip] RHCSA (RHEL 10) tasks in this spine
+> - **Start, stop and check the status of network services**; **configure services to start automatically at boot** (`systemctl enable --now`): [[Starting - Stopping Services]], [[Checking Service Status]]
+> - **Locate and interpret system log files and journals**; **preserve system journals** (persistent journal): [[Checking Service Logs]]
+> - **Schedule tasks using systemd timer units** (and at/cron): [[Creating New Services]], [[Cron Jobs]]
+> - **Configure systems to boot into a specific target automatically**: [[systemd Targets]]
+
 ---
 
 ## 1. Starting, Stopping & Checking Service Status (`systemctl`)
@@ -75,9 +81,12 @@ Description=Orders REST API Service
 Documentation=https://wiki.internal/orders-api
 After=network-online.target postgresql.service
 Wants=network-online.target
+# Restart rate limit: these belong in [Unit] (in [Service] systemd ignores StartLimitIntervalSec)
+StartLimitIntervalSec=60s
+StartLimitBurst=5
 
 [Service]
-Type=simple
+Type=exec
 User=orders
 Group=orders
 WorkingDirectory=/opt/orders-api
@@ -87,8 +96,6 @@ ExecStart=/opt/orders-api/bin/server --port 8080
 # Self-healing automatic restart policy
 Restart=always
 RestartSec=5s
-StartLimitIntervalSec=60s
-StartLimitBurst=5
 
 # Resource & Security Hardening
 LimitNOFILE=65536

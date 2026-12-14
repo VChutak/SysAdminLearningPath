@@ -255,7 +255,8 @@ systemd services **do not read** `/etc/profile`, `~/.bashrc`, or (for system ser
 ```ini
 [Service]
 Environment="APP_ENV=prod" "LOG_LEVEL=info"
-EnvironmentFile=/etc/myapp/myapp.env       # KEY=value lines; a leading '-' makes it optional: -/etc/...
+# KEY=value lines; a leading '-' makes it optional: -/etc/...
+EnvironmentFile=/etc/myapp/myapp.env
 ```
 ```bash
 # /etc/myapp/myapp.env  (root-owned, chmod 0640 or 0600)
