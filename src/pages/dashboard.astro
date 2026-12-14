@@ -29,6 +29,24 @@ import Icon from '../components/Icon.astro';
   <p class="muted exam-intro">What you keep getting wrong. Reviewing these more often rarely helps: re-read the part of the note, then rewrite the card or practise the command until it makes sense.</p>
   <div id="problems"><p class="muted">Looking…</p></div>
 
+  <h2 class="section-title">How well you know what you know</h2>
+  <p class="muted exam-intro">Before each flashcard answer you can say Sure, Not sure or Guess. If "Sure" is not nearly always right, you are overconfident somewhere: those cards are listed under Problem spots as confident misses.</p>
+  <div id="calib"></div>
+
+  <dialog class="rw-dlg" id="rw-dlg" aria-labelledby="rw-title">
+    <form method="dialog" class="rw-inner">
+      <h2 id="rw-title">Rewrite this card</h2>
+      <div class="rw-old"><span class="tv-label">Now</span><div class="cp-q" id="rw-q"></div><div class="note-body" id="rw-a"></div></div>
+      <div class="rw-new"><span class="tv-label">Rewritten</span><div class="tmsg assistant" id="rw-out"></div></div>
+      <p class="muted" id="rw-msg"></p>
+      <div class="row-btns">
+        <button type="button" class="btn-filled" id="rw-replace" hidden>Replace in note</button>
+        <button type="button" class="btn-tonal" id="rw-again" hidden><Icon name="restart" size={18} /> Try again</button>
+        <button value="close" class="btn-text">Close</button>
+      </div>
+    </form>
+  </dialog>
+
   <h2 class="section-title">Streak and activity</h2>
   <div class="kpis" id="streak-kpis"></div>
   <div class="heat-wrap">
@@ -63,8 +81,12 @@ import Icon from '../components/Icon.astro';
     import { objectiveScore } from '../lib/readiness';
     import { dueRereads } from '../lib/reread';
     import { buildCommandItems, buildFillItems, MODE_OF, type CommandsData, type ErrorItem, type FillData } from '../lib/drill-items';
+    import { update, now } from '../lib/progress-client';
+    import { streamAsk, hasKey, renderMd } from '../lib/ask-client';
+    import { requestUnlock, toast } from '../lib/auth-ui';
+    import { CONFS, CONF_LABEL } from '../lib/confidence';
 
-    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
+    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
     type Obj = { id: string; text: string; notes: string[] };
     type Exam = { id: string; name: string; code: string; sections: { name: string; objectives: Obj[] }[] };
 
@@ -187,12 +209,13 @@ import Icon from '../components/Icon.astro';
       // 1. mixed review: everything due (flashcards, drill items, re-reads) in one session
       const dueCards = Object.values(s.cards).filter((c) => c.due <= t).length;
       const dueBy = { cmd: 0, opt: 0, err: 0, fill: 0 };
-      for (const [id, c] of Object.entries(s.drill)) if (c.ease !== 0 && c.due <= t) dueBy[MODE_OF(id)]++;
+      let tasksDue = 0; // hands-on recall: only in mixed review
+      for (const [id, c] of Object.entries(s.drill)) if (c.ease !== 0 && c.due <= t) id.startsWith('task:') ? tasksDue++ : dueBy[MODE_OF(id)]++;
       const drillDue = dueBy.cmd + dueBy.opt + dueBy.err + dueBy.fill;
       const rr = dueRereads(s, notes.filter((n) => n.spine && !n.runbook && !n.isSpine).map((n) => n.slug));
-      const mixDue = dueCards + drillDue;
+      const mixDue = dueCards + drillDue + tasksDue;
       const studiedToday = (s.meta[`a:${t}`]?.n || 0) > 0;
-      const parts = [dueCards && plural(dueCards, 'flashcard'), drillDue && `${drillDue} drill ${drillDue === 1 ? 'item' : 'items'}`, rr.length && plural(rr.length, 're-read')].filter(Boolean);
+      const parts = [dueCards && plural(dueCards, 'flashcard'), drillDue && `${drillDue} drill ${drillDue === 1 ? 'item' : 'items'}`, tasksDue && plural(tasksDue, 'hands-on task'), rr.length && plural(rr.length, 're-read')].filter(Boolean);
       items.push({
         icon: 'sync',
         title: mixDue || rr.length ? `Mixed review: ${parts.join(', ')} due` : studiedToday ? 'Reviews are done for today' : 'Mixed review',
@@ -426,8 +449,10 @@ import Icon from '../components/Icon.astro';
 
     /* ---------- problem spots ---------- */
     type Card = State['cards'][string];
-    const isLeech = (c: Card) => c.ease !== 0 && (c.lapses >= 2 || (c.reps >= 3 && c.ease <= 1.7));
-    let cardText: Map<string, { q: string; slug: string }> | null = null;
+    const isLeech = (c: Card) => c.ease !== 0 && (c.lapses >= 2 || (c.reps >= 3 && c.ease <= 1.7) || (c.cm || 0) >= 1);
+    // a miss you were sure about counts double: it is a misconception, not a gap
+    const badness = (c: Card) => c.lapses + (c.cm || 0) * 2;
+    let cardText: Map<string, { q: string; slug: string; qHtml: string; aHtml: string }> | null = null;
     let drillText: Map<string, { text: string; url: string; slug: string; label: string }> | null = null;
     let loadingText = false;
 
@@ -453,12 +478,12 @@ import Icon from '../components/Icon.astro';
       loadingText = true;
       try {
         if (needCards && !cardText) {
-          const cards: { id: string; slug: string; q: string }[] = await fetch('/data/cards.json').then((r) => r.json());
+          const cards: { id: string; slug: string; q: string; a: string }[] = await fetch('/data/cards.json').then((r) => r.json());
           const tmp = document.createElement('div');
-          cardText = new Map(cards.map((c) => ((tmp.innerHTML = c.q), [c.id, { q: tmp.textContent || '', slug: c.slug }])));
+          cardText = new Map(cards.map((c) => ((tmp.innerHTML = c.q), [c.id, { q: tmp.textContent || '', slug: c.slug, qHtml: c.q, aHtml: c.a }])));
         }
         if (needDrill && !drillText) {
-          const [cd, errs, fd]: [CommandsData, ErrorItem[], FillData] = await Promise.all(['commands', 'errors', 'fill'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())) as any);
+          const [cd, errs, fd, ts]: [CommandsData, ErrorItem[], FillData, { id: string; slug: string; t: string }[]] = await Promise.all(['commands', 'errors', 'fill', 'tasks'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())) as any);
           const built = buildCommandItems(cd);
           drillText = new Map();
           const slug = (u: string) => u.replace(/^\/|\/$/g, '');
@@ -469,6 +494,10 @@ import Icon from '../components/Icon.astro';
           for (const x of buildFillItems(fd)) {
             const n = fd.notes[x.note];
             drillText.set(x.id, { text: `${x.lines[x.li].trim()} (blank: ${x.ans})`, url: n.u + (x.anchor ? '#' + x.anchor : ''), slug: slug(n.u), label: 'Config' });
+          }
+          for (const x of ts) {
+            const n = notes.find((m) => m.slug === x.slug);
+            if (n) drillText.set('task:' + x.id, { text: x.t, url: `${n.url}?task=${encodeURIComponent(x.id)}`, slug: x.slug, label: 'Hands-on' });
           }
           for (const e of errs) drillText.set(e.id, { text: e.error, url: e.notes[0]?.u || '/drill/?mode=err', slug: e.notes[0]?.s || '', label: 'Error' });
         }
@@ -487,15 +516,15 @@ import Icon from '../components/Icon.astro';
         ...cardL.map(([id, c]) => {
           const x = cardText?.get(id);
           const n = notes.find((m) => m.slug === (x?.slug || id.split(':')[0]));
-          return { c, label: 'Flashcard', text: x?.q || 'Flashcard', url: n ? `/review/?note=${n.slug}` : '/review/', note: n };
+          return { id, c, label: 'Flashcard', text: x?.q || 'Flashcard', url: n ? `/review/?note=${n.slug}` : '/review/', note: n };
         }),
         ...drillL.map(([id, c]) => {
           const x = drillText?.get(id);
           const n = x ? notes.find((m) => m.slug === x.slug) : undefined;
-          return { c, label: x?.label || { cmd: 'Command', opt: 'Options', err: 'Error', fill: 'Config' }[MODE_OF(id)], text: x?.text || 'Drill item', url: x?.url || '/drill/', note: n };
+          return { id, c, label: x?.label || (id.startsWith('task:') ? 'Hands-on' : { cmd: 'Command', opt: 'Options', err: 'Error', fill: 'Config' }[MODE_OF(id)]), text: x?.text || 'Drill item', url: x?.url || '/drill/', note: n };
         }),
       ]
-        .sort((a, b) => b.c.lapses - a.c.lapses || a.c.ease - b.c.ease)
+        .sort((a, b) => badness(b.c) - badness(a.c) || a.c.ease - b.c.ease)
         .slice(0, 8);
       const pn = problemNotes(s).slice(0, 5);
       if (!rows.length && !pn.length) {
@@ -515,11 +544,134 @@ import Icon from '../components/Icon.astro';
           ? `<h3 class="wk-h">Items you keep missing</h3><ul class="prob-items">${rows
               .map(
                 (r) =>
-                  `<li><span class="prob-kind">${r.label}</span><a class="prob-text" href="${esc(r.url)}">${esc(r.text.length > 160 ? r.text.slice(0, 157) + '...' : r.text)}</a><span class="muted prob-meta">missed ${r.c.lapses}x${r.note ? ` · ${esc(r.note.title)}` : ''}</span></li>`,
+                  `<li><span class="prob-kind">${r.label}</span><a class="prob-text" href="${esc(r.url)}">${esc(r.text.length > 160 ? r.text.slice(0, 157) + '...' : r.text)}</a><span class="muted prob-meta">missed ${r.c.lapses}x${r.c.cm ? `, ${r.c.cm} when sure` : ''}${r.note ? ` · ${esc(r.note.title)}` : ''}</span>${
+                    r.label === 'Flashcard' && r.note?.file && cardText?.get(r.id) ? `<button type="button" class="btn-text prob-act" data-rewrite="${esc(r.id)}" title="Let the tutor rewrite this card so it is easier to learn">Rewrite</button>` : ''
+                  }</li>`,
               )
               .join('')}</ul>`
           : '');
     }
+
+    /* ---------- calibration ---------- */
+    function renderCalib(s: State) {
+      const rows = CONFS.map((k) => ({ k, n: s.meta[`cal:${k}`]?.n || 0, d: s.meta[`cal:${k}`]?.d || 0 }));
+      const total = rows.reduce((a, x) => a + x.n, 0);
+      if (total < 10) {
+        $('calib').innerHTML = `<p class="muted">${total ? `${plural(total, 'rated answer')} so far: ` : ''}rate how sure you are on at least 10 flashcards (S, N or G before you reveal) to see this.</p>`;
+        return;
+      }
+      const pct = (x: { n: number; d: number }) => (x.n ? Math.round((x.d / x.n) * 100) : null);
+      const sure = rows[0];
+      const sp = pct(sure);
+      const verdict =
+        sp == null ? 'Rate more answers as Sure to see how reliable that feeling is.'
+          : sp >= 90 ? 'Well calibrated: when you feel sure, you are right.'
+          : sp >= 75 ? `When you feel sure you are wrong about 1 time in ${Math.max(2, Math.round(100 / (100 - sp)))}. The confident misses are listed under Problem spots above.`
+          : 'Overconfident: "Sure" is often wrong. Slow down on those cards and say the full answer before revealing.';
+      $('calib').innerHTML =
+        `<div class="meters">${rows
+          .map((x) => {
+            const p = pct(x);
+            return `<div class="meter"><span class="meter-name">${CONF_LABEL[x.k]} <span class="muted">${plural(x.n, 'answer')}</span></span><span class="pbar"><i style="width:${p ?? 0}%"></i></span><span class="meter-val">${p == null ? '-' : p + '%'}</span></div>`;
+          })
+          .join('')}</div><p class="calib-verdict">${verdict}</p>`;
+    }
+
+    /* ---------- rewrite a problem card with the tutor ---------- */
+    const rw = $('rw-dlg') as HTMLDialogElement;
+    let rwCard: { id: string; q: string; qHtml: string; aHtml: string; note: N } | null = null;
+    let rwOut = '';
+    const textOf = (html: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      d.querySelectorAll('pre').forEach((p) => (p.textContent = '\n```\n' + p.textContent + '\n```\n'));
+      return (d.textContent || '').trim();
+    };
+    async function rewrite() {
+      if (!rwCard) return;
+      if (!hasKey()) {
+        requestUnlock('Rewriting a card uses the tutor and saves to your notes.');
+        addEventListener('unlocked', () => rewrite(), { once: true });
+        return;
+      }
+      const c = getState().cards[rwCard.id];
+      $('rw-msg').textContent = '';
+      $('rw-replace').hidden = $('rw-again').hidden = true;
+      $('rw-out').innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      try {
+        rwOut = await streamAsk(
+          {
+            task: 'rewrite',
+            file: rwCard.note.file,
+            title: rwCard.note.title,
+            messages: [{ role: 'user', content: `The card:\nQuestion: ${rwCard.q}\nAnswer:\n${textOf(rwCard.aHtml)}\n\nHistory: reviewed ${c?.reps || 0} times, forgotten ${c?.lapses || 0} times${c?.cm ? `, ${c.cm} of them when I was sure I knew it` : ''}.` }],
+          },
+          (all) => ($('rw-out').innerHTML = renderMd(all.replace(/^WHY:\s*/i, '**Why it was hard:** ').replace(/^>\s*\[!question\][-+]?\s*(.*)$/gm, '> **$1**\n>'))),
+        );
+        $('rw-replace').hidden = !/^>\s*\[!question\]/m.test(rwOut);
+        $('rw-again').hidden = false;
+      } catch (e: any) {
+        $('rw-out').innerHTML = '';
+        $('rw-msg').textContent = e.message || String(e);
+        $('rw-again').hidden = false;
+      }
+    }
+    const norm = (t: string) => t.toLowerCase().replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/[^a-z0-9]+/g, '');
+    /** Replace the old card's callout in the note's Markdown with the new card(s). */
+    async function replaceInNote() {
+      if (!rwCard) return;
+      const btn = $('rw-replace') as HTMLButtonElement;
+      btn.disabled = true;
+      $('rw-msg').textContent = 'Saving…';
+      try {
+        const cardsMd = rwOut.slice(rwOut.search(/^>\s*\[!question\]/m)).trim();
+        const headers = { 'content-type': 'application/json', 'x-edit-password': localStorage.getItem('editPassword') || '' };
+        const r = await fetch(`/api/page?file=${encodeURIComponent(rwCard.note.file)}`, { headers });
+        const page = await r.json();
+        if (!r.ok) throw new Error(page.error || 'Could not load the note.');
+        const lines: string[] = page.content.split('\n');
+        const want = norm(rwCard.q);
+        const start = lines.findIndex((l) => {
+          const m = l.match(/^>\s*\[!question\][-+]?\s*(.*)$/i);
+          return !!m && !!want && norm(m[1].replace(/^\d+[.)]\s*/, '')) === want;
+        });
+        if (start < 0) throw new Error('Could not find this card in the note (was it edited?). Copy the new card and paste it by hand.');
+        let end = start + 1;
+        while (end < lines.length && /^>/.test(lines[end])) end++;
+        lines.splice(start, end - start, ...cardsMd.split('\n'));
+        const w = await fetch('/api/page', { method: 'PUT', headers, body: JSON.stringify({ file: rwCard.note.file, content: lines.join('\n'), sha: page.sha }) });
+        const res = await w.json().catch(() => ({}));
+        if (!w.ok) throw new Error(res.error || 'Save failed.');
+        // the old card leaves your reviews; the new one starts fresh after the next deploy
+        const id = rwCard.id;
+        update((s) => {
+          if (s.cards[id]) s.cards[id] = { ...s.cards[id], ease: 0, due: today() + 36500, u: now() };
+        });
+        $('rw-msg').textContent = 'Saved to the note. The new card shows up after the next deploy (a minute or two), as a new card.';
+        btn.hidden = true;
+        toast('Card rewritten and saved.');
+      } catch (e: any) {
+        $('rw-msg').textContent = e.message || String(e);
+        btn.disabled = false;
+      }
+    }
+    $('problems').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rewrite]');
+      if (!b) return;
+      const id = b.dataset.rewrite!;
+      const x = cardText?.get(id);
+      const note = notes.find((n) => n.slug === x?.slug);
+      if (!x || !note) return;
+      rwCard = { id, q: x.q, qHtml: x.qHtml, aHtml: x.aHtml, note };
+      $('rw-q').innerHTML = x.qHtml;
+      $('rw-a').innerHTML = x.aHtml;
+      $('rw-out').innerHTML = '';
+      ($('rw-replace') as HTMLButtonElement).disabled = false;
+      rw.showModal();
+      rewrite();
+    });
+    $('rw-again').addEventListener('click', rewrite);
+    $('rw-replace').addEventListener('click', replaceInNote);
 
     function render() {
       const s = getState();
@@ -528,6 +680,7 @@ import Icon from '../components/Icon.astro';
       renderPlan(s);
       renderWeek(s);
       renderProblems(s);
+      renderCalib(s);
       renderTotals(s);
       renderExams(s);
     }

@@ -111,6 +111,25 @@ Reply with ONLY a JSON array, one object per task, in the same order, and nothin
 [{"n": 1, "check": "findmnt /data", "expect": "/data mounted from /dev/vdb1 as xfs"}]
 Keep "expect" under 140 characters. Never use emojis.`;
 
+// "Rewrite with the tutor": a flashcard the learner keeps missing, made easier to learn.
+const REWRITE = `This turn rewrites a flashcard from the note above that the learner keeps getting wrong. The card and its review history are in the message.
+
+Diagnose why it is hard (too much in one card, a vague question, an answer that is a list to memorise, two similar cards that interfere, a missing "why") and fix it by following the rules of good flashcards: one fact or idea per card, a precise question with one right answer, the shortest answer that is complete, a concrete cue (a command, an error message, a situation) instead of an abstract one. Splitting into two or three cards is fine. Stay faithful to the note: do not add facts it does not support.
+
+Reply in exactly this format and nothing else:
+WHY: <one sentence: what made the old card hard>
+
+> [!question]- The new question?
+> The new answer.
+
+(more cards in the same format if you split it, one blank line between them)
+Never use emojis.`;
+
+// Linking questions: one question that needs two notes at once.
+const CONNECT = `You are a Linux system administration tutor. The learner has studied both notes below. Your job is to test whether they can CONNECT them: ask ONE question that cannot be answered from either note alone. Good shapes: a realistic situation where both topics are involved (a failure, a task, a design choice), "how does X affect Y", "what would you check first and why", or a comparison of two mechanisms. Keep the question short, give just enough context, and stop. Do not answer it.
+
+When the learner answers, grade the reasoning: start with a line "RESULT: <CONNECTED, PARTLY or NOT YET>", then say in a few sentences what they got right, what link they missed, and the actual answer with the command(s) that show it. Keep it compact. Use Markdown, commands in bash code blocks. Never use emojis.`;
+
 const notes = new Map<string, { at: number; text: string }>();
 
 async function noteText(file: string) {
@@ -143,12 +162,20 @@ export const POST: APIRoute = ({ request }) =>
       throw new HttpError(503, 'The tutor is not set up: add ANTHROPIC_API_KEY in Vercel and redeploy.');
 
     const input = await request.json().catch(() => ({}));
-    const task = ['explain', 'breakfix', 'debrief', 'command', 'verify'].includes(input.task) ? (input.task as string) : '';
+    const task = ['explain', 'breakfix', 'debrief', 'command', 'verify', 'rewrite', 'connect'].includes(input.task) ? (input.task as string) : '';
     const messages = cleanMessages(input.messages, task === 'breakfix' ? MAX_TURNS_LAB : MAX_TURNS);
     const title = typeof input.title === 'string' ? input.title.slice(0, 200) : '';
     const file = input.file && !['breakfix', 'debrief', 'command'].includes(task) ? validFile(input.file) : '';
     const note = file ? await noteText(file) : '';
-    if ((task === 'explain' || task === 'verify') && !note) throw new HttpError(400, 'This needs a note.');
+    if ((task === 'explain' || task === 'verify' || task === 'rewrite') && !note) throw new HttpError(400, 'This needs a note.');
+    // linking questions: two notes, given as files [a, b] and titles [a, b]
+    let pair: { title: string; text: string }[] = [];
+    if (task === 'connect') {
+      const files = Array.isArray(input.files) ? input.files.slice(0, 2) : [];
+      const titles = Array.isArray(input.titles) ? input.titles : [];
+      if (files.length !== 2) throw new HttpError(400, 'Linking questions need two notes.');
+      pair = await Promise.all(files.map(async (f: unknown, i: number) => ({ title: String(titles[i] || '').slice(0, 200), text: await noteText(validFile(f)) })));
+    }
     const scenario = task === 'breakfix' || task === 'debrief' ? SCENARIOS.find((x) => x.id === input.scenario) : undefined;
     if ((task === 'breakfix' || task === 'debrief') && !scenario) throw new HttpError(400, 'Unknown scenario.');
 
@@ -161,6 +188,11 @@ export const POST: APIRoute = ({ request }) =>
       system.push({ type: 'text', text: DEBRIEF }, { type: 'text', text: scenarioText(scenario!, true) });
     } else if (task === 'command') {
       system.push({ type: 'text', text: COMMAND });
+    } else if (task === 'connect') {
+      system.push(
+        { type: 'text', text: CONNECT },
+        { type: 'text', text: pair.map((p, i) => `<note${i + 1} title="${p.title.replace(/"/g, "'")}">\n${p.text}\n</note${i + 1}>`).join('\n\n'), cache_control: { type: 'ephemeral' } },
+      );
     } else {
       system.push({ type: 'text', text: SYSTEM });
       // The note stays the same for a whole conversation, so it is cached.
@@ -168,6 +200,7 @@ export const POST: APIRoute = ({ request }) =>
       else system.push({ type: 'text', text: 'The learner is not on a specific note right now.', cache_control: { type: 'ephemeral' } });
       if (task === 'explain') system.push({ type: 'text', text: EXPLAIN });
       if (task === 'verify') system.push({ type: 'text', text: VERIFY });
+      if (task === 'rewrite') system.push({ type: 'text', text: REWRITE });
     }
 
     const stream = client.beta.messages.stream({

@@ -45,7 +45,39 @@ import Icon from '../components/Icon.astro';
     <div id="k-card" hidden>
       <div class="fc-q" id="c-q"></div>
       <div class="fc-a note-body" id="c-a" hidden></div>
-      <div class="fc-actions" id="c-show-row"><button class="btn-filled" id="c-show">Show answer <kbd>Space</kbd></button></div>
+      <div class="fc-actions" id="c-show-row">
+        <span class="conf-lbl muted">How sure are you?</span>
+        <span class="conf-group" id="conf-group"></span>
+        <button class="btn-text" id="c-show">Just show <kbd>Space</kbd></button>
+      </div>
+    </div>
+
+    <!-- hands-on task from a note -->
+    <div id="k-task" hidden>
+      <p class="fc-q">Can you still do this without the note?</p>
+      <blockquote class="task-recall" id="k-t-text"></blockquote>
+      <p class="muted small-note">Do it on your practice VM, or say out loud exactly how you would. Then check.</p>
+      <div class="fc-actions" id="k-t-ask">
+        <button class="btn-filled" id="k-t-show">Show how to check <kbd>Space</kbd></button>
+        <button type="button" class="btn-text drill-skip" data-skip title="Never show this task again">Skip for good</button>
+      </div>
+      <div class="drill-result" id="k-t-result" hidden></div>
+    </div>
+
+    <!-- linking question (tutor) -->
+    <div id="k-link" hidden>
+      <p class="fc-q">How do these two connect?</p>
+      <p class="link-pair" id="l-pair"></p>
+      <div class="tmsg assistant link-q" id="l-q"></div>
+      <div class="field" id="l-answer-wrap" hidden><textarea id="l-answer" rows="4" placeholder="Your answer: the reasoning matters more than the wording"></textarea></div>
+      <div class="tmsg assistant link-q" id="l-grade" hidden></div>
+      <p class="muted" id="l-msg"></p>
+      <div class="fc-actions">
+        <button class="btn-filled" id="l-ask"><Icon name="school" size={18} /> Ask me</button>
+        <button class="btn-filled" id="l-send" hidden><Icon name="send" size={18} /> Check my answer <kbd>Ctrl+Enter</kbd></button>
+        <button class="btn-filled" id="l-next" hidden>Next</button>
+        <button class="btn-text" id="l-skip">Not now</button>
+      </div>
     </div>
 
     <!-- commands, options, config blanks -->
@@ -126,6 +158,8 @@ import Icon from '../components/Icon.astro';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { dueRereads, markReread, rereadOf, INTERVALS, inDays } from '../lib/reread';
+    import { confButtons, confFromKey, recordConfidence, type Conf } from '../lib/confidence';
+    import { streamAsk, hasKey, renderMd } from '../lib/ask-client';
     import {
       buildCommandItems, buildFillItems, checkCommand, checkFill, fillHtml, hintHtml, tokens, esc, FILL_ASK,
       type CommandsData, type FillData, type FillItem, type ErrorItem, type CmdItem,
@@ -134,7 +168,10 @@ import Icon from '../components/Icon.astro';
     type CardItem = { kind: 'card'; id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
     type ErrItem = ErrorItem & { kind: 'err' };
     type Reread = { kind: 'reread'; id: string; slug: string; title: string; url: string; spine: string | null };
-    type Item = CardItem | CmdItem | FillItem | ErrItem | Reread;
+    type NoteRef = { slug: string; title: string; url: string; file: string; spine: string | null; links: string[] };
+    type TaskItem = { kind: 'task'; id: string; tid: string; slug: string; n: number; t: string; title: string; url: string; spine: string | null };
+    type LinkItem = { kind: 'link'; id: string; a: NoteRef; b: NoteRef };
+    type Item = CardItem | CmdItem | FillItem | ErrItem | Reread | TaskItem | LinkItem;
     type Kind = Item['kind'];
 
     const $ = (id: string) => document.getElementById(id)!;
@@ -145,10 +182,11 @@ import Icon from '../components/Icon.astro';
     const guess = $('e-guess') as HTMLTextAreaElement;
     lenSel.value = localStorage.getItem('mix-len') || '25';
 
-    const LABEL: Record<Kind, string> = { card: 'Flashcard', cmd: 'Command', opt: 'Options', fill: 'Config', err: 'Error', reread: 'Re-read' };
+    const LABEL: Record<Kind, string> = { card: 'Flashcard', cmd: 'Command', opt: 'Options', fill: 'Config', err: 'Error', reread: 'Re-read', task: 'Hands-on', link: 'Linking' };
     const NAMES: Record<Kind, [string, string]> = {
       card: ['flashcard', 'flashcards'], cmd: ['command', 'commands'], opt: ['option item', 'option items'],
       fill: ['config blank', 'config blanks'], err: ['error message', 'error messages'], reread: ['re-read', 're-reads'],
+      task: ['hands-on task', 'hands-on tasks'], link: ['linking question', 'linking questions'],
     };
     const count = (k: string, n: number) => `${n} ${NAMES[k as Kind][n === 1 ? 0 : 1]}`;
     // new items per session, and the daily counters and limits they share with their own pages
@@ -164,7 +202,12 @@ import Icon from '../components/Icon.astro';
     let cmdData: CommandsData;
     let fillData: FillData;
     let pools: Record<'cmd' | 'opt' | 'fill' | 'err', Item[]> = { cmd: [], opt: [], fill: [], err: [] };
-    let notes: { slug: string; title: string; url: string; spine: string | null }[] = [];
+    let notes: NoteRef[] = [];
+    let tasks: TaskItem[] = [];
+    let conf: Conf | null = null;
+    $('conf-group').innerHTML = confButtons('btn-tonal');
+    const WEEK = 7 * 864e5;
+    const TASKS_PER_SESSION = 2;
     let queue: Item[] = [];
     let total = 0;
     let last: Snap | null = null; // for Undo
@@ -181,7 +224,8 @@ import Icon from '../components/Icon.astro';
     const learning = (slug: string) => srcSel.value === 'all' || ['learning', 'learned'].includes(getState().notes[slug]?.s);
     const progressOf = (x: Item): Card | undefined => (x.kind === 'card' ? getState().cards[x.id] : getState().drill[x.id]);
     const noteSlugOf = (x: Item) =>
-      x.kind === 'card' || x.kind === 'reread' ? x.slug
+      x.kind === 'card' || x.kind === 'reread' || x.kind === 'task' ? x.slug
+        : x.kind === 'link' ? x.a.slug
         : x.kind === 'err' ? x.notes[0]?.s || ''
         : slugOfUrl((x.kind === 'fill' ? fillData : cmdData).notes[x.note].u);
 
@@ -196,6 +240,10 @@ import Icon from '../components/Icon.astro';
       const due = (list: Item[]) => list.filter((x) => { const c = progressOf(x); return c && c.ease !== 0 && c.due <= t; }).sort((a, b) => progressOf(a)!.due - progressOf(b)!.due);
       byKind.card = due(cards);
       for (const k of ['cmd', 'opt', 'fill', 'err'] as const) byKind[k] = due(pools[k]);
+      // hands-on tasks you ticked off a week or more ago come back as recall questions
+      const tnow = Date.now();
+      const freshTasks = tasks.filter((x) => { const c = s.checks[x.tid]; return c && c.d && tnow - c.u >= WEEK && !s.drill[x.id]; });
+      byKind.task = [...due(tasks), ...freshTasks.sort(() => Math.random() - 0.5)].slice(0, TASKS_PER_SESSION);
       // then a few new ones from the notes you are learning, within today's limits
       for (const [k, cfg] of Object.entries(NEW)) {
         const left = Math.min(cfg.per, cfg.limit() - (s.meta[`${cfg.key}:${t}`]?.n || 0));
@@ -239,6 +287,9 @@ import Icon from '../components/Icon.astro';
         const j = out.findIndex((y, k) => k > i && noteSlugOf(y) !== noteSlugOf(out[i - 1]) && y.kind === out[i].kind);
         if (j > 0) [out[i], out[j]] = [out[j], out[i]];
       }
+      // now and then one linking question, when the tutor is available
+      const link = pickLink(s);
+      if (link) out.splice(Math.floor(out.length / 2), 0, link);
       // finish with the re-reads that are due (two at most)
       const rr = dueRereads(s, notes.map((n) => n.slug)).slice(0, 2);
       for (const r of rr) {
@@ -250,6 +301,25 @@ import Icon from '../components/Icon.astro';
       done = {};
       firstRight = 0;
       missed.clear();
+    }
+
+    /** Two notes you have learned that link to each other (or at least share a spine). Once a day at most. */
+    function pickLink(s: ReturnType<typeof getState>): LinkItem | null {
+      if (!hasKey() || s.meta[`lnk:${today()}`]) return null;
+      const st = (slug: string) => s.notes[slug]?.s;
+      const learned = notes.filter((n) => st(n.slug) === 'learned');
+      if (learned.length < 2) return null;
+      const by = new Map(notes.map((n) => [n.slug, n]));
+      const pairs: [NoteRef, NoteRef][] = [];
+      for (const a of learned) for (const l of a.links) if (['learned', 'learning'].includes(st(l)) && by.get(l)?.file) pairs.push([a, by.get(l)!]);
+      if (!pairs.length) {
+        const sh = [...learned].sort(() => Math.random() - 0.5);
+        const a = sh[0];
+        pairs.push([a, sh.find((b) => b !== a && b.spine === a.spine) || sh[1]]);
+      }
+      const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+      if (!a.file || !b.file) return null;
+      return { kind: 'link', id: `link:${a.slug}|${b.slug}`, a, b };
     }
 
     function stats() {
@@ -268,6 +338,8 @@ import Icon from '../components/Icon.astro';
     function meta(x: Item) {
       let spine: string | null = null, title = '', url = '', head = '';
       if (x.kind === 'card') (spine = x.spine), (title = x.note), (url = x.url);
+      else if (x.kind === 'task') (spine = x.spine), (title = x.title), (url = `${x.url}?task=${encodeURIComponent(x.tid)}`);
+      else if (x.kind === 'link') (title = ''), (url = '');
       else if (x.kind === 'reread') (spine = x.spine), (title = x.title), (url = x.url);
       else if (x.kind === 'err') (title = x.context), (url = '');
       else {
@@ -294,7 +366,9 @@ import Icon from '../components/Icon.astro';
       revealed = false;
       hints = 0;
       $('grade-row').hidden = true;
-      for (const id of ['k-card', 'k-type', 'k-err', 'k-reread']) $(id).hidden = true;
+      for (const id of ['k-card', 'k-type', 'k-err', 'k-reread', 'k-task', 'k-link']) $(id).hidden = true;
+      conf = null;
+      linkAbort?.abort();
       if (!current) return finish();
       $('done').hidden = true;
       $('card').hidden = false;
@@ -307,6 +381,14 @@ import Icon from '../components/Icon.astro';
         $('c-a').hidden = true;
         $('c-show-row').hidden = false;
         ($('c-show') as HTMLButtonElement).focus();
+      } else if (x.kind === 'task') {
+        $('k-task').hidden = false;
+        $('k-t-text').textContent = x.t;
+        $('k-t-ask').hidden = false;
+        $('k-t-result').hidden = true;
+        ($('k-t-show') as HTMLButtonElement).focus();
+      } else if (x.kind === 'link') {
+        showLink(x);
       } else if (x.kind === 'err') {
         $('k-err').hidden = false;
         $('e-error').textContent = x.error;
@@ -357,11 +439,120 @@ import Icon from '../components/Icon.astro';
       input.focus();
     }
 
+    /** The check that "Verify my work" wrote for this task, if it was ever generated on this device. */
+    function verifyCheck(x: TaskItem): { check: string; expect: string } | null {
+      try {
+        const v = JSON.parse(localStorage.getItem('verify:' + x.slug) || 'null');
+        return v?.checks?.find((c: any) => c.n === x.n) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    /* ---------- linking questions ---------- */
+    let linkAbort: AbortController | null = null;
+    let linkLog: { role: 'user' | 'assistant'; content: string }[] = [];
+    function linkMsg(t: string) {
+      $('l-msg').textContent = t;
+    }
+    function showLink(x: LinkItem) {
+      $('k-link').hidden = false;
+      $('l-pair').innerHTML = [x.a, x.b].map((n) => `<a class="rb-tag" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`).join(' <span class="muted">and</span> ');
+      $('l-q').innerHTML = '<p class="muted">The tutor asks one question that needs both notes at once. Answer it in your own words, then get your reasoning graded. It does not change any schedule.</p>';
+      $('l-grade').hidden = true;
+      $('l-answer-wrap').hidden = true;
+      ($('l-answer') as HTMLTextAreaElement).value = '';
+      $('l-ask').hidden = false;
+      $('l-send').hidden = true;
+      $('l-next').hidden = true;
+      linkMsg('');
+      linkLog = [];
+      ($('l-ask') as HTMLButtonElement).focus();
+    }
+    async function linkTurn(target: HTMLElement, content: string) {
+      const x = current as LinkItem;
+      linkLog.push({ role: 'user', content });
+      linkAbort = new AbortController();
+      target.hidden = false;
+      target.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      const out = await streamAsk(
+        { task: 'connect', files: [x.a.file, x.b.file], titles: [x.a.title, x.b.title], messages: linkLog },
+        (all) => (target.innerHTML = renderMd(all)),
+        linkAbort.signal,
+      );
+      linkLog.push({ role: 'assistant', content: out });
+      return out;
+    }
+    $('l-ask').addEventListener('click', async () => {
+      if (!current || current.kind !== 'link') return;
+      ($('l-ask') as HTMLButtonElement).disabled = true;
+      try {
+        await linkTurn($('l-q'), 'Ask me one linking question about these two notes.');
+        $('l-ask').hidden = true;
+        $('l-answer-wrap').hidden = false;
+        $('l-send').hidden = false;
+        ($('l-answer') as HTMLTextAreaElement).focus();
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') linkMsg(e.message || String(e));
+      } finally {
+        ($('l-ask') as HTMLButtonElement).disabled = false;
+      }
+    });
+    async function linkSend() {
+      const ans = ($('l-answer') as HTMLTextAreaElement).value.trim();
+      if (!current || current.kind !== 'link' || !ans) return;
+      ($('l-send') as HTMLButtonElement).disabled = true;
+      try {
+        const out = await linkTurn($('l-grade'), ans);
+        $('l-grade').innerHTML = renderMd(out.replace(/^\s*RESULT:\s*(CONNECTED|PARTLY|NOT YET)\s*/i, (_m, r) => `**${r[0] + r.slice(1).toLowerCase()}.** `));
+        ($('l-answer') as HTMLTextAreaElement).readOnly = true;
+        $('l-send').hidden = true;
+        $('l-next').hidden = false;
+        $('l-skip').hidden = true;
+        ($('l-next') as HTMLButtonElement).focus();
+        update((s) => {
+          s.meta[`lnk:${today()}`] = { n: 1, d: /RESULT:\s*CONNECTED/i.test(out) ? 1 : 0, u: now() };
+          logActivity(s);
+        });
+        done.link = (done.link || 0) + 1;
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') linkMsg(e.message || String(e));
+      } finally {
+        ($('l-send') as HTMLButtonElement).disabled = false;
+      }
+    }
+    $('l-send').addEventListener('click', linkSend);
+    ($('l-answer') as HTMLTextAreaElement).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) (e.preventDefault(), linkSend());
+    });
+    $('l-next').addEventListener('click', () => {
+      ($('l-answer') as HTMLTextAreaElement).readOnly = false;
+      $('l-skip').hidden = false;
+      next();
+    });
+    $('l-skip').addEventListener('click', () => {
+      ($('l-answer') as HTMLTextAreaElement).readOnly = false;
+      next();
+    });
+
     /* ---------- answering ---------- */
-    function reveal() {
+    function reveal(c: Conf | null = null) {
       if (!current || revealed) return;
       const x = current;
-      if (x.kind === 'card') {
+      if (x.kind === 'task') {
+        const v = verifyCheck(x);
+        $('k-t-result').innerHTML = v
+          ? (v.check
+              ? `<div class="drill-line"><span class="muted">Check</span><pre class="cmd-code"><code>${esc(v.check)}</code></pre></div>`
+              : '') + `<p><span class="muted">Expect:</span> ${esc(v.expect)}</p><p class="muted">Got it right without the note? Grade it.</p>`
+          : `<p>No check written for this note yet. <a href="${esc(x.url)}?task=${encodeURIComponent(x.tid)}" target="_blank" rel="noopener">Open the task in its note</a> and compare, or use Verify my work there to get a check for every task.</p>`;
+        $('k-t-result').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+        $('k-t-ask').hidden = true;
+        $('k-t-result').hidden = false;
+        suggested = 3;
+        showGrades(4);
+      } else if (x.kind === 'card') {
+        conf = c;
         $('c-a').hidden = false;
         $('c-show-row').hidden = true;
         $('c-a').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
@@ -426,18 +617,24 @@ import Icon from '../components/Icon.astro';
     }
 
     function grade(g: Grade) {
-      if (!current || !revealed || current.kind === 'reread') return;
+      if (!current || !revealed || current.kind === 'reread' || current.kind === 'link') return;
       const x = current;
       const prev = progressOf(x);
       const t = today();
       const nk = NEW[x.kind]?.key;
-      last = snapshot([[x.kind === 'card' ? 'cards' : 'drill', x.id], ['meta', `${nk}:${t}`], ['meta', `a:${t}`]], { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
+      const cf = x.kind === 'card' ? conf : null;
+      const keys: Parameters<typeof snapshot>[0] = [[x.kind === 'card' ? 'cards' : 'drill', x.id], ['meta', `a:${t}`]];
+      if (nk) keys.push(['meta', `${nk}:${t}`]);
+      if (cf) keys.push(['meta', `cal:${cf}`]);
+      last = snapshot(keys, { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
       $('undo').hidden = false;
       update((s) => {
         logActivity(s);
         if (!prev && nk) s.meta[`${nk}:${t}`] = { n: (s.meta[`${nk}:${t}`]?.n || 0) + 1, u: now() };
-        if (x.kind === 'card') s.cards[x.id] = schedule(prev, g, t, now());
-        else s.drill[x.id] = schedule(prev, g, t, now());
+        if (x.kind === 'card') {
+          s.cards[x.id] = schedule(prev, g, t, now());
+          recordConfidence(s, cf, g, { section: 'cards', id: x.id });
+        } else s.drill[x.id] = schedule(prev, g, t, now());
       });
       if (!missed.has(x.id)) {
         done[x.kind] = (done[x.kind] || 0) + 1;
@@ -472,7 +669,7 @@ import Icon from '../components/Icon.astro';
       current = null;
       $('card').hidden = true;
       $('done').hidden = false;
-      const n = Object.entries(done).filter(([k]) => k !== 'reread').reduce((a, [, v]) => a + v, 0);
+      const n = Object.entries(done).filter(([k]) => k !== 'reread' && k !== 'link').reduce((a, [, v]) => a + v, 0);
       const parts = Object.entries(done).map(([k, v]) => count(k, v));
       ($('again') as HTMLButtonElement).hidden = !total;
       const noMine = !total && srcSel.value === 'mine' && !Object.values(getState().notes).some((n) => n.s === 'learning' || n.s === 'learned');
@@ -490,7 +687,7 @@ import Icon from '../components/Icon.astro';
     }
 
     function skip() {
-      if (!current || current.kind === 'card' || current.kind === 'reread') return;
+      if (!current || current.kind === 'card' || current.kind === 'reread' || current.kind === 'link') return;
       const x = current;
       last = snapshot([['drill', x.id]], { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
       $('undo').hidden = false;
@@ -515,8 +712,10 @@ import Icon from '../components/Icon.astro';
     });
 
     /* ---------- wiring ---------- */
-    $('c-show').addEventListener('click', reveal);
-    $('e-show').addEventListener('click', reveal);
+    $('c-show').addEventListener('click', () => reveal());
+    document.querySelectorAll<HTMLElement>('#conf-group [data-conf]').forEach((b) => b.addEventListener('click', () => reveal(b.dataset.conf as Conf)));
+    $('e-show').addEventListener('click', () => reveal());
+    $('k-t-show').addEventListener('click', () => reveal());
     $('t-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (revealed) grade(suggested);
@@ -539,7 +738,9 @@ import Icon from '../components/Icon.astro';
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'SELECT' || (tag === 'INPUT' && e.target !== input) || (tag === 'TEXTAREA' && !(e.target as HTMLTextAreaElement).readOnly)) return;
       if (e.target === input && !revealed) return;
-      if (!revealed && current.kind === 'card' && (e.key === ' ' || e.key === 'Enter')) return void (e.preventDefault(), reveal());
+      if (current.kind === 'link') return;
+      if (!revealed && (current.kind === 'card' || current.kind === 'task') && (e.key === ' ' || e.key === 'Enter')) return void (e.preventDefault(), reveal());
+      if (!revealed && current.kind === 'card' && confFromKey(e.key)) return void (e.preventDefault(), reveal(confFromKey(e.key)));
       if (!revealed) return;
       if (['1', '2', '3', '4'].includes(e.key)) {
         const b = document.querySelector<HTMLButtonElement>(`#grade-row [data-grade="${e.key}"]`);
@@ -567,14 +768,21 @@ import Icon from '../components/Icon.astro';
     });
 
 
-    Promise.all(['cards', 'commands', 'errors', 'fill', 'study'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())))
-      .then(([c, cd, errs, fd, study]: any[]) => {
+    Promise.all(['cards', 'commands', 'errors', 'fill', 'study', 'tasks'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())))
+      .then(([c, cd, errs, fd, study, ts]: any[]) => {
         cards = (c as Omit<CardItem, 'kind'>[]).map((x) => ({ ...x, kind: 'card' as const }));
         cmdData = cd;
         fillData = fd;
         const built = buildCommandItems(cd);
         pools = { cmd: built.cmd, opt: built.opt, fill: buildFillItems(fd), err: (errs as ErrorItem[]).map((e) => ({ ...e, kind: 'err' as const })) };
         notes = study.notes.filter((n: any) => !n.runbook && n.slug !== 'index');
+        const bySlug = new Map(notes.map((n) => [n.slug, n]));
+        tasks = (ts as { id: string; slug: string; n: number; t: string }[])
+          .filter((x) => bySlug.has(x.slug))
+          .map((x) => {
+            const n = bySlug.get(x.slug)!;
+            return { kind: 'task' as const, id: 'task:' + x.id, tid: x.id, slug: x.slug, n: x.n, t: x.t, title: n.title, url: n.url, spine: n.spine };
+          });
         $('loading').hidden = true;
         buildSession();
         next();

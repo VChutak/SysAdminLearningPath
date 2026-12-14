@@ -10,6 +10,7 @@ import ExplainBack from './ExplainBack.astro';
 import Fold from './Fold.astro';
 import Reread from './Reread.astro';
 import Verify from './Verify.astro';
+import Checkpoint from './Checkpoint.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -49,6 +50,9 @@ const next = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
 const spine = site.spineOf(title);
 const slug = note?.slug || 'index';
 const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
+// reading time from the words in the note (about 200 a minute for technical text)
+const words = (entry.body || '').replace(/```[\s\S]*?```/g, (m: string) => 'w '.repeat(Math.ceil(m.split(/\s+/).length / 2))).split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 200));
 const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spineParts(t).name}` : t);
 ---
 
@@ -104,6 +108,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         <span class="muted exp-nudge" data-exp-nudge hidden>Marked Learned: check it with Explain it back.</span>
         {study && study.checks > 0 && <Verify title={title} slug={slug} tasks={study.checks} />}
         {study && study.checks > 0 && <span class="muted lbl-long">{study.checks} hands-on tasks: tick them off as you go</span>}
+        <span class="read-time" title={`About ${words} words`}><Icon name="book" size={16} /> {minutes} min read</span>
       </div>
     )
   }
@@ -114,6 +119,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
     <Content />
   </article>
+  {!isIndex && !isRunbook && <Checkpoint slug={slug} next={next ? { title: label(next.title), url: next.url } : null} />}
 
   <div data-pagefind-ignore>
     {

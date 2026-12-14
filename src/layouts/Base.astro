@@ -43,6 +43,10 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#111318" />
     {!indexable && <meta name="robots" content="noindex" />}
@@ -94,6 +98,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       <div class="tools">
         <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> <span class="lbl">New page</span></button>
         {hasOutline && <button class="icon-btn" data-outline-toggle aria-pressed="false" title="Outline" aria-label="Toggle the outline"><Icon name="toc" /></button>}
+        {slug && <button class="icon-btn focus-btn" id="focus-btn" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><span class="fo-on"><Icon name="focus" /></span><span class="fo-off"><Icon name="focusExit" /></span></button>}
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
         <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun"><Icon name="light" /></span><span class="moon"><Icon name="dark" /></span></button>
@@ -174,6 +179,15 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       </div>
     </div>
 
+    <!-- phones: the main places within thumb reach -->
+    <nav class="bottombar" aria-label="Quick navigation">
+      <a href="/dashboard/" class:list={[{ active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={22} /><span>Today</span></a>
+      <a href="/mix/" class:list={[{ active: path.startsWith('/mix') }]}><Icon name="sync" size={22} /><span>Review</span></a>
+      <button type="button" id="bb-notes" aria-label="Notes and spines"><Icon name="menu" size={22} /><span>Notes</span></button>
+      <button type="button" id="bb-search" aria-label="Search"><Icon name="search" size={22} /><span>Search</span></button>
+      <button type="button" data-tutor-toggle aria-label="Open the tutor"><Icon name="school" size={22} /><span>Tutor</span></button>
+    </nav>
+
     <EditTools />
     <Tutor />
     <script type="application/json" id="spine-map" set:html={JSON.stringify(spineMap)} />
@@ -190,6 +204,8 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         localStorage.setItem('theme', t);
       });
       document.getElementById('nav-toggle')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+      document.getElementById('bb-notes')!.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+      document.getElementById('bb-search')!.addEventListener('click', () => document.getElementById('search-open')!.click());
       // spine accordion: a row opens its notes and closes the others; the arrow goes to the spine page
       const spineItems = [...document.querySelectorAll<HTMLElement>('.spine-item')];
       const setOpen = (li: HTMLElement, open: boolean) => {
@@ -207,7 +223,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       );
       document.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
-        if (document.body.classList.contains('nav-open') && !t.closest('#sidebar') && !t.closest('#nav-toggle')) document.body.classList.remove('nav-open');
+        if (document.body.classList.contains('nav-open') && !t.closest('#sidebar') && !t.closest('#nav-toggle') && !t.closest('#bb-notes')) document.body.classList.remove('nav-open');
       });
 
       // mega menu

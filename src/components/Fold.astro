@@ -133,6 +133,8 @@ const { slug } = Astro.props;
       reveal(t);
       t?.scrollIntoView();
     });
+    // other scripts (resume, jump to a task) ask for an element to be shown
+    article.addEventListener('reveal', (e) => reveal(e.target as HTMLElement));
     // the outline's Collapse all / Expand all
     addEventListener('fold', (e) => {
       const what = (e as CustomEvent).detail;

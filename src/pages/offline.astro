@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Offline" indexable={false}>
+  <h1>You are offline</h1>
+  <p>This page has not been opened on this device yet, so there is no saved copy of it.</p>
+  <p>
+    Pages you have opened before, and the study pages, still work: <a href="/dashboard/">Dashboard</a> · <a href="/mix/">Mixed review</a> ·
+    <a href="/review/">Flashcards</a> · <a href="/drill/">Drill</a>. Your progress is saved on this device and syncs when you are back online.
+  </p>
+</Base>

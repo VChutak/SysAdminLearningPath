@@ -37,7 +37,9 @@ const site = getSite();
     <div class="fc-q" id="fc-q"></div>
     <div class="fc-a note-body" id="fc-a" hidden></div>
     <div class="fc-actions" id="show-row">
-      <button class="btn-filled" id="show">Show answer <kbd>Space</kbd></button>
+      <span class="conf-lbl muted">How sure are you?</span>
+      <span class="conf-group" id="conf-group"></span>
+      <button class="btn-text" id="show">Just show <kbd>Space</kbd></button>
     </div>
     <div class="fc-actions grades" id="grade-row" hidden>
       <button class="grade g1" data-grade="1"><b>Again</b><span></span><kbd>1</kbd></button>
@@ -63,6 +65,7 @@ const site = getSite();
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
+    import { confButtons, confFromKey, recordConfidence, type Conf } from '../lib/confidence';
 
     type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
     const $ = (id: string) => document.getElementById(id)!;
@@ -82,6 +85,8 @@ const site = getSite();
     let extraNew = 0;
     let last: Snap | null = null; // for Undo
     let doneCount = 0;
+    let conf: Conf | null = null;
+    $('conf-group').innerHTML = confButtons('btn-tonal');
 
     const newKey = () => `new:${today()}`;
     const newSeenToday = () => getState().meta[newKey()]?.n || 0;
@@ -158,8 +163,9 @@ const site = getSite();
       stats();
     }
 
-    function show() {
+    function show(c: Conf | null = null) {
       if (!current || !$('fc-a').hidden) return;
+      conf = c;
       $('fc-a').hidden = false;
       $('show-row').hidden = true;
       $('grade-row').hidden = false;
@@ -171,12 +177,14 @@ const site = getSite();
       const c = current;
       const prev = getState().cards[c.id];
       const t = today();
-      last = snapshot([['cards', c.id], ['meta', newKey()], ['meta', `a:${t}`]], { c, queue: [...queue], doneCount });
+      const cf = conf;
+      last = snapshot([['cards', c.id], ['meta', newKey()], ['meta', `a:${t}`], ...(cf ? [['meta', `cal:${cf}`] as ['meta', string]] : [])], { c, queue: [...queue], doneCount });
       $('undo').hidden = false;
       update((s) => {
         logActivity(s);
         if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
         s.cards[c.id] = schedule(prev, g, t, now());
+        recordConfidence(s, cf, g, { section: 'cards', id: c.id });
       });
       doneCount++;
       if (g === 1) queue.splice(Math.min(3, queue.length), 0, c); // again: back in a few cards
@@ -194,7 +202,8 @@ const site = getSite();
       next();
     });
 
-    $('show').addEventListener('click', show);
+    $('show').addEventListener('click', () => show());
+    document.querySelectorAll<HTMLElement>('#conf-group [data-conf]').forEach((b) => b.addEventListener('click', () => show(b.dataset.conf as Conf)));
     document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) =>
       b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)),
     );
@@ -207,6 +216,7 @@ const site = getSite();
           show();
         }
       } else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key) as Grade);
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && confFromKey(e.key) && $('fc-a').hidden) show(confFromKey(e.key));
     });
     deckSel.addEventListener('change', () => {
       localStorage.setItem('fc-deck', deckSel.value);

@@ -131,7 +131,7 @@ function renderSync() {
   const short =
     st.kind === 'local' ? 'This device only'
       : st.kind === 'syncing' ? 'Syncing…'
-      : st.kind === 'error' ? 'Sync failed'
+      : st.kind === 'error' ? (st.message === 'offline' ? 'Offline, saved here' : 'Sync failed')
       : `Synced ${new Date(st.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   const icon = st.kind === 'local' || st.kind === 'error' ? CLOUD_OFF : CLOUD_OK;
   document.querySelectorAll<HTMLElement>('[data-sync-status]').forEach((el) => {
@@ -156,3 +156,127 @@ document.querySelectorAll<HTMLElement>('.exam-intro').forEach((p) => {
     p.classList.remove('clamp');
   });
 });
+
+/* ---------- focus mode: F toggles, Esc leaves ---------- */
+const isTyping = (t: EventTarget | null) => {
+  const el = t as HTMLElement | null;
+  return !!el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
+};
+const focusBtn = document.getElementById('focus-btn');
+function setFocus(on: boolean, hint = true) {
+  document.documentElement.classList.toggle('focus-mode', on);
+  focusBtn?.setAttribute('aria-pressed', String(on));
+  try {
+    sessionStorage.setItem('focus-mode', on ? '1' : '0');
+  } catch {}
+  if (on) document.body.classList.remove('nav-open');
+  if (on && hint) {
+    document.querySelector('.focus-hint')?.remove();
+    const h = document.createElement('div');
+    h.className = 'focus-hint';
+    h.textContent = 'Focus mode. Press F or Esc to leave; move to the top for the menu.';
+    document.body.append(h);
+    setTimeout(() => h.remove(), 2800);
+  }
+}
+if (focusBtn && document.querySelector('.note-body')) {
+  focusBtn.addEventListener('click', () => setFocus(!document.documentElement.classList.contains('focus-mode')));
+  if (sessionStorage.getItem('focus-mode') === '1') setFocus(true, false);
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || document.querySelector('dialog[open]')) return;
+    const on = document.documentElement.classList.contains('focus-mode');
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      setFocus(!on);
+    } else if (e.key === 'Escape' && on) setFocus(false);
+  });
+  // touch screens can't hover: a tap near the top shows the bar for a moment
+  document.addEventListener('touchstart', (e) => {
+    if (!document.documentElement.classList.contains('focus-mode')) return;
+    if (e.touches[0].clientY < 40) {
+      document.documentElement.classList.add('focus-peek');
+      setTimeout(() => document.documentElement.classList.remove('focus-peek'), 3000);
+    }
+  }, { passive: true });
+}
+
+/* ---------- typing on phones: hide the bottom bar so it doesn't ride the keyboard ---------- */
+document.addEventListener('focusin', (e) => {
+  if (isTyping(e.target)) document.body.classList.add('kb-open');
+});
+document.addEventListener('focusout', () => document.body.classList.remove('kb-open'));
+
+/* ---------- reading: progress line, resume where you left off, jump to a task ---------- */
+const article = document.querySelector<HTMLElement>('.note-body');
+if (article && slug) {
+  const line = document.createElement('div');
+  line.className = 'read-line';
+  document.body.append(line);
+  const POS = 'pos:' + slug;
+  const heads = () => [...article.querySelectorAll<HTMLElement>('h2[id], h3[id]')];
+  const pct = () => {
+    const r = article.getBoundingClientRect();
+    const span = r.height - innerHeight * 0.6;
+    return span <= 0 ? 100 : Math.max(0, Math.min(100, Math.round(((-r.top + 80) / span) * 100)));
+  };
+  let tick = 0;
+  const onScroll = () => {
+    if (tick) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0;
+      const p = pct();
+      line.style.width = p + '%';
+      // the last heading above the top of the screen
+      let h: HTMLElement | null = null;
+      for (const x of heads()) {
+        if (x.getBoundingClientRect().top < 120) h = x;
+        else break;
+      }
+      try {
+        localStorage.setItem(POS, JSON.stringify({ id: h?.id || '', t: h?.textContent?.trim() || '', p, at: Date.now() }));
+      } catch {}
+    });
+  };
+
+  // ?task=<id>: scroll to that hands-on task and flash it (from Mixed review)
+  const task = new URLSearchParams(location.search).get('task');
+  const target = task ? document.querySelector<HTMLInputElement>(`input[data-check="${CSS.escape(task)}"]`)?.closest('li') : null;
+  let saved: { id: string; t: string; p: number; at: number } | null = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(POS) || 'null');
+  } catch {}
+  if (target) {
+    target.classList.add('flash-target');
+    // folded sections open themselves when something inside is targeted
+    // after the other scripts (folding) are wired
+    setTimeout(() => {
+      target.dispatchEvent(new CustomEvent('reveal', { bubbles: true }));
+      target.scrollIntoView({ block: 'center' });
+    }, 50);
+  } else if (saved && !location.hash && saved.p >= 5 && saved.p <= 95 && saved.id && document.getElementById(saved.id)) {
+    const bar = document.createElement('div');
+    bar.className = 'resume-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = `<span>Continue from <b></b>?</span><button type="button" data-go>Continue</button><button type="button" class="plain" data-x aria-label="Dismiss">Dismiss</button>`;
+    bar.querySelector('b')!.textContent = saved.t || 'where you were';
+    document.body.append(bar);
+    const close = () => bar.remove();
+    bar.querySelector('[data-go]')!.addEventListener('click', () => {
+      const el = document.getElementById(saved!.id);
+      el?.dispatchEvent(new CustomEvent('reveal', { bubbles: true }));
+      el?.scrollIntoView({ block: 'start' });
+      close();
+    });
+    bar.querySelector('[data-x]')!.addEventListener('click', close);
+    setTimeout(close, 12000);
+    // reading on by yourself also answers the question
+    addEventListener('scroll', () => scrollY > 400 && close(), { passive: true });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
+/* ---------- offline: a service worker caches the pages and data you've opened ---------- */
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

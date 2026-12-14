@@ -28,6 +28,7 @@ import Icon from './Icon.astro';
     <button class="chip" data-ask="quiz">Quiz me</button>
     <button class="chip" data-ask="why" title="A realistic failure from this topic: explain why it happens">Why does it fail?</button>
     <button class="chip" data-ask="lab">Lab task</button>
+    <button class="chip" id="tutor-connect" data-note-only title="One question that needs this note and a related one you have studied">Connect two topics</button>
     <button class="chip" data-ask="cards">Make flashcards</button>
     <button class="chip" data-ask="summary">Key points</button>
   </div>
@@ -45,6 +46,7 @@ import Icon from './Icon.astro';
   import { Marked } from 'marked';
   import { addCopyButton } from '../lib/study-ui';
   import { requestUnlock, passwordRejected } from '../lib/auth-ui';
+  import { getState } from '../lib/progress-client';
 
   type Msg = { role: 'user' | 'assistant'; content: string; shown?: string };
 
@@ -86,7 +88,20 @@ import Icon from './Icon.astro';
   try {
     msgs = JSON.parse(sessionStorage.getItem(key) || '[]');
   } catch {}
-  const save = () => sessionStorage.setItem(key, JSON.stringify(msgs.slice(-40)));
+  // "Connect two topics": from message `from` on, the tutor has this note and a related one
+  type Connect = { from: number; files: [string, string]; titles: [string, string] };
+  let connect: Connect | null = null;
+  try {
+    connect = JSON.parse(sessionStorage.getItem(key + ':connect') || 'null');
+  } catch {}
+  const save = () => {
+    // keep the connect window pointing at the same messages when old ones are dropped
+    const drop = Math.max(0, msgs.length - 40);
+    msgs = msgs.slice(drop);
+    if (connect) connect.from = Math.max(0, connect.from - drop);
+    sessionStorage.setItem(key, JSON.stringify(msgs));
+    sessionStorage.setItem(key + ':connect', JSON.stringify(connect));
+  };
 
   /* ---------- open / close ---------- */
   function setOpen(open: boolean, focus = true) {
@@ -135,6 +150,7 @@ import Icon from './Icon.astro';
     setOpen(false);
   });
   if (document.querySelector('[data-runbook]')) document.querySelectorAll<HTMLElement>('[data-runbook-only]').forEach((b) => (b.hidden = false));
+  if (!file || document.querySelector('[data-runbook]') || !document.body.dataset.slug) $('tutor-connect').hidden = true;
   $('tutor-sub').textContent = file ? title : 'General questions';
   input.placeholder = file ? 'Ask about this note...' : 'Ask anything about Linux...';
   if (localStorage.getItem('tutor-open') === '1' && matchMedia('(min-width: 1241px)').matches) setOpen(true, false);
@@ -142,6 +158,7 @@ import Icon from './Icon.astro';
   $('tutor-reset').addEventListener('click', () => {
     busy?.abort();
     msgs = [];
+    connect = null;
     save();
     render();
   });
@@ -215,7 +232,8 @@ import Icon from './Icon.astro';
         body: JSON.stringify({
           file,
           title,
-          messages: msgs.slice(0, -1).filter((m) => m.content.trim()).map(({ role, content }) => ({ role, content: content.replace(/\n*\[\[error\]\][\s\S]*$/, '') || '...' })),
+          ...(connect ? { task: 'connect', files: connect.files, titles: connect.titles } : {}),
+          messages: msgs.slice(connect ? connect.from : 0, -1).filter((m) => m.content.trim()).map(({ role, content }) => ({ role, content: content.replace(/\n*\[\[error\]\][\s\S]*$/, '') || '...' })),
         }),
       });
       if (!res.ok || !res.body) {
@@ -277,9 +295,41 @@ import Icon from './Icon.astro';
   document.querySelectorAll<HTMLElement>('#tutor-actions [data-ask]').forEach((b) =>
     b.addEventListener('click', () => {
       const p = PROMPTS[b.dataset.ask!];
+      connect = null;
       ask(p.ask, p.label);
     }),
   );
+
+  /** Pick a related note you have studied (linked from or to this one), else another learned note. */
+  async function startConnect() {
+    if (busy || !file) return;
+    try {
+      const study = await fetch('/data/study.json').then((r) => r.json());
+      const st = getState();
+      const me = study.notes.find((n: any) => n.slug === slug);
+      const ok = (n: any) => n && n.file && n.slug !== slug && !n.runbook && !n.isSpine;
+      const status = (n: any) => st.notes[n.slug]?.s;
+      const linked = (me?.links || []).map((l: string) => study.notes.find((n: any) => n.slug === l)).filter(ok);
+      const pool =
+        [linked.filter((n: any) => ['learned', 'learning'].includes(status(n))),
+         study.notes.filter((n: any) => ok(n) && status(n) === 'learned' && n.spine === me?.spine),
+         study.notes.filter((n: any) => ok(n) && status(n) === 'learned'),
+         linked].find((l: any[]) => l.length) || [];
+      if (!pool.length) {
+        const note = document.createElement('div');
+        note.className = 'tmsg assistant';
+        note.innerHTML = '<p class="muted">Mark another note Learned first: linking questions pair this note with one you have already studied.</p>';
+        log.append(note);
+        return;
+      }
+      const other = pool[Math.floor(Math.random() * pool.length)];
+      connect = { from: msgs.length, files: [file, other.file], titles: [title, other.title] };
+      ask(`Ask me one question that connects "${title}" with "${other.title}".`, `Connect with: ${other.title}`);
+    } catch {
+      /* offline: nothing to do */
+    }
+  }
+  $('tutor-connect').addEventListener('click', startConnect);
 
   /* ---------- "Ask about this" on selected text ---------- */
   const body = document.querySelector('.note-body');

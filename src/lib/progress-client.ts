@@ -3,7 +3,7 @@
 import { emptyState, merge, normalize, stable } from './progress-merge.mjs';
 import { passwordRejected } from './auth-ui';
 
-export type Card = { due: number; ivl: number; ease: number; reps: number; lapses: number; u: number };
+export type Card = { due: number; ivl: number; ease: number; reps: number; lapses: number; u: number; cm?: number /* confident misses */ };
 export type State = {
   v: 1;
   cards: Record<string, Card>;
@@ -90,6 +90,8 @@ export async function sync(): Promise<void> {
   if (!hasPassword()) return setStatus({ kind: 'local' });
   if (timer) clearTimeout(timer);
   timer = null;
+  // offline: keep it on this device; the 'online' event below syncs it later
+  if (!navigator.onLine) return setStatus({ kind: 'error', message: 'offline' });
   setStatus({ kind: 'syncing' });
   const sent = stable(state);
   try {
@@ -118,7 +120,7 @@ export async function sync(): Promise<void> {
 
 // flush when leaving the page
 addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && dirty && hasPassword()) {
+  if (document.visibilityState === 'hidden' && dirty && hasPassword() && navigator.onLine) {
     // keepalive requests are capped at 64 KB; larger states are pushed on the next page load instead
     const body = JSON.stringify({ state });
     fetch('/api/progress', {
@@ -130,12 +132,18 @@ addEventListener('visibilitychange', () => {
   }
 });
 
+// back online: push what was saved while offline
+addEventListener('online', () => {
+  if (hasPassword()) sync();
+});
+
 // pull on first load (once per page)
 if (hasPassword()) sync();
 
 export function statusText(s: SyncStatus = status) {
   if (s.kind === 'local') return 'Saved on this device only. Unlock (lock icon) to sync across devices.';
   if (s.kind === 'syncing') return 'Syncing…';
+  if (s.kind === 'error' && s.message === 'offline') return 'Offline. Your progress is saved on this device and syncs when you are back online.';
   if (s.kind === 'error') return `Sync error: ${s.message}. Your progress is safe on this device.`;
   return `Synced ${new Date(s.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }

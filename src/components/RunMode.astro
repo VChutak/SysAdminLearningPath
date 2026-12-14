@@ -4,6 +4,9 @@
 // Steps come from the runbook itself: the "### " headings under "## Steps"
 // (or the items of a numbered list there), plus "Before you start" first and
 // "Verify" last. "Roll back" stays one click away.
+// Faded practice: the more often you have run it, the less it shows. First run:
+// everything. Runs 2 and 3: commands are covered until you reveal them. After
+// that: only the step titles, so you do it from memory and check after.
 import Icon from './Icon.astro';
 
 interface Props {
@@ -19,8 +22,18 @@ const { title, slug } = Astro.props;
       <div class="run-kicker"><Icon name="play" size={16} /> Run mode <span class="run-clock" id="run-clock">0:00</span></div>
       <div class="run-title">{title}</div>
     </div>
+    <div class="field compact run-fade-field">
+      <select id="run-fade" title="How much of each step to show">
+        <option value="auto">Automatic</option>
+        <option value="guided">Show everything</option>
+        <option value="recall">Hide commands</option>
+        <option value="memory">From memory</option>
+      </select>
+      <label for="run-fade">Help</label>
+    </div>
     <button type="button" class="icon-btn" id="run-close" title="Close (Esc)" aria-label="Close run mode"><Icon name="close" /></button>
   </header>
+  <p class="run-fade-note" id="run-fade-note" hidden></p>
   <div class="run-bar"><i id="run-progress"></i></div>
   <ol class="run-dots" id="run-dots" aria-label="Steps"></ol>
   <section class="run-body" id="run-body"></section>
@@ -29,7 +42,7 @@ const { title, slug } = Astro.props;
     <button type="button" class="btn-text" id="run-back">Back</button>
     <button type="button" class="btn-text" id="run-rb-toggle" hidden>Something broke? Roll back</button>
     <span class="run-step-no muted" id="run-step-no"></span>
-    <button type="button" class="btn-filled" id="run-next">Done, next step</button>
+    <button type="button" class="btn-filled" id="run-next" autofocus>Done, next step</button>
   </footer>
 </dialog>
 
@@ -102,12 +115,79 @@ const { title, slug } = Astro.props;
       return frag;
     }
 
+    /* ---------- fading ---------- */
+    type Level = 'guided' | 'recall' | 'memory';
+    const fadeSel = $('run-fade') as HTMLSelectElement;
+    const FADE = 'run-fade:' + slug;
+    fadeSel.value = localStorage.getItem(FADE) || 'auto';
+    const autoLevel = (): Level => {
+      const n = getState().meta['run:' + slug]?.n || 0;
+      return n === 0 ? 'guided' : n < 3 ? 'recall' : 'memory';
+    };
+    const level = (): Level => (fadeSel.value === 'auto' ? autoLevel() : (fadeSel.value as Level));
+    const NOTE: Record<Level, string> = {
+      guided: '',
+      recall: 'Commands are hidden: recall each one, then reveal it to check (R).',
+      memory: 'From memory: only the step titles. Do the step, then show it to check (R).',
+    };
+    let peeks = 0; // reveals this run
+    let hiddenTotal = 0; // things that were hidden this run
+    const shown = new Map<number, Set<number>>(); // step -> revealed covers
+    fadeSel.addEventListener('change', () => {
+      localStorage.setItem(FADE, fadeSel.value);
+      runLevel = level();
+      hiddenTotal = countHidden();
+      peeks = 0;
+      shown.clear();
+      if (!finished) render();
+    });
+
+    /** Cover the commands (recall) or the whole step (memory). Before you start is always shown. */
+    function fade(frag: HTMLElement, i: number): HTMLElement {
+      const root = document.createElement('div');
+      root.append(frag);
+      const lv = runLevel;
+      const note = $('run-fade-note');
+      note.hidden = lv === 'guided';
+      note.textContent = NOTE[lv];
+      if (lv === 'guided' || (i === 0 && steps[0].title === 'Before you start')) return root;
+      const seen = shown.get(i) || new Set<number>();
+      shown.set(i, seen);
+      const targets: HTMLElement[] = lv === 'memory' ? (frag.children.length ? [frag] : []) : [...frag.querySelectorAll<HTMLElement>('pre')];
+      targets.forEach((el, k) => {
+        if (seen.has(k)) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'run-cover';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'run-reveal';
+        btn.textContent = lv === 'memory' ? 'Show the step to check' : 'Recall it, then reveal';
+        el.replaceWith(wrap);
+        wrap.append(el, btn);
+        btn.addEventListener('click', () => {
+          seen.add(k);
+          peeks++;
+          wrap.replaceWith(el);
+        });
+      });
+      return root;
+    }
+    const countHidden = () => {
+      let n = 0;
+      steps.forEach((s, i) => {
+        if (i === 0 && s.title === 'Before you start') return;
+        n += runLevel === 'memory' ? 1 : s.nodes.reduce((a, el) => a + (el.tagName === 'PRE' ? 1 : el.querySelectorAll('pre').length), 0);
+      });
+      return n;
+    };
+
     /* ---------- state ---------- */
     const KEY = 'run-state:' + slug;
     let idx = 0;
     let started = 0;
     let finished = false;
     let tick: ReturnType<typeof setInterval> | null = null;
+    let runLevel: Level = 'guided';
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
       if (saved && saved.started && Date.now() - saved.started < 12 * 3600e3) ({ idx, started } = saved);
@@ -141,9 +221,13 @@ const { title, slug } = Astro.props;
       const body = $('run-body');
       $('run-rollback').hidden = true;
       if (finished) {
+        $('run-fade-note').hidden = true;
         const took = fmt(Date.now() - started);
         const r = getState().meta['run:' + slug];
-        body.innerHTML = `<div class="run-done"><h2>Run complete</h2><p>Finished in <b>${took}</b>. You have run this ${r?.n || 1} time${(r?.n || 1) === 1 ? '' : 's'}.</p><p class="muted">Anything unclear or missing? Fix the runbook now while it is fresh: the Edit button, or ask the tutor to review it.</p></div>`;
+        const lv = autoLevel();
+        const peekText = runLevel === 'guided' || !hiddenTotal ? '' : ` You looked at <b>${peeks}</b> of ${hiddenTotal} hidden ${runLevel === 'memory' ? 'steps' : 'commands'}${peeks === 0 ? ': all from memory.' : '.'}`;
+        const nextText = lv !== runLevel && fadeSel.value === 'auto' ? ` Next time: ${lv === 'recall' ? 'commands hidden' : 'from memory'}.` : '';
+        body.innerHTML = `<div class="run-done"><h2>Run complete</h2><p>Finished in <b>${took}</b>. You have run this ${r?.n || 1} time${(r?.n || 1) === 1 ? '' : 's'}.${peekText}${nextText}</p><p class="muted">Anything unclear or missing? Fix the runbook now while it is fresh: the Edit button, or ask the tutor to review it.</p></div>`;
         $('run-step-no').textContent = '';
         $('run-next').textContent = 'Close';
         ($('run-back') as HTMLButtonElement).disabled = true;
@@ -155,7 +239,7 @@ const { title, slug } = Astro.props;
       body.replaceChildren();
       const h = document.createElement('h2');
       h.textContent = s.title;
-      body.append(h, clone(s.nodes));
+      body.append(h, fade(clone(s.nodes), idx));
       body.scrollTop = 0;
       $('run-step-no').textContent = `Step ${idx + 1} of ${steps.length}`;
       $('run-next').textContent = idx === steps.length - 1 ? 'Finish run' : 'Done, next step';
@@ -188,6 +272,13 @@ const { title, slug } = Astro.props;
       if (!steps.length) {
         alert('This runbook has no steps yet. Add a "## Steps" section with "### " headings for each step.');
         return;
+      }
+      // the help level is fixed for the run (the run count changes when it ends)
+      runLevel = level();
+      if (!started || !hiddenTotal) {
+        peeks = 0;
+        shown.clear();
+        hiddenTotal = countHidden();
       }
       if (!started) started = Date.now();
       finished = false;
@@ -228,8 +319,9 @@ const { title, slug } = Astro.props;
     });
     dlg.addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement;
-      if (t.closest('input, textarea')) return;
+      if (t.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight') $('run-next').click();
+      else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) $('run-body').querySelector<HTMLButtonElement>('.run-reveal')?.click();
       else if (e.key === 'ArrowLeft' && !finished) go(idx - 1);
     });
     if (new URLSearchParams(location.search).get('run') === '1') open();

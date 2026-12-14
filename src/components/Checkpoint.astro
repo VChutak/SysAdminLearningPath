@@ -1,0 +1,146 @@
+---
+// End-of-note checkpoint: when you reach the end of a note, three of its
+// flashcards (due or new ones first), graded like on the Flashcards page, then
+// "Mark Learned" and "Next note". Retrieval right after reading is what moves
+// a note from "read it" to "know it".
+import Icon from './Icon.astro';
+import { getStudy } from '../lib/study.mjs';
+
+interface Props {
+  slug: string;
+  next?: { title: string; url: string } | null;
+}
+const { slug, next = null } = Astro.props;
+const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((c: any) => ({ id: c.id, q: c.q, a: c.a }));
+---
+
+<section class="checkpoint" id="checkpoint" data-slug={slug} hidden data-pagefind-ignore aria-label="Checkpoint">
+  <h2>Checkpoint</h2>
+  <p class="cp-sub" id="cp-sub"></p>
+  <div class="cp-card" id="cp-card" hidden>
+    <div class="cp-q" id="cp-q"></div>
+    <div class="cp-a note-body" id="cp-a" hidden></div>
+    <div class="cp-row" id="cp-show-row">
+      <button type="button" class="btn-tonal" id="cp-show">Show answer</button>
+      <span class="cp-count" id="cp-count"></span>
+    </div>
+    <div class="cp-row" id="cp-grade-row" hidden>
+      <button type="button" class="chip" data-cp-grade="1">Again</button>
+      <button type="button" class="chip" data-cp-grade="2">Hard</button>
+      <button type="button" class="chip" data-cp-grade="3">Good</button>
+      <button type="button" class="chip" data-cp-grade="4">Easy</button>
+      <span class="cp-count" id="cp-count2"></span>
+    </div>
+  </div>
+  <div class="cp-done" id="cp-done" hidden>
+    <p id="cp-result"></p>
+    <button type="button" class="btn-filled" id="cp-learned"><Icon name="check" size={18} /> Mark Learned</button>
+    {next && <a class="btn-tonal" href={next.url}>Next note: {next.title} <Icon name="arrow" size={18} /></a>}
+    {cards.length > 3 && <a class="btn-text" href={`/review/?note=${slug}`}>All {cards.length} flashcards</a>}
+  </div>
+  <script type="application/json" id="cp-data" set:html={JSON.stringify(cards)} />
+</section>
+
+<script>
+  import { getState, update, now, today, logActivity, subscribe } from '../lib/progress-client';
+  import { schedule, type Grade } from '../lib/srs';
+  import { addCopyButton } from '../lib/study-ui';
+
+  const box = document.getElementById('checkpoint');
+  if (box) {
+    const slug = box.dataset.slug!;
+    const all: { id: string; q: string; a: string }[] = JSON.parse(document.getElementById('cp-data')!.textContent || '[]');
+    const $ = (id: string) => document.getElementById(id)!;
+    let picks: typeof all = [];
+    let i = 0;
+    let right = 0;
+    let started = false;
+
+    function pick() {
+      const s = getState();
+      const t = today();
+      const due = all.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t);
+      const fresh = all.filter((c) => !s.cards[c.id]);
+      // then the shakiest of the rest
+      const rest = all.filter((c) => s.cards[c.id] && s.cards[c.id].due > t).sort((a, b) => s.cards[a.id].ivl - s.cards[b.id].ivl);
+      return [...due, ...fresh, ...rest].slice(0, 3);
+    }
+
+    function show() {
+      const c = picks[i];
+      if (!c) return done();
+      $('cp-card').hidden = false;
+      $('cp-q').innerHTML = c.q;
+      $('cp-a').innerHTML = c.a;
+      $('cp-a').hidden = true;
+      $('cp-show-row').hidden = false;
+      $('cp-grade-row').hidden = true;
+      $('cp-count').textContent = $('cp-count2').textContent = `${i + 1} of ${picks.length}`;
+    }
+
+    function done() {
+      $('cp-card').hidden = true;
+      $('cp-done').hidden = false;
+      const learned = getState().notes[slug]?.s === 'learned';
+      ($('cp-learned') as HTMLButtonElement).hidden = learned;
+      $('cp-result').textContent = picks.length
+        ? `${right} of ${picks.length} right.${right === picks.length ? (learned ? ' Still solid.' : ' Ready to mark it Learned.') : ' Worth another look at the parts you missed before moving on.'}`
+        : learned ? 'You have marked this note Learned.' : 'Finished reading? Mark it Learned so it enters your reviews and re-reads.';
+    }
+
+    function start() {
+      if (started) return;
+      started = true;
+      picks = pick();
+      $('cp-sub').textContent = picks.length
+        ? 'Before you move on: answer from memory, then check. These count as normal flashcard reviews.'
+        : 'This note has no flashcards.';
+      box!.hidden = false;
+      show();
+    }
+
+    $('cp-show').addEventListener('click', () => {
+      $('cp-a').hidden = false;
+      $('cp-a').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+      $('cp-show-row').hidden = true;
+      $('cp-grade-row').hidden = false;
+    });
+    document.querySelectorAll<HTMLElement>('[data-cp-grade]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const c = picks[i];
+        if (!c) return;
+        const g = Number(b.dataset.cpGrade) as Grade;
+        const t = today();
+        update((s) => {
+          const prev = s.cards[c.id];
+          logActivity(s);
+          if (!prev) s.meta[`new:${t}`] = { n: (s.meta[`new:${t}`]?.n || 0) + 1, u: now() };
+          s.cards[c.id] = schedule(prev, g, t, now());
+        });
+        if (g >= 3) right++;
+        i++;
+        show();
+      }),
+    );
+    $('cp-learned').addEventListener('click', () => {
+      update((s) => {
+        s.notes[slug] = { s: 'learned', u: now() };
+        logActivity(s);
+      });
+      done();
+    });
+    subscribe(() => {
+      if (!$('cp-done').hidden) ($('cp-learned') as HTMLButtonElement).hidden = getState().notes[slug]?.s === 'learned';
+    });
+
+    // the checkpoint appears when the end of the note comes into view
+    const sentinel = document.createElement('div');
+    box.before(sentinel);
+    new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        start();
+      }
+    }).observe(sentinel);
+  }
+</script>
