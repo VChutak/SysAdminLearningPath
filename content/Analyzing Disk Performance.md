@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective. Supports *identify CPU/memory intensive processes and kill processes*, *adjust process scheduling* and *manage tuning profiles* (`tuned`); processes stuck in D state |
-> | **CompTIA Linux+** | **Troubleshooting storage and performance**: `iostat`, `iotop`, `vmstat`, `sar`, `lsof`, `dd`, I/O scheduler, high iowait |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues; **5.5** Performance issues. Topics: **Troubleshooting storage and performance**: `iostat`, `iotop`, `vmstat`, `sar`, `lsof`, `dd`, I/O scheduler, high iowait |
 > | **LPIC-1 / LPIC-2** | System performance, `vmstat`/`iostat`/`sar` (LPIC-2: capacity planning) |
-> | **LFCS** | Resource usage monitoring and troubleshooting |
+> | **LFCS** | Storage: Monitor storage performance; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip
 > Know the *names and meaning* of `iowait`, `D` state, `await`, `%util`, queue depth, IOPS vs throughput, and which package provides the tools (**`sysstat`** gives `iostat`, `pidstat`, `sar`, `mpstat`). On a hands-on exam the quick path is usually `uptime` → `vmstat 1` → `iostat -xz 1` → `iotop`/`pidstat -d` → fix (stop/renice/`ionice` the offender, free space, correct a mount option).

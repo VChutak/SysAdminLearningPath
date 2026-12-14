@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure time service clients**; **configure the hostname**; general system configuration |
-> | **CompTIA Linux+** | **System time**: NTP/chrony, time zones; **hostname and locale configuration** |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: **System time**: NTP/chrony, time zones; **hostname and locale configuration** |
 > | **LPIC-1 (103/105)** | Localization and internationalization (`locale`, `LC_*`), time zone/clock |
-> | **LFCS** | Manage time synchronization |
+> | **LFCS** | Networking: Set and synchronize system time using time servers; Networking: Configure IPv4 and IPv6 networking and hostname resolution |
 
 > [!warning] Exam tip
 > RHCSA wants you to **enable chronyd**, point it at a given NTP server, and verify sync with `chronyc sources` / `timedatectl`. It also wants a **persistent hostname change** that survives reboot — `hostnamectl set-hostname`, never `hostname` alone. Know that `timedatectl`/`hostnamectl`/`localectl` all talk to **`systemd-timedated`/`hostnamed`/`localed`** over D-Bus; if systemd is not PID 1 (containers, some sandboxes) these commands fail even though the underlying files are fine.

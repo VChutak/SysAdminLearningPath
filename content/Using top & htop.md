@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory-intensive processes, adjust process priority with `nice`/`renice`, and kill processes**; read load average (`uptime`) |
-> | **CompTIA Linux+** | System monitoring and troubleshooting: `top`, `htop`, `ps`, `free`, `vmstat`, `uptime`, `kill`, `nice`/`renice`, performance bottlenecks |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.1** Monitoring; **5.5** Performance issues. Topics: System monitoring and troubleshooting: `top`, `htop`, `ps`, `free`, `vmstat`, `uptime`, `kill`, `nice`/`renice`, performance bottlenecks |
 > | **LPIC-1 (103.5, 103.6)** | Create, monitor and kill processes; modify process execution priorities (`nice`, `renice`, `top`, `ps`) |
-> | **LFCS** | Monitor and manage processes and resources |
+> | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > Know the keys by heart: in `top`: **`P`** (sort CPU), **`M`** (sort memory), **`k`** (kill), **`r`** (renice), **`1`** (per-CPU), **`u`** (user filter), **`q`** (quit). Also know **`kill` sends SIGTERM (15) by default; `kill -9` (SIGKILL) is the last resort**.

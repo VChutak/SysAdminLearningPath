@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Create and edit text files** (explicit objective). **Any editor is allowed.** Nano is normally installed on RHEL 9/10, but confirm with `which nano` and know `vi` as a fallback (see [[Vim]]) |
-> | **CompTIA Linux+** | Text editing in system management and scripting scenarios; expect both `vi`/`vim` and `nano` to be familiar |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text editing in system management and scripting scenarios; expect both `vi`/`vim` and `nano` to be familiar |
 > | **LPIC-1 (103.8)** | Tests **`vi` only**. Nano is not required, so don't skip [[Vim]] |
-> | **LFCS** | Essential commands: create and edit text files, any editor |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > The editor is a tool, not the goal. On an exam, choose the editor you can use **without thinking**, and spend your effort on **validating** the result (`mount -a`, `sshd -t`, `systemctl daemon-reload`, `visudo -c`). If you pick Nano, practice until `^O`, `Enter`, `^X` is automatic, and make sure `nano` exists on the exam machine before you rely on it. `vi` is always there.

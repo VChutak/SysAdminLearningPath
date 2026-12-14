@@ -30,9 +30,9 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create simple shell scripts*: conditionally execute code (`if`, `test`, `[ ]`), use loops (`for`) to process files and command-line input, process script inputs (`$1`, `$2`…), process the output and **exit codes** of commands inside a script |
-> | **CompTIA Linux+ (XK0-006)** | Domain 4 (Automation, Orchestration, and Scripting): shell script elements such as variables, conditionals, loops, comparisons, shell built-ins, redirection, exit codes, plus running scripts from cron/systemd |
+> | **CompTIA Linux+ (XK0-006)** | **4.2** Shell scripting. Topics: shell script elements such as variables, conditionals, loops, comparisons, shell built-ins, redirection, exit codes, plus running scripts from cron/systemd |
 > | **LPIC-1 (102-500)** | Topic 105.2 *Customize or write simple scripts* (shebang, `test`/`[ ]`, loops, `$?`, positional parameters, `read`) |
-> | **LFCS** | No separate objective, but scripts are assumed in most tasks |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > RHCSA scripts are **small**: a shebang, `chmod +x`, an `if`/`for`/`case`, `$1`/`$#`, and an exit code. The grader runs your script and compares behaviour, so the **path, the permissions and the exact output text** matter more than elegance. `set -euo pipefail` is optional there and can hurt you: one `grep` that finds nothing returns `1` and ends a `set -e` script early. Learn strict mode for the job; keep exam scripts plain.

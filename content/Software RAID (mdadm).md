@@ -21,9 +21,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Not an objective** on RHEL 9 or RHEL 10. Useful background for storage work, but you won't be asked to build an array |
-> | **CompTIA Linux+** | System Management: RAID levels, `mdadm`, `/proc/mdstat` |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: RAID levels, `mdadm`, `/proc/mdstat` |
 > | **LPIC-1 / LPIC-2** | LPIC-2 204.1 *Configuring RAID* |
-> | **LFCS** | Storage: create and manage RAID devices |
+> | **LFCS** | Storage: Create, manage, and troubleshoot filesystems |
 
 > [!note] Tested?
 > The sandbox used for these notes has no `md` kernel driver (`/proc/mdstat` doesn't exist), so the commands here are from the `mdadm` man page and Red Hat's storage docs, not a live run. Practice them on a VM.

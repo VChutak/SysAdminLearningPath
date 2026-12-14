@@ -19,9 +19,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not separate objectives on RHEL 9 or 10. Supports *modify the system bootloader* and *manage tuning profiles*; `sysctl` persistence often appears inside other tasks |
-> | **CompTIA Linux+** | System Management: kernel modules (`lsmod`, `modprobe`, `modinfo`), `sysctl`, initramfs |
+> | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **1.2** Device management. Topics: System Management: kernel modules (`lsmod`, `modprobe`, `modinfo`), `sysctl`, initramfs |
 > | **LPIC-1 (101.1)** | Hardware settings and kernel modules |
-> | **LFCS** | Kernel parameters and modules |
+> | **LFCS** | Operations Deployment: Configure kernel parameters, persistent and non-persistent |
 
 ---
 

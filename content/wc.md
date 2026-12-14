@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text and command output; counting results in scripts |
-> | **CompTIA Linux+** | Text filters: `wc` with `cut`, `sort`, `uniq`, `grep` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `wc` with `cut`, `sort`, `uniq`, `grep` |
 > | **LPIC-1 (103.2)** | **`wc`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > In a script, capture a count **without the file name**: `n=$(wc -l < file)`. `wc -l file` prints `8 file`, which breaks arithmetic. For "how many lines match", `grep -c pattern file` is shorter and avoids a pipeline.

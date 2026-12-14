@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Supports *identify CPU/memory intensive processes and kill processes* and *adjust process scheduling* (managing jobs you started); running long tasks safely during the exam (e.g. a big `dnf` or copy) |
-> | **CompTIA Linux+** | System Management: process management, job control (`bg`, `fg`, `jobs`, `nohup`, `&`), `tmux`/`screen` |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs. Topics: System Management: process management, job control (`bg`, `fg`, `jobs`, `nohup`, `&`), `tmux`/`screen` |
 > | **LPIC-1 (103.5)** | *Create, monitor and kill processes*: `&`, `bg`, `fg`, `jobs`, `kill`, `nohup`, `screen`, `tmux` (explicitly listed) |
-> | **LFCS** | Essential commands: job control and process management |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Operations Deployment: Manage or schedule jobs for executing commands |
 
 > [!warning] Exam tip
 > LPIC-1 and Linux+ like precise questions: *"Which key suspends the foreground job?"* (`Ctrl+Z`, SIGTSTP), *"which command resumes it in the background?"* (`bg`), *"which file does `nohup` write to?"* (`nohup.out`), *"how do you refer to job 2?"* (`%2`). Know them exactly.

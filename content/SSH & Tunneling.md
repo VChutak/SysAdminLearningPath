@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Access remote systems using SSH**, **configure key-based authentication**, secure SSH with `sshd_config`, **SELinux port labelling** (`semanage port`), firewall rules for the SSH port |
-> | **CompTIA Linux+** | SSH client/server configuration, keys, `scp`/`sftp`, **SSH tunnels / port forwarding**, host-key management, hardening |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **3.3** OS hardening; **3.5** Cryptography. Topics: SSH client/server configuration, keys, `scp`/`sftp`, **SSH tunnels / port forwarding**, host-key management, hardening |
 > | **LPIC-1 (110.3)** | Securing data with encryption: SSH keys, `ssh-agent`, `ssh-keygen`, tunnels |
-> | **LFCS** | Key-based login, `sshd_config` hardening, port forwarding on Ubuntu |
+> | **LFCS** | Networking: Configure the OpenSSH server and client; Networking: Configure packet filtering, port redirection, and NAT |
 
 > [!warning] Exam tip
 > Port forwarding is classic **Linux+** material; the RHCSA concentrates on **key login, `sshd` settings, SELinux (`ssh_port_t`) and firewalld for a changed port**. Whatever you change, finish with a **new** SSH connection test from a second terminal.

@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use grep and basic regular expressions to analyze text**; find settings and log entries |
-> | **CompTIA Linux+** | Regular expressions, `grep`/`egrep`, searching files and logs |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Regular expressions, `grep`/`egrep`, searching files and logs |
 > | **LPIC-1 (103.7)** | **Search text files using regular expressions** (`grep`, `egrep`, `fgrep`, `sed`) |
-> | **LFCS** | Essential commands; log analysis |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Always **quote** the pattern (`grep 'a.*b' file`) so the shell doesn't expand it. Know the three variants: **`grep`** (basic regex), **`grep -E`** (extended: `+ ? | ( ) { }` work unescaped), **`grep -F`** (fixed text, no regex). Know the exit codes: **0** match, **1** no match, **2** error.

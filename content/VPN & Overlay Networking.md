@@ -27,8 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective. Container networking on top of namespaces ([[Podman]]) left the RHCSA with RHEL 10 and is now tested in EX188 |
-> | **CompTIA Linux+** | Network concepts: tunnelling and VPN, bridges, VLANs, namespaces, container networking. Check the current objectives for exact wording |
-> | **LPIC-1 / LFCS** | Basic networking; LFCS touches SSH tunnels and basic network services |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **3.5** Cryptography. Topics: Network concepts: tunnelling and VPN, bridges, VLANs, namespaces, container networking. Check the current objectives for exact wording |
+> | **LPIC-1** | Basic networking (109); SSH port forwarding and tunnels (110.3) |
+> | **LFCS** | Networking: Configure the OpenSSH server and client; Networking: Configure bridge and bonding devices |
 > | **DevOps / cloud roles** | Very relevant: site-to-site VPNs, Kubernetes networking, zero-trust overlays |
 
 > [!warning] Exam tip

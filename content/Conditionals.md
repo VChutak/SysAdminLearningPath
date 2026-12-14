@@ -25,9 +25,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Conditionally execute code (`if`, `test`, `[ ]`, etc.)** and **process shell command exit codes**: both explicit objectives |
-> | **CompTIA Linux+** | Conditionals (`if`, `case`), comparisons, shell script elements |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Conditionals (`if`, `case`), comparisons, shell script elements |
 > | **LPIC-1 (105.2)** | Test return values for success or failure; use `test`/`[ ]`, `if`, `case`; chain commands (`&&`, `\|\|`, `;`) |
-> | **LFCS** | Basic scripting |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Memorize the **spaces**: `[ "$a" = "$b" ]` needs a space after `[`, around `=`, and before `]`. Numbers use **`-eq -ne -lt -le -gt -ge`**; strings use **`=` `!=`**. File tests: **`-e -f -d -r -w -x -s`**. After every script test the **success path and the failure path**, and check `echo $?`.

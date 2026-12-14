@@ -32,9 +32,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Locate and interpret system log files and journals*; also *preserve system journals*; finding SELinux denials (`/var/log/audit/audit.log`) for troubleshooting tasks |
-> | **CompTIA Linux+** | System Management and Troubleshooting: log locations, syslog, journald, audit |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **5.2** Hardware, storage and OS issues. Topics: System Management and Troubleshooting: log locations, syslog, journald, audit |
 > | **LPIC-1 (102)** | 108.2 *System logging* |
-> | **LFCS** | Operations: locating and analyzing logs |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 ---
 

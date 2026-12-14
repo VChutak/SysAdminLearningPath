@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Access a shell prompt and issue commands with correct syntax*; *create simple shell scripts*; *schedule tasks using cron* (PATH in cron jobs); configuring `sudo` access |
-> | **CompTIA Linux+** | System Management (environment variables, shell configuration) and Troubleshooting (command not found, permissions) |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: System Management (environment variables, shell configuration) and Troubleshooting (command not found, permissions) |
 > | **LPIC-1 (101)** | 103.1 *Work on the command line*: `PATH`, `export`, `type`, `which`, `env`, `set` |
-> | **LFCS** | Essential Commands domain |
+> | **LFCS** | Users and Groups: Manage personal and system-wide environment profiles |
 
 ---
 

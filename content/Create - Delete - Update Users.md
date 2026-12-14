@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objectives: *Create, delete, and modify local user accounts*; *Change passwords and adjust password aging for local user accounts*; *Create, delete, and modify local groups and group memberships*; *Configure superuser access* |
-> | **CompTIA Linux+** | Services and User Management, plus Security: accounts, password policy, account locking |
+> | **CompTIA Linux+ (XK0-006)** | **2.2** Local accounts; **3.4** Account hardening. Topics: Services and User Management, plus Security: accounts, password policy, account locking |
 > | **LPIC-1 (102)** | 107.1 *Manage user and group accounts and related system files* |
-> | **LFCS** | Users and Groups domain |
+> | **LFCS** | Users and Groups: Create and manage local user and group accounts |
 
 > [!warning] Exam tip
 > RHCSA tasks are precise: *"Create user `sarah` with UID 2001, secondary group `sysadmins`, password `X`; set her password to expire every 90 days."* Read every detail, then **verify** with `id sarah`, `getent passwd sarah`, and `chage -l sarah`. A wrong UID or a missing group fails the task.

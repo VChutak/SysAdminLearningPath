@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing text and command output |
-> | **CompTIA Linux+** | Text filters: `tr`, `sed`, `cut`, `sort` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `tr`, `sed`, `cut`, `sort` |
 > | **LPIC-1 (103.2)** | **`tr`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `tr` takes **no file argument**: `tr a b file` is an error. Use `tr a b < file`. Also: `tr 'abc' 'xyz'` translates **character by character** (a→x, b→y, c→z), not the word "abc" to "xyz" (that is `sed`).

@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory intensive processes and kill processes**; start/stop services (`systemctl`); manage services that must reload config (`systemctl reload`) |
-> | **CompTIA Linux+** | System Management: `kill`, `killall`, `pkill`, signals (SIGTERM, SIGKILL, SIGHUP), `nohup`; Troubleshooting: unresponsive processes |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs. Topics: System Management: `kill`, `killall`, `pkill`, signals (SIGTERM, SIGKILL, SIGHUP), `nohup`; Troubleshooting: unresponsive processes |
 > | **LPIC-1 (103.5)** | *Send signals to processes*: `kill`, `killall`, `pkill`, `pgrep`, `nohup`, `xkill`; signal names and numbers (listed objectives) |
-> | **LFCS** | Essential commands: manage processes and signals |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > Know these exactly: **`kill PID` = SIGTERM (15)**, **`kill -9` = SIGKILL**, **`kill -1` = SIGHUP**, **`Ctrl+C` = SIGINT (2)**, **`Ctrl+Z` = SIGTSTP**, **`kill -l`** lists signals, **SIGKILL and SIGSTOP can't be caught or ignored**. The RHCSA version is practical: find the offending process (`top`, `ps`, [[Listing / Finding Processes]]) and end it with `kill`; if it ignores SIGTERM, then `kill -9`.

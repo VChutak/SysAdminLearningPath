@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text and files; top-N output in tasks |
-> | **CompTIA Linux+** | Text viewing/filtering: `head`, `tail`, `cat`, `less` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text viewing/filtering: `head`, `tail`, `cat`, `less` |
 > | **LPIC-1 (103.2)** | **`head`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Know `head -n 5 file`, the short form `head -5 file`, and `head -c 20`. Also know that **`head -n -3` (everything except the last 3 lines) is a GNU extension**: it works on RHEL and Ubuntu but not on macOS/BSD.

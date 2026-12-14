@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure access to RPM repositories* (RHEL 10 *Manage software* group) and *install and update software packages from Red Hat Content Delivery Network, a remote repository, or from the local file system*, which in practice means **configuring repositories** (often given a URL by the exam). Flatpak remotes are the other half of that group: see [[Flatpak]] |
-> | **CompTIA Linux+** | System Management: package management, repositories, GPG verification |
+> | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: System Management: package management, repositories, GPG verification |
 > | **LPIC-1 (101)** | 102.4 *Use Debian package management* (`sources.list`, `apt`); 102.5 *Use RPM and YUM package management* (repos, `dnf`) |
-> | **LFCS** | Operations Deployment: package and repository management |
+> | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip
 > On the RHCSA you're typically given repository URLs (BaseOS and AppStream) and must configure them **first**. Verify with `dnf repolist` and test with `dnf install -y <something small>` before moving on, because many later tasks depend on it. A typo in `baseurl` or a missing GPG key can cost you half the exam.

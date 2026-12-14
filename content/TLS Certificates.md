@@ -21,8 +21,8 @@ category: Linux Roadmap
 > | Exam | What's tested |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): PKI, certificates, `openssl`, trust stores |
-> | **LFCS** | Not listed directly; useful when configuring web servers and proxies |
+> | **CompTIA Linux+ (XK0-006)** | **3.5** Cryptography. Topics: PKI, certificates, `openssl`, trust stores |
+> | **LFCS** | Essential Commands: Work with SSL certificates |
 
 ---
 

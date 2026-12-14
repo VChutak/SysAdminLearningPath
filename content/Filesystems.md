@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, mount, unmount, and use vfat, ext4, and xfs file systems*; *extend existing logical volumes* (with the filesystem); mount by UUID or label; troubleshooting boot problems caused by filesystems |
-> | **CompTIA Linux+** | System Management: filesystem types, `mkfs`, `fsck`, `resize2fs`, `xfs_*` tools, `tune2fs`, quotas, storage troubleshooting |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues. Topics: System Management: filesystem types, `mkfs`, `fsck`, `resize2fs`, `xfs_*` tools, `tune2fs`, quotas, storage troubleshooting |
 > | **LPIC-1 (101)** | 104.1 *Create partitions and filesystems*; 104.2 *Maintain the integrity of filesystems* (`fsck`, `e2fsck`, `xfs_repair`, `tune2fs`, `df`, `du`) |
-> | **LFCS** | Storage: create, mount, and manage filesystems |
+> | **LFCS** | Storage: Create, manage, and troubleshoot filesystems |
 
 > [!warning] Exam tip
 > Know the tools by heart: **`mkfs.xfs` / `mkfs.ext4` / `mkfs.vfat`**, **`xfs_growfs MOUNTPOINT`** vs. **`resize2fs DEVICE`**, and **`xfs_admin -L`** vs. **`e2label` / `tune2fs -L`** for labels. If a task asks for a specific label or type, check it with `lsblk -f` before you move on. Exam content is under NDA and changes; these skills are stable.

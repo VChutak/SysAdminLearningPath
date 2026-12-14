@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Create and edit text files** (explicit objective): every task on the exam involves editing configuration files; `vi`/`vim` are the standard tools (see [[Nano]] for the alternative) |
-> | **CompTIA Linux+** | System Management / Scripting: editing files with `vi`/`vim` and `nano`; setting `EDITOR`; configuration file editing in troubleshooting scenarios |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: System Management / Scripting: editing files with `vi`/`vim` and `nano`; setting `EDITOR`; configuration file editing in troubleshooting scenarios |
 > | **LPIC-1 (103.8)** | **Perform basic file editing operations using vi** (explicit objective): `i`, `o`, `a`, `c`, `d`, `p`, `y`, `dd`, `yy`, `/`, `?`, `h j k l`, `ZZ`, `:w!`, `:q!`, `:e!` |
-> | **LFCS** | Essential commands: create and edit text files |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Learn the **plain `vi` basics** so well they're automatic, because on a rescue shell or a minimal system you may get **`vi` only** (no syntax colors, no visual mode, maybe no undo beyond one level). Know exactly: **`Esc`**, **`i` / `a` / `o`**, **`dd` / `yy` / `p`**, **`u`**, **`/text`** then **`n`**, **`:w`**, **`:q!`**, **`:wq`** / **`ZZ`**, **`:set nu`**, **`:123`** (go to line). Save time on the exam by editing **small, exact lines**; after every change run the relevant test (`sshd -t`, `visudo -c`, `mount -a`, `systemctl daemon-reload`).

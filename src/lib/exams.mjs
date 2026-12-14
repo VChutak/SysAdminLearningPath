@@ -11,7 +11,7 @@ import YAML from 'yaml';
 import { getSite } from './site.mjs';
 
 const DIR = path.resolve('src/data/exams');
-const ORDER = ['rhcsa', 'linux-plus', 'lpic1'];
+const ORDER = ['rhcsa', 'linux-plus', 'lpic1', 'lfcs'];
 
 /** Every "| **Exam** | text |" row of a note's certification table. */
 function mappingRows(body) {

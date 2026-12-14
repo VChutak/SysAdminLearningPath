@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Process shell command exit codes**; troubleshooting your own exam scripts (syntax errors, permissions, shebang) is half the battle |
-> | **CompTIA Linux+** | Troubleshooting scripts and automation, exit codes, `bash -x`, log analysis, **cron/systemd** failures |
+> | **CompTIA Linux+ (XK0-006)** | **4.2** Shell scripting. Topics: Troubleshooting scripts and automation, exit codes, `bash -x`, log analysis, **cron/systemd** failures |
 > | **LPIC-1 (105.2)** | Test return values; select the correct interpreter with the shebang; script location, ownership, execute and SUID rights |
-> | **LFCS** | Troubleshooting and scripting basics |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > On an exam, a script that "does nothing" is usually one of five things: **not executable** (`chmod +x`), **wrong or missing shebang**, **typo in a command** (exit 127), **unquoted variable**, or **you tested it in the wrong directory**. Run it with `bash -x script.sh` and read the trace, then check `echo $?`.

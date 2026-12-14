@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a dedicated objective, but `tar`, `rsync`, `gzip`/`cpio` compression and archiving are explicitly listed tools, and LVM snapshots (used for backup consistency) are |
-> | **CompTIA Linux+** | **Backup and restore operations**: `tar`, `rsync`, `cpio`, `dd`, backup strategies (full/incremental/differential) |
+> | **CompTIA Linux+ (XK0-006)** | **1.6** Backup and restore. Topics: **Backup and restore operations**: `tar`, `rsync`, `cpio`, `dd`, backup strategies (full/incremental/differential) |
 > | **LPIC-1 (104.5 / 102.1)** | Backup operations, `cpio`, `tar`, `dd` |
-> | **LFCS** | Perform backup operations |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Know the three archive flags cold: **`-c`** create, **`-x`** extract, **`-t`** list ("table"); always paired with **`-v`** verbose and **`-f`** file (`-f` **must be last** before the filename). Know `-z` (gzip) vs `-j` (bzip2) vs `-J` (xz). Know `rsync -a` (archive = preserves almost everything) and that **a trailing slash on the source** changes what gets copied (Section 3.3). For backup *strategy* questions, the right answer is almost always "test the restore," not "add more backups."

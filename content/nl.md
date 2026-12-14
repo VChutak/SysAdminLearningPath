@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Viewing and processing text files |
-> | **CompTIA Linux+** | Viewing files: `cat -n`, `nl`, `less -N`, `sed`, `grep -n` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Viewing files: `cat -n`, `nl`, `less -N`, `sed`, `grep -n` |
 > | **LPIC-1 (103.2)** | **`nl`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `nl file` skips blank lines and numbers the rest; **`nl -ba file`** (or `cat -n file`) numbers **every** line. Remember `grep -n` shows the line numbers of **matches**, which is how you usually find the line to fix.

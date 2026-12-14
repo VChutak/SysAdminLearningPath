@@ -30,9 +30,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Locate and interpret system log files and journals; preserve system journals (persistent storage)**; use `logger`; know `/var/log/messages`, `/var/log/secure` and rsyslog configuration |
-> | **CompTIA Linux+** | Log management: syslog facilities/severities, `rsyslog`, `journald`, `logger`, remote logging, `logrotate` |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting. Topics: Log management: syslog facilities/severities, `rsyslog`, `journald`, `logger`, remote logging, `logrotate` |
 > | **LPIC-1 (108.2, 108.3)** | System logging: `syslog`/`rsyslog` configuration, `logger`, `journald`, `logrotate` |
-> | **LFCS** | Configure and read logs on Ubuntu (`rsyslog`, `journalctl`, `/var/log/syslog`) |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > "Preserve the journal across reboots" is a classic RHCSA task: create `/var/log/journal` (or set `Storage=persistent`) and restart `systemd-journald`. Also memorise: **`.err` means err *and more severe*; `.=err` means err *only*; `.none` excludes a facility**.

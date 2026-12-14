@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text/command output: sorting is part of many tasks |
-> | **CompTIA Linux+** | Text filters: `sort`, `uniq`, `cut`, `awk`, `grep` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `sort`, `uniq`, `cut`, `awk`, `grep` |
 > | **LPIC-1 (103.2)** | **`sort`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Remember `sort -n` for numbers (without it `100` sorts before `9`), `-r` for reverse, `-u` for unique, and `-t: -k3 -n` for "sort `/etc/passwd` by UID". Always put **`uniq` after `sort`**.

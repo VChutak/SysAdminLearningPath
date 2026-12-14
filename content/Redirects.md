@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Use input-output redirection (`>`, `>>`, `\|`, `2>`, etc.)*. Also used constantly in tasks like "save the output of X to file Y" and *use grep and regular expressions to analyze text* |
-> | **CompTIA Linux+** | System Management and Scripting: redirection, pipes, `tee`, `xargs` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: System Management and Scripting: redirection, pipes, `tee`, `xargs` |
 > | **LPIC-1 (101)** | 103.4 *Use streams, pipes and redirects* |
-> | **LFCS** | Essential Commands domain |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > RHCSA tasks often say *"save the output to /root/something.txt"*. The checker compares that file's content, so **get the redirection exactly right**: the correct file, no extra error messages mixed in (unless asked), and `>` vs `>>` as appropriate. Always `cat` the file afterwards to confirm.

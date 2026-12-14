@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Start, stop, and check the status of network services*; *start and stop services and configure services to start automatically at boot*; *identify CPU/memory intensive processes and kill processes*; *configure firewall settings using firewall-cmd*; SELinux port labels (*manage SELinux port labeling*) |
-> | **CompTIA Linux+** | System Management: systemd units and states, `ss`, process states (zombies); Troubleshooting: services not starting, port conflicts |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **2.5** systemd; **5.2** Hardware, storage and OS issues. Topics: System Management: systemd units and states, `ss`, process states (zombies); Troubleshooting: services not starting, port conflicts |
 > | **LPIC-1 (101.3, 103.5, 109.3)** | Runlevels/targets and services; process monitoring (`ps`, `pstree`, `kill`); network troubleshooting (`ss`, `netstat`, `lsof`) |
-> | **LFCS** | Operations: manage services, verify network services |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Networking: Monitor and troubleshoot networking |
 
 > [!warning] Exam tip
 > Every service task on the RHCSA ends with the same three checks: **`systemctl is-active`**, **`systemctl is-enabled`**, and "can a client actually reach it?" (`ss -tlnp`, `firewall-cmd --list-all`, `curl`). A service that's running now but not **enabled** won't survive the reboot that grading usually involves.

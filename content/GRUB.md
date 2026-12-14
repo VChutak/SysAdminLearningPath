@@ -30,9 +30,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Interrupt the boot process in order to gain access to a system* (root password reset); *boot systems into different targets manually*; **Modify the system bootloader** (RHEL 10 objective: kernel arguments and default kernel with `grubby`, GRUB timeout and settings) |
-> | **CompTIA Linux+** | System Management: boot process, bootloaders, kernel parameters, GRUB configuration |
+> | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **5.2** Hardware, storage and OS issues. Topics: System Management: boot process, bootloaders, kernel parameters, GRUB configuration |
 > | **LPIC-1 (101)** | 101.2 *Boot the system*; 102.2 *Install a boot manager* (GRUB 2 configuration, `grub-install`, `grub-mkconfig`) |
-> | **LFCS** | Operations: boot process, bootloader, recovery |
+> | **LFCS** | Operations Deployment: Configure kernel parameters, persistent and non-persistent; Operations Deployment: Recover from hardware, operating system, or filesystem failures |
 
 > [!warning] Exam tip
 > If the RHCSA requires a root password reset, everything else may depend on it, and a mistake (skipping **`touch /.autorelabel`**) leaves you unable to log in. The exam content is under NDA and changes, so don't assume a fixed task order: just be able to do it **fast and correctly** from memory.

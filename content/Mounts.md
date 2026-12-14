@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure systems to mount file systems at boot by UUID or label*; *mount and unmount network file systems using NFS*; **configure autofs**; *create, mount, unmount, and use vfat, ext4, and xfs file systems*; local ISO repositories (see [[Package Repositories]]) |
-> | **CompTIA Linux+** | System Management: mounting, fstab, network filesystems, mount options |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: mounting, fstab, network filesystems, mount options |
 > | **LPIC-1 (101)** | 104.3 *Control mounting and unmounting of filesystems* (fstab, `mount`, labels, UUIDs) |
-> | **LFCS** | Storage: mount filesystems and network shares, automounting |
+> | **LFCS** | Storage: Create, manage, and troubleshoot filesystems; Storage: Use remote filesystems and network block devices; Storage: Configure filesystem automounters |
 
 > [!warning] Exam tip
 > After every fstab change: **`systemctl daemon-reload` → `mount -a` → `findmnt <mountpoint>`**. If `mount -a` prints an error, fix it **now**. Before you finish, **reboot once** and check every mount (including NFS and autofs) still works. The exam content is under NDA and changes, but "persistent across reboots" is a constant theme.

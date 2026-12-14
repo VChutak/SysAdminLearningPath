@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing and analyzing command output and files (users, groups, logs) |
-> | **CompTIA Linux+** | Text filters: `cut`, `sort`, `uniq`, `awk`, `grep` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `cut`, `sort`, `uniq`, `awk`, `grep` |
 > | **LPIC-1 (103.2)** | **`cut`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `cut -d: -f1 /etc/passwd` (list users) and `cut -d: -f1,7 /etc/passwd` (user and shell) are classics. **The delimiter must be a single character** and `-d' '` splits on **every single space**: `cut` is wrong for column-aligned output like `ps` or `df` (use `awk`, or squeeze with `tr -s ' '` first).

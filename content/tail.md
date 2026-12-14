@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Locate and interpret system log files and journals**; troubleshoot with live logs |
-> | **CompTIA Linux+** | Log viewing and troubleshooting: `tail`, `head`, `journalctl`, `less` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **3.1** Authentication, authorization, accounting. Topics: Log viewing and troubleshooting: `tail`, `head`, `journalctl`, `less` |
 > | **LPIC-1 (103.2, 108.2)** | **`tail`** is named in text filters; system logging |
-> | **LFCS** | Essential commands, logging |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `tail -f` runs until you press **Ctrl+C**. Use it in a second terminal while you start/stop a service, so you can *see* why it fails. Also know `tail -n +2` (**skip the first line**), which surprises people because `+` changes the meaning from "last N" to "starting at line N".

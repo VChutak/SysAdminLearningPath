@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Identify CPU/memory intensive processes and kill processes*; *add swap non-destructively* (see [[Swap Space\|Swap]]); storage tasks need `df`/`lsblk` checks; *preserve system journals* (journal size) |
-> | **CompTIA Linux+** | Troubleshooting: memory (OOM, swapping, `free`, `vmstat`), storage (`df`, `du`, inode exhaustion, full filesystems) |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues; **5.5** Performance issues. Topics: Troubleshooting: memory (OOM, swapping, `free`, `vmstat`), storage (`df`, `du`, inode exhaustion, full filesystems) |
 > | **LPIC-1 (103.5, 104.2)** | `free`, `top`, `ps`; maintaining filesystem integrity: `df`, `du`, monitoring free space and inodes |
-> | **LFCS** | Operations: monitor memory and storage, troubleshoot resource problems |
+> | **LFCS** | Essential Commands: Troubleshoot diskspace issues; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip
 > A Linux+ classic: *"Writes fail with 'No space left on device' but `df -h` shows free space"* → **inodes** (`df -i`). Another: *"`df` shows the disk full but `du` doesn't find the files"* → **deleted-but-open files** (`lsof +L1`). RHCSA-style: find the process using the most memory with `ps --sort=-%mem` or `top` (`M`) and kill it.

@@ -27,8 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **RHEL 10 group *Manage software***: *Configure access to Flatpak repositories*; *Install and remove Flatpak software packages* (the other two items are RPM repositories and packages, see [[Package Repositories]]) |
-> | **CompTIA Linux+** | Package management: sandboxed and portable application formats (Flatpak, Snap, AppImage) |
-> | **LPIC-1 / LFCS** | Background; core focus remains `rpm`/`dnf` and `dpkg`/`apt` |
+> | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: Package management: sandboxed and portable application formats (Flatpak, Snap, AppImage) |
+> | **LPIC-1** | Background; core focus remains `rpm`/`dnf` and `dpkg`/`apt` |
+> | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip
 > The exam system has no internet access, so expect a task such as "configure the Flatpak repository at `http://…/repo` (or the `.flatpakrepo` file at `http://…`) as a remote named `X`, then install application `Y` for all users". Install **system-wide** unless the task names a user (system is the default when you run as root, but `--system` makes it explicit), and verify with `flatpak remotes` and `flatpak list --app`. Flatpak changes are on disk, so they survive the reboot the grader does.

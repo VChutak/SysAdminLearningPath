@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective, but underpins *create hard and soft links*, *diagnose and correct file permission problems*, file system troubleshooting, and `find` usage |
-> | **CompTIA Linux+** | System Management / Troubleshooting: inode exhaustion, `df -i`, `stat`, file attributes (`chattr`/`lsattr`), storage troubleshooting |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **2.1** Files and directories; **5.2** Hardware, storage and OS issues. Topics: System Management / Troubleshooting: inode exhaustion, `df -i`, `stat`, file attributes (`chattr`/`lsattr`), storage troubleshooting |
 > | **LPIC-1 (101/104)** | 104.2 *Maintain the integrity of filesystems* (`df -i`, `du`, `tune2fs`, `xfs_info`); 104.6 hard and symbolic links |
-> | **LFCS** | Storage and essential commands: links, `find -inum`, filesystem troubleshooting |
+> | **LFCS** | Storage: Create, manage, and troubleshoot filesystems; Essential Commands: Troubleshoot diskspace issues |
 
 > [!warning] Exam tip
 > If you get `No space left on device` but `df -h` shows free space, run **`df -i`** next. It's a favorite troubleshooting question in Linux+ style exams, and a very real incident at work.

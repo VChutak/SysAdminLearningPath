@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Process script inputs (`$1`, `$2`, …)**, process output of commands in a script, process exit codes: all explicit |
-> | **CompTIA Linux+** | Variables, shell parameter expansion, environment variables, `read`, `export`, `source` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Variables, shell parameter expansion, environment variables, `read`, `export`, `source` |
 > | **LPIC-1 (105.1, 105.2)** | Set and export environment variables; command substitution; test return values |
-> | **LFCS** | Scripting basics and environment |
+> | **LFCS** | Users and Groups: Manage personal and system-wide environment profiles |
 
 > [!warning] Exam tip
 > Know by heart: `name=value` (no spaces), `export`, `"$1"` `"$#"` `"$@"`, `$?`, `$(command)`, `read -r`, `${var:-default}`, and `shift`. A common exam script is "take a filename argument, exit with a message if none is given, otherwise process it": that's `$#`, `$1`, `exit 1` and `-f` all together.

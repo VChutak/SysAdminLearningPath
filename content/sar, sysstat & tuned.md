@@ -24,8 +24,8 @@ category: Linux Roadmap
 > | Exam | What's tested |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Manage tuning profiles** (`tuned-adm`), under "Operate running systems". `sar` itself is not named |
-> | **CompTIA Linux+ (XK0-006)** | Troubleshooting: historical performance data (`sar`, `iostat`, `vmstat`) |
-> | **LFCS** | Operations: monitor and tune system performance |
+> | **CompTIA Linux+ (XK0-006)** | **5.1** Monitoring; **5.5** Performance issues. Topics: Troubleshooting: historical performance data (`sar`, `iostat`, `vmstat`) |
+> | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services |
 
 ---
 

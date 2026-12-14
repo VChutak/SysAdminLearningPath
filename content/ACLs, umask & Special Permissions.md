@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Manage default file permissions** (`umask`); **diagnose and correct file permission problems**, where ACLs and the SGID bit are the usual fixes. RHEL 10 no longer names ACLs or set-GID directories as separate objectives, but tasks still use them |
-> | **CompTIA Linux+** | **Permissions management**: `chmod`, SUID/SGID/sticky, ACLs, `umask` |
+> | **CompTIA Linux+ (XK0-006)** | **2.1** Files and directories; **3.3** OS hardening. Topics: **Permissions management**: `chmod`, SUID/SGID/sticky, ACLs, `umask` |
 > | **LPIC-1 (104.6/104.7)** | **ACLs**, special permissions, `umask` |
-> | **LFCS** | Manage access controls, including ACLs |
+> | **LFCS** | Users and Groups: Configure and manage ACLs |
 
 > [!warning] Exam tip
 > Know the numeric special-bit prefix: **4**=SUID, **2**=SGID, **1**=sticky (so `chmod 2770 dir` = SGID + rwx owner/group, no access for others). Know that `setfacl -m` and `-x` take `u:NAME:perms` / `g:NAME:perms`, that `getfacl`/`setfacl -R` can back up and restore a whole tree's ACLs, and that `ls -l` shows a trailing **`+`** on anything with an ACL. For umask, know it's read with `umask` and `umask -S`, and that the shell default (`022`) is set in `/etc/profile`/`/etc/bashrc` system-wide.

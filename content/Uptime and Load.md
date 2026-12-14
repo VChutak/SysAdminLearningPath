@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Identify CPU/memory intensive processes and kill processes*; *adjust process scheduling*; *manage tuning profiles* (`tuned`): load analysis is how you find what to act on (see [[07 - Process Management\|07 - Process Management]]) |
-> | **CompTIA Linux+** | Troubleshooting: high load, CPU/memory/IO bottlenecks, `uptime`, `top`, `vmstat`, `iostat`, `sar` |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: Troubleshooting: high load, CPU/memory/IO bottlenecks, `uptime`, `top`, `vmstat`, `iostat`, `sar` |
 > | **LPIC-1 (103.5/103.6)** | Monitor and manage processes: `uptime`, `top`, `free`, `w`; process priorities |
-> | **LFCS** | Operations: monitor system performance and troubleshoot |
+> | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip
 > On the RHCSA, the practical form of this topic is: *find the process using the most CPU or memory, and kill it or change its priority* (`top`, `ps --sort`, `kill`, `renice`), and *set the recommended tuned profile* (`tuned-adm recommend`/`profile`). Linux+ asks more "which tool / which column shows X" questions.

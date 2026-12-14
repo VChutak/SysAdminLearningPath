@@ -29,8 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Snap: not tested** (Red Hat does not ship it). **Flatpak: tested on RHEL 10**: *configure access to Flatpak repositories* and *install and remove Flatpak software packages*. Study [[Flatpak]] for the exam; this note is the background and comparison |
-> | **CompTIA Linux+** | Package management concepts, including universal/portable formats (Snap, Flatpak, AppImage). Check the current exam objectives for the exact wording |
-> | **LPIC-1 / LFCS** | Core focus is `dpkg`/`apt` and `rpm`/`dnf`/`yum`; Snap shows up as a practical Ubuntu skill (especially LFCS-style tasks on Ubuntu) |
+> | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: Package management concepts, including universal/portable formats (Snap, Flatpak, AppImage). Check the current exam objectives for the exact wording |
+> | **LPIC-1** | Core focus is `dpkg`/`apt` and `rpm`/`dnf`/`yum`; Snap shows up as a practical Ubuntu skill (especially LFCS-style tasks on Ubuntu) |
+> | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip
 > If a question asks "which format is sandboxed, needs a daemon and uses a centralized store", the answer is **Snap**. "Decentralized remotes such as Flathub, desktop focus" is **Flatpak**. "Single portable file, no install, may need FUSE" is **AppImage**.

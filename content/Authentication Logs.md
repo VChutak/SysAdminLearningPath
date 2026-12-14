@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Locate and interpret system log files and journals*; *preserve system journals*; *securely transfer files / configure key-based authentication for SSH*; troubleshooting login and sudo problems (see [[Checking Service Logs]], [[Logs Location]]) |
-> | **CompTIA Linux+** | Security: PAM, account lockout, log review, `last`/`lastb`, SSH hardening; Troubleshooting: authentication issues |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.4** Account hardening; **5.4** Security issues. Topics: Security: PAM, account lockout, log review, `last`/`lastb`, SSH hardening; Troubleshooting: authentication issues |
 > | **LPIC-1 (108.2, 110.1)** | System logging (rsyslog, journal); security administration (`last`, `w`, `who`, sudo) |
-> | **LFCS** | Operations: logging and user access troubleshooting |
+> | **LFCS** | Users and Groups: Create and manage local user and group accounts; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > On the RHCSA the auth-related tasks are practical: set up SSH key login, fix a user who can't log in or can't sudo, and read the evidence in **`/var/log/secure`** or **`journalctl`**. Make the journal **persistent** if asked (`Storage=persistent` in `journald.conf` or create `/var/log/journal`; see [[Checking Service Logs]]).

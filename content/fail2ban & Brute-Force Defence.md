@@ -23,7 +23,7 @@ category: Linux Roadmap
 > | Exam | What's tested |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective (fail2ban is not in RHEL's own repositories) |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): brute-force mitigation, fail2ban jails, log-driven blocking |
+> | **CompTIA Linux+ (XK0-006)** | **3.4** Account hardening. Topics: brute-force mitigation, fail2ban jails, log-driven blocking |
 > | **LFCS** | Not listed |
 
 ---

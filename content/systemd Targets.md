@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Boot systems into different targets manually**, **change the default target**, **interrupt the boot process to gain access to a system** (root password reset with `rd.break`), manage services with `systemctl` |
-> | **CompTIA Linux+** | System management: boot process, targets/runlevels, `systemctl isolate/set-default`, rescue mode, recovering from boot failures, GRUB |
+> | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **2.5** systemd; **5.2** Hardware, storage and OS issues. Topics: System management: boot process, targets/runlevels, `systemctl isolate/set-default`, rescue mode, recovering from boot failures, GRUB |
 > | **LPIC-1 (101.3)** | Change runlevels / boot targets and shut down or reboot the system (`systemctl`, `telinit`, `runlevel`) |
-> | **LFCS** | Boot targets, rescue mode, `systemctl`, fixing boot problems |
+> | **LFCS** | Operations Deployment: Recover from hardware, operating system, or filesystem failures; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > Three commands to memorise: **`systemctl get-default` / `set-default TARGET`**, **`systemctl isolate TARGET`**, and the GRUB kernel-line option **`systemd.unit=rescue.target`** (or `emergency.target`). For lost root passwords on RHEL the answer is **`rd.break`**, followed by `mount -o remount,rw /sysroot`, `chroot /sysroot`, `passwd`, **`touch /.autorelabel`**.

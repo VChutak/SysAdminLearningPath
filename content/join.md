@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing text files |
-> | **CompTIA Linux+** | Text filters: `join`, `paste`, `sort`, `cut` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `join`, `paste`, `sort`, `cut` |
 > | **LPIC-1 (103.2)** | **`join`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Both files must be **sorted on the join field**. A classic one-liner: `join <(sort -k1,1 a) <(sort -k1,1 b)`. The join field is the **first** field by default and the separator is **blank** by default.

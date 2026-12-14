@@ -31,9 +31,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create and remove physical volumes*; *assign physical volumes to volume groups*; *create and delete logical volumes*; **extend existing logical volumes**; *add new partitions and logical volumes, and swap to a system non-destructively*; mount by UUID or label (see [[Mounts]]) |
-> | **CompTIA Linux+** | System Management: LVM (pv/vg/lv commands, resizing, snapshots) |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: LVM (pv/vg/lv commands, resizing, snapshots) |
 > | **LPIC-1 (101/102)** | 104.1 *Create partitions and filesystems* (LVM awareness); deeper LVM is LPIC-2 (203/204) |
-> | **LFCS** | Storage: LVM create/resize, snapshots |
+> | **LFCS** | Storage: Configure and manage LVM storage |
 
 > [!warning] Exam tip
 > Read the task wording precisely: **"extent size 16 MiB"** means `vgcreate -s 16M`; **"100 extents"** means `lvcreate -l 100` (lowercase **l**), while **"size 400 MiB"** means `lvcreate -L 400M` (uppercase **L**). After every change: `lvs`, `df -hT`, `findmnt`, then `findmnt --verify && systemctl daemon-reload && mount -a`. Exam content is under NDA and changes between versions; persistence after reboot is the constant.

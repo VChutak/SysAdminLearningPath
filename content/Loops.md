@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use looping constructs (`for`, etc.) to process file and command-line input**: explicit objective |
-> | **CompTIA Linux+** | Shell script elements: loops (`while`, `for`), comparisons, conditionals |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Shell script elements: loops (`while`, `for`), comparisons, conditionals |
 > | **LPIC-1 (105.2)** | Use standard `sh` syntax (loops and tests); test return values; chained commands |
-> | **LFCS** | Basic scripting |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > The classic RHCSA-style loop: *"for each user in this list create the account; for each file in a directory do X"*. Write it with `for u in alice bob carol; do …; done`, use `"$1"`/`"$@"` for inputs, **quote variables**, and test with `echo` in front of destructive commands first (`echo useradd "$u"`), then remove the `echo`.

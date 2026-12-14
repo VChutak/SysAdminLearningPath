@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use input-output redirection (`>`, `>>`, `\|`, `2>`, etc.)**: explicit objective |
-> | **CompTIA Linux+** | Redirection, pipes, `tee`, `xargs`; standard streams in scripting and troubleshooting |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Redirection, pipes, `tee`, `xargs`; standard streams in scripting and troubleshooting |
 > | **LPIC-1 (103.4)** | **Use streams, pipes and redirects**: redirect and combine standard input, output and error; `tee`; `xargs` |
-> | **LFCS** | Essential commands: I/O redirection |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Be able to write, without looking: `cmd > out 2> err`, `cmd > all 2>&1` (**stdout first, then `2>&1`**), `cmd 2>/dev/null`, `cmd >> log`, `cmd < input`, and `cmd | tee file`. Check the result with `cat`/`wc -l` and **look at the error output**: if the task says "errors to a file" and you only redirected stdout, the file is empty.

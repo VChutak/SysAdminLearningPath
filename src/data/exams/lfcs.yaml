@@ -1,0 +1,127 @@
+# Linux Foundation Certified System Administrator (LFCS), current curriculum
+# (domains and competencies as published by the Linux Foundation; the exam runs on Ubuntu).
+# Each note's LFCS row names the competencies in full ("Storage: Configure and manage
+# LVM storage"), so `match` looks for that phrase. Notes without a mapping table are
+# listed under `notes`.
+id: lfcs
+name: LFCS
+code: Current curriculum
+row: LFCS
+sections:
+  - name: "Operations Deployment (25%)"
+    objectives:
+      - text: "Configure kernel parameters, persistent and non-persistent"
+        match: "Configure\\ kernel\\ parameters,\\ persistent\\ and\\ non\\-persistent"
+      - text: "Diagnose, identify, manage, and troubleshoot processes and services"
+        match: "Diagnose,\\ identify,\\ manage,\\ and\\ troubleshoot\\ processes\\ and\\ services"
+      - text: "Manage or schedule jobs for executing commands"
+        match: "Manage\\ or\\ schedule\\ jobs\\ for\\ executing\\ commands"
+      - text: "Search for, install, validate, and maintain software packages or repositories"
+        match: "Search\\ for,\\ install,\\ validate,\\ and\\ maintain\\ software\\ packages\\ or\\ repositories"
+        notes:
+          - "Patch Management"
+      - text: "Recover from hardware, operating system, or filesystem failures"
+        match: "Recover\\ from\\ hardware,\\ operating\\ system,\\ or\\ filesystem\\ failures"
+        notes:
+          - "Diagnosing System Issues"
+          - "Disaster Recovery"
+      - text: "Manage Virtual Machines (libvirt)"
+        match: "Manage\\ Virtual\\ Machines\\ \\(libvirt\\)"
+        notes:
+          - "Virtualization: KVM & libvirt"
+      - text: "Configure container engines, create and manage containers"
+        match: "Configure\\ container\\ engines,\\ create\\ and\\ manage\\ containers"
+        notes:
+          - "Containers"
+      - text: "Create and enforce MAC using SELinux"
+        match: "Create\\ and\\ enforce\\ MAC\\ using\\ SELinux"
+  - name: "Networking (25%)"
+    objectives:
+      - text: "Configure IPv4 and IPv6 networking and hostname resolution"
+        match: "Configure\\ IPv4\\ and\\ IPv6\\ networking\\ and\\ hostname\\ resolution"
+        notes:
+          - "DHCP"
+          - "Subnetting"
+          - "TCP/IP Stack"
+      - text: "Set and synchronize system time using time servers"
+        match: "Set\\ and\\ synchronize\\ system\\ time\\ using\\ time\\ servers"
+      - text: "Monitor and troubleshoot networking"
+        match: "Monitor\\ and\\ troubleshoot\\ networking"
+        notes:
+          - "Ethernet & ARP/RARP"
+          - "ICMP"
+          - "Packet Analysis"
+          - "Traceroute"
+          - "netstat & ss"
+          - "ping"
+      - text: "Configure the OpenSSH server and client"
+        match: "Configure\\ the\\ OpenSSH\\ server\\ and\\ client"
+      - text: "Configure packet filtering, port redirection, and NAT"
+        match: "Configure\\ packet\\ filtering,\\ port\\ redirection,\\ and\\ NAT"
+        notes:
+          - "Firewall & Packet Filtering"
+      - text: "Configure static routing"
+        match: "Configure\\ static\\ routing"
+        notes:
+          - "IP Routing"
+      - text: "Configure bridge and bonding devices"
+        match: "Configure\\ bridge\\ and\\ bonding\\ devices"
+      - text: "Implement reverse proxies and load balancers"
+        match: "Implement\\ reverse\\ proxies\\ and\\ load\\ balancers"
+        notes:
+          - "Web Servers & Reverse Proxy"
+  - name: "Storage (20%)"
+    objectives:
+      - text: "Configure and manage LVM storage"
+        match: "Configure\\ and\\ manage\\ LVM\\ storage"
+        notes:
+          - "Snapshots & Restore Testing"
+      - text: "Manage and configure the virtual file system"
+        match: "Manage\\ and\\ configure\\ the\\ virtual\\ file\\ system"
+      - text: "Create, manage, and troubleshoot filesystems"
+        match: "Create,\\ manage,\\ and\\ troubleshoot\\ filesystems"
+      - text: "Use remote filesystems and network block devices"
+        match: "Use\\ remote\\ filesystems\\ and\\ network\\ block\\ devices"
+      - text: "Configure and manage swap space"
+        match: "Configure\\ and\\ manage\\ swap\\ space"
+      - text: "Configure filesystem automounters"
+        match: "Configure\\ filesystem\\ automounters"
+      - text: "Monitor storage performance"
+        match: "Monitor\\ storage\\ performance"
+  - name: "Essential Commands (20%)"
+    objectives:
+      - text: "Basic Git operations"
+        match: "Basic\\ Git\\ operations"
+      - text: "Create, configure, and troubleshoot services"
+        match: "Create,\\ configure,\\ and\\ troubleshoot\\ services"
+        notes:
+          - "Cockpit Web Console"
+      - text: "Monitor and troubleshoot system performance and services"
+        match: "Monitor\\ and\\ troubleshoot\\ system\\ performance\\ and\\ services"
+        notes:
+          - "Diagnosing System Issues"
+      - text: "Determine application and service specific constraints"
+        match: "Determine\\ application\\ and\\ service\\ specific\\ constraints"
+        notes:
+          - "cgroups"
+          - "ulimits"
+      - text: "Troubleshoot diskspace issues"
+        match: "Troubleshoot\\ diskspace\\ issues"
+      - text: "Work with SSL certificates"
+        match: "Work\\ with\\ SSL\\ certificates"
+  - name: "Users and Groups (10%)"
+    objectives:
+      - text: "Create and manage local user and group accounts"
+        match: "Create\\ and\\ manage\\ local\\ user\\ and\\ group\\ accounts"
+        notes:
+          - "File Permissions"
+      - text: "Manage personal and system-wide environment profiles"
+        match: "Manage\\ personal\\ and\\ system\\-wide\\ environment\\ profiles"
+      - text: "Configure user resource limits"
+        match: "Configure\\ user\\ resource\\ limits"
+        notes:
+          - "ulimits"
+      - text: "Configure and manage ACLs"
+        match: "Configure\\ and\\ manage\\ ACLs"
+      - text: "Configure the system to use LDAP user and group accounts"
+        match: "Configure\\ the\\ system\\ to\\ use\\ LDAP\\ user\\ and\\ group\\ accounts"

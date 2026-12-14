@@ -21,8 +21,8 @@ category: Linux Roadmap
 > | Exam | What's tested |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure IPv4 and IPv6 addresses**: a static IPv6 address, prefix and gateway in a NetworkManager profile that survives reboot (section 7.1) |
-> | **CompTIA Linux+ (XK0-006)** | IPv6 addressing, SLAAC/DHCPv6, `ip -6`, link-local scope |
-> | **LFCS** | Networking: configure IPv4 and IPv6 |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: IPv6 addressing, SLAAC/DHCPv6, `ip -6`, link-local scope |
+> | **LFCS** | Networking: Configure IPv4 and IPv6 networking and hostname resolution |
 
 ---
 

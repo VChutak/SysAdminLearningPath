@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Add new partitions and logical volumes, and swap to a system non-destructively*; *configure systems to mount file systems at boot by UUID or label* (swap entries in `/etc/fstab`) |
-> | **CompTIA Linux+** | System Management: swap creation and management, memory troubleshooting |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.5** Performance issues. Topics: System Management: swap creation and management, memory troubleshooting |
 > | **LPIC-1 (101)** | 104.1 *Create partitions and filesystems* (`mkswap`); 104.3 *Control mounting and unmounting* (swap in fstab); 104.2 (`free`) |
-> | **LFCS** | Storage: create and manage swap |
+> | **LFCS** | Storage: Configure and manage swap space |
 
 > [!warning] Exam tip
 > Typical task: *"Add 512 MiB of swap to the system. It must be active after reboot. Don't change the existing swap."* That means: a **new** partition or LV (or file, if allowed) → `mkswap` → an **fstab line** (prefer `UUID=`) → **`swapon -a`** to test → `swapon --show`. Don't touch the existing swap entry. Then **reboot** and check again (`free -h`).

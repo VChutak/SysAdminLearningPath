@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing and moving large files; archives |
-> | **CompTIA Linux+** | Text and file utilities: `split`, `cat`, `cut`, `wc` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text and file utilities: `split`, `cat`, `cut`, `wc` |
 > | **LPIC-1 (103.2)** | **`split`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `split` writes to files named **`PREFIXaa`, `PREFIXab`, …** (default prefix `x`). Reassemble with `cat PREFIX* > original`: the shell's glob sorts the names in the right order. Learn `-l` (lines), `-b` (bytes) and `-d` (numeric suffixes).

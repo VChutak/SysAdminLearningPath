@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Start, stop, and check the status of network services*; *start and stop services and configure services to start automatically at boot*; *boot, reboot, and shut down a system normally*; *boot systems into different targets manually*; *configure systems to boot into a specific target automatically* |
-> | **CompTIA Linux+** | System Management / Services: `systemctl`, targets, enabling and masking services |
+> | **CompTIA Linux+ (XK0-006)** | **2.5** systemd. Topics: System Management / Services: `systemctl`, targets, enabling and masking services |
 > | **LPIC-1 (101)** | 101.3 *Change runlevels / boot targets and shutdown or reboot system* |
-> | **LFCS** | Operations Deployment: managing services and boot targets |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Create, configure, and troubleshoot services |
 
 > [!warning] Exam tip
 > Most RHCSA tasks end with **"…and make sure it persists across reboots."** That almost always means **`systemctl enable --now`**. A service that's running but **not enabled** is gone after the grader reboots the system, and the task fails. **Reboot your exam VM before the time runs out** and check everything still works.

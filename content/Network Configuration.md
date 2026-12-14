@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure IPv4 and IPv6 addresses**, **configure hostname resolution**, **configure network services to start automatically**. Expect `nmcli` and `hostnamectl` tasks that must **survive a reboot** |
-> | **CompTIA Linux+** | Configure and troubleshoot networking: `ip`, `nmcli`, `netplan`, `hostnamectl`, routes, bonding, VLANs, `/etc/hosts`, `/etc/resolv.conf` |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: Configure and troubleshoot networking: `ip`, `nmcli`, `netplan`, `hostnamectl`, routes, bonding, VLANs, `/etc/hosts`, `/etc/resolv.conf` |
 > | **LPIC-1 (109.2)** | Persistent network configuration; `ip`, `ifup/ifdown`, `/etc/network/interfaces` (Debian) |
-> | **LFCS** | Network configuration on Ubuntu with Netplan / `systemd-networkd` |
+> | **LFCS** | Networking: Configure IPv4 and IPv6 networking and hostname resolution; Networking: Configure bridge and bonding devices; Networking: Configure static routing |
 
 > [!warning] Exam tip
 > The exam checks the **result after a reboot**, not what you typed. Always finish with `nmcli connection up NAME` (or `netplan apply`), then verify with `ip -br a`, `ip r`, `nmcli -g ipv4.method,ipv4.addresses connection show NAME` and, if you have time, a reboot.

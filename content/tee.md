@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Input-output redirection; creating and editing files, often **`… \| sudo tee file`** |
-> | **CompTIA Linux+** | Redirection and pipes: `tee`, `xargs` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Redirection and pipes: `tee`, `xargs` |
 > | **LPIC-1 (103.4)** | **`tee`** is named in the objective (use streams, pipes and redirects) |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Remember `tee -a` (append). Plain `tee file` **overwrites** the file, which is a destructive mistake on `/etc/hosts` or a log. And `tee` still prints to the screen: add `>/dev/null` in scripts when you don't want the echo.

@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Editing text files (background) |
-> | **CompTIA Linux+** | Text filters: `expand`, `unexpand` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `expand`, `unexpand` |
 > | **LPIC-1 (103.2)** | **`unexpand`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Default tab stop is **8**. By default `unexpand` converts **only leading** spaces; **`-a`** converts all sequences of two or more spaces that reach a tab stop. Giving **`-t N`** also turns on `-a`. Both tools read files or stdin and write stdout.

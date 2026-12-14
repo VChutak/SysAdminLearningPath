@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **RHEL 9 only** (not on the RHEL 10 objectives). The RHEL 9 group was *Manage containers*: find/retrieve images from a registry, inspect, run/start/stop/list, **build from a Containerfile**, persistent storage, **run a container as a systemd service that starts at boot** |
-> | **CompTIA Linux+** | Containers and virtualization concepts: images, registries, `podman`/`docker`, volumes, networking, orchestration basics |
+> | **CompTIA Linux+ (XK0-006)** | **1.7** Virtualization; **2.6** Containers. Topics: Containers and virtualization concepts: images, registries, `podman`/`docker`, volumes, networking, orchestration basics |
 > | **LPIC-1 / LPIC-2** | Virtualization/containers topics (concepts, `podman`/`docker` basics) |
-> | **LFCS** | Container management basics |
+> | **LFCS** | Operations Deployment: Configure container engines, create and manage containers |
 
 > [!warning] Exam tip
 > Read **who** must run the container (**root or a named user**), the **port**, the **host directory**, and whether it must **survive a reboot**. Typical exam order: log in as the user → `podman login`/pull → `podman run` with `-d --name -p -v …:Z` → create the systemd unit/Quadlet → `loginctl enable-linger` → **reboot and check**. A container that works until reboot earns nothing.

@@ -1,83 +1,143 @@
-# CompTIA Linux+ (XK0-005) objectives, from CompTIA's published exam objectives.
-# CompTIA is moving to XK0-006: check which version you are booking.
-# The notes' Linux+ rows are short descriptions, so links here rely more on
-# keywords and note titles. Same fields as rhcsa.yaml.
+# CompTIA Linux+ XK0-006 (exam objectives v5.0), the version that replaced XK0-005.
+# Objective IDs and titles transcribed from CompTIA's published exam objectives.
+# Each note's Linux+ row lists objective IDs ("**1.3** Storage; ..."), so `match`
+# looks for that ID and label. Notes without a mapping table are listed under `notes`.
 id: linux-plus
 name: Linux+
-code: XK0-005
+code: XK0-006
 row: CompTIA Linux+
 sections:
-  - name: 1.0 System Management
+  - name: 1.0 System Management (23%)
     objectives:
-      - text: 1.1 Summarize Linux fundamentals (filesystem hierarchy, boot process, kernel, devices)
-        match: FHS|hierarchy|boot process|boot loader|bootloader|GRUB|kernel|initramfs|devices?\b
-        titles: Directory Hierarchy|Boot Sequence|GRUB|systemd Targets
-      - text: 1.2 Manage files and directories
-        match: files and directories|file management|copy|move|links?\b|find\b|archiv|compress|\btar\b|editor|vi\b|vim|nano|inode
-        titles: Copying|Moving|Creating & Deleting|Links|Inodes|Archiving|Vim|Nano|Finding
-      - text: 1.3 Configure and manage storage
-        match: storage|partition|LVM|logical volume|file ?systems?|mount|swap|RAID|\bdisk
-        titles: Adding Disks|LVM|Filesystems|Mounts|Swap|NFS
-      - text: 1.4 Configure and use processes and services
-        match: \bprocess(es)?\b(?!ing)|\bservices?\b|systemd|systemctl|\bcron\b|scheduling|\bjobs?\b
-        titles: Process|Services|Cron|Background
-      - text: 1.5 Use networking tools and configuration files
-        match: network|IP address|\bDNS\b|hostname|\bss\b|\bip\b|routing|nmcli
-        titles: Network
-      - text: 1.6 Build and install software
-        match: packages?|install|repositor|\bdnf\b|\bapt\b|\brpm\b|compil
-        titles: Package|Install|Snap
-      - text: 1.7 Manage software configurations
-        match: configuration files?|repositor|kernel modules|sysctl|locale|time|NTP|chrony
-        titles: Time, Hostname|Package Repositories
-  - name: 2.0 Security
+      - text: "1.1 Explain basic Linux concepts"
+        match: "(?<![\\d.])1\\.1 Basic\\ Linux\\ concepts\\b"
+        notes:
+          - "OS Machine ID"
+      - text: "1.2 Summarize Linux device management concepts and tools"
+        match: "(?<![\\d.])1\\.2 Device\\ management\\b"
+      - text: "1.3 Given a scenario, manage storage in a Linux system"
+        match: "(?<![\\d.])1\\.3 Storage\\b"
+      - text: "1.4 Given a scenario, manage network services and configurations on a Linux server"
+        match: "(?<![\\d.])1\\.4 Network\\ services\\ and\\ configuration\\b"
+        notes:
+          - "DHCP"
+          - "Ethernet & ARP/RARP"
+          - "HTTP Clients & File Transfers"
+          - "IP Routing"
+          - "Subnetting"
+          - "TCP/IP Stack"
+          - "Web Servers & Reverse Proxy"
+          - "netstat & ss"
+      - text: "1.5 Given a scenario, manage a Linux system using common shell operations"
+        match: "(?<![\\d.])1\\.5 Shell\\ operations\\b"
+        notes:
+          - "Basic Commands"
+          - "Column & Field Manipulation"
+          - "Line Filtering & Searching"
+          - "Sorting, Deduplication & awk Processing"
+      - text: "1.6 Given a scenario, perform backup and restore operations for a Linux server"
+        match: "(?<![\\d.])1\\.6 Backup\\ and\\ restore\\b"
+        notes:
+          - "Disaster Recovery"
+          - "Snapshots & Restore Testing"
+      - text: "1.7 Summarize virtualization on Linux systems"
+        match: "(?<![\\d.])1\\.7 Virtualization\\b"
+        notes:
+          - "Cloud Basics"
+          - "Virtualization: KVM & libvirt"
+          - "cloud-init & Images"
+  - name: 2.0 Services and User Management (20%)
     objectives:
-      - text: 2.1 Security best practices (hardening, authentication, encryption)
-        match: hardening|best practice|security|encrypt|PAM|MFA|auditd
-        titles: Hardening|Security
-      - text: 2.2 Implement identity management (users, groups, passwords)
-        match: users?\b|groups?\b|accounts?|password|identity
-        titles: Users|Super User
-      - text: 2.3 Implement and configure firewalls
-        match: firewall|iptables|nftables|ufw
-        titles: Firewall
-      - text: 2.4 Remote connectivity for system management (SSH, sudo, tunnels)
-        match: \bssh\b|remote|tunnel|\bsudo\b|scp|sftp
-        titles: SSH|Super User
-      - text: 2.5 Apply access controls (permissions, ACLs, SELinux, AppArmor)
-        match: permission|ACL|SELinux|AppArmor|chmod|chown|umask|SUID|SGID|sticky
-        titles: Permission|ACL|SELinux|AppArmor
-  - name: 3.0 Scripting, Containers, and Automation
+      - text: "2.1 Given a scenario, manage files and directories on a Linux system"
+        match: "(?<![\\d.])2\\.1 Files\\ and\\ directories\\b"
+        notes:
+          - "Basic Commands"
+          - "File Permissions"
+      - text: "2.2 Given a scenario, perform local account management in a Linux environment"
+        match: "(?<![\\d.])2\\.2 Local\\ accounts\\b"
+      - text: "2.3 Given a scenario, manage processes and jobs"
+        match: "(?<![\\d.])2\\.3 Processes\\ and\\ jobs\\b"
+        notes:
+          - "cgroups"
+          - "ulimits"
+      - text: "2.4 Given a scenario, configure and manage software"
+        match: "(?<![\\d.])2\\.4 Software\\b"
+        notes:
+          - "Patch Management"
+      - text: "2.5 Given a scenario, manage Linux using systemd"
+        match: "(?<![\\d.])2\\.5 systemd\\b"
+        notes:
+          - "Cockpit Web Console"
+      - text: "2.6 Given a scenario, manage applications in a container"
+        match: "(?<![\\d.])2\\.6 Containers\\b"
+        notes:
+          - "Containers"
+  - name: 3.0 Security (18%)
     objectives:
-      - text: 3.1 Create simple shell scripts to automate common tasks
-        match: \bscripts?\b|scripting|\bvariables?\b|\bloops?\b|conditionals?
-        titles: Scripts|Variables|Loops|Conditionals|Literals|Debugging|Environment Variables
-      - text: 3.2 Perform basic container operations
-        match: container|podman|docker|images?\b
-        titles: Podman|Docker
-      - text: 3.3 Perform basic version control using Git
-        match: \bgit\b|version control
-        titles: Git
-      - text: 3.4 Summarize infrastructure as code technologies
-        match: infrastructure as code|ansible|terraform|puppet|\bIaC\b
-        titles: Ansible
-      - text: 3.5 Summarize container, cloud, and orchestration concepts
-        match: orchestration|kubernetes|cloud|overlay|service mesh
-        titles: Kubernetes|VPN & Overlay
-  - name: 4.0 Troubleshooting
+      - text: "3.1 Summarize authorization, authentication, and accounting methods"
+        match: "(?<![\\d.])3\\.1 Authentication,\\ authorization,\\ accounting\\b"
+        notes:
+          - "Centralized Logging"
+      - text: "3.2 Given a scenario, configure and implement firewalls"
+        match: "(?<![\\d.])3\\.2 Firewalls\\b"
+        notes:
+          - "Firewall & Packet Filtering"
+      - text: "3.3 Given a scenario, apply OS hardening techniques"
+        match: "(?<![\\d.])3\\.3 OS\\ hardening\\b"
+        notes:
+          - "File Permissions"
+      - text: "3.4 Explain account hardening techniques and best practices"
+        match: "(?<![\\d.])3\\.4 Account\\ hardening\\b"
+      - text: "3.5 Explain cryptographic concepts and technologies"
+        match: "(?<![\\d.])3\\.5 Cryptography\\b"
+      - text: "3.6 Explain the importance of compliance and audit procedures"
+        match: "(?<![\\d.])3\\.6 Compliance\\ and\\ audit\\b"
+        notes:
+          - "Patch Management"
+  - name: 4.0 Automation, Orchestration, and Scripting (17%)
     objectives:
-      - text: 4.1 Analyze and troubleshoot storage issues
-        match: troubleshoot.*(storage|disk|file ?system)|disk (performance|space|full)|inode exhaustion|I/O
-        titles: Disk Performance|Available Memory - Disk|Inodes
-      - text: 4.2 Analyze and troubleshoot network resource issues
-        match: troubleshoot.*network|network troubleshooting|connectivity|packet capture|tcpdump
-        titles: Network Troubleshooting|Network Diagnostics
-      - text: 4.3 Analyze and troubleshoot CPU and memory issues
-        match: \bCPU\b|memory (pressure|usage|use|leak)|out of memory|\bOOM\b|load average|\btop\b
-        titles: Uptime and Load|Using top|Available Memory
-      - text: 4.4 Analyze and troubleshoot user access and file permissions
-        match: troubleshoot.*(permission|access)|permission problems|access issues|login
-        titles: Authentication Logs|Managing Permissions
-      - text: 4.5 Use systemd to diagnose and resolve common problems
-        match: systemd|journalctl|journal|unit files?|targets?
-        titles: Checking Service|Services Running|Creating New Services|systemd Targets
+      - text: "4.1 Summarize automation and orchestration use cases and techniques"
+        match: "(?<![\\d.])4\\.1 Automation\\ and\\ orchestration\\b"
+        notes:
+          - "Cloud Basics"
+          - "Kubernetes Basics"
+          - "Terraform Intro"
+          - "cloud-init & Images"
+      - text: "4.2 Given a scenario, perform automated tasks using shell scripting"
+        match: "(?<![\\d.])4\\.2 Shell\\ scripting\\b"
+      - text: "4.3 Summarize Python basics used for Linux administration"
+        match: "(?<![\\d.])4\\.3 Python\\ basics\\b"
+      - text: "4.4 Given a scenario, implement version control using Git"
+        match: "(?<![\\d.])4\\.4 Git\\b"
+      - text: "4.5 Summarize best practices and responsible uses of AI"
+        match: "(?<![\\d.])4\\.5 AI\\ best\\ practices\\b"
+  - name: 5.0 Troubleshooting (22%)
+    objectives:
+      - text: "5.1 Summarize monitoring concepts and configurations"
+        match: "(?<![\\d.])5\\.1 Monitoring\\b"
+        notes:
+          - "Centralized Logging"
+          - "Cockpit Web Console"
+      - text: "5.2 Given a scenario, analyze and troubleshoot hardware, storage, and OS issues"
+        match: "(?<![\\d.])5\\.2 Hardware,\\ storage\\ and\\ OS\\ issues\\b"
+        notes:
+          - "Diagnosing System Issues"
+      - text: "5.3 Given a scenario, analyze and troubleshoot networking issues"
+        match: "(?<![\\d.])5\\.3 Networking\\ issues\\b"
+        notes:
+          - "Ethernet & ARP/RARP"
+          - "ICMP"
+          - "IP Routing"
+          - "Packet Analysis"
+          - "Traceroute"
+          - "netstat & ss"
+          - "ping"
+      - text: "5.4 Given a scenario, analyze and troubleshoot security issues"
+        match: "(?<![\\d.])5\\.4 Security\\ issues\\b"
+        notes:
+          - "Incident Response & Runbooks"
+      - text: "5.5 Given a scenario, analyze and troubleshoot performance issues"
+        match: "(?<![\\d.])5\\.5 Performance\\ issues\\b"
+        notes:
+          - "Diagnosing System Issues"
+          - "cgroups"

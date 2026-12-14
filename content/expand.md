@@ -23,9 +23,9 @@ expand_exp
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Editing configuration files; YAML in automation (RHCE-level) |
-> | **CompTIA Linux+** | Text filters: `expand`, `unexpand`, `tr`, `sed` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `expand`, `unexpand`, `tr`, `sed` |
 > | **LPIC-1 (103.2)** | **`expand`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `expand` reads files or stdin and writes stdout. The default tab stop is **8**, so `expand file` replaces each TAB by spaces up to the next multiple of 8 columns. Use `-t N` to change it. Know that `unexpand` does the reverse and by default only touches **leading** blanks.

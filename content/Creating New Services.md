@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Start and stop services and configure services to start automatically at boot*; *schedule tasks using at, cron and systemd timer units* (RHEL 10 names timers explicitly); containers as services (Podman, rootless + `loginctl enable-linger`) were a RHEL 9 objective and remain everyday work; services with SELinux contexts |
-> | **CompTIA Linux+** | System Management / Services: systemd units, targets, creating and managing services |
+> | **CompTIA Linux+ (XK0-006)** | **2.5** systemd. Topics: System Management / Services: systemd units, targets, creating and managing services |
 > | **LPIC-1 (101)** | 101.3 *Change runlevels / boot targets* (systemd concepts); unit files appear across the exam |
-> | **LFCS** | Operations Deployment: managing and configuring services |
+> | **LFCS** | Essential Commands: Create, configure, and troubleshoot services; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 Starting/stopping, checking status, and reading logs are covered in [[Starting / Stopping Services]], [[Checking Service Status]], and [[Checking Service Logs]].
 

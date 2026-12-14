@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Mount and unmount network file systems using NFS**; **configure autofs** (direct + indirect maps, home directories); persistent mounts in `/etc/fstab` |
-> | **CompTIA Linux+** | **Network file sharing**: NFS, Samba/CIFS, `mount` options, `/etc/exports`, `exportfs`, `showmount`, `smb.conf` |
+> | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **1.4** Network services and configuration. Topics: **Network file sharing**: NFS, Samba/CIFS, `mount` options, `/etc/exports`, `exportfs`, `showmount`, `smb.conf` |
 > | **LPIC-1 / LPIC-2** | **NFS server and client configuration** (LPIC-2 209), **Samba server configuration** (209), `fstab` network entries |
-> | **LFCS** | Configure and mount network file systems |
+> | **LFCS** | Storage: Use remote filesystems and network block devices; Storage: Configure filesystem automounters |
 
 > [!warning] Exam tip
 > RHCSA wants **NFS client work and autofs**, not Samba server administration (Samba server is outside EX200 objectives, but you will use it at work). Know: `showmount -e SERVER`, `mount -t nfs`, an `/etc/fstab` NFS line with **`_netdev`**, and autofs maps in **`/etc/auto.master.d/*.autofs`**. On the exam, **persist** everything and **reboot to prove it works**.

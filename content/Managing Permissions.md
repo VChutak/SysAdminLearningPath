@@ -27,9 +27,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure superuser access*; *diagnose and correct file permission problems* (set-GID collaboration directories are the usual example; the separate set-GID objective was dropped in RHEL 10); *manage default file permissions*; SSH access configuration. ACLs and quotas appear in Red Hat's courses and earlier exam versions |
-> | **CompTIA Linux+** | Security domain: sudo, PAM, ACLs, `ulimit`, least privilege, hardening |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **3.1** Authentication, authorization, accounting; **3.3** OS hardening. Topics: Security domain: sudo, PAM, ACLs, `ulimit`, least privilege, hardening |
 > | **LPIC-1** | 102 → 110.1 *Perform security administration tasks* (sudo, `ulimit`, finding SUID files); 101 → 104.5 (permissions) |
-> | **LFCS** | Users and Groups domain: user resource limits, sudo, ACLs |
+> | **LFCS** | Users and Groups: Configure user resource limits; Essential Commands: Determine application and service specific constraints; Users and Groups: Create and manage local user and group accounts |
 
 > [!danger] Safety rule
 > This note edits **sudo, PAM, and SSH**, the systems that let you log in and become root. On your lab VMs: take a **snapshot** first, keep a **second root session open** (`sudo -i`), and test changes from a **new** session before closing the old one.

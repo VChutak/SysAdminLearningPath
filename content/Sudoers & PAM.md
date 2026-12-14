@@ -25,8 +25,8 @@ category: Linux Roadmap
 > | Exam | What's tested |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | "Configure superuser access": grant sudo through `wheel` or a file in `/etc/sudoers.d/`, validated with `visudo`. Password aging and lockout tasks touch `chage`, `pwquality.conf` and `faillock` (enabled through `authselect`, never by hand-editing `system-auth`) |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): sudo/sudoers, PAM modules and stacks, account lockout and password policy |
-> | **LFCS** | Users and Groups: sudo configuration, PAM-based limits and password policy |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.3** OS hardening; **3.4** Account hardening. Topics: sudo/sudoers, PAM modules and stacks, account lockout and password policy |
+> | **LFCS** | Users and Groups: Create and manage local user and group accounts; Users and Groups: Configure user resource limits; Users and Groups: Configure the system to use LDAP user and group accounts |
 
 > [!success] Tested
 > The sudoers examples were checked with `visudo -cf` on sudo 1.9.15 (`parsed OK`; a trailing comma produces `syntax error` with the column marked). RHEL 10 ships sudo 1.9.15 as well.

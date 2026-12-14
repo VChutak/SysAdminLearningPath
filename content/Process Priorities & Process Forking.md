@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Adjust process scheduling** (`nice`, `renice`, and `tuned` profiles, see [[07 - Process Management]]); *identify CPU/memory intensive processes and kill processes*; `systemctl set-property`-style resource limits |
-> | **CompTIA Linux+** | System Management: process priorities (`nice`, `renice`), `ionice`, `ulimit`, cgroups; Troubleshooting: resource exhaustion |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: System Management: process priorities (`nice`, `renice`), `ionice`, `ulimit`, cgroups; Troubleshooting: resource exhaustion |
 > | **LPIC-1 (103.6)** | *Modify process execution priorities*: `nice`, `ps`, `renice`, `top` (listed objective) |
-> | **LFCS** | Essential commands and operations: manage process priority and resource limits |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Determine application and service specific constraints |
 
 > [!warning] Exam tip
 > Know the direction: **lower nice = higher priority**. Range **−20 to +19**, default **0**. **`nice -n 10 cmd`** starts a command with niceness **+10**; **`renice -n 5 -p PID`** sets a running process; a **normal user can only increase** niceness; **only root can set negative values**. In `top`, **`r`** renices, and the `NI` column shows it. `nice` with no arguments prints the current niceness.

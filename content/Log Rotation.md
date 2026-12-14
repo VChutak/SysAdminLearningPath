@@ -29,9 +29,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Locate and interpret log files; manage `systemd-journald` persistence; keep `/var` from filling; use `systemd` timers |
-> | **CompTIA Linux+** | **Log management**: `logrotate`, `rsyslog`, `journald`, `/var/log`, disk-space troubleshooting |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **5.2** Hardware, storage and OS issues. Topics: **Log management**: `logrotate`, `rsyslog`, `journald`, `/var/log`, disk-space troubleshooting |
 > | **LPIC-1 (108.2)** | **System logging**: log rotation with `logrotate`, `rsyslog`, `journald` |
-> | **LFCS** | Logging and service troubleshooting |
+> | **LFCS** | Essential Commands: Troubleshoot diskspace issues; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip
 > Know the three layers: **`/etc/logrotate.conf`** (global defaults + `include`), **`/etc/logrotate.d/*`** (one file per application) and the **state file**. Know the common directives (`daily/weekly/monthly`, `rotate N`, `compress`, `missingok`, `notifempty`, `create`, `postrotate`…`endscript`) and the test flags: **`-d`** (dry run), **`-f`** (force), **`-v`** (verbose). Remember: logrotate is **not a daemon**, it is run by a timer/cron job.

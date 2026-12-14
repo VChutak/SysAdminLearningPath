@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a direct objective, but foundational for **RHCE (EX294)**, which is Ansible-only |
-> | **CompTIA Linux+** | **Automation and scripting**: configuration management concepts, infrastructure as code |
+> | **CompTIA Linux+ (XK0-006)** | **4.1** Automation and orchestration. Topics: **Automation and scripting**: configuration management concepts, infrastructure as code |
 > | **DevOps / SRE roles (not a cert, but near-universal expectation)** | Ansible is usually the first config-management tool a junior sysadmin is asked to learn |
 
 > [!warning] Exam tip (RHCE-track awareness)

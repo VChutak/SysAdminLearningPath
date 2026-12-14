@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Start, stop, and check the status of network services*; *start and stop services and configure services to start automatically at boot* (checking enablement); used to verify almost every task |
-> | **CompTIA Linux+** | System Management / Troubleshooting: service status, unit states, failed units |
+> | **CompTIA Linux+ (XK0-006)** | **2.5** systemd; **5.2** Hardware, storage and OS issues. Topics: System Management / Troubleshooting: service status, unit states, failed units |
 > | **LPIC-1 (101)** | 101.3 (systemd units and targets) |
-> | **LFCS** | Operations: service management and troubleshooting |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Create, configure, and troubleshoot services |
 
 Starting/stopping and enabling are covered in [[Starting / Stopping Services]], and reading logs in [[Checking Service Logs]].
 

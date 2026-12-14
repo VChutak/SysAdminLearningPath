@@ -30,9 +30,9 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Set enforcing and permissive modes; list and identify SELinux file and process context; restore default file contexts; use boolean settings to modify system SELinux settings; manage SELinux port labels*. RHEL 10 dropped the separate "diagnose policy violations" objective, but you still need `ausearch`/`sealert` to find why a task fails |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): implement and configure SELinux and AppArmor: modes, contexts, booleans, `getenforce`, `setenforce`, `sestatus`, `semanage`, `restorecon`, `chcon`, `audit2allow` |
+> | **CompTIA Linux+ (XK0-006)** | **3.3** OS hardening; **5.4** Security issues. Topics: implement and configure SELinux and AppArmor: modes, contexts, booleans, `getenforce`, `setenforce`, `sestatus`, `semanage`, `restorecon`, `chcon`, `audit2allow` |
 > | **LPIC-1** | Not part of the LPIC-1 objectives; appears in higher LPIC levels (security specialisation) |
-> | **LFCS** | Mandatory access control basics (distribution-dependent; RHEL-family tasks use SELinux, Ubuntu tasks use AppArmor) |
+> | **LFCS** | Operations Deployment: Create and enforce MAC using SELinux |
 
 > [!warning] Exam tip
 > Three rules for the RHCSA: **(1)** SELinux must still be **enforcing** when you finish; never "fix" a task with `setenforce 0`. **(2)** Every change must **survive a reboot**: `setsebool -P`, `semanage fcontext` (not only `chcon`), `semanage port`, and the mode in `/etc/selinux/config`. **(3)** Classic tasks are a web server on a **non-standard port** or serving files from a **non-standard directory** (for example `/srv/web`), and files that kept the **wrong label after `mv`**. Practise exactly these.

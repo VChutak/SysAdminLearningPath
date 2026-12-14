@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory intensive processes and kill processes**; *adjust process scheduling*; troubleshooting services (see [[Services Running]]) |
-> | **CompTIA Linux+** | System Management: `ps`, `top`, `htop`, `pgrep`, `lsof`, process states; Troubleshooting: high CPU/memory processes |
+> | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: System Management: `ps`, `top`, `htop`, `pgrep`, `lsof`, process states; Troubleshooting: high CPU/memory processes |
 > | **LPIC-1 (103.5, 103.6)** | `ps`, `top`, `pgrep`, `pkill`, `uptime`, `free`, `watch`; process states and priorities |
-> | **LFCS** | Essential commands and operations: monitor and manage processes |
+> | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip
 > The typical RHCSA task: *"A process is using too much CPU. Find it and stop it"* (or lower its priority). Fast path: `top` → `P` (sort by CPU) → note the PID → `k` (kill) or `r` (renice). Or: `ps -eo pid,%cpu,cmd --sort=-%cpu | head` → `kill PID`. Practice both until they're automatic.

@@ -23,9 +23,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text and command output |
-> | **CompTIA Linux+** | Text filters: `sort`, `uniq`, `cut`, `wc`, `grep` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `sort`, `uniq`, `cut`, `wc`, `grep` |
 > | **LPIC-1 (103.2)** | **`uniq`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `uniq` without `sort` leaves non-adjacent duplicates in place. Remember the pair: **`sort | uniq`** (or `sort -u`), and **`sort | uniq -c | sort -rn`** for counts.

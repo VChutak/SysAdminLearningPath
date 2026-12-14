@@ -25,9 +25,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing text and command output (`awk` one-liners appear in tasks and scripts) |
-> | **CompTIA Linux+** | Text processing: `awk`, `sed`, `cut`, `sort`, `grep` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text processing: `awk`, `sed`, `cut`, `sort`, `grep` |
 > | **LPIC-1 (103.2, 103.7)** | `awk` appears alongside `sed`/regex topics; know basic field printing |
-> | **LFCS** | Essential commands; scripting |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > The core one-liners: `awk '{print $1}' file`, `awk -F: '{print $1, $3}' /etc/passwd`, `awk '$3 > 1000' file`, `awk '{s+=$1} END{print s}' file`, `awk 'NR==5' file`. Remember: **single quotes** around the program, `$1` inside awk is a **field**, not a shell variable, and **`-F`** sets the input field separator.

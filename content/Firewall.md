@@ -31,9 +31,9 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure firewall settings using `firewall-cmd` / `firewalld`*: zones, services, ports, permanent vs runtime, rich rules |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): firewall tools (`firewalld`, `ufw`, `iptables`, `nftables`), zones, ports, allow/deny rules, port forwarding, NAT, persistence |
+> | **CompTIA Linux+ (XK0-006)** | **3.2** Firewalls. Topics: firewall tools (`firewalld`, `ufw`, `iptables`, `nftables`), zones, ports, allow/deny rules, port forwarding, NAT, persistence |
 > | **LPIC-1** | Host security basics only; detailed packet filtering and NAT are LPIC-2 topics |
-> | **LFCS** | Firewall configuration in the networking objectives (tool depends on the distribution) |
+> | **LFCS** | Networking: Configure packet filtering, port redirection, and NAT |
 
 > [!warning] Exam tip
 > For the RHCSA, **`--permanent` alone changes nothing right now**, and a change **without** `--permanent` is **lost at the next reload or reboot**. The reliable pattern is to add the rule with `--permanent`, then `firewall-cmd --reload`, then verify with `--list-all`. Also: opening a **new port** for a service usually needs the firewall rule **and** (on RHEL) an SELinux port label; see [[SELinux]].

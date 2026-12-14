@@ -25,9 +25,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Underpins almost every task: *locate and interpret system log files and journals*, *preserve system journals* (`/var/log/journal`), *configure systems to mount file systems* (`/etc/fstab`, `/mnt`), bootloader files in `/boot`, documentation in `/usr/share/doc` |
-> | **CompTIA Linux+** | System Management domain: filesystem hierarchy and file locations |
+> | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts. Topics: System Management domain: filesystem hierarchy and file locations |
 > | **LPIC-1 (101)** | 104.7 *Find system files and place files in the correct location* (FHS, `which`, `whereis`, `locate`, `type`) |
-> | **LFCS** | Essential Commands domain, plus storage and service tasks that rely on knowing these paths |
+> | **LFCS** | Storage: Manage and configure the virtual file system |
 
 ---
 

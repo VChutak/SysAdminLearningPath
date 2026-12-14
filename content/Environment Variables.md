@@ -25,9 +25,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create simple shell scripts* (variables, `$?`, arguments); *access a shell prompt*; environment of `sudo`/`su -`; services and scheduled jobs; `localectl`/`timedatectl` settings |
-> | **CompTIA Linux+** | System Management (environment variables, shell profiles) and Scripting (variables) |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: System Management (environment variables, shell profiles) and Scripting (variables) |
 > | **LPIC-1** | 101 → 103.1 *Work on the command line* (`env`, `export`, `set`, `unset`); 102 → 105.1 *Customize and use the shell environment* (profiles, `/etc/profile`, `~/.bashrc`) |
-> | **LFCS** | Essential Commands and Operations Deployment domains |
+> | **LFCS** | Users and Groups: Manage personal and system-wide environment profiles |
 
 ---
 

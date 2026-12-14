@@ -28,9 +28,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure superuser access*; *create, delete, and modify local user accounts and groups* (adding users to `wheel`); *change passwords*; *interrupt the boot process to gain access to a system* (root password recovery); SSH root-login settings |
-> | **CompTIA Linux+** | Security domain: least privilege, `sudo`, `su`, PAM, auditing |
+> | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.3** OS hardening. Topics: Security domain: least privilege, `sudo`, `su`, PAM, auditing |
 > | **LPIC-1 (102)** | 110.1 *Perform security administration tasks* (`sudo`, `su`, `/etc/sudoers`) |
-> | **LFCS** | Users and Groups domain, plus Operations |
+> | **LFCS** | Users and Groups: Create and manage local user and group accounts |
 
 > [!danger] Safety rule for practicing this note
 > Before editing **any** sudo or SSH configuration, open a **second terminal with a root shell** (`sudo -i`) and **leave it open**. If you break sudo in the first terminal, you can fix it from the second. Do all of this on your **lab VMs**, never on a server you care about. And take a VM snapshot first.

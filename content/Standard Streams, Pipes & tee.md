@@ -26,9 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use input-output redirection (`>`, `>>`, `\|`, `2>`, `&>`)**; process text with `grep`, `sort`, `wc`, `cut`; write simple shell scripts that check exit codes |
-> | **CompTIA Linux+** | Shell basics: redirection, pipes, `tee`, `xargs`, here-documents, exit codes (`$?`), shell scripting |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Shell basics: redirection, pipes, `tee`, `xargs`, here-documents, exit codes (`$?`), shell scripting |
 > | **LPIC-1 (103.4)** | **Use streams, pipes and redirects** (`tee`, `xargs`, `>`, `>>`, `<`, `<<`, `\|`, `2>`, `2>&1`) |
-> | **LFCS** | Redirects, pipes, text filters |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Be able to write, from memory: `cmd > file`, `cmd >> file`, `cmd 2> err.txt`, `cmd > all.txt 2>&1` (**in that order**), `cmd &> all.txt`, `cmd 2>/dev/null`, `cmd | tee file`, and explain why `sudo echo x > /etc/file` fails but `echo x | sudo tee /etc/file` works.

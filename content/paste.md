@@ -24,9 +24,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing text and command output |
-> | **CompTIA Linux+** | Text filters: `paste`, `join`, `cut`, `sort` |
+> | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `paste`, `join`, `cut`, `sort` |
 > | **LPIC-1 (103.2)** | **`paste`** is named in "process text streams using filters" |
-> | **LFCS** | Essential commands |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > `paste` matches lines **by position**, not by content. If the files are in a different order or have different lengths, the pairs are wrong (the shorter file is padded with empty fields). Match by key with `join` (after `sort`).

@@ -26,8 +26,9 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not tested directly (RHEL uses SELinux) — but "explain MAC concepts" interview/real-world questions assume you know both |
-> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): explicitly lists **both** SELinux and AppArmor: modes, profiles, `aa-status`, `aa-complain`, `aa-enforce` |
-> | **LPIC-1 / LFCS** | Mandatory access control basics; Debian-family tasks specifically expect AppArmor, not SELinux |
+> | **CompTIA Linux+ (XK0-006)** | **3.3** OS hardening. Topics: explicitly lists **both** SELinux and AppArmor: modes, profiles, `aa-status`, `aa-complain`, `aa-enforce` |
+> | **LPIC-1** | Not tested: the 101/102 objectives contain no mandatory access control (SELinux and AppArmor are LPIC-3 Security material) |
+> | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip
 > Linux+ wants you to know the **mode names are different words for the same concept** as SELinux: AppArmor's **enforce** = SELinux's **enforcing**; AppArmor's **complain** = SELinux's **permissive**. Know the four status-equivalent commands cold: `aa-status` (↔ `sestatus`), `aa-complain`/`aa-enforce` (↔ `setenforce` on one program vs the whole system — AppArmor's modes are **per-profile**, SELinux's are **system-wide by default**, a genuinely important difference, Section 5). Also know AppArmor profiles are **plain text files** you can read in any editor — no binary policy compilation step like SELinux's loaded policy module.
