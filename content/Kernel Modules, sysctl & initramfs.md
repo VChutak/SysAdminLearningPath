@@ -13,7 +13,15 @@ category: Linux Roadmap
 **Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]]
 
 > [!info] Sub-Node
-> [[Boot Sequence & Kernel]] covers the high-level sequence from power-on to a running system. This note zooms into three specific, closely related pieces of that picture that a sysadmin actually manipulates day to day: **kernel modules** (loadable drivers and features), **`sysctl`** (tuning the running kernel's behavior), and **`initramfs`** (the minimal filesystem the kernel needs before it can even reach the real root filesystem). All three are directly tested on the RHCSA and come up constantly in real troubleshooting — a missing driver, a kernel parameter that needs tuning, or a system that won't boot after a storage change.
+> [[Boot Sequence & Kernel]] covers the high-level sequence from power-on to a running system. This note zooms into three specific, closely related pieces of that picture that a sysadmin actually manipulates day to day: **kernel modules** (loadable drivers and features), **`sysctl`** (tuning the running kernel's behavior), and **`initramfs`** (the minimal filesystem the kernel needs before it can even reach the real root filesystem). None of them is a separate RHCSA objective, but they sit under several (*modify the system bootloader*, *manage tuning profiles*, persistent storage, firewall and container hosts) and come up constantly in real troubleshooting: a missing driver, a kernel parameter that needs tuning, or a system that won't boot after a storage change.
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not separate objectives on RHEL 9 or 10. Supports *modify the system bootloader* and *manage tuning profiles*; `sysctl` persistence often appears inside other tasks |
+> | **CompTIA Linux+** | System Management: kernel modules (`lsmod`, `modprobe`, `modinfo`), `sysctl`, initramfs |
+> | **LPIC-1 (101.1)** | Hardware settings and kernel modules |
+> | **LFCS** | Kernel parameters and modules |
 
 ---
 
@@ -59,7 +67,7 @@ Any file under `/etc/modules-load.d/` listing one module name per line gets load
 # /etc/modprobe.d/blacklist-mymodule.conf
 blacklist mymodule
 ```
-`blacklist` alone only stops the module from being loaded **automatically** (via dependency resolution or hardware auto-detection) — it doesn't stop someone from still running `modprobe mymodule` by hand. For a genuinely hard block, combine it with an explicit `install mymodule /bin/false` line in the same file, which replaces the module's actual load command with one that always fails.
+`blacklist` alone only stops the module from being loaded **automatically** (via dependency resolution or hardware auto-detection) — it doesn't stop someone from still running `modprobe mymodule` by hand. For a genuinely hard block, combine it with an explicit `install mymodule /bin/false` line in the same file, which replaces the module's actual load command with one that always fails (`/bin/true` also blocks it, silently; see [[Boot Sequence & Kernel]] section 6). If the module is loaded during early boot, rebuild the initramfs too.
 
 ```bash
 # /etc/modprobe.d/mymodule-options.conf
@@ -99,7 +107,7 @@ sudo sysctl -p /etc/sysctl.d/99-custom.conf   # reload just one specific file
 | Parameter | What it controls |
 | :--- | :--- |
 | `net.ipv4.ip_forward` | Whether this host forwards packets between interfaces — the router/NAT on-switch, covered in [[IP Routing]] |
-| `vm.swappiness` | How aggressively the kernel swaps memory to disk versus reclaiming page cache (0–100, lower = less eager to swap) |
+| `vm.swappiness` | How aggressively the kernel swaps memory to disk versus reclaiming page cache (0–200 on kernels 5.8+, default 60; lower = less eager to swap; see [[Swap Space\|Swap]]) |
 | `fs.file-max` | System-wide maximum open file descriptors — the system-level ceiling sitting above the per-process [[ulimits]] `nofile` limit |
 | `kernel.panic` | Seconds to wait after a kernel panic before automatically rebooting (0 = never, hang forever instead) |
 | `net.ipv4.tcp_syncookies` | A SYN-flood mitigation — covered implicitly in [[TCP/IP Stack]]'s Transport layer discussion |
@@ -121,7 +129,7 @@ Kernel boots, mounts initramfs as a temporary root
 initramfs's own init script: loads needed modules (storage drivers, LUKS tools),
   finds and mounts the REAL root filesystem
        ↓
-Control switches ("pivot_root") to the real root filesystem; initramfs is discarded
+Control switches ("switch_root") to the real root filesystem; initramfs is discarded
        ↓
 Normal boot continues (systemd becomes PID 1, etc. -- see [[Boot Sequence & Kernel]])
 ```
@@ -133,12 +141,13 @@ This directly explains a fact from [[LUKS Disk Encryption|LUKS Encryption]] Sect
 ls -la /boot/initramfs-$(uname -r).img         # RHEL-family naming
 ls -la /boot/initrd.img-$(uname -r)             # Debian/Ubuntu naming
 lsinitrd /boot/initramfs-$(uname -r).img        # RHEL-family: list its actual contents without fully extracting it
+lsinitramfs /boot/initrd.img-$(uname -r)        # Debian/Ubuntu equivalent
 ```
 
 **Rebuilding it** — necessary any time something that affects early boot changes: adding a storage driver module, changing `/etc/crypttab`, modifying certain `/etc/fstab` entries, or installing a new kernel:
 ```bash
 sudo dracut -f                                   # RHEL-family: rebuild for the CURRENTLY running kernel
-sudo dracut -f /boot/initramfs-5.14.0-xyz.img 5.14.0-xyz   # rebuild for a SPECIFIC kernel version
+sudo dracut -f /boot/initramfs-6.12.0-55.el10.x86_64.img 6.12.0-55.el10.x86_64   # rebuild for a SPECIFIC kernel version
 sudo update-initramfs -u                          # Debian/Ubuntu: update for the current kernel
 sudo update-initramfs -u -k all                   # Debian/Ubuntu: update for every installed kernel
 ```
@@ -168,11 +177,45 @@ sudo update-initramfs -u -k all                   # Debian/Ubuntu: update for ev
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Why use `modprobe` instead of `insmod`?
+> `modprobe` resolves dependencies from `modules.dep` and finds the module by name; `insmod` needs a file path and loads only that one file.
+
+> [!question]- 2. How do you load a module at every boot?
+> Put its name on a line in a file under `/etc/modules-load.d/` (read by `systemd-modules-load.service`).
+
+> [!question]- 3. Does `blacklist name` stop `modprobe name`?
+> No. It only stops automatic loading. Add `install name /bin/false` (or `/bin/true`) to block every load.
+
+> [!question]- 4. How do you make `net.ipv4.ip_forward = 1` survive a reboot, and apply it now?
+> Put it in a file in `/etc/sysctl.d/` (for example `99-custom.conf`), then run `sysctl --system`.
+
+> [!question]- 5. When must you rebuild the initramfs?
+> After changes the early boot depends on: new storage drivers, crypttab, RAID or LVM for the root filesystem, or module options and blacklists for early-loaded modules. New kernel packages rebuild it automatically.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| List / inspect modules | `lsmod` · `modinfo NAME` |
+| Load / unload | `modprobe NAME` · `modprobe -r NAME` |
+| Load at boot | `/etc/modules-load.d/NAME.conf` |
+| Options / block | `/etc/modprobe.d/*.conf`: `options NAME k=v` · `blacklist NAME` + `install NAME /bin/false` |
+| Read / set sysctl | `sysctl KEY` · `sysctl -w KEY=VALUE` (this boot only) |
+| Persist sysctl | `/etc/sysctl.d/99-custom.conf` → `sysctl --system` |
+| Inspect initramfs | `lsinitrd` (RHEL) · `lsinitramfs` (Ubuntu) |
+| Rebuild initramfs | `dracut -f` (RHEL) · `update-initramfs -u` (Ubuntu) |
+
+---
+
 ## Hands-On Checklist
 - [ ] List currently loaded modules with `lsmod` and pick one to inspect in detail with `modinfo`
 - [ ] Load and then cleanly unload a harmless test module with `modprobe`/`modprobe -r`
 - [ ] Change a `sysctl` parameter live, confirm it with both `sysctl` and the matching `/proc/sys/` path, then make it persistent in `/etc/sysctl.d/`
-- [ ] Find your system's current initramfs file and list its contents with `lsinitrd` (RHEL) or by extracting it manually (Debian/Ubuntu)
+- [ ] Find your system's current initramfs file and list its contents with `lsinitrd` (RHEL) or `lsinitramfs` (Debian/Ubuntu)
 - [ ] Deliberately rebuild the initramfs after a (harmless, reversible) configuration change and confirm the rebuild actually completed
 - [ ] Explain, without looking it up, why an encrypted root filesystem's passphrase prompt happens before the real root filesystem is even mounted
 

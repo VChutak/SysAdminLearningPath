@@ -127,7 +127,7 @@ sudo systemctl reboot --firmware-setup                    # reboot straight into
 ## 3. The Kernel: Version, Files, Command Line, and Old Kernels
 
 ```bash
-uname -r              # release, e.g. 5.14.0-503.14.1.el9_5.x86_64 (RHEL 9)  or  6.8.0-49-generic (Ubuntu 24.04)
+uname -r              # release, e.g. 6.12.0-55.el10.x86_64 (RHEL 10), 5.14.0-503.14.1.el9_5.x86_64 (RHEL 9), or 6.8.0-49-generic (Ubuntu 24.04)
 uname -a              # kernel name, hostname, release, build date, architecture
 uname -m              # architecture: x86_64, aarch64
 cat /proc/cmdline     # parameters this boot was started with (root=, ro, quiet, rd.lvm.lv=, crashkernel=…)
@@ -217,7 +217,7 @@ The kernel can't read your root filesystem until it has the right **drivers** (N
 sudo lsinitrd /boot/initramfs-$(uname -r).img | head -n 30     # list the contents
 sudo lsinitrd /boot/initramfs-$(uname -r).img | grep -i nvme   # is the driver inside?
 sudo dracut -f                                                 # rebuild for the RUNNING kernel (-f = overwrite)
-sudo dracut -f /boot/initramfs-5.14.0-503.el9.x86_64.img 5.14.0-503.el9.x86_64   # a specific kernel version
+sudo dracut -f /boot/initramfs-6.12.0-55.el10.x86_64.img 6.12.0-55.el10.x86_64   # a specific kernel version
 sudo dracut -f --regenerate-all                                # all installed kernels
 sudo dracut -f --add-drivers "virtio_blk virtio_scsi"          # force extra drivers in
 ```
@@ -259,7 +259,7 @@ The usual fix: boot an **older kernel** or a **rescue ISO**, mount and `chroot` 
 
 ## 6. Kernel Modules
 
-Most drivers and many features (filesystems, network protocols, `overlay`, `br_netfilter`, `nf_conntrack`, USB storage) are **modules**: files ending in `.ko`, `.ko.xz` (RHEL) or `.ko.zst` (Ubuntu 22.04+), stored in `/lib/modules/$(uname -r)/`. The kernel loads them on demand when hardware appears, or you load them by hand.
+Most drivers and many features (filesystems, network protocols, `overlay`, `br_netfilter`, `nf_conntrack`, USB storage) are **modules**: files ending in `.ko`, or compressed as `.ko.xz` / `.ko.zst` depending on the release (RHEL 9: `.ko.xz`; Ubuntu 22.04+: `.ko.zst`), stored in `/lib/modules/$(uname -r)/`. The kernel loads them on demand when hardware appears, or you load them by hand.
 
 ```bash
 lsmod                                    # loaded modules, their size, and "Used by" (dependencies/reference count)
@@ -302,7 +302,7 @@ sudo dracut -f              # RHEL: the initramfs has its own copy of these file
 sudo update-initramfs -u    # Ubuntu: same
 ```
 > [!important] `blacklist` alone does not block a module
-> **`blacklist`** only stops the kernel from loading the module **automatically** when it detects matching hardware. A **manual** `modprobe usb-storage`, or **another module that depends on it**, still loads it. The **`install <module> /bin/true`** line makes any load attempt run `/bin/true` instead, so it is silently skipped. (`/bin/false` also blocks it, but makes `modprobe` return an error, which can break scripts and services; CIS benchmarks use `/bin/true`.) Verify with `sudo modprobe -n -v usb-storage` and `lsmod`. Remember that blocking `usb-storage` also blocks USB rescue sticks, so don't do it on a machine you may need to repair with one. Another route is the kernel command line: `modprobe.blacklist=name` (or `rd.driver.blacklist=name` for the initramfs).
+> **`blacklist`** only stops the kernel from loading the module **automatically** when it detects matching hardware. A **manual** `modprobe usb-storage`, or **another module that depends on it**, still loads it. The **`install <module> /bin/true`** line makes any load attempt run `/bin/true` instead, so it is silently skipped. (`/bin/false` also blocks it and makes `modprobe` return an error, which shows up in scripts and logs. Older CIS benchmarks used `/bin/true`; recent ones use `/bin/false`. Either blocks the load.) Verify with `sudo modprobe -n -v usb-storage` and `lsmod`. Remember that blocking `usb-storage` also blocks USB rescue sticks, so don't do it on a machine you may need to repair with one. Another route is the kernel command line: `modprobe.blacklist=name` (or `rd.driver.blacklist=name` for the initramfs).
 
 ### Troubleshooting modules
 | Symptom | Check |
@@ -381,7 +381,7 @@ sysctl vm.swappiness net.ipv4.ip_forward   # verify
 | Early boot init / root mount point | systemd in the initramfs, root at `/sysroot`; emergency prompt `dracut:/#` | Shell script `/init`, root at `/root`; emergency prompt `(initramfs)` (BusyBox) |
 | Bootloader config | `grubby`, `/etc/default/grub` + `grub2-mkconfig` ([[GRUB]]) | `/etc/default/grub` + `update-grub` |
 | UEFI files | `/boot/efi/EFI/redhat/` (`shimx64.efi`, `grubx64.efi`) | `/boot/efi/EFI/ubuntu/` (`shimx64.efi`, `grubx64.efi`) |
-| Module compression | `.ko.xz` | `.ko.zst` (22.04+) |
+| Module compression | `.ko.xz` (RHEL 9; check `ls /lib/modules/$(uname -r)/kernel/fs/` on yours) | `.ko.zst` (22.04+) |
 | Extra modules package | `kernel-modules-extra` | `linux-modules-extra-$(uname -r)` |
 | Third-party (out-of-tree) modules | `akmod`/`kmod` packages, DKMS (EPEL) | **DKMS** (very common) |
 | Default `sysctl` files | `/usr/lib/sysctl.d/*.conf`; `/etc/sysctl.conf` is just a comment | `/usr/lib/sysctl.d/`, `/etc/sysctl.d/10-*.conf` and `/etc/sysctl.conf` (some settings pre-set here) |
@@ -569,7 +569,7 @@ DKMS on Ubuntu can sign automatically with a generated MOK; on RHEL, use `kmodsi
 ### A3. Crash dumps with kdump
 When the kernel panics, **kdump** boots a small "capture kernel" to save a memory dump for analysis (with the `crash` tool).
 ```bash
-sudo dnf install kexec-tools                 # RHEL  (Ubuntu: apt install kdump-tools linux-crashdump)
+sudo dnf install kexec-tools                 # RHEL 9  (RHEL 10: kdump-utils; Ubuntu: apt install kdump-tools linux-crashdump)
 sudo kdumpctl status                         # RHEL
 cat /proc/cmdline | grep -o 'crashkernel=[^ ]*'
 ls /var/crash                                # dumps land here (Ubuntu); RHEL: /var/crash/<host>-<date>/

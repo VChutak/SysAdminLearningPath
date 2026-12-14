@@ -223,13 +223,13 @@ exit                               # continue booting (first boot relabels: it c
 
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |
 | :--- | :--- | :--- |
-| Default target (server install) | `multi-user.target` (minimal/server), `graphical.target` (Workstation) | `multi-user.target` (Server), `graphical.target` (Desktop) |
+| Default target (server install) | `multi-user.target` (Minimal / Server), `graphical.target` (Server with GUI, Workstation) | `multi-user.target` (Server), `graphical.target` (Desktop) |
 | Show GRUB menu | `Esc`/any key (menu usually visible with timeout) | Hold `Shift` (BIOS) or press `Esc` (UEFI): menu hidden by default |
 | Recovery menu entry | Rescue kernel entry (`rescue`) | **Advanced options → recovery mode** |
 | Root login in rescue/emergency | Needs the **root password** (set during install) | Root usually **locked**; recovery mode gives a root shell, `sulogin` alone may refuse |
 | Lost root password | `rd.break` + `chroot /sysroot` + `passwd` + `touch /.autorelabel` | Recovery mode → `root` shell → `mount -o remount,rw /` → `passwd` (or `passwd USER`) |
 | MAC relabel needed | **SELinux**: `/.autorelabel` | No relabel (AppArmor) |
-| GRUB config files | `/etc/default/grub`, `grub2-mkconfig -o /boot/grub2/grub.cfg` (BIOS) or `/boot/efi/EFI/redhat/grub.cfg` (UEFI); `grubby` for kernel args | `/etc/default/grub`, `sudo update-grub` |
+| GRUB config files | `/etc/default/grub`, `grub2-mkconfig -o /boot/grub2/grub.cfg` (BIOS **and** UEFI on RHEL 9/10; the EFI-partition file is only a stub, never overwrite it); `grubby` for kernel args | `/etc/default/grub`, `sudo update-grub` |
 | Permanent kernel argument | `sudo grubby --update-kernel=ALL --args="systemd.unit=multi-user.target"` | edit `GRUB_CMDLINE_LINUX`, then `update-grub` |
 | `fstab` safety | `nofail`, `x-systemd.*`, `findmnt --verify` | same |
 | Runlevel compatibility | `runlevel`, `telinit` provided by systemd | `runlevel`/`telinit` from `systemd-sysv` |

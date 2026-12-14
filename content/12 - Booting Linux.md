@@ -14,6 +14,12 @@ category: Linux Roadmap
 > [!info] Core Spine Node
 > When a Linux server fails to boot after a kernel upgrade, corrupted `/etc/fstab`, or cloud instance resize, understanding the **6-stage Linux boot pipeline**, **GRUB2 boot loader**, **`initramfs`**, and **kernel/boot logs (`dmesg`, `journalctl -b`)** lets you recover unbootable machines via serial console or rescue mode instead of rebuilding from scratch.
 
+> [!tip] RHCSA (RHEL 10) boot tasks in this spine
+> - **Interrupt the boot process to gain access** (root password reset with `rd.break` + `touch /.autorelabel`): [[GRUB]] section 6
+> - **Boot into a specific target manually**, and change the **default target**: [[systemd Targets]]
+> - **Modify the system bootloader** (kernel arguments, default kernel, timeout) with `grubby` and `/etc/default/grub`: [[GRUB]] sections 3-4
+> - Boot, reboot and shut down normally; read boot logs: [[Boot Sequence & Kernel]]
+
 ---
 
 ## 1. The 6-Stage Linux Boot Sequence
@@ -51,14 +57,24 @@ cat /etc/default/grub
 
 # Regenerate grub.cfg safely after editing /etc/default/grub:
 sudo update-grub                                      # Ubuntu / Debian
-sudo grub2-mkconfig -o /boot/grub2/grub.cfg           # RHEL / Rocky / AlmaLinux
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg           # RHEL / Rocky / AlmaLinux (menu settings such as GRUB_TIMEOUT)
+
+# RHEL 9/10: kernel arguments live in per-kernel BLS entries, so change them with grubby:
+sudo grubby --update-kernel=ALL --args="console=ttyS0,115200n8"
+sudo grubby --info=ALL
 ```
 
 ### Emergency Single-User / Rescue Recovery via GRUB
-If a server fails to boot because of a typo in `/etc/fstab` or a lost `root` password:
-1. Interrupt the GRUB menu on the VM serial/VNC console and press **`e`** to edit the kernel boot entry.
-2. Append **`systemd.unit=rescue.target`** (or **`init=/bin/bash`**) to the `linux` kernel line and press `Ctrl+X` to boot.
-3. Remount root read-write (`mount -o remount,rw /`), fix `/etc/fstab`, and reboot cleanly (`exec /sbin/init`).
+Interrupt the GRUB menu on the VM serial/VNC console and press **`e`** to edit the kernel boot entry for one boot. Then pick the right option for the problem:
+
+| Problem | Append to the `linux` line | Then |
+| :--- | :--- | :--- |
+| Broken `/etc/fstab` (you know the root password) | `systemd.unit=emergency.target` | Log in as root, `mount -o remount,rw /`, fix fstab, `systemctl daemon-reload`, `mount -a`, `systemctl default` or reboot |
+| A service breaks normal boot | `systemd.unit=rescue.target` | Log in as root, `systemctl disable --now BROKEN`, `systemctl default` |
+| **Lost root password** (RHEL) | `rd.break` | `mount -o remount,rw /sysroot`, `chroot /sysroot`, `passwd root`, `touch /.autorelabel`, `exit` twice |
+| Lost password (Ubuntu, or no dracut) | `init=/bin/bash` (and `rw`) | `passwd USER`, `sync`, `exec /sbin/init` |
+
+Rescue and emergency targets ask for the **root password**, so they don't help when it's lost. Full details in [[GRUB]] and [[systemd Targets]].
 
 ---
 
