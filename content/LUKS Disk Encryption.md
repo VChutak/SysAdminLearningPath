@@ -4,7 +4,7 @@ parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
 aliases:
   - "LUKS Encryption"
-tags: [devops, linux, security, luks, cryptsetup, disk-encryption, rhcsa]
+tags: [devops, linux, security, luks, cryptsetup, disk-encryption, linux-plus]
 category: Linux Roadmap
 ---
 
@@ -13,7 +13,18 @@ category: Linux Roadmap
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
 
 > [!info] Sub-Node
-> **LUKS** (Linux Unified Key Setup) is the standard way Linux encrypts block devices at rest — a partition, a whole disk, an LVM logical volume. It's directly tested on the RHCSA (creating and mounting an encrypted volume is a named exam objective) and it's the practical answer to "what happens to this data if someone steals the physical drive" — a question that matters for laptops, decommissioned servers, and cloud volumes alike.
+> **LUKS** (Linux Unified Key Setup) is the standard way Linux encrypts block devices at rest — a partition, a whole disk, an LVM logical volume. It's the practical answer to "what happens to this data if someone steals the physical drive" — a question that matters for laptops, decommissioned servers, and cloud volumes alike.
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | **Not an objective** on RHEL 9 or RHEL 10 (encrypted volumes were part of older RHEL 7-era exams). Still standard knowledge for RHEL admins, and covered in RH134 |
+> | **CompTIA Linux+** | Security: disk encryption, LUKS, `cryptsetup` |
+> | **LPIC-1 / LPIC-2** | LPIC-2 (encrypted filesystems with dm-crypt/LUKS) |
+> | **LFCS** | Storage: encrypted storage |
+
+> [!note] What was tested
+> With cryptsetup 2.7 on a loop device: `luksFormat` (LUKS2, `aes-xts-plain64`, `argon2id` by default), `luksDump`, `isLuks`, `luksAddKey`, `luksKillSlot`, `open --test-passphrase` and `luksHeaderBackup` (the LUKS2 header backup file is **16 MiB**). The sandbox has no device-mapper, so opening and mounting the volume wasn't tested there.
 
 ---
 
@@ -63,7 +74,7 @@ sudo cryptsetup luksFormat /dev/sdb1
 # Prompts: type YES in capitals to confirm, then set the initial passphrase
 
 # 2. Open it -- this creates /dev/mapper/<name>, the decrypted view
-sudo cryptsetup luksOpen /dev/sdb1 myvolume
+sudo cryptsetup open /dev/sdb1 myvolume        # modern form; luksOpen is the older alias
 # Prompts for the passphrase; on success, /dev/mapper/myvolume now exists
 
 # 3. Treat /dev/mapper/myvolume exactly like any other block device
@@ -75,7 +86,7 @@ sudo mount /dev/mapper/myvolume /mnt/secure
 
 # 4. When done, unmount and close the mapping
 sudo umount /mnt/secure
-sudo cryptsetup luksClose myvolume
+sudo cryptsetup close myvolume                 # (older alias: luksClose)
 ```
 
 Once closed, `/dev/sdb1` is just an opaque blob of encrypted bytes again — nothing about it is readable, mountable, or even identifiable as containing any particular filesystem, without the passphrase to open it first.
@@ -84,6 +95,7 @@ Once closed, `/dev/sdb1` is just an opaque blob of encrypted bytes again — not
 sudo cryptsetup luksDump /dev/sdb1     # inspect the LUKS header: cipher, key slots, UUID -- works without unlocking
 sudo cryptsetup status myvolume        # show details of a currently-open mapping
 sudo cryptsetup isLuks /dev/sdb1       # exit code 0 if this device genuinely has a LUKS header; scriptable check
+sudo cryptsetup open --test-passphrase /dev/sdb1   # check a passphrase without creating a mapping
 ```
 
 ---
@@ -98,7 +110,7 @@ sudo cryptsetup luksChangeKey /dev/sdb1        # change a passphrase in place (o
 ```
 
 > [!warning] Always keep at least one working passphrase, and ideally a second as backup
-> If every key slot is removed or forgotten, the data is **cryptographically unrecoverable** — there is no backdoor, no reset mechanism, no vendor support ticket that gets it back. Before removing a passphrase, confirm at least one other slot definitely still works by actually testing `luksOpen` with it, not just assuming. The standard practice: one passphrase for daily use, one separate recovery passphrase stored securely elsewhere (a password manager, a sealed physical copy) — exactly the multi-key-slot capability LUKS was designed to support.
+> If every key slot is removed or forgotten, the data is **cryptographically unrecoverable** — there is no backdoor, no reset mechanism, no vendor support ticket that gets it back. Before removing a passphrase, confirm at least one other slot definitely still works by testing it (`cryptsetup open --test-passphrase`), not just assuming. The standard practice: one passphrase for daily use, one separate recovery passphrase stored securely elsewhere (a password manager, a sealed physical copy) — exactly the multi-key-slot capability LUKS was designed to support.
 
 ---
 
@@ -173,10 +185,47 @@ This is exactly the layering from Section 1, just set up by the installer instea
 ## 9. Advanced / Troubleshooting
 
 - **Clevis + Tang (network-bound disk encryption, NBDE)**: lets a server automatically unlock its own LUKS volumes at boot **only while it can reach a specific network server** (a Tang server) — solving Section 6's keyfile-on-disk problem by requiring network proximity instead of a locally-stored secret; common in RHEL environments specifically for unattended-but-still-protected server boots.
-- **TPM-backed unlocking**: binding the LUKS unlock key to the system's TPM chip (via `systemd-cryptenroll` on modern systemd, or `clevis` with a TPM pin) so the volume unlocks automatically only on that specific physical machine, tying the encryption to hardware presence rather than a human-known passphrase or a plaintext keyfile.
+- **TPM-backed unlocking**: binding the LUKS unlock key to the system's TPM chip (via `systemd-cryptenroll --tpm2-device=auto /dev/sdb1` plus `tpm2-device=auto` in crypttab on RHEL 9/10 and current Ubuntu, or `clevis` with a TPM pin). `systemd-cryptenroll` can also enroll FIDO2 security keys and recovery keys so the volume unlocks automatically only on that specific physical machine, tying the encryption to hardware presence rather than a human-known passphrase or a plaintext keyfile.
 - **`cryptsetup benchmark`**: measures the actual throughput of different cipher/mode combinations on the current hardware — useful when choosing a cipher deliberately for a performance-sensitive use case rather than accepting the (perfectly reasonable) default.
 - **LUKS on top of LVM, or LVM on top of LUKS**: both orderings exist in real deployments. LUKS-under-LVM (encrypt first, then carve up logical volumes from the decrypted space) means every LV shares one passphrase prompt at boot; LVM-under-LUKS (encrypt each individual LV separately) allows different passphrases per volume at the cost of unlocking each one separately — see [[LVM]] for the volume-management side of this choice.
-- **Re-encryption in place**: `cryptsetup reencrypt` (LUKS2) can change the cipher or add encryption to an already-formatted LUKS1 volume without a full backup/restore cycle — a genuinely risky, long-running operation that absolutely requires a verified-working backup beforehand regardless of the tool's own safety mechanisms.
+- **Re-encryption in place**: `cryptsetup reencrypt` (LUKS2) can replace the volume key or change the cipher online, and with `--encrypt --reduce-device-size` it can even encrypt an existing unencrypted device in place. `cryptsetup convert --type luks2` upgrades a LUKS1 header. All of this avoids a full backup/restore cycle — a genuinely risky, long-running operation that absolutely requires a verified-working backup beforehand regardless of the tool's own safety mechanisms.
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. Which device do you format and mount: `/dev/sdb1` or `/dev/mapper/myvolume`?
+> The mapped, decrypted device `/dev/mapper/myvolume`. The raw partition only holds the LUKS header and ciphertext.
+
+> [!question]- 2. What do `/etc/crypttab` and `/etc/fstab` each contain for an encrypted data volume?
+> crypttab: mapped name, LUKS device (by UUID), key file or `none`, options. fstab: the `/dev/mapper/NAME` device and its mount point.
+
+> [!question]- 3. How do you add a recovery passphrase without re-encrypting the data?
+> `cryptsetup luksAddKey DEVICE`. Each key slot wraps the same volume key.
+
+> [!question]- 4. Why back up the LUKS header?
+> If the header is damaged, the wrapped volume key is lost and no passphrase can unlock the data.
+
+> [!question]- 5. What are the options for unlocking a server's volume at boot without a person typing a passphrase?
+> A key file in crypttab (weakest), Clevis + Tang (network-bound), or TPM2 via `systemd-cryptenroll` or Clevis.
+
+> [!question]- 6. What does `lsblk -f` show for an encrypted partition?
+> FSTYPE `crypto_LUKS` on the raw partition, with the real filesystem on the `/dev/mapper/...` device below it once opened.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Format (destroys data) | `cryptsetup luksFormat DEV` |
+| Open / close | `cryptsetup open DEV NAME` · `cryptsetup close NAME` |
+| Inspect | `cryptsetup luksDump DEV` · `cryptsetup status NAME` · `lsblk -f` |
+| Test a passphrase | `cryptsetup open --test-passphrase DEV` |
+| Key slots | `luksAddKey DEV` · `luksRemoveKey DEV` · `luksKillSlot DEV N` · `luksChangeKey DEV` |
+| Header backup | `cryptsetup luksHeaderBackup DEV --header-backup-file FILE` |
+| Boot unlock | `/etc/crypttab`: `NAME UUID=… none luks` · fstab: `/dev/mapper/NAME …` |
+| TPM2 / FIDO2 | `systemd-cryptenroll --tpm2-device=auto DEV` · `--fido2-device=auto` |
 
 ---
 

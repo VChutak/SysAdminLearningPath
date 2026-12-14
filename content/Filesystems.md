@@ -72,7 +72,7 @@ A journal protects the **filesystem's consistency**, not necessarily your **late
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`xfs`** | **[[RHEL - Derivatives]]** (RHEL 7–10, Rocky, AlmaLinux, Amazon Linux, Oracle Linux) | **8 EiB** / **8 EiB** | **Yes** (`xfs_growfs`) | **No** (back up, recreate smaller, restore) | Parallel I/O through allocation groups, dynamic inodes, **reflinks** (on by default since RHEL 8), very good with large files, databases, and many-core systems |
 | **`ext4`** | **[[Ubuntu - Debian]]** | **1 EiB** / **16 TiB** (4 KiB blocks) | **Yes** (`resize2fs`) | **Yes, offline only** (`umount` → `e2fsck -f` → `resize2fs`) | Mature, predictable, easy repair tools, resizable both ways; the safe general-purpose choice |
-| **`btrfs`** | **Fedora** (Workstation/Server since 33), **openSUSE / SLES** (root) | **16 EiB** / **16 EiB** | **Yes** (`btrfs filesystem resize`) | **Yes, online** | CoW, subvolumes, cheap **snapshots** (`snapper`, rollback), transparent **compression** (`zstd`), data/metadata **checksums**, multi-device. **Not available in RHEL**: deprecated in RHEL 7, **removed in RHEL 8**; Red Hat points to XFS + LVM/Stratis instead |
+| **`btrfs`** | **Fedora** desktop editions (Workstation and spins since 33; Fedora Server stays on XFS + LVM), **openSUSE / SLES** (root) | **16 EiB** / **16 EiB** | **Yes** (`btrfs filesystem resize`) | **Yes, online** | CoW, subvolumes, cheap **snapshots** (`snapper`, rollback), transparent **compression** (`zstd`), data/metadata **checksums**, multi-device. **Not available in RHEL**: deprecated in RHEL 7, **removed in RHEL 8**; Red Hat points to XFS + LVM/Stratis instead |
 | **`vfat`** (FAT32) | Universal | 2 TiB (512-byte sectors) / **4 GiB per file** | — (offline tools only) | — | **Required for the UEFI EFI System Partition** (`/boot/efi`); USB sticks and camera cards. No Unix permissions or ownership |
 | **`exfat`** | Universal (removable) | Huge / huge | — | — | USB sticks/SD cards with files > 4 GiB; in-kernel driver since Linux 5.7 (`exfatprogs`) |
 | **`tmpfs`** | All | Limited by RAM + swap | Yes (`mount -o remount,size=…`) | Yes (online) | RAM-based: `/run`, `/dev/shm`, often `/tmp`; very fast, **lost at reboot** |
@@ -104,7 +104,7 @@ sudo mkfs.xfs -f -L app_data /dev/vdb1         # -f: overwrite an existing files
 sudo mkfs.ext4 -L app_data /dev/vdb1           # asks before overwriting; -F forces
 
 # vfat / FAT32 (EFI System Partition, USB)
-sudo mkfs.vfat -F 32 -n EFI /dev/vdb2          # same as mkfs.fat; label (-n) is UPPERCASE, max 11 chars
+sudo mkfs.vfat -F 32 -n EFI /dev/vdb2          # same as mkfs.fat; label (-n) max 11 chars; use UPPERCASE (lowercase is kept but warned about: not every OS handles it)
 
 # exFAT (Ubuntu: exfatprogs; RHEL: from EPEL)
 sudo mkfs.exfat -n USBSTICK /dev/sdc1
@@ -134,7 +134,7 @@ findmnt -no SOURCE,FSTYPE /              # what / is
 | Task | ext4 | XFS | vfat |
 | :--- | :--- | :--- | :--- |
 | Show details | `sudo tune2fs -l DEV` · `sudo dumpe2fs -h DEV` | `xfs_info MOUNTPOINT` (or `DEV`) | `sudo fsck.vfat -n DEV` · `blkid` |
-| Set label | `sudo e2label DEV name` or `sudo tune2fs -L name DEV` (**works while mounted**) | `sudo xfs_admin -L name DEV` (**unmounted**); online on newer systems: `sudo xfs_io -c 'label -s name' MOUNTPOINT` | `sudo fatlabel DEV NAME` |
+| Set label | `sudo e2label DEV name` or `sudo tune2fs -L name DEV` (**works while mounted**) | `sudo xfs_admin -L name DEV`: unmounted on older xfsprogs; **xfsprogs 5.x and later (RHEL 9/10) also change it while mounted** (tested with 6.6). Online alternative: `sudo xfs_io -c 'label -s name' MOUNTPOINT` | `sudo fatlabel DEV NAME` |
 | New random UUID | `sudo tune2fs -U random DEV` (unmounted; after `e2fsck -f`) | `sudo xfs_admin -U generate DEV` (unmounted) | `mkfs` again, or `fatlabel -i -r` (newer dosfstools) |
 | Reserved blocks | `sudo tune2fs -m 1 DEV` | — (XFS has no root reserve; it reserves a small internal pool) | — |
 | Max mount count / interval checks | `sudo tune2fs -c 0 -i 0 DEV` (disable periodic checks; already off by default on new filesystems) | — | — |
@@ -229,6 +229,8 @@ sudo mount /mnt/data
 
 ### "Shrinking" XFS
 XFS can't shrink. The only way is: back up → recreate smaller → restore.
+
+(Recent kernels and xfsprogs have an **experimental** shrink that can only remove unused space at the very end of the last allocation group. Tested: `xfs_growfs -D` with a smaller size printed `[EXPERIMENTAL] try to shrink unused space` and then failed with `Invalid argument`. Red Hat does not support it; treat XFS as grow-only.)
 ```bash
 sudo xfsdump -l 0 -L full -M usb -f /backup/data.xfsdump /mnt/data   # XFS-native dump (keeps xattrs/ACLs/labels)
 #   (or: sudo tar --xattrs --acls --selinux -cpzf /backup/data.tgz -C /mnt/data .)
@@ -330,7 +332,7 @@ These are created at boot by systemd/the kernel; you don't put them in fstab (ex
 > 5. **Trying to shrink XFS.** Plan sizes or use ext4 where shrinking is likely.
 > 6. **Using `xfs_repair -L` first**, instead of replaying the log by mounting.
 > 7. **Using `pass` 1 or 2 for XFS** in fstab (use `0`), or forgetting `pass` for ext4 data volumes (use `2`).
-> 8. **Labels that are too long** (XFS: 12 characters, vfat: 11, ext4: 16) or vfat labels in lowercase (they're stored uppercase).
+> 8. **Labels that are too long** (XFS: 12 characters, vfat: 11, ext4: 16; `e2label` silently truncates with a warning) or lowercase vfat labels (kept, but `mkfs.fat` warns that some systems mishandle them).
 > 9. **Assuming vfat keeps permissions:** use `uid=`, `gid=`, `umask=` at mount time (see [[Mounts]]).
 > 10. **Forgetting to update fstab** after reformatting (new filesystem = **new UUID**).
 > 11. **Removing `tune2fs -m` reserve on `/`.**
@@ -347,7 +349,7 @@ These are created at boot by systemd/the kernel; you don't put them in fstab (ex
 
 **Inspect & tune**
 - [ ] `tune2fs -l` on ext4 and `xfs_info` on XFS: find block size, inode count/size, reserved block count, and XFS allocation groups (`agcount`)
-- [ ] Change labels on all three types (`e2label`, `xfs_admin -L` while unmounted, `fatlabel`)
+- [ ] Change labels on all three types (`e2label`, `xfs_admin -L`, `fatlabel`); try `xfs_admin -L` while mounted and see whether your xfsprogs allows it
 - [ ] Set `tune2fs -m 1` on the ext4 test volume and compare `df -h` before and after
 - [ ] Change the UUID of an ext4 and an XFS filesystem; see the fstab entry break; fix it
 
@@ -383,7 +385,7 @@ These are created at boot by systemd/the kernel; you don't put them in fstab (ex
 > `sudo mkfs.xfs -f -L web /dev/vdb1`.
 
 > [!question]- 5. How do you change a label on ext4 vs. XFS?
-> ext4: `e2label DEV name` or `tune2fs -L name DEV` (works mounted). XFS: `xfs_admin -L name DEV` (unmounted).
+> ext4: `e2label DEV name` or `tune2fs -L name DEV` (works mounted). XFS: `xfs_admin -L name DEV` (unmounted on old xfsprogs; mounted works on RHEL 9/10), or `xfs_io -c 'label -s name' MOUNTPOINT`.
 
 > [!question]- 6. Why must you never run `e2fsck` or `xfs_repair` on a mounted filesystem?
 > The kernel is changing the same metadata at the same time; the repair can corrupt the filesystem.
@@ -467,7 +469,7 @@ Btrfs "full" problems are usually **metadata** space (`btrfs balance` helps). RA
 | Create ext4 | `sudo mkfs.ext4 -L label DEV` (label ≤ 16; `-m 1`, `-i 4096` options) |
 | Create vfat / exFAT | `sudo mkfs.vfat -F 32 -n LABEL DEV` · `sudo mkfs.exfat -n LABEL DEV` |
 | Details | ext4 `sudo tune2fs -l DEV` · XFS `xfs_info MOUNTPOINT` |
-| Labels | ext4 `e2label DEV name` · XFS `xfs_admin -L name DEV` (unmounted) · vfat `fatlabel DEV NAME` |
+| Labels | ext4 `e2label DEV name` · XFS `xfs_admin -L name DEV` · vfat `fatlabel DEV NAME` |
 | New UUID | ext4 `tune2fs -U random DEV` · XFS `xfs_admin -U generate DEV` → update fstab |
 | Reserved blocks | `sudo tune2fs -m 1 DEV` (data volumes only) |
 | Check only | `sudo e2fsck -n DEV` · `sudo xfs_repair -n DEV` |

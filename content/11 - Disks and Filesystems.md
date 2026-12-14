@@ -14,6 +14,15 @@ category: Linux Roadmap
 > [!info] Core Spine Node
 > Storage outages—full root volumes, exhausted inodes, unmounted cloud block volumes after reboot, or misconfigured swap—take down production databases and container hosts faster than almost any other issue. Mastering block devices, **Inodes**, **`ext4`/`xfs`**, **LVM**, **`/etc/fstab`**, and **Swap** lets you expand storage online without downtime.
 
+> [!tip] RHCSA (RHEL 10) storage tasks in this spine
+> - **GPT partitions** with `parted`/`fdisk`/`gdisk`: [[Adding Disks]]
+> - **PVs, VGs, LVs**, extending LVs, and adding swap non-destructively: [[LVM]], [[Swap Space|Swap]]
+> - **vfat, ext4 and xfs** filesystems, mounted at boot **by UUID or label**: [[Filesystems]], [[Mounts]]
+> - **NFS** mounts and **autofs**: [[Mounts]], [[NFS, autofs & Samba]]
+> - Every task is checked **after a reboot**: test with `findmnt --verify`, `systemctl daemon-reload`, `mount -a` and `swapon -a` first.
+>
+> Not on the RHEL 9 or RHEL 10 exam, but useful at work: [[Software RAID (mdadm)]], [[LUKS Disk Encryption]], Stratis and VDO (see [[LVM]]).
+
 ---
 
 ## 1. Block Devices, Partitions & Filesystems (`lsblk`, `ext4`, `xfs`)
@@ -69,8 +78,8 @@ sudo blkid /dev/nvme1n1
 echo 'UUID=a1b2c3d4-5678-90ab-cdef-1234567890ab /mnt/data ext4 defaults,nofail 0 2' \
   | sudo tee -a /etc/fstab
 
-# 5. CRITICAL: Test /etc/fstab syntax BEFORE rebooting! (A bad fstab drops the server into Emergency Mode!)
-sudo mount -a
+# 5. CRITICAL: Test /etc/fstab BEFORE rebooting! (A bad fstab drops the server into Emergency Mode!)
+sudo findmnt --verify && sudo systemctl daemon-reload && sudo mount -a
 ```
 
 ---
@@ -105,18 +114,20 @@ sudo lvextend -r -L +50G /dev/vg_data/lv_postgres
 **Swap** provides overflow virtual memory on disk when physical RAM fills up (or holds inactive anonymous pages so RAM can cache hot disk files):
 
 ```bash
-# Create and activate a 2GB swap file on a cloud VM
-sudo fallocate -l 2G /swapfile
+# Create and activate a 2GB swap file on a cloud VM (dd works on every filesystem;
+# RHEL 10 / util-linux 2.40+ can also do: sudo mkswap --file --size 2G /swapfile)
+sudo dd if=/dev/zero of=/swapfile bs=1M count=2048
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
+sudo swapon -a                      # test the fstab line (mount -a ignores swap)
 
 # Verify active swap & check swappiness (10 is ideal for database/server workloads; default is 60)
 swapon --show
 cat /proc/sys/vm/swappiness
 ```
-*(Note: On [[Kubernetes Basics|Kubernetes]] worker nodes, swap is traditionally disabled—or strictly managed via `NodeSwap`—so `kubelet` enforces deterministic memory limits.)*
+*(Note: On [[Kubernetes Basics|Kubernetes]] worker nodes, swap is traditionally disabled, or managed via `NodeSwap` (`LimitedSwap`, stable since v1.34), so `kubelet` enforces deterministic memory limits.)*
 
 ---
 

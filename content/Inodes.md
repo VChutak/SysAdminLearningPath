@@ -117,7 +117,7 @@ Change: 2026-10-02 14:31:55.000000000 +0300
 | **atime** (access) | The **content is read** | `ls -lu`, `stat` | Yes (`touch -a`) |
 | **mtime** (modify) | The **content changes** | `ls -l` (default), `stat` | Yes (`touch -m`, `touch -d`) |
 | **ctime** (change) | The **inode changes**: `chmod`, `chown`, link count, rename on most filesystems, **and** content changes | `ls -lc`, `stat` | **Not with `touch`**: it's always set to "now" |
-| **birth** (creation, "btime") | The file is created | `stat` (on ext4/XFS with modern coreutils, e.g. RHEL 9, Ubuntu 22.04+) | No |
+| **birth** (creation, "btime") | The file is created | `stat` (on ext4/XFS with modern coreutils, e.g. RHEL 9/10, Ubuntu 22.04+) | No |
 
 - **ctime is not "creation time"**. That's a very common misunderstanding.
 - **atime and `relatime`:** updating atime on every read would mean a disk write for every read. The default mount option `relatime` updates atime only if it's older than mtime/ctime or older than 24 hours (see [[Mounts]] Section 4). So atime is **approximate**.
@@ -275,7 +275,7 @@ Fix it:
 | Default root filesystem | **XFS** (dynamic inodes, 512-byte inodes) | **ext4** (fixed inodes, 256-byte inodes) |
 | Inode details | `xfs_info MOUNTPOINT`; `xfs_db` (Advanced) | `tune2fs -l DEV`; `dumpe2fs -h DEV`; `debugfs` |
 | Inode count fixed at format? | No (`imaxpct` limit) | **Yes** (`-i` / `-N` at `mkfs.ext4`) |
-| `stat` shows Birth | Yes (RHEL 9) | Yes (22.04+) |
+| `stat` shows Birth | Yes (RHEL 9/10) | Yes (22.04+) |
 | `stat` shows `Context:` | Yes (SELinux label) | No (unless SELinux is enabled) |
 | `chattr` / `lsattr` | `e2fsprogs` (works on XFS for `i`, `a`, `A`) | `e2fsprogs` |
 | Typical inode-heavy places | `/var/lib/containers`, `/var/cache/dnf`, `/var/spool` | `/var/lib/docker`, `/var/lib/php/sessions`, `/var/cache/apt`, old `/usr/src/linux-headers-*` |
@@ -410,7 +410,7 @@ sudo xfs_db -r -c 'inode 16797762' -c 'print' /dev/vdc1
 `debugfs` can also recover recently deleted files on ext4 in some cases (`lsdel` on old ext2/3; ext4 zeroes extents, so recovery is mostly done with tools like `extundelete` or `photorec`, which rarely fully succeed). The real answer is backups.
 
 ### A2. Inode size, inline data, and extents
-- ext4 inodes are 256 bytes by default (`-I` at mkfs); XFS uses 512 bytes. Larger inodes hold more inline xattrs (SELinux labels, ACLs) and nanosecond/birth timestamps. 128-byte ext4 inodes (very old filesystems) have the **year 2038 problem** for timestamps.
+- ext4 inodes are 256 bytes by default (`-I` at mkfs); XFS uses 512 bytes. Larger inodes hold more inline xattrs (SELinux labels, ACLs) and nanosecond/birth timestamps. 128-byte ext4 inodes (very old filesystems) have the **year 2038 problem** for timestamps. XFS created by xfsprogs 5.15+ (RHEL 10, Ubuntu 24.04) has `bigtime=1` (check `xfs_info`), which extends timestamps to the year 2486; older XFS filesystems can be converted offline with `xfs_admin -O bigtime=1`.
 - **Inline data:** very small files (`-O inline_data` on ext4; XFS for short symlinks and small directories) live inside the inode with no data block.
 - **Extents** describe contiguous runs of blocks (`filefrag -v FILE` shows them); fragmented files have many extents.
 

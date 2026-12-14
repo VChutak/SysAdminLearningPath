@@ -83,7 +83,7 @@ Lab IPs in this note use documentation ranges: server **192.0.2.10**, client net
 | Version | Notes |
 | :--- | :--- |
 | **NFSv3** | Old, needs `rpcbind`, `mountd`, `lockd`, many ports (firewall pain). Still on legacy NAS boxes |
-| **NFSv4 / 4.1 / 4.2** | **One port (TCP 2049)**, built-in locking, better security. **Default on RHEL 8/9 and Ubuntu 22.04/24.04** |
+| **NFSv4 / 4.1 / 4.2** | **One port (TCP 2049)**, built-in locking, better security. **Default on RHEL 8/9/10 and Ubuntu 22.04/24.04** (`mount -t nfs` negotiates 4.2 first) |
 
 ---
 
@@ -179,7 +179,7 @@ Also remember that the **directory's own permissions** on the server still apply
 showmount -e 192.0.2.10                        # list exports (NFSv3 info; v4-only servers may refuse)
 sudo mkdir -p /mnt/data
 sudo mount -t nfs 192.0.2.10:/srv/nfs/data /mnt/data          # one-off
-sudo mount -t nfs4 -o vers=4.2,soft 192.0.2.10:/srv/nfs/data /mnt/data
+sudo mount -t nfs4 -o vers=4.2 192.0.2.10:/srv/nfs/data /mnt/data   # pin the version (hard is the default)
 findmnt -t nfs,nfs4                            # what is mounted, with options
 nfsstat -m                                     # effective NFS options per mount
 sudo umount /mnt/data
@@ -251,7 +251,7 @@ Master map line: `MOUNT-POINT   MAP   [OPTIONS]`. The **key** on the left of a m
 ```
 `/etc/auto.nfs`:
 ```text
-data   -fstype=nfs4,rw,soft   192.0.2.10:/srv/nfs/data
+data   -fstype=nfs4,rw   192.0.2.10:/srv/nfs/data
 ```
 Result: `/mnt/auto/data` appears when you access it. **`/mnt/auto` itself is managed by autofs, do not create the key folders (`data`) by hand.**
 ```bash
@@ -266,7 +266,7 @@ source(s):
   instance type(s): file
   map: /etc/auto.nfs
 
-  data | -fstype=nfs4,rw,soft 192.0.2.10:/srv/nfs/data
+  data | -fstype=nfs4,rw 192.0.2.10:/srv/nfs/data
   * | -fstype=nfs4 192.0.2.10:/home/&
 ```
 Run `sudo automount -m` after every edit: you see exactly how autofs read the map.
@@ -555,7 +555,7 @@ When something fails on RHEL and everything else looks right: `sudo ausearch -m 
 
 ### A1. NFS with Kerberos
 
-Real authentication and encryption: `sec=krb5` (auth), `krb5i` (integrity), `krb5p` (privacy/encryption). Needs a KDC (FreeIPA or Active Directory), host keytabs on server and clients (`/etc/krb5.keytab`), and `nfs-secure`/`rpc-gssd` services. On RHEL, `realm join` + SSSD makes this much easier.
+Real authentication and encryption: `sec=krb5` (auth), `krb5i` (integrity), `krb5p` (privacy/encryption). Needs a KDC (FreeIPA or Active Directory), host keytabs on server and clients (`/etc/krb5.keytab`), and the `rpc-gssd` service on clients (`nfs-secure` is its old name). On RHEL, `realm join` + SSSD makes this much easier.
 
 ### A2. Tuning NFS
 

@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure firewall settings using `firewall-cmd` / `firewalld`*: zones, services, ports, permanent vs runtime, rich rules |
-> | **CompTIA Linux+ (XK0-005)** | Domain 2 (Security): firewall tools (`firewalld`, `ufw`, `iptables`, `nftables`), zones, ports, allow/deny rules, port forwarding, NAT, persistence |
+> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): firewall tools (`firewalld`, `ufw`, `iptables`, `nftables`), zones, ports, allow/deny rules, port forwarding, NAT, persistence |
 > | **LPIC-1** | Host security basics only; detailed packet filtering and NAT are LPIC-2 topics |
 > | **LFCS** | Firewall configuration in the networking objectives (tool depends on the distribution) |
 

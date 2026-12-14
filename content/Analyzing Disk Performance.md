@@ -27,7 +27,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | Monitor and troubleshoot performance (`top`, `vmstat`, `iostat`, `sar`); `tuned` profiles; processes stuck in D state |
+> | **RHCSA (EX200)** | Not a named objective. Supports *identify CPU/memory intensive processes and kill processes*, *adjust process scheduling* and *manage tuning profiles* (`tuned`); processes stuck in D state |
 > | **CompTIA Linux+** | **Troubleshooting storage and performance**: `iostat`, `iotop`, `vmstat`, `sar`, `lsof`, `dd`, I/O scheduler, high iowait |
 > | **LPIC-1 / LPIC-2** | System performance, `vmstat`/`iostat`/`sar` (LPIC-2: capacity planning) |
 > | **LFCS** | Resource usage monitoring and troubleshooting |
@@ -63,7 +63,7 @@ Don't start with `iostat`. Confirm the symptoms:
 ```bash
 uptime                                   # load average vs. number of CPUs (nproc)
 vmstat 1 5                               # column "b" = processes blocked on I/O;  "wa" = CPU % idle waiting for I/O;  "bi"/"bo" = blocks in/out
-cat /proc/pressure/io                    # PSI: "some avg10=…" = % of time at least one task stalled on I/O (kernel 4.20+; RHEL 8 may need psi=1)
+cat /proc/pressure/io                    # PSI: "some avg10=…" = % of time at least one task stalled on I/O (kernel 4.20+; on RHEL kernels PSI can be off by default: if `/proc/pressure` is missing, add `psi=1` to the kernel command line)
 ps -eo stat | grep -c '^D'               # tasks in uninterruptible sleep right now
 ```
 - **High `wa` + several `D` tasks + PSI `some` above a few percent** ≈ storage is the bottleneck.

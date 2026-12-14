@@ -6,7 +6,7 @@ aliases:
   - "RAID"
   - "RAID mdadm"
   - "mdadm"
-tags: [devops, linux, raid, mdadm, storage, redundancy, rhcsa]
+tags: [devops, linux, raid, mdadm, storage, redundancy, linux-plus]
 category: Linux Roadmap
 ---
 
@@ -15,7 +15,18 @@ category: Linux Roadmap
 **Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
 
 > [!info] Sub-Node
-> **RAID** (Redundant Array of Independent Disks) combines multiple physical disks into one logical unit for redundancy, performance, or both. `mdadm` ("multiple disk admin") is the standard Linux tool for **software RAID** — no special hardware controller required, everything managed by the kernel's own `md` (multiple devices) driver. This is directly relevant to real server work (most cloud and on-prem Linux boxes use software RAID, not expensive hardware controllers) and is a named RHCSA objective.
+> **RAID** (Redundant Array of Independent Disks) combines multiple physical disks into one logical unit for redundancy, performance, or both. `mdadm` ("multiple disk admin") is the standard Linux tool for **software RAID** — no special hardware controller required, everything managed by the kernel's own `md` (multiple devices) driver. You meet it on bare-metal servers (mirrored boot disks, data arrays) and in some cloud setups that stripe several volumes together. Cloud VMs usually get redundancy from the provider's block storage instead, so many never use RAID at all.
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | **Not an objective** on RHEL 9 or RHEL 10. Useful background for storage work, but you won't be asked to build an array |
+> | **CompTIA Linux+** | System Management: RAID levels, `mdadm`, `/proc/mdstat` |
+> | **LPIC-1 / LPIC-2** | LPIC-2 204.1 *Configuring RAID* |
+> | **LFCS** | Storage: create and manage RAID devices |
+
+> [!note] Tested?
+> The sandbox used for these notes has no `md` kernel driver (`/proc/mdstat` doesn't exist), so the commands here are from the `mdadm` man page and Red Hat's storage docs, not a live run. Practice them on a VM.
 
 ---
 
@@ -131,9 +142,13 @@ cat /proc/mdstat                                     # watch the rebuild/resync 
 A degraded array that nobody notices defeats the entire purpose — the whole value of RAID depends on someone (or something) actually responding to the first disk failure before a second one happens.
 
 ```bash
-sudo mdadm --monitor --daemonise --mail=root@localhost --delay=1800 /dev/md0
+# /etc/mdadm.conf (RHEL) or /etc/mdadm/mdadm.conf (Ubuntu): where alerts go
+MAILADDR root@localhost
+
+sudo systemctl enable --now mdmonitor      # the packaged monitor service (runs mdadm --monitor --scan)
+sudo mdadm --monitor --scan --oneshot --test   # send a test alert for every array
 ```
-`mdadm`'s own monitor mode watches for state changes and emails on events (disk failure, degraded state, rebuild completion). On most distributions this runs automatically via a systemd service/timer out of the box rather than needing to be started by hand — but the actual, reliable approach in any real production environment is folding array health into your general monitoring stack (see [[Monitoring]]), alerting specifically on `/proc/mdstat` showing anything other than a fully healthy `[UU...]` pattern, rather than depending on email delivery working correctly during an actual incident.
+`mdadm`'s monitor mode watches for state changes and alerts on events (disk failure, degraded state, rebuild completion). Distributions also ship a periodic **scrub** (a full read of every member, which finds bad sectors before a rebuild does): Ubuntu's `mdcheck_start.timer`, and RHEL's `raid-check` (cron, configured in `/etc/sysconfig/raid-check`). The monitor only helps if mail actually reaches someone — but the actual, reliable approach in any real production environment is folding array health into your general monitoring stack (see [[Monitoring]]), alerting specifically on `/proc/mdstat` showing anything other than a fully healthy `[UU...]` pattern, rather than depending on email delivery working correctly during an actual incident.
 
 ---
 
@@ -154,6 +169,42 @@ sudo mdadm --monitor --daemonise --mail=root@localhost --delay=1800 /dev/md0
 - **`mdadm --grow`**: can add disks to an existing array or change RAID levels on a live array (e.g., RAID 1 to RAID 5) without data loss — a genuinely powerful but equally risky operation that absolutely warrants a verified backup beforehand, same caution as any live storage reconfiguration.
 - **Partition type `fd` / GPT `raid` flag**: on older setups, marking member partitions with the correct RAID partition type signals intent clearly to other tools and recovery utilities, even though modern `mdadm` superblocks (format 1.2, the current default) store enough metadata directly that this matters less than it once did.
 - **Spare disks**: `mdadm --add` can add a disk as a **spare** (not yet active) that the array automatically promotes into service the moment another disk fails, fully automating the "replace the failed disk" half of Section 6's recovery sequence rather than requiring a human to react first.
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. Which RAID levels survive one disk failure, and which survives two?
+> RAID 1, 5 and 10 survive one (RAID 10: one per mirror pair). RAID 6 survives two. RAID 0 survives none.
+
+> [!question]- 2. How do you read `[2/1] [U_]` in `/proc/mdstat`?
+> The array should have 2 members, only 1 is active, and the second slot is missing or failed: the array is degraded.
+
+> [!question]- 3. What are the three commands to replace a failed member?
+> `mdadm --manage /dev/md0 --fail DEV`, `--remove DEV`, then `--add NEWDEV`, and watch the rebuild in `/proc/mdstat`.
+
+> [!question]- 4. Why write the array to `mdadm.conf` and rebuild the initramfs?
+> So the array is assembled under the same name by UUID at boot (otherwise it may appear as `/dev/md127`), including from the initramfs.
+
+> [!question]- 5. Why is RAID not a backup?
+> It only protects against disk hardware failure. Deletions, corruption and ransomware are written to every member immediately.
+
+> [!question]- 6. Why is RAID 5 risky on large disks?
+> A rebuild reads every block of every remaining disk for a long time, and a second failure or unreadable sector during that window loses the array.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Create RAID 1 | `mdadm --create /dev/md0 --level=1 --raid-devices=2 DEV1 DEV2` |
+| Status | `cat /proc/mdstat` · `mdadm --detail /dev/md0` |
+| Persist | `mdadm --detail --scan >> /etc/mdadm.conf` (Ubuntu: `/etc/mdadm/mdadm.conf`) → `dracut -f` / `update-initramfs -u` |
+| Replace a disk | `mdadm --manage /dev/md0 --fail DEV --remove DEV` → `--add NEWDEV` |
+| Add a spare | `mdadm --manage /dev/md0 --add DEV` (on a healthy array) |
+| Alerts | `MAILADDR` in mdadm.conf · `systemctl enable --now mdmonitor` |
+| Stop an array | `umount` → `mdadm --stop /dev/md0` → `mdadm --zero-superblock DEV…` |
 
 ---
 

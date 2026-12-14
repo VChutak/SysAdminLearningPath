@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Create hard and soft links; list and identify file attributes; diagnose and correct problems with file systems and disk space |
-> | **CompTIA Linux+ (XK0-005)** | Manage storage: `df`, `du`, inodes, hard vs symbolic links, `ln`, `stat`, `lsof`; troubleshoot "disk full" with free blocks versus free inodes |
+> | **CompTIA Linux+ (XK0-006)** | System Management (storage): `df`, `du`, inodes, hard vs symbolic links, `ln`, `stat`, `lsof`; troubleshoot "disk full" with free blocks versus free inodes |
 > | **LPIC-1 (101/102)** | 104.2 Maintain the integrity of filesystems (`df`, `du`, `dumpe2fs`, `tune2fs`, `debugfs`); 104.6 Create and change hard and symbolic links |
 > | **LFCS** | Create and manage links; troubleshoot filesystem full conditions |
 
@@ -165,7 +165,7 @@ stat file                 # Access / Modify / Change (/ Birth on newer systems)
 | Filesystem | Inode allocation | Can you run out? |
 | :--- | :--- | :--- |
 | **ext4** (Ubuntu default) | **Fixed at `mkfs` time** (one inode per N bytes, default 16 KiB) | **Yes**, a real risk with millions of small files |
-| **XFS** (RHEL default) | **Dynamic**: allocated as needed, limited by `imaxpct` (default 25% of space, or none on large filesystems) | Very rarely |
+| **XFS** (RHEL default) | **Dynamic**: allocated as needed, limited by `imaxpct` (default 25% of space below 1 TiB, 5% up to 50 TiB, 1% above) | Very rarely |
 | **Btrfs** | Dynamic, no fixed table | No fixed limit |
 | tmpfs | Limited by `nr_inodes` mount option (default is half the number of RAM pages) | Possible |
 

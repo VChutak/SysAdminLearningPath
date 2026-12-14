@@ -84,7 +84,7 @@ sudo umount /mnt/labdata                           # by mountpoint (or device). 
 
 ```bash
 # ISO image (local repos, installs). Loop is set up automatically
-sudo mount -o ro /root/rhel-9.4-x86_64-dvd.iso /mnt/disc
+sudo mount -o ro /root/rhel-10.0-x86_64-dvd.iso /mnt/disc
 
 # Remount with different options, without unmounting
 sudo mount -o remount,rw /                          # e.g. in rescue/emergency mode
@@ -159,11 +159,13 @@ sudo fatlabel /dev/sdc1 USBSTICK          # vfat
 ```bash
 UUID=$(sudo blkid -s UUID -o value /dev/vdb1)
 echo "UUID=$UUID  /mnt/labdata  xfs  defaults,nofail  0 0" | sudo tee -a /etc/fstab
-sudo findmnt --verify --verbose      # syntax check of the whole fstab (types, devices, options)
+sudo findmnt --verify --verbose      # syntax check of the whole fstab (types, devices, options, missing mountpoints)
 sudo systemctl daemon-reload         # let systemd regenerate its .mount units from fstab
 sudo mount -a                        # mount everything not yet mounted: errors show up NOW
 findmnt /mnt/labdata
 ```
+If `findmnt --verify` prints `[E] unreachable on boot required target`, the mountpoint directory doesn't exist yet: `mkdir -p` it.
+
 **Always `tee -a`** (append), never `tee` (overwrite) or `>`: overwriting `/etc/fstab` deletes your root filesystem entry (see [[Redirects]]). Back it up first: `sudo cp -a /etc/fstab /etc/fstab.bak.$(date +%F_%H%M%S)`.
 
 ---
@@ -353,7 +355,7 @@ systemd creates `mnt-nfs\x2dshared.automount` (it watches the directory) and `.m
 | NFS client package | `nfs-utils` | `nfs-common` |
 | CIFS package | `cifs-utils` | `cifs-utils` |
 | autofs | `autofs` (`/etc/auto.master.d/*.autofs`) | `autofs` (same layout) |
-| `/tmp` | On disk by default; `tmp.mount` available | On disk on most releases; check `findmnt /tmp` |
+| `/tmp` | Depends on release and install; check `findmnt /tmp` (`tmp.mount` makes it tmpfs; Fedora already defaults to tmpfs) | Depends on release; check `findmnt /tmp` |
 | SELinux on mounts | `context=` mount option; booleans `httpd_use_nfs`, `use_nfs_home_dirs`, `samba_*` | N/A (AppArmor profiles may restrict paths) |
 | Firewall for an NFS **server** | `firewall-cmd --add-service={nfs,mountd,rpc-bind} --permanent` | `ufw allow from <net> to any port nfs` |
 | Snap mounts | — | Many `/snap/...` squashfs loop mounts (normal) |

@@ -190,7 +190,7 @@ swapon --show
 ```
 
 > [!note] Newer shortcuts
-> - util-linux **2.39+** (e.g. Ubuntu 24.04): `sudo mkswap --file --size 1G /swapfile` creates a correctly allocated file with the right permissions in one step. RHEL 9's util-linux (2.37) doesn't have it yet, so use `dd` there.
+> - util-linux **2.40+** (RHEL 10, Ubuntu 24.10+, Fedora 40+): `sudo mkswap --file --size 1G /swapfile` creates a correctly allocated file with the right permissions in one step. RHEL 9 (2.37) and Ubuntu 24.04 (2.39) don't have it (`mkswap: unrecognized option '--file'`), so use `dd` there.
 > - **Btrfs** needs special handling (no copy-on-write, no compression): `sudo btrfs filesystem mkswapfile --size 1G /swap/swapfile` (btrfs-progs 6.1+).
 > - **RHEL / SELinux:** a swap file should have the `swapfile_t` label. `mkswap` + `swapon` normally work, but if you see AVC denials, run `sudo restorecon -v /swapfile` (or `semanage fcontext -a -t swapfile_t '/swapfile'` first).
 
@@ -302,7 +302,7 @@ Practical server reality: a **modest** swap (1–4 GB, or 25% of RAM on small VM
 | Cloud images | Often **no swap** | Often **no swap** |
 | fstab option style | `defaults` | often `sw` |
 | Effective swappiness | Often **30** or **10** (set by `tuned` profiles) | 60 (kernel default) |
-| Default filesystem for swap files | XFS: use **`dd`** | ext4: `fallocate` works; `mkswap --file` (util-linux 2.39+) |
+| Default filesystem for swap files | XFS: use **`dd`** (RHEL 10 also has `mkswap --file`) | ext4: `fallocate` works; `mkswap --file` from Ubuntu 24.10 (util-linux 2.40+) |
 | SELinux label | `swapfile_t` (`restorecon -v /swapfile`) | — |
 | zram | Not enabled by default; `zram-generator` available | Not enabled by default on Server; `systemd-zram-generator` / `zram-config` available |
 | zswap | Built into the kernel (off by default; `zswap.enabled=1`) | same |
@@ -323,7 +323,7 @@ Practical server reality: a **modest** swap (1–4 GB, or 25% of RAM on small VM
    #   compression-algorithm = zstd
    ```
 2. **zswap: a compressed cache in front of disk swap.** **zswap** keeps compressed pages in RAM and writes to the real swap device only when that cache is full. It's built into the kernel (`zswap.enabled=1` on the kernel command line, or `/sys/module/zswap/parameters/enabled`). Use **zram or zswap, not both** on the same system.
-3. **Swap on Kubernetes worker nodes.** Historically, `kubelet` **refused to start** with swap enabled (`failSwapOn: true`), because swap makes memory limits and OOM behavior unpredictable. Recent Kubernetes versions support swap on nodes (the `NodeSwap` feature with `LimitedSwap`), but most production clusters still **disable swap on workers**:
+3. **Swap on Kubernetes worker nodes.** Historically, `kubelet` **refused to start** with swap enabled (`failSwapOn: true`), because swap makes memory limits and OOM behavior unpredictable. Kubernetes now supports swap on Linux nodes (the `NodeSwap` feature with `swapBehavior: LimitedSwap`, stable since v1.34), but many production clusters still **disable swap on workers**:
    ```bash
    sudo swapoff -a
    sudo sed -i '/\sswap\s/ s/^/#/' /etc/fstab      # comment out swap lines
@@ -341,7 +341,7 @@ Practical server reality: a **modest** swap (1–4 GB, or 25% of RAM on small VM
 | :--- | :--- | :--- |
 | "Swap = 2 × RAM" on every server | Size by workload (section 7) + monitoring | Huge swap on big-RAM servers just prolongs thrashing |
 | `/dev/sdb2 none swap ...` in fstab | `UUID=…` or LVM paths | Device names change |
-| `fallocate` swap files everywhere | `dd`, or `mkswap --file` on new util-linux | Avoids holes/unwritten-extent failures |
+| `fallocate` swap files everywhere | `dd`, or `mkswap --file` on util-linux 2.40+ (RHEL 10) | Avoids holes/unwritten-extent failures |
 | Swap files with default `644` permissions | `chmod 600` (mkswap warns about insecure permissions) | Swap holds sensitive memory |
 | `vm.swappiness=0` to "disable swap" | `swapoff` + remove fstab entries (or low swappiness to just discourage it) | 0 doesn't disable swap |
 | Disk-only swap on laptops and small VMs | zram or zswap | Much faster; less disk I/O |
@@ -391,7 +391,7 @@ Snapshot your VMs first.
 - [ ] Create a 512 MiB `/swapfile` with `dd`, `chmod 600`, `mkswap`, `swapon`, add it to fstab, and test
 - [ ] Try `truncate -s 512M /tmp/badswap && chmod 600 /tmp/badswap && sudo mkswap /tmp/badswap && sudo swapon /tmp/badswap` and read the error; delete it
 - [ ] On ext4 (Ubuntu): try `fallocate`; on XFS (RHEL): try `fallocate`. Did `swapon` accept it on your kernel?
-- [ ] Ubuntu 24.04+: `sudo mkswap --file --size 256M /swapfile2`, then `swapon`; check the permissions
+- [ ] RHEL 10 or Ubuntu 24.10+: `sudo mkswap --file --size 256M /swapfile2`, then `swapon`; check the permissions
 - [ ] RHEL: `ls -Z /swapfile`; run `restorecon -v` if needed
 
 **Priorities**
@@ -515,7 +515,7 @@ Hibernation writes RAM to swap, and at boot the kernel looks for an image on the
 | fstab line | `UUID=…  none  swap  defaults  0 0` (file: `/swapfile none swap defaults 0 0`) |
 | Test fstab | `sudo systemctl daemon-reload && sudo swapon -a && swapon --show` |
 | Swap file | `sudo dd if=/dev/zero of=/swapfile bs=1M count=1024` → `chmod 600` → `mkswap` → `swapon` |
-| New util-linux | `sudo mkswap --file --size 1G /swapfile` |
+| util-linux 2.40+ (RHEL 10) | `sudo mkswap --file --size 1G /swapfile` |
 | Priority | fstab `pri=100` · `swapon -p 100 DEV` |
 | Extend swap LV | `swapoff` → `lvextend -L +1G LV` → `mkswap LV` → `swapon LV` (check the fstab UUID) |
 | Remove | `swapoff` → delete the fstab line → `daemon-reload` → delete the file/LV |

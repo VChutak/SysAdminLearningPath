@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | Exam | Where this note applies |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create simple shell scripts*: conditionally execute code (`if`, `test`, `[ ]`), use loops (`for`) to process files and command-line input, process script inputs (`$1`, `$2`…), process the output and **exit codes** of commands inside a script |
-> | **CompTIA Linux+ (XK0-005)** | Domain 3 (Scripting, Containers & Automation): shell script elements such as variables, conditionals, loops, comparisons, shell built-ins, redirection, exit codes, plus running scripts from cron/systemd |
+> | **CompTIA Linux+ (XK0-006)** | Domain 4 (Automation, Orchestration, and Scripting): shell script elements such as variables, conditionals, loops, comparisons, shell built-ins, redirection, exit codes, plus running scripts from cron/systemd |
 > | **LPIC-1 (102-500)** | Topic 105.2 *Customize or write simple scripts* (shebang, `test`/`[ ]`, loops, `$?`, positional parameters, `read`) |
 > | **LFCS** | No separate objective, but scripts are assumed in most tasks |
 

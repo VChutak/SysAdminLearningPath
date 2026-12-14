@@ -26,7 +26,7 @@ category: Linux Roadmap
 > | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not tested directly (RHEL uses SELinux) — but "explain MAC concepts" interview/real-world questions assume you know both |
-> | **CompTIA Linux+ (XK0-005)** | Domain 2 (Security): explicitly lists **both** SELinux and AppArmor: modes, profiles, `aa-status`, `aa-complain`, `aa-enforce` |
+> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): explicitly lists **both** SELinux and AppArmor: modes, profiles, `aa-status`, `aa-complain`, `aa-enforce` |
 > | **LPIC-1 / LFCS** | Mandatory access control basics; Debian-family tasks specifically expect AppArmor, not SELinux |
 
 > [!warning] Exam tip

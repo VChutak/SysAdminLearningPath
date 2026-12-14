@@ -25,7 +25,7 @@ category: Linux Roadmap
 > - **Shrink** ext4 safely, and know why XFS can't be shrunk
 > - Create, mount, and roll back **snapshots**, and size them so they don't fail
 > - Inspect, rename, and cleanly **remove** LVM objects
-> - Recognize RHEL 9's **LVM devices file**, Stratis, and VDO when you meet them
+> - Recognize the RHEL 9/10 **LVM devices file**, Stratis, and VDO when you meet them
 
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
@@ -209,6 +209,8 @@ df -hT /var/log/app
 ```
 You can't shrink below the space the data uses; `resize2fs` will refuse.
 
+Newer lvm2 (RHEL 9.2+ and RHEL 10) has `--fsmode manage`, the default with `-r`, which can unmount and remount an ext4 filesystem for you during `lvreduce -r`. Unmounting it yourself first is still the clear, predictable way, and it is what to do on the exam.
+
 ---
 
 ## 5. Snapshots, Renaming, and Removing
@@ -279,8 +281,8 @@ To remove just **one disk** from a VG that's still in use, move its data away fi
   sudo stratis filesystem snapshot pool1 fs1 fs1-snap
   sudo stratis pool list; sudo stratis filesystem list
   ```
-  fstab: `UUID=<from lsblk -f>  /mnt/fs1  xfs  defaults,x-systemd.requires=stratisd.service  0 0`. Stratis was an objective on the **RHEL 8** version of EX200, and is **not** listed in the published RHEL 9 objectives. It's RHEL-only (not on Ubuntu) and you'll meet it rarely outside Red Hat shops. Check the current objectives for your exam version.
-- **VDO (Virtual Data Optimizer)**: inline **deduplication** and **compression**, useful for VM images and backup storage. On RHEL 9 it's part of LVM (`lvcreate --type vdo`); the standalone `vdo` command of RHEL 8 is gone (`lvm_import_vdo` converts old volumes). Like Stratis, it was in the RHEL 8 objectives. Details in Advanced A5.
+  fstab: `UUID=<from lsblk -f>  /mnt/fs1  xfs  defaults,x-systemd.requires=stratisd.service  0 0`. Stratis was an objective on the **RHEL 8** version of EX200, and is **not** listed in the published RHEL 9 or RHEL 10 objectives. It's RHEL-only (not on Ubuntu) and you'll meet it rarely outside Red Hat shops. Check the current objectives for your exam version.
+- **VDO (Virtual Data Optimizer)**: inline **deduplication** and **compression**, useful for VM images and backup storage. On RHEL 9 and 10 it's part of LVM (`lvcreate --type vdo`); the standalone `vdo` command of RHEL 8 is gone (`lvm_import_vdo` converts old volumes). Like Stratis, it was in the RHEL 8 objectives. Details in Advanced A5.
 
 ---
 
@@ -292,7 +294,7 @@ To remove just **one disk** from a VG that's still in use, move its data away fi
 | Default install | VG **`rhel`** (Rocky: `rl`, Alma: `almalinux`): `root`, `swap`, sometimes `home`; **XFS** | VG **`ubuntu-vg`**, LV **`ubuntu-lv`**; **ext4**; often leaves free space in the VG; no swap LV (swap file instead) |
 | Root LV path | `/dev/mapper/rhel-root` | `/dev/mapper/ubuntu--vg-ubuntu--lv` (doubled dashes!) |
 | Shrink root? | XFS: no | ext4: possible, but only offline (from a live/rescue system) |
-| **LVM devices file** | **On by default (RHEL 9+)**: `/etc/lvm/devices/system.devices` | Usually not used (filtering via `lvm.conf`) |
+| **LVM devices file** | **On by default (RHEL 9 and 10)**: `/etc/lvm/devices/system.devices` | Usually not used (filtering via `lvm.conf`) |
 | `growpart` package | `cloud-utils-growpart` | `cloud-guest-utils` |
 | XFS tools | `xfsprogs` (installed) | `apt install xfsprogs` |
 | Stratis / VDO | Available (`stratisd`, `lvcreate --type vdo`) | Not packaged in the same way; use ZFS/Btrfs for similar features |
@@ -307,7 +309,7 @@ To remove just **one disk** from a VG that's still in use, move its data away fi
 3. **Ubuntu servers with half the VG unused** (Section 3.4 note).
 4. **Snapshots for upgrades or migrations:** create one before a risky change and **remove it afterwards**. Forgotten snapshots slowly fill up, become invalid, and slow writes. On VMs, hypervisor snapshots are often used instead; on bare metal, LVM snapshots are your tool. Backup tools also use short-lived LVM snapshots to get a consistent copy.
 5. **Moving data off an old disk without downtime:** `pvmove` (Advanced A2). It's a common storage migration task (e.g. SAN LUN replacement).
-6. **Disks from another system don't show their VGs on RHEL 9:** the **devices file** only lists devices that were added on this host. Use `vgimportdevices VG` or `lvmdevices --adddev /dev/sdX` (Advanced A4).
+6. **Disks from another system don't show their VGs on RHEL 9/10:** the **devices file** only lists devices that were added on this host. Use `vgimportdevices VG` or `lvmdevices --adddev /dev/sdX` (Advanced A4).
 7. **Automation:** fleets use Ansible (`community.general.lvg`, `community.general.lvol`, `community.general.filesystem`, `ansible.posix.mount`) or the `rhel-system-roles.storage` role, so the layout is defined in code.
 
 ---
@@ -319,8 +321,8 @@ To remove just **one disk** from a VG that's still in use, move its data away fi
 | `lvextend` then a separate `resize2fs`/`xfs_growfs` | `lvextend -r` (newer lvm2: `--fs resize`) | Fewer steps and fewer mistakes |
 | `/dev/dm-N` in fstab or scripts | `/dev/mapper/VG-LV`, `/dev/VG/LV`, or `UUID=` | `dm-N` numbers change |
 | One big partition per disk, resized with risky tools | LVM (or the cloud's resize + `growpart`/`pvresize`) | Online growth |
-| `filter = [...]` in `lvm.conf` | RHEL 9: **devices file** (`lvmdevices`) | Explicit list of devices LVM may use |
-| Standalone `vdo` command (RHEL 8) | `lvcreate --type vdo` (RHEL 9) | VDO is integrated into LVM |
+| `filter = [...]` in `lvm.conf` | RHEL 9/10: **devices file** (`lvmdevices`) | Explicit list of devices LVM may use |
+| Standalone `vdo` command (RHEL 8) | `lvcreate --type vdo` (RHEL 9/10) | VDO is integrated into LVM |
 | Long-lived thick snapshots as "backups" | Short-lived snapshots + real backups; thin snapshots where needed | Thick snapshots slow writes and can become invalid |
 | `pvcreate` on raw disks used by nobody else knows what | Partition with type `lvm`, then `pvcreate` | Other tools see the disk is in use |
 | Manual layout per server | Kickstart/autoinstall, Ansible storage roles | Reproducible layouts |
@@ -374,7 +376,7 @@ Snapshot your VMs first. Do each task on **both** RHEL and Ubuntu where it appli
 - [ ] `lvrename` an LV and update fstab; `mount -a` still works
 - [ ] Move an LV's data from one PV to another with `pvmove`, then `vgreduce` the empty PV (Advanced A2)
 - [ ] Tear everything down in the right order (umount → fstab → `lvremove` → `vgremove` → `pvremove`)
-- [ ] RHEL 9: `cat /etc/lvm/devices/system.devices` and `lvmdevices`; see your new PVs listed
+- [ ] RHEL 9/10: `cat /etc/lvm/devices/system.devices` and `lvmdevices`; see your new PVs listed
 
 ---
 
@@ -416,7 +418,7 @@ Snapshot your VMs first. Do each task on **both** RHEL and Ubuntu where it appli
 > [!question]- 12. Which three device paths refer to the same LV, and which shouldn't go in fstab?
 > `/dev/VG/LV`, `/dev/mapper/VG-LV`, and `/dev/dm-N`. Don't use `/dev/dm-N`.
 
-> [!question]- 13. On RHEL 9, a disk with an existing VG from another server shows nothing in `vgs`. Why?
+> [!question]- 13. On RHEL 9 or 10, a disk with an existing VG from another server shows nothing in `vgs`. Why?
 > The LVM devices file only includes devices added on this host. Run `vgimportdevices VG` (or `lvmdevices --adddev DEV`).
 
 > [!question]- 14. Does an LV spanning two disks protect your data?
@@ -455,7 +457,7 @@ sudo pvremove /dev/vdb1
 - **Striping** (performance, no redundancy): `lvcreate -i 2 -I 64k -L 10G -n lv_fast vg_data`.
 - **Caching** a slow HDD LV with an SSD: `lvcreate --type cache` / `lvconvert --type cache` or `--type writecache` (dm-cache / dm-writecache).
 
-### A4. RHEL 9 devices file, filters, and system ID
+### A4. RHEL 9/10 devices file, filters, and system ID
 - `/etc/lvm/devices/system.devices` lists the devices LVM is allowed to use. `pvcreate`/`vgcreate`/`vgextend` add devices automatically. Commands: `lvmdevices` (list), `lvmdevices --adddev /dev/sdX`, `lvmdevices --deldev`, `vgimportdevices -a` (add all devices of visible VGs).
 - Older systems (and Ubuntu) use `filter`/`global_filter` in `/etc/lvm/lvm.conf` instead; `use_devicesfile = 0|1` switches between the two.
 - **System ID** (`lvmlocal.conf`, `vgchange --systemid`) marks a VG as owned by one host, which prevents two hosts from activating it on shared storage. Clustered storage uses `lvmlockd` (shared VGs) instead.
@@ -463,7 +465,7 @@ sudo pvremove /dev/vdb1
 ### A5. Metadata backup, recovery, and VDO details
 - LVM **automatically backs up metadata** after every change: `/etc/lvm/backup/VG` (current) and `/etc/lvm/archive/` (history). `vgcfgrestore --list VG` lists versions; `vgcfgrestore -f /etc/lvm/archive/<file> VG` restores the metadata (e.g. after an accidental `lvremove`, **if nothing was written over the space since**). Practice this in a lab before you need it.
 - `vgcfgbackup` writes a backup by hand; `pvck` checks PV headers.
-- **VDO on LVM (RHEL 9):** `lvcreate --type vdo -n lv_vdo -L 10G -V 30G vg_data/vdopool` (10 GiB real, 30 GiB virtual), then `mkfs.xfs -K` (skip discards at mkfs). Check savings with `vdostats --human-readable` or `lvs -o +vdo_saving_percent`. Deduplication needs RAM (the index) and suits data with many duplicates (VM images, backups), not already-compressed data.
+- **VDO on LVM (RHEL 9/10):** `lvcreate --type vdo -n lv_vdo -L 10G -V 30G vg_data/vdopool` (10 GiB real, 30 GiB virtual), then `mkfs.xfs -K` (skip discards at mkfs). Check savings with `vdostats --human-readable` or `lvs -o +vdo_saving_percent`. Deduplication needs RAM (the index) and suits data with many duplicates (VM images, backups), not already-compressed data.
 
 ### A6. LVM with LUKS encryption, and activation
 - **LUKS + LVM:** either LVM on top of one LUKS container (the default "encrypt my disk" install on Ubuntu and RHEL: `cryptsetup luksOpen` → PV inside), or LUKS on individual LVs (`cryptsetup luksFormat /dev/vg_data/lv_secret`). `/etc/crypttab` opens them at boot (see [[Mounts]]).
@@ -493,7 +495,7 @@ sudo pvremove /dev/vdb1
 | Swap LV | `lvcreate -L 1G -n lv_swap VG && mkswap /dev/VG/lv_swap && swapon -a` (after fstab) |
 | Move / remove disk | `pvmove DEV` → `vgreduce VG DEV` → `pvremove DEV` |
 | Teardown | `umount` → fstab → `lvremove` → `vgremove` → `pvremove` |
-| RHEL 9 devices | `lvmdevices` · `vgimportdevices VG` |
+| RHEL 9/10 devices | `lvmdevices` · `vgimportdevices VG` |
 | Metadata restore | `vgcfgrestore --list VG` · `vgcfgrestore -f FILE VG` |
 
 ---

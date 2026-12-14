@@ -106,7 +106,7 @@ The practical sysadmin distinction is not "old versus new" but **failure mode**.
 
 GPT also carries partition type GUIDs, which is why `lsblk -o PARTTYPENAME` can tell you "this partition is marked Linux LVM" without you having to remember that MBR uses a single-byte type code (`8e`). In automated environments, that label is a contract: LVM tooling, systemd generators, and cloud-init can all make decisions from it.
 
-**Rule of thumb for new work: use GPT**, unless the disk is under 2 TiB **and** the machine boots only via old BIOS **and** you have a reason. The exam usually says which one to use; if it doesn't, GPT is the safe choice.
+**Rule of thumb for new work: use GPT**, unless the disk is under 2 TiB **and** the machine boots only via old BIOS **and** you have a reason. The RHEL 10 RHCSA objective names **GPT disks only**; RHEL 9 and Linux+/LPIC also expect MBR (`o` in `fdisk`, `msdos` in `parted`), so know how to create both.
 
 ---
 
@@ -120,7 +120,7 @@ GPT also carries partition type GUIDs, which is why `lsblk -o PARTTYPENAME` can 
 | `sfdisk` | Scripting from a text description | MBR and GPT | Dump/restore partition layouts |
 | `cfdisk` | Text menu | MBR and GPT | Friendly curses UI |
 
-Modern `fdisk` (util-linux 2.23+ on RHEL 8/9 and Ubuntu 20.04+) supports both MBR (`o`) and GPT (`g`) natively.
+Modern `fdisk` (util-linux 2.23+; RHEL 8 to 10 and Ubuntu 20.04+) supports both MBR (`o`) and GPT (`g`) natively. Since util-linux 2.36 the `t` prompt also accepts **aliases** such as `lvm`, `swap`, `linux`, `uefi` and `raid` instead of GUIDs (tested with util-linux 2.39).
 
 ### Interactive `fdisk` Workflow (GPT + 10 GiB Partition + LVM Type Code)
 
@@ -226,7 +226,7 @@ sudo mkfs.xfs  /dev/nvme1n1p1               # RHEL default filesystem          (
 sudo mkdir -p /mnt/data
 sudo mount /dev/nvme1n1p1 /mnt/data         # test mount (temporary)
 sudo blkid /dev/nvme1n1p1                   # shows UUID="…" TYPE="xfs"
-echo 'UUID=<uuid-from-blkid>  /mnt/data  xfs  defaults,nofail  0 0' | sudo tee -a /etc/fstab
+echo "UUID=$(sudo blkid -s UUID -o value /dev/nvme1n1p1)  /mnt/data  xfs  defaults,nofail  0 0" | sudo tee -a /etc/fstab   # no copy-paste typos
 sudo systemctl daemon-reload                # regenerate mount units from fstab
 sudo umount /mnt/data && sudo mount -a      # the real test: fstab alone must mount it
 findmnt --verify                            # syntax/consistency check of fstab (util-linux 2.29+)
@@ -283,7 +283,7 @@ The modern principle is not "always use UUID" or "always use by-id," but **match
 | Default new-data filesystem | **XFS** (`mkfs.xfs`) | **ext4** (`mkfs.ext4`) |
 | Grow filesystem | XFS: `xfs_growfs <mountpoint>` (**cannot shrink**); ext4: `resize2fs <device>` | ext4: `resize2fs <device>`; XFS: `xfs_growfs <mountpoint>` |
 | `growpart` package | `cloud-utils-growpart` | `cloud-guest-utils` |
-| `lsblk` JSON key for mounts | RHEL 8: `mountpoint`; RHEL 9: `mountpoints` (array) | 20.04: `mountpoint`; 22.04+: `mountpoints` |
+| `lsblk` JSON key for mounts | RHEL 8: `mountpoint`; RHEL 9/10: `mountpoints` (array) | 20.04: `mountpoint`; 22.04+: `mountpoints` |
 | Tool that applies fstab | `mount -a`; `systemctl daemon-reload` | same |
 | Boot-time mount failures | Emergency shell; `systemctl status`, fix `/etc/fstab` | same (use `nofail` for data disks) |
 | SELinux context on new mount | `restorecon -Rv /mnt/data` and `semanage fcontext` if a service uses it | n/a (AppArmor profiles may need the path) |
@@ -414,7 +414,7 @@ The modern principle is not "always use UUID" or "always use by-id," but **match
 ```bash
 sudo sfdisk --dump /dev/vda > layout.txt                         # save a layout
 sudo sfdisk /dev/vdb < layout.txt                                # clone it onto another disk (same size or larger)
-printf 'label: gpt\n,10G,L\n,,E\n' | sudo sfdisk /dev/vdb        # 10 GiB Linux + the rest as EFI-typed (L = Linux, E = EFI; see sfdisk --list-types)
+printf 'label: gpt\n,10G,L\n,,U\n' | sudo sfdisk /dev/vdb        # 10 GiB Linux + the rest as EFI System (shortcuts: L Linux, S swap, U EFI, V LVM, R RAID; E is MBR-extended only)
 sudo sgdisk -n1:0:+10G -t1:8300 -c1:data /dev/vdb                # GPT partition 1, type Linux, named "data"
 sudo sgdisk -R=/dev/vdc /dev/vdb && sudo sgdisk -G /dev/vdc      # replicate partition table to vdc, then randomize GUIDs
 ```
@@ -469,7 +469,7 @@ LVM lets you add disks to a volume group and grow online; **Stratis** (RHEL) and
 | Goal | Command |
 | :--- | :--- |
 | See disks and partitions | `lsblk -f` · `lsblk -o NAME,SIZE,TYPE,FSTYPE,UUID,MOUNTPOINTS` |
-| Machine-readable | `lsblk -Jf` + `jq` (mounts key: `mountpoints` on RHEL 9 / Ubuntu 22.04+) |
+| Machine-readable | `lsblk -Jf` + `jq` (mounts key: `mountpoints` on RHEL 9/10 / Ubuntu 22.04+) |
 | Rescan SCSI bus | `echo "- - -" \| sudo tee /sys/class/scsi_host/hostN/scan` |
 | Signature pre-check | `sudo wipefs -n DEV` |
 | Wipe signatures (destructive) | `sudo wipefs -a DEV` (**before** partitioning) |
