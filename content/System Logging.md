@@ -53,7 +53,7 @@ sudo rsyslogd -v | head -2                                   # version
 **The lab loop you will use all the time:** edit a rule → `sudo rsyslogd -N1` (syntax check) → `sudo systemctl restart rsyslog` → `logger ...` → `tail` the file → `journalctl -t TAG`.
 
 > [!note] Is rsyslog installed at all?
-> **RHEL 8/9** installs `rsyslog` by default. **Ubuntu** server installs it by default; **minimal Ubuntu/Debian images, containers and some cloud images** may rely on the journal only. If `/var/log/syslog` or `/var/log/messages` does not exist, rsyslog is probably not running. This is normal on journal-only systems.
+> **RHEL 8/9/10** installs `rsyslog` by default. **Ubuntu** server installs it by default; **minimal Ubuntu/Debian images, containers and some cloud images** may rely on the journal only. If `/var/log/syslog` or `/var/log/messages` does not exist, rsyslog is probably not running. This is normal on journal-only systems.
 
 ---
 
@@ -266,7 +266,7 @@ Use paths appropriate to your distribution (`/etc/pki/...` on RHEL, `/etc/ssl/..
 
 ## 5. `systemd-journald`: Persistence, Limits and Queries
 
-Configuration: `/etc/systemd/journald.conf` (prefer drop-ins in `/etc/systemd/journald.conf.d/*.conf`).
+Configuration: `/etc/systemd/journald.conf` on RHEL 9 and Ubuntu 24.04. **RHEL 10 (systemd 257) ships the defaults only in `/usr/lib/systemd/journald.conf`**, so `/etc/systemd/journald.conf` may not exist: create a drop-in in `/etc/systemd/journald.conf.d/*.conf` (works everywhere) and check the merged result with `systemd-analyze cat-config systemd/journald.conf`.
 ```ini
 # /etc/systemd/journald.conf.d/10-local.conf
 [Journal]
@@ -386,7 +386,7 @@ journalctl -o json-pretty -n 1                        # all fields of one entry
 - [ ] Create `/etc/rsyslog.d/test-local0.conf` routing `local0.notice` to `/var/log/test-local0.log`, validate with `sudo rsyslogd -N1`, restart `rsyslog`, and verify delivery using `logger -p local0.err -t test`; then confirm that `logger -p local0.info` does **not** appear
 - [ ] Add a rule with an exact severity (`*.=warning`) and an exclusion (`authpriv.none`), and prove both with `logger`
 - [ ] Route messages by program name (`if $programname == 'myapp'`) and use `stop` to keep them out of `messages`/`syslog`
-- [ ] Inspect `/etc/systemd/journald.conf` (`ForwardToSyslog=`, `Storage=`, `Compress=`) to see how `journald` hands off events to `rsyslog`
+- [ ] Inspect the journald settings with `systemd-analyze cat-config systemd/journald.conf` (`ForwardToSyslog=`, `Storage=`, `Compress=`) to see how `journald` hands off events to `rsyslog`
 - [ ] Make the journal **persistent** (RHEL), reboot, and verify with `journalctl --list-boots`; check `journalctl --disk-usage` and set `SystemMaxUse`
 - [ ] Set up a **central log server** (`imtcp` on 514/tcp) and forward from a second VM; verify with `logger` and per-host directories
 - [ ] Break the forwarder (stop the server) and show the queue spooling, then recover and see the messages arrive

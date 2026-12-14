@@ -204,7 +204,7 @@ Reading and using the output:
 
 | | RHEL / Alma / Rocky | Ubuntu / Debian |
 | :--- | :--- | :--- |
-| Scheduler | **`logrotate.timer`** → `logrotate.service` (RHEL 9; RHEL 8 may still use `/etc/cron.daily/logrotate`: check) | **`logrotate.timer`** (20.04+); the legacy `/etc/cron.daily/logrotate` script exists but exits if the timer is active |
+| Scheduler | **`logrotate.timer`** → `logrotate.service` (RHEL 9 and 10; RHEL 8 may still use `/etc/cron.daily/logrotate`: check) | **`logrotate.timer`** (20.04+); the legacy `/etc/cron.daily/logrotate` script exists but exits if the timer is active |
 | Check | `systemctl list-timers \| grep logrotate`; `ls /etc/cron.daily/` | same |
 | Config | `/etc/logrotate.conf`, `/etc/logrotate.d/` | same |
 | State file | `/var/lib/logrotate/logrotate.status` | `/var/lib/logrotate/status` |

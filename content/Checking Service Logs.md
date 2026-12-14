@@ -255,7 +255,7 @@ sudo systemd-tmpfiles --create --prefix /var/log/journal   # sets the right grou
 sudo systemctl restart systemd-journald                    # or: sudo journalctl --flush
 ```
 
-Many RHEL courses edit the main file instead: if `/etc/systemd/journald.conf` exists, uncomment and set `Storage=persistent` in its `[Journal]` section, then restart `systemd-journald`. The drop-in in Method A has the same effect and survives package updates. Check the effective setting with `systemd-analyze cat-config systemd/journald.conf`.
+Many RHEL courses edit the main file instead: if `/etc/systemd/journald.conf` exists (RHEL 9; on RHEL 10 the defaults live in `/usr/lib/systemd/journald.conf` and `/etc` may have no copy), uncomment and set `Storage=persistent` in its `[Journal]` section, then restart `systemd-journald`. The drop-in in Method A has the same effect and survives package updates. Check the effective setting with `systemd-analyze cat-config systemd/journald.conf`.
 
 Verify, and verify again after a reboot:
 ```bash

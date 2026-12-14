@@ -75,7 +75,7 @@ ls -l /var/log/containers/<pod>_<namespace>_<container>-<id>.log
 | **`Fluent Bit`** *(CNCF Graduated)* | C (~15 MB RAM) | Industry-standard lightweight `DaemonSet` for [[Kubernetes Basics\|Kubernetes]] & edge Linux nodes; native systemd journal & CRI log parsers |
 | **`Grafana Alloy` / `Promtail`** | Go (~40 MB RAM) | Native service-discovery integration with [[Loki]] & [[Monitoring\|Prometheus]] labels (`unit`, `host`, `namespace`, `pod`) |
 
-`Promtail` is worth a note on its own: **it is in maintenance mode**, and Grafana has positioned **`Alloy`** as its successor. Existing Promtail configs work and are still deployed widely, but new deployments should be Alloy (which is also the OpenTelemetry collector-compatible path). Knowing this prevents adopting a component that is no longer receiving features.
+`Promtail` is worth a note on its own: Grafana deprecated it in early 2025 (Loki 3.4) and its long-term support ended in **March 2026**, so it no longer gets fixes. **`Alloy`** is the successor (and the OpenTelemetry-collector-compatible path); `alloy convert --source-format=promtail` translates an existing Promtail config. Existing Promtail installs still run, but plan the migration and never start a new deployment on it.
 
 ### Picking a Shipper, Concretely
 The three overlap enough that the decision is usually made on operational fit rather than features:
