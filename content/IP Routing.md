@@ -65,6 +65,23 @@ Tested and confirmed: the route disappeared from `ip route show` immediately aft
 > [!warning] Routes added with `ip route` are NOT persistent
 > Tested behavior (standard across all Linux distributions): a route added via `ip route add` vanishes on reboot — `ip` modifies the kernel's live routing table directly, it doesn't touch any configuration file. For a route that needs to survive a reboot, it has to go into the distribution's actual network configuration (Netplan YAML on Ubuntu, a NetworkManager connection profile, or a `systemd-networkd` `.network` file's `[Route]` section) — see [[Network Configuration]] for the persistent-configuration side of this.
 
+Persistent forms:
+
+```bash
+# RHEL (NetworkManager): add to the profile, then re-activate
+sudo nmcli connection modify ens192 +ipv4.routes "203.0.113.0/24 192.0.2.1"
+sudo nmcli connection up ens192
+# IPv6 equivalent
+sudo nmcli connection modify ens192 +ipv6.routes "2001:db8:99::/48 2001:db8:10::1"
+```
+```yaml
+# Ubuntu (Netplan), under the interface in /etc/netplan/*.yaml, then: sudo netplan try
+routes:
+  - to: 203.0.113.0/24
+    via: 192.0.2.1
+```
+The old RHEL `/etc/sysconfig/network-scripts/route-ens192` files are not read on RHEL 10 (ifcfg support was removed).
+
 ---
 
 ## 4. Route Metrics: Breaking Ties Between Multiple Routes

@@ -49,7 +49,7 @@ sudo ss -tlnp | grep ':22'                         # listening on port 22?
 sudo firewall-cmd --list-services | grep ssh       # RHEL firewalld  |   sudo ufw status      # Ubuntu
 sudo useradd -m deploy && sudo passwd deploy       # a lab user (set a password for the first login)
 # On the CLIENT:
-ssh -V                                             # OpenSSH version (RHEL 9: 8.7+, Ubuntu 22.04: 8.9, 24.04: 9.6)
+ssh -V                                             # OpenSSH version (RHEL 9: 8.7, RHEL 10: 9.9, Ubuntu 22.04: 8.9, 24.04: 9.6)
 ssh deploy@SERVER_IP                               # first connection: you will be asked to verify the host key
 ```
 `ssh -G HOST` is a very handy tool: it prints the **effective client configuration** for HOST after all `~/.ssh/config` rules, without connecting. `sudo sshd -T` does the same for the **server**.
@@ -179,7 +179,7 @@ ss -tlnp | grep sshd                                   # listening on both?
 ssh -p 2222 deploy@SERVER                              # test from a second terminal, then remove Port 22 if desired
 ```
 > [!warning] Ubuntu 22.10 / 24.04+: `ssh.socket`
-> Newer Ubuntu releases start SSH through **systemd socket activation** (`ssh.socket`), and the **listening port comes from the socket unit, not from `Port` in `sshd_config`**. To change the port: create a drop-in with `sudo systemctl edit ssh.socket` (set `ListenStream=` empty first, then `ListenStream=2222`), run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Or switch back to a classic service (`systemctl disable --now ssh.socket; systemctl enable --now ssh.service`). Check which one runs: `systemctl status ssh.socket ssh.service`.
+> Newer Ubuntu releases start SSH through **systemd socket activation** (`ssh.socket`). On 22.10 the listening port came only from the socket unit. From 23.04 (so on 24.04 LTS) a systemd generator copies `Port` and `ListenAddress` from `sshd_config` into the socket, but only after `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`; a plain `restart ssh` keeps the old port. Alternatively, create a drop-in with `sudo systemctl edit ssh.socket` (set `ListenStream=` empty first, then `ListenStream=2222`), run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Or switch back to a classic service (`systemctl disable --now ssh.socket; systemctl enable --now ssh.service`). Check which one runs: `systemctl status ssh.socket ssh.service`.
 
 > [!warning] Changing the port takes three changes
 > A changed port needs the **SELinux** port label, the **firewall rule**, and on Ubuntu 24.04 the **socket** change. `sshd -t` does **not** detect SELinux or firewall problems. Check denials with `sudo ausearch -m avc -ts recent` and `journalctl -u sshd -b`.

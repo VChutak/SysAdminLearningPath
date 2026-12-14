@@ -18,7 +18,7 @@ category: Linux Roadmap
 
 > [!abstract] What you will be able to do after this note
 > - Check and set the time, time zone, and whether the hardware clock uses UTC or local time, with **`timedatectl`**
-> - Configure and inspect **`chrony`**, the default time-sync daemon on RHEL 8/9 and Ubuntu, including `chronyc tracking`/`sources`
+> - Configure and inspect **`chrony`**, the default time-sync daemon on RHEL 8/9/10 (and on Ubuntu from 25.10; earlier Ubuntu releases use `systemd-timesyncd`), including `chronyc tracking`/`sources`
 > - Read `/etc/chrony.conf` and catch a syntax error before it bites
 > - Set the **hostname** correctly (and explain `/etc/hostname` vs `/etc/hosts` vs transient vs pretty name)
 > - Set the **system locale and keyboard layout** with `localectl`, and know why a script needs `LC_ALL=C`
@@ -71,7 +71,7 @@ sudo apt install -y chrony            # Ubuntu / Debian
 | Cron/systemd timers | Jobs fire at the wrong moment or twice ([[Cron Jobs]]) |
 | Backups/replication | Conflict resolution by timestamp goes wrong |
 
-**NTP** (Network Time Protocol) keeps clocks in sync with reference servers. **`chrony`** is the implementation shipped by default on **RHEL 7+** and **Ubuntu 16.04+** (it replaced the older `ntpd`).
+**NTP** (Network Time Protocol) keeps clocks in sync with reference servers. **`chrony`** is the implementation shipped by default on **RHEL 7+** (it replaced the older `ntpd`, which RHEL 8 removed). Ubuntu used the simpler **`systemd-timesyncd`** by default up to 24.04 LTS and 25.04, and switched to chrony with NTS enabled in 25.10; on 24.04 you get chrony only if you install it, which removes timesyncd.
 
 ---
 
@@ -166,7 +166,7 @@ TZ='America/New_York' date     # same instant, different wall clock
 | | RHEL / Rocky / Alma | Ubuntu / Debian |
 | :--- | :--- | :--- |
 | Package | `chrony` | `chrony` |
-| Service | **`chronyd`** | **`chronyd`** (also `chrony` as alias on some installs) |
+| Service | **`chronyd`** | **`chrony`** (`chronyd` is an alias) |
 | Config | `/etc/chrony.conf` | `/etc/chrony/chrony.conf` |
 | Drift file | `/var/lib/chrony/drift` | `/var/lib/chrony/chrony.drift` |
 
@@ -485,7 +485,7 @@ For financial trading, telecom, or scientific workloads, NTP's millisecond-ish a
 
 ### A4. `systemd-timesyncd` (the "other" lightweight client)
 
-Minimal systemd installs sometimes ship **`systemd-timesyncd`** instead of chrony — a simple SNTP client with no server mode and no `chronyc`-level introspection. It's fine for a laptop; swap to chrony for servers that need accuracy, NTS, or server mode. Only one of them should be active at a time.
+Ubuntu up to 25.04 (including 24.04 LTS), Debian and many minimal systemd installs ship **`systemd-timesyncd`** instead of chrony — a simple SNTP client with no server mode and no `chronyc`-level introspection. It's fine for a laptop; swap to chrony for servers that need accuracy, NTS, or server mode. Only one of them should be active at a time.
 
 ### A5. Locale Build Internals
 

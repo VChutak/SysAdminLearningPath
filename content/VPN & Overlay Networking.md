@@ -26,7 +26,7 @@ category: Linux Roadmap
 > [!tip] Certification mapping
 > | Exam | Where this note fits |
 > | :--- | :--- |
-> | **RHCSA (EX200)** | Not a direct objective. Container networking (rootless networking, port publishing) in [[Podman]] builds on namespaces |
+> | **RHCSA (EX200)** | Not an objective. Container networking on top of namespaces ([[Podman]]) left the RHCSA with RHEL 10 and is now tested in EX188 |
 > | **CompTIA Linux+** | Network concepts: tunnelling and VPN, bridges, VLANs, namespaces, container networking. Check the current objectives for exact wording |
 > | **LPIC-1 / LFCS** | Basic networking; LFCS touches SSH tunnels and basic network services |
 > | **DevOps / cloud roles** | Very relevant: site-to-site VPNs, Kubernetes networking, zero-trust overlays |

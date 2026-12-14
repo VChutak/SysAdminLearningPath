@@ -15,6 +15,15 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > Everything in [[Subnetting]], [[IP Routing]], and [[DHCP]] was covered in IPv4 terms, since that's still what most day-to-day work actually touches. But IPv6 isn't optional knowledge anymore — it's increasingly the default on cloud providers, mobile networks, and modern Linux distributions, and several concepts already covered in this vault work meaningfully differently under IPv6. This note focuses specifically on **what's different**, rather than re-deriving networking fundamentals already covered elsewhere.
 
+## Certification mapping
+
+> [!abstract] Where this shows up on exams
+> | Exam | What's tested |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | **Configure IPv4 and IPv6 addresses**: a static IPv6 address, prefix and gateway in a NetworkManager profile that survives reboot (section 7.1) |
+> | **CompTIA Linux+ (XK0-006)** | IPv6 addressing, SLAAC/DHCPv6, `ip -6`, link-local scope |
+> | **LFCS** | Networking: configure IPv4 and IPv6 |
+
 ---
 
 ## 1. Why IPv6 Exists, in One Sentence
@@ -130,6 +139,28 @@ curl -4 https://example.com
 curl -6 https://example.com
 ```
 A dual-stack host typically **prefers** IPv6 when both are available (per RFC 6724's address-selection rules), but a surprisingly common real bug is a service reachable correctly over one protocol while silently broken over the other — this looks exactly like generic "intermittent" flakiness unless each protocol is explicitly tested separately, exactly as flagged already in [[TCP/IP Stack]] Section 7.
+
+---
+
+### 7.1 Configuring a static IPv6 address persistently (RHEL, exam form)
+
+```bash
+sudo nmcli connection modify ens192 \
+  ipv6.method manual \
+  ipv6.addresses "2001:db8:10::50/64" \
+  ipv6.gateway "2001:db8:10::1" \
+  ipv6.dns "2001:db8:10::2"
+sudo nmcli connection up ens192
+
+ip -6 -br addr show ens192        # global address plus the fe80:: link-local, both expected
+ip -6 route                       # default via 2001:db8:10::1
+ping -6 -c2 2001:db8:10::1
+```
+
+- `ipv6.method` values: `auto` (SLAAC, plus DHCPv6 if the router asks), `dhcp` (DHCPv6 only), `manual`, `link-local`, `ignore`, `disabled`. Use `disabled` to turn IPv6 off on one connection instead of a global sysctl.
+- A second address: `+ipv6.addresses "2001:db8:10::51/64"`.
+- NetworkManager builds SLAAC interface IDs with `ipv6.addr-gen-mode stable-privacy` (RFC 7217) by default, so the address is stable per network but not derived from the MAC. Use `eui64` only when something requires MAC-based addresses.
+- The same profile syntax was checked with `nmcli --offline` (see [[Network Configuration]]); it writes `address1=2001:db8:10::50/64,2001:db8:10::1` under `[ipv6]`.
 
 ---
 

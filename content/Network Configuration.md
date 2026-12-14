@@ -152,10 +152,35 @@ sudo nmcli connection up "ens192"
 sudo nmcli connection add type ethernet con-name prod-nic ifname eth1 \
   ipv4.method manual ipv4.addresses 10.0.20.10/24 ipv4.gateway 10.0.20.1 ipv4.dns 10.0.20.2
 
-# 6. Set the system hostname persistently (writes /etc/hostname):
+# 6. Static IPv6 on the same profile (the exam asks for IPv4 AND IPv6):
+sudo nmcli connection modify "ens192" \
+  ipv6.method manual \
+  ipv6.addresses "2001:db8:10::50/64" \
+  ipv6.gateway "2001:db8:10::1" \
+  ipv6.dns "2001:db8:10::2"
+sudo nmcli connection up "ens192"
+ip -6 -br a show ens192 ; ip -6 r
+
+# 7. Set the system hostname persistently (writes /etc/hostname):
 sudo hostnamectl set-hostname web-prod-01.internal.example.com
 hostnamectl
 ```
+
+> [!success] Tested
+> The profile in steps 2 and 6 was generated with `nmcli --offline connection add ...` (NetworkManager 1.46, no daemon needed). The resulting keyfile has `[ipv4] address1=10.0.10.50/24,10.0.10.1`, `dns=10.0.10.2;1.1.1.1;`, `dns-search=prod.internal;`, `method=manual` and the matching `[ipv6]` block. `autoconnect=yes` is the default, so it is not written to the file. Without `ipv4.method manual`, the same command produced `method=auto` plus the static address: DHCP keeps running beside it.
+
+### Network services that start at boot (RHCSA objective)
+
+"Configure network services to start automatically at boot" means two things: the **connection** comes up by itself, and the **service** that listens on it is enabled.
+
+```bash
+nmcli -g connection.autoconnect connection show ens192      # yes
+sudo nmcli connection modify ens192 connection.autoconnect yes
+sudo systemctl enable --now httpd                           # start now AND at every boot
+systemctl is-enabled httpd ; systemctl is-active httpd
+sudo firewall-cmd --permanent --add-service=http && sudo firewall-cmd --reload
+```
+A service that is `active` but `disabled` passes a quick check and fails the grader after the reboot. See [[09 - Service Management (systemd)]].
 **More `nmcli` you will need:**
 ```bash
 nmcli device show ens192                     # live values: IP4.ADDRESS, IP4.GATEWAY, IP4.DNS
