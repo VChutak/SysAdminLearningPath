@@ -13,10 +13,19 @@ category: Linux Roadmap
 
 # sar, sysstat & tuned
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[20 - Monitoring & Observability]] | **Master Index:** [[Linux Roadmap]]
 
 > [!info] Sub-Node
 > [[Analyzing Disk Performance]] already covers `iostat`/`iotop`/`pidstat`/`fio` for disk-specific performance work. This note covers two related but distinct things: **`sysstat`**, the package providing `sar` and its siblings — tools for collecting and reviewing *historical* system performance data, not just a live snapshot — and **`tuned`**, RHEL's profile-based system for actually *changing* system behavior to optimize for a specific workload. The first answers "what was happening on this system an hour ago, a day ago, last week?"; the second answers "how do I make this system behave differently going forward?"
+
+## Certification mapping
+
+> [!abstract] Where this shows up on exams
+> | Exam | What's tested |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | **Manage tuning profiles** (`tuned-adm`), under "Operate running systems". `sar` itself is not named |
+> | **CompTIA Linux+ (XK0-006)** | Troubleshooting: historical performance data (`sar`, `iostat`, `vmstat`) |
+> | **LFCS** | Operations: monitor and tune system performance |
 
 ---
 
@@ -39,17 +48,15 @@ sar -u -f /var/log/sa/sa15         # CPU usage from a SPECIFIC PAST DAY'S record
 
 ## 2. How the Data Actually Gets Collected
 
-Two cron jobs (or systemd timers, on newer systems), installed automatically when `sysstat` is installed, do the actual work:
+On RHEL 8, 9 and 10 and current Ubuntu, two **systemd timers** shipped with `sysstat` do the work (older systems used `/etc/cron.d/sysstat` with the same schedule):
 
 ```bash
-cat /etc/cron.d/sysstat
+systemctl list-timers 'sysstat*'
+systemctl cat sysstat-collect.timer      # OnCalendar=*:00/10  -> sa1 every 10 minutes
+systemctl cat sysstat-summary.timer      # OnCalendar=00:07:00 -> sa2 daily summary
+sudo systemctl enable --now sysstat      # RHEL: enables collection and both timers
 ```
-```
-# Run system activity accounting tool every 10 minutes
-*/10 * * * * root /usr/lib64/sa/sa1 1 1
-# Generate a daily summary at 23:53
-53 23 * * * root /usr/lib64/sa/sa2 -A
-```
+- **Ubuntu/Debian:** collection is **off** after install (`ENABLED="false"` in `/etc/default/sysstat`); set it to `true` (or `dpkg-reconfigure sysstat`), then enable `sysstat`. Data goes to `/var/log/sysstat/` instead of `/var/log/sa/`.
 - **`sa1`** runs every 10 minutes and appends a snapshot of current activity to that day's binary data file, stored under `/var/log/sa/saDD` (where `DD` is the day of the month).
 - **`sa2`** runs once daily, generating a human-readable summary report from that day's accumulated binary data.
 
@@ -99,12 +106,26 @@ tuned-adm profile throughput-performance   # switch to a specific profile
 
 | Profile | Optimized for |
 | :--- | :--- |
-| `balanced` | The default — a reasonable middle ground for general-purpose systems |
+| `balanced` | Middle ground between performance and power; the usual default on desktops and laptops |
 | `throughput-performance` | Maximum throughput for I/O and network-heavy server workloads, at the cost of some power efficiency |
 | `latency-performance` | Minimizing latency specifically — common for systems where consistent, predictable response time matters more than raw throughput |
 | `virtual-guest` | Tuned specifically for a system running *as* a VM |
 | `virtual-host` | Tuned specifically for a system running *as* a KVM hypervisor host (see [[22 - Cloud & Virtualization]]) |
 | `powersave` | Prioritizes power efficiency over raw performance — relevant on laptops, less so on most servers |
+
+There is no single default profile: at install, `tuned` applies what `tuned-adm recommend` returns (typically `virtual-guest` on a VM, `throughput-performance` on bare-metal servers, `balanced` on laptops and desktops). Shipped profiles live in `/usr/lib/tuned/` (newer tuned releases use `/usr/lib/tuned/profiles/`); `virtual-guest`, for example, is just `include=throughput-performance` plus `vm.dirty_ratio = 30` and `vm.swappiness = 30` (read from the installed package).
+
+> [!example] RHCSA (RHEL 10): "Manage tuning profiles"
+> ```bash
+> dnf install -y tuned                 # normally already installed
+> systemctl enable --now tuned
+> tuned-adm recommend                  # the profile tuned suggests for this machine
+> tuned-adm profile virtual-guest      # apply it (persists across reboots)
+> tuned-adm active                     # Current active profile: virtual-guest
+> tuned-adm verify                     # are the profile's settings really in place?
+> tuned-adm off                        # stop tuning (only if asked)
+> ```
+> The task usually says "set the recommended profile": run `recommend` and apply exactly that name. Workstation installs of RHEL 10 add `tuned-ppd`, which lets the desktop power-profile switch drive tuned.
 
 > [!note] One command replaces a long list of manual tweaks
 > Before `tuned` existed, achieving the same effect meant manually editing multiple separate files — CPU frequency governor settings, I/O scheduler selection per block device, several individual `sysctl` values — and keeping all of them consistent and correctly applied after every reboot. `tuned-adm profile <name>` applies a whole coordinated, tested bundle of these settings in one command, and keeps them applied automatically going forward via its own running service, rather than relying on a startup script to reapply loose, manually-tracked settings every boot.
@@ -133,7 +154,7 @@ This is the standard, expected real-world pattern for production tuning — star
 ## 6. Where This Fits RHCSA / Linux+ / Real Work
 
 > [!warning] Scope check for certification prep
-> Basic `sar`/`sysstat` usage (reading CPU/memory/disk activity, understanding that historical data is collected automatically) is reasonably within RHCSA's performance-related objectives. `tuned` and profile management specifically shows up more prominently as a RHEL-specific, performance-tuning topic — genuinely useful and tested material, though Ubuntu/Debian systems generally rely on more manual tuning approaches rather than `tuned` itself (it is available there too, but far less commonly the default/expected approach compared to its central role on RHEL).
+> **`tuned` is an explicit RHCSA objective** ("Manage tuning profiles", RHEL 9 and 10): know `recommend`, `profile`, `active` and `verify`. `sar`/`sysstat` is not named in the RHCSA objectives; it is Linux+ (XK0-006) troubleshooting material and everyday operations knowledge. Ubuntu and Debian ship `tuned` too, but there it is optional rather than the expected tool.
 
 In real day-to-day work:
 - **Capacity planning** — reviewing weeks of `sar` history to answer "is this server's resource usage trending upward over time, and when will it actually run out of headroom" is a genuinely common, practical use entirely distinct from any single incident.
@@ -148,8 +169,38 @@ In real day-to-day work:
 - **`sadf`**: converts `sar`'s binary historical data into other formats (CSV, JSON, or input suitable for graphing tools) — useful when historical performance data needs to be fed into an external dashboard or [[Monitoring]] pipeline rather than read as raw `sar` text output.
 - **`tuned-adm recommend`**: suggests a profile automatically based on detected hardware/environment characteristics (physical server vs. VM, for instance) — a reasonable starting point when it's genuinely unclear which built-in profile best fits an unfamiliar system.
 - **Combining `sar` history with [[Centralized Logging]]/[[Monitoring]]**: in a larger fleet, raw per-host `sar` data is frequently exported and aggregated centrally rather than reviewed one host at a time by hand — the same "doesn't scale past a handful of hosts manually" argument [[Centralized Logging]] already makes for logs applies equally to performance history.
-- **`tuned`'s dynamic tuning (`ktune`) and plug-ins**: beyond simply applying a static set of values, some `tuned` profiles include dynamic, ongoing adjustment logic (reacting to changing load in real time, not just a fixed one-time configuration) — worth knowing this more advanced capability exists beyond the simpler "apply this fixed profile" usage this note otherwise focuses on.
+- **`tuned`'s dynamic tuning and plug-ins**: beyond applying static values, tuned can adjust some settings continuously as load changes (`dynamic_tuning = 1` in `/etc/tuned/tuned-main.conf`; off by default on RHEL). The old `ktune` service from RHEL 6 is gone — worth knowing this more advanced capability exists beyond the simpler "apply this fixed profile" usage this note otherwise focuses on.
 - **`%steal` as a cloud cost/placement signal, not just a technical metric**: sustained high `%steal` on a cloud VM can be a legitimate business signal (this instance is undersized/oversubscribed relative to its host, or the chosen instance tier itself is prone to this) worth escalating to a capacity or cost-optimization conversation, not purely a kernel-level curiosity.
+
+---
+
+## Self-Check
+
+> [!question]- How do you apply the tuning profile that tuned recommends, and confirm it?
+> `tuned-adm recommend`, then `tuned-adm profile NAME`, then `tuned-adm active` (and `tuned-adm verify`). The choice persists across reboots while `tuned` is enabled.
+
+> [!question]- How do you build a profile that is `throughput-performance` plus one sysctl change?
+> Create `/etc/tuned/NAME/tuned.conf` with `[main] include=throughput-performance` and a `[sysctl]` section, then `tuned-adm profile NAME`.
+
+> [!question]- How do you see CPU usage from the 15th of this month on RHEL?
+> `sar -u -f /var/log/sa/sa15` (on Ubuntu `/var/log/sysstat/sa15`).
+
+> [!question]- You installed sysstat on Ubuntu but `/var/log/sysstat` stays empty. Why?
+> Collection is disabled by default: set `ENABLED="true"` in `/etc/default/sysstat` and enable the `sysstat` service.
+
+---
+
+## Quick Cheat Sheet
+
+| Task | Command |
+| :--- | :--- |
+| Suggested profile | `tuned-adm recommend` |
+| Apply / show / check | `tuned-adm profile NAME` / `tuned-adm active` / `tuned-adm verify` |
+| List profiles | `tuned-adm list` |
+| Live CPU, memory, disk | `sar -u 1 5`, `sar -r 1 5`, `sar -d 1 5` |
+| A past day | `sar -u -f /var/log/sa/saDD` |
+| Collection timers | `systemctl list-timers 'sysstat*'` |
+| Export to CSV/JSON | `sadf -d /var/log/sa/saDD -- -u` / `sadf -j ...` |
 
 ---
 
