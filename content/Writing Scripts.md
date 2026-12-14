@@ -863,7 +863,8 @@ Switch to Python (or another language) when the script passes ~200 lines, needs 
 ## Quick Cheat Sheet
 
 ```bash
-#!/usr/bin/env bash                      # shebang (not #!/bin/sh with Bash features)
+# shebang on line 1, nothing after it (a trailing comment becomes part of the interpreter name):
+#!/usr/bin/env bash
 set -Eeuo pipefail                       # strict mode (plus explicit checks!)
 shopt -s inherit_errexit 2>/dev/null || true
 "$var"   "$@"   "${arr[@]}"              # always quote

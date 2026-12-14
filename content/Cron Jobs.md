@@ -224,7 +224,7 @@ Output on my test box:
 
 > [!note] When do the "daily" jobs actually run?
 > - **Ubuntu/Debian:** `/etc/crontab` triggers them at **06:25** (daily), 06:47 (weekly), 06:52 (monthly), but each line is guarded with `test -x /usr/sbin/anacron ||`, so if `anacron` is installed it runs them instead. Check `cat /etc/crontab`.
-> - **RHEL 9:** `cronie-anacron` runs them through `/etc/anacrontab` (daily jobs start between 03:00 and 22:00 depending on the `START_HOURS_RANGE` and `RANDOM_DELAY`). Hourly jobs are in `/etc/cron.d/0hourly`.
+> - **RHEL 9 and 10:** `cronie-anacron` runs them through `/etc/anacrontab` (daily jobs start between 03:00 and 22:00 depending on the `START_HOURS_RANGE` and `RANDOM_DELAY`). Hourly jobs are in `/etc/cron.d/0hourly`.
 > - Many modern packages have moved their jobs to **systemd timers** instead. See Section 8.
 
 ### 3.4 `anacron` (the "was the machine off?" scheduler)
