@@ -1,12 +1,17 @@
 // Build-time site model: spines, parent/child tree, canvas ordering, backlinks.
-import { loadVault, loadCanvas, resolveTitle, extractLinks, INDEX_TITLE } from './vault.mjs';
+import { loadVault, loadCanvas, resolveTitle, extractLinks, INDEX_TITLE, TRACKS } from './vault.mjs';
 
 let model = null;
 
 function canvasRanks() {
-  const c = loadCanvas();
   const rank = new Map();
-  if (!c) return rank;
+  // each track's canvas orders the topics in it; later tracks rank after earlier ones
+  TRACKS.forEach((tr, ti) => addRanks(rank, loadCanvas(tr.canvas), ti * 1e7));
+  return rank;
+}
+
+function addRanks(rank, c, base) {
+  if (!c) return;
   const groups = c.nodes.filter((n) => n.type === 'group').sort((a, b) => a.y - b.y);
   const texts = c.nodes.filter((n) => n.type === 'text');
   const inside = (n, g) => n.x >= g.x && n.y >= g.y && n.x + n.width <= g.x + g.width + 1 && n.y + n.height <= g.y + g.height + 1;
@@ -17,11 +22,10 @@ function canvasRanks() {
       .forEach((n, ni) => {
         extractLinks(n.text || '').forEach((t, li) => {
           const title = resolveTitle(t);
-          if (title && title !== '__CANVAS__' && !rank.has(title)) rank.set(title, gi * 10000 + ni * 10 + li);
+          if (title && title !== '__CANVAS__' && !rank.has(title)) rank.set(title, base + gi * 10000 + ni * 10 + li);
         });
       });
   });
-  return rank;
 }
 
 export function getSite() {
@@ -32,9 +36,16 @@ export function getSite() {
   const rank = canvasRanks();
   const index = notes.find((n) => n.title === INDEX_TITLE) || null;
 
+  const trackIndexes = new Map(TRACKS.map((t) => [t.index, t]));
+  const isSpineNote = (n) => !trackIndexes.has(n.title) && (n.status === 'core-concept' || TRACKS.some((t) => t.spineRe.test(n.title)));
+  /** A spine's track: frontmatter, else its name pattern; Linux by default. */
+  const spineTrack = (n) => n.track || TRACKS.find((t) => t.spineRe.test(n.title))?.id || 'linux';
+  const num = (n) => n.order ?? (parseInt(n.title.replace(/^D/, ''), 10) || 99);
+  const tIdx = (n) => TRACKS.findIndex((t) => t.id === spineTrack(n));
   const spines = notes
-    .filter((n) => n.status === 'core-concept' || /^\d{2} - /.test(n.title))
-    .sort((a, b) => (a.order ?? parseInt(a.title, 10) ?? 99) - (b.order ?? parseInt(b.title, 10) ?? 99) || a.title.localeCompare(b.title));
+    .filter(isSpineNote)
+    .sort((a, b) => tIdx(a) - tIdx(b) || num(a) - num(b) || a.title.localeCompare(b.title));
+  for (const sp of spines) sp.track = spineTrack(sp);
   const spineSet = new Set(spines.map((s) => s.title));
 
   // children by resolved parent
@@ -43,7 +54,7 @@ export function getSite() {
   for (const n of notes) {
     if (n.title === INDEX_TITLE) continue;
     const p = n.parent ? resolveTitle(n.parent) : null;
-    const parent = p && p !== '__CANVAS__' && p !== n.title ? p : spineSet.has(n.title) ? INDEX_TITLE : null;
+    const parent = p && p !== '__CANVAS__' && p !== n.title ? p : spineSet.has(n.title) ? TRACKS.find((t) => t.id === n.track)?.index || INDEX_TITLE : null;
     if (!parent) continue;
     parentOf.set(n.title, parent);
     if (!children.has(parent)) children.set(parent, []);
@@ -81,15 +92,27 @@ export function getSite() {
   }
   for (const l of backlinks.values()) l.sort((a, b) => a.title.localeCompare(b.title));
 
-  // reading order: index, then each spine followed by its subtree
+  // reading order: per track, its index, then each spine followed by its subtree
   const reading = [];
   const pushTree = (n) => {
     reading.push(n);
-    for (const c of children.get(n.title) || []) if (!spineSet.has(c.title)) pushTree(c);
+    for (const c of children.get(n.title) || []) if (!spineSet.has(c.title) && !trackIndexes.has(c.title)) pushTree(c);
   };
-  if (index) reading.push(index);
-  spines.forEach(pushTree);
+  for (const tr of TRACKS) {
+    const ix = notes.find((n) => n.title === tr.index);
+    if (ix) reading.push(ix);
+    spines.filter((s) => s.track === tr.id).forEach(pushTree);
+  }
   for (const n of notes) if (!reading.includes(n)) reading.push(n);
+
+  /** The track a note belongs to (its spine's), or null. */
+  const trackOf = (title) => {
+    if (trackIndexes.has(title)) return trackIndexes.get(title).id;
+    const sp = spineOf(title);
+    return sp ? notes.find((n) => n.title === sp)?.track || 'linux' : null;
+  };
+  /** Prerequisite spines of a note, resolved to titles. */
+  const requiresOf = (title) => (notes.find((n) => n.title === title)?.requires || []).map(resolveTitle).filter((t) => t && t !== '__CANVAS__');
 
   model = {
     stamp: vault.stamp,
@@ -103,12 +126,19 @@ export function getSite() {
     backlinks: (t) => backlinks.get(t) || [],
     reading,
     isSpine: (t) => spineSet.has(t),
+    tracks: TRACKS.map((t) => ({ ...t, spineRe: undefined, note: notes.find((n) => n.title === t.index) || null })),
+    spinesOf: (id) => spines.filter((s) => s.track === id),
+    isTrackIndex: (t) => trackIndexes.has(t),
+    trackOf,
+    requiresOf,
+    /** A planned page (`planned: true`) is an outline: no plans, statistics or reviews yet. */
+    isPlanned: (t) => !!notes.find((n) => n.title === t)?.planned,
   };
   return model;
 }
 
 /** "05 - Text Processing" -> { num: "05", name: "Text Processing" } */
 export function spineParts(title) {
-  const m = String(title).match(/^(\d{2})\s*-\s*(.+)$/);
+  const m = String(title).match(/^(D?\d{2})\s*-\s*(.+)$/);
   return m ? { num: m[1], name: m[2] } : { num: '', name: title };
 }

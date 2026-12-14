@@ -1,12 +1,18 @@
 ---
-// Renders content/Linux-Roadmap.canvas (Obsidian JSON Canvas) as an interactive map.
+// Renders a track's Obsidian canvas (JSON Canvas) as an interactive map.
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+import Icon from './Icon.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkVault from '../lib/remark-vault.mjs';
+import { TRACKS } from '../lib/vault.mjs';
 import { loadCanvas } from '../lib/vault.mjs';
 
-const canvas = loadCanvas() || { nodes: [], edges: [] };
+interface Props {
+  track: string;
+}
+const { track } = Astro.props;
+const tr = TRACKS.find((t) => t.id === track) || TRACKS[0];
+const canvas = loadCanvas(tr.canvas) || { nodes: [], edges: [] };
 const md = await createMarkdownProcessor({ remarkPlugins: [remarkVault], syntaxHighlight: false, smartypants: false } as any);
 
 const PAD = 40;
@@ -54,7 +60,7 @@ const edges = (canvas.edges || [])
   .filter(Boolean);
 ---
 
-<Base title="Visual Roadmap" description="The whole Linux roadmap as a map: 22 spine nodes and every topic under them." current={null} wide>
+<Base title={tr.id === 'linux' ? 'Visual Roadmap' : `Visual Roadmap: ${tr.name}`} description={`The ${tr.name} roadmap as a map: its spines and the topics under them.`} current={null} wide>
   <div class="roadmap-head">
     <h1>Visual Roadmap</h1>
     <div class="zoom">
@@ -63,7 +69,10 @@ const edges = (canvas.edges || [])
       <button class="icon-btn" data-z="1" aria-label="Zoom in"><Icon name="add" /></button>
     </div>
   </div>
-  <p class="muted">The Obsidian canvas, rendered live from <code>content/Linux-Roadmap.canvas</code>. Click any topic to open it.</p>
+  <div class="segmented small roadmap-tracks" role="group" aria-label="Track">
+    {TRACKS.map((t) => <a href={t.id === 'linux' ? '/roadmap/' : `/roadmap/${t.id}/`} class="seg-link" aria-selected={String(t.id === tr.id)}>{t.name}</a>)}
+  </div>
+  <p class="muted">The Obsidian canvas, rendered live from <code>content/{tr.canvas}</code>. Click any topic to open it.</p>
   <div class="canvas-wrap" id="canvas-wrap">
     <div class="canvas" id="canvas" style={`width:${W}px;height:${H}px`}>
       <svg class="edges" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">

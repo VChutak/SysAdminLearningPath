@@ -1,0 +1,250 @@
+{
+ "nodes": [
+  {
+   "id": "linux",
+   "type": "text",
+   "text": "**Linux track first**\n[[Linux Roadmap]]: the 22 spines this track builds on",
+   "x": 0,
+   "y": -200,
+   "width": 420,
+   "height": 80,
+   "color": "4"
+  },
+  {
+   "id": "g0",
+   "type": "group",
+   "label": "1 \u00b7 Foundations",
+   "x": -20,
+   "y": 0,
+   "width": 1400,
+   "height": 160
+  },
+  {
+   "id": "d01",
+   "type": "text",
+   "text": "[[D01 - Git and Version Control|D01 \u00b7 Git and Version Control]]",
+   "x": 20,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "color": "6"
+  },
+  {
+   "id": "d02",
+   "type": "text",
+   "text": "[[D02 - Programming for Ops|D02 \u00b7 Programming for Ops]]",
+   "x": 360,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d03",
+   "type": "text",
+   "text": "[[D03 - Networking for DevOps|D03 \u00b7 Networking for DevOps]]",
+   "x": 700,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d04",
+   "type": "text",
+   "text": "[[D04 - Web Servers and Reverse Proxies|D04 \u00b7 Web Servers and Reverse Proxies]]",
+   "x": 1040,
+   "y": 50,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "g1",
+   "type": "group",
+   "label": "2 \u00b7 Build and ship",
+   "x": -20,
+   "y": 240,
+   "width": 720,
+   "height": 160
+  },
+  {
+   "id": "d05",
+   "type": "text",
+   "text": "[[D05 - Containers in Depth|D05 \u00b7 Containers in Depth]]",
+   "x": 20,
+   "y": 290,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d06",
+   "type": "text",
+   "text": "[[D06 - CI-CD|D06 \u00b7 CI-CD]]",
+   "x": 360,
+   "y": 290,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "g2",
+   "type": "group",
+   "label": "3 \u00b7 Infrastructure",
+   "x": -20,
+   "y": 480,
+   "width": 1060,
+   "height": 160
+  },
+  {
+   "id": "d07",
+   "type": "text",
+   "text": "[[D07 - Infrastructure as Code|D07 \u00b7 Infrastructure as Code]]",
+   "x": 20,
+   "y": 530,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d08",
+   "type": "text",
+   "text": "[[D08 - Config Management at Scale|D08 \u00b7 Config Management at Scale]]",
+   "x": 360,
+   "y": 530,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d11",
+   "type": "text",
+   "text": "[[D11 - A Cloud Provider (AWS)|D11 \u00b7 A Cloud Provider (AWS)]]",
+   "x": 700,
+   "y": 530,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "g3",
+   "type": "group",
+   "label": "4 \u00b7 Run at scale",
+   "x": -20,
+   "y": 720,
+   "width": 720,
+   "height": 160
+  },
+  {
+   "id": "d09",
+   "type": "text",
+   "text": "[[D09 - Kubernetes|D09 \u00b7 Kubernetes]]",
+   "x": 20,
+   "y": 770,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d10",
+   "type": "text",
+   "text": "[[D10 - GitOps and Deployment Strategies|D10 \u00b7 GitOps and Deployment Strategies]]",
+   "x": 360,
+   "y": 770,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "g4",
+   "type": "group",
+   "label": "5 \u00b7 Operate",
+   "x": -20,
+   "y": 960,
+   "width": 1060,
+   "height": 160
+  },
+  {
+   "id": "d12",
+   "type": "text",
+   "text": "[[D12 - Observability|D12 \u00b7 Observability]]",
+   "x": 20,
+   "y": 1010,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d13",
+   "type": "text",
+   "text": "[[D13 - Secrets and Supply-Chain Security|D13 \u00b7 Secrets and Supply-Chain Security]]",
+   "x": 360,
+   "y": 1010,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  },
+  {
+   "id": "d14",
+   "type": "text",
+   "text": "[[D14 - Reliability and Incident Response|D14 \u00b7 Reliability and Incident Response]]",
+   "x": 700,
+   "y": 1010,
+   "width": 300,
+   "height": 60,
+   "color": "5"
+  }
+ ],
+ "edges": [
+  {
+   "id": "eD01D06",
+   "fromNode": "d01",
+   "fromSide": "bottom",
+   "toNode": "d06",
+   "toSide": "top"
+  },
+  {
+   "id": "eD05D06",
+   "fromNode": "d05",
+   "fromSide": "bottom",
+   "toNode": "d06",
+   "toSide": "top"
+  },
+  {
+   "id": "eD05D09",
+   "fromNode": "d05",
+   "fromSide": "bottom",
+   "toNode": "d09",
+   "toSide": "top"
+  },
+  {
+   "id": "eD06D10",
+   "fromNode": "d06",
+   "fromSide": "bottom",
+   "toNode": "d10",
+   "toSide": "top"
+  },
+  {
+   "id": "eD09D10",
+   "fromNode": "d09",
+   "fromSide": "bottom",
+   "toNode": "d10",
+   "toSide": "top"
+  },
+  {
+   "id": "eD07D11",
+   "fromNode": "d07",
+   "fromSide": "bottom",
+   "toNode": "d11",
+   "toSide": "top"
+  },
+  {
+   "id": "elinux",
+   "fromNode": "linux",
+   "fromSide": "bottom",
+   "toNode": "g0",
+   "toSide": "top"
+  }
+ ]
+}

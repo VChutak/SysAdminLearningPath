@@ -1331,3 +1331,44 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
   .run-titles { flex-basis: calc(100% - 56px); }
   .run-fade-field { order: 3; width: 100%; margin-left: 0; }
 }
+
+/* =====================================================================
+   Tracks: DevOps spines, planned pages, "Ready when"
+   ===================================================================== */
+.ready { margin: 16px 0 24px; padding: 16px 20px; border-radius: var(--shape-l); background: var(--md-surface-low); border: 1px solid var(--md-outline-variant); }
+.ready.is-ready { border-color: var(--md-primary); }
+.ready-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ready h2 { margin: 0 !important; font-size: 1.1rem !important; border: 0 !important; padding: 0 !important; }
+.ready-sum { font-weight: 500; color: var(--md-primary); }
+.ready-intro { margin: 4px 0 12px; font-size: 0.85rem; }
+.ready ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ready li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 200px) 90px; gap: 12px; align-items: center; margin: 0; }
+.ready li.done a::after { content: ' \2713'; color: var(--md-primary); }
+.ready-pct { font-size: 0.85rem; color: var(--md-on-surface-variant); text-align: right; font-variant-numeric: tabular-nums; }
+.ready-chip, .planned-tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 0.72rem; font-weight: 500;
+  background: var(--md-surface-highest); color: var(--md-on-surface-variant); white-space: nowrap;
+}
+.ready-chip:empty { display: none; }
+.ready-chip.is-ready { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.card .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.is-planned .num, .is-planned .spine-name, .is-planned .name { opacity: 0.55; }
+.track-head {
+  display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; padding: 8px 12px 4px; border-top: 1px solid var(--md-outline-variant);
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-on-surface-variant);
+}
+.track-head a { color: inherit; }
+.track-head .planned-tag { text-transform: none; letter-spacing: 0; }
+.mega-track { grid-column: 1 / -1; margin: 8px 0 2px; padding: 8px 8px 0; border-top: 1px solid var(--md-outline-variant); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.next-track { margin: 32px 0 8px; padding: 20px; border-radius: var(--shape-l); background: var(--md-surface-low); border: 1px solid var(--md-outline-variant); display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.next-track h2 { margin: 0 0 4px !important; font-size: 1.15rem !important; border: 0 !important; padding: 0 !important; }
+.next-track p { margin: 0; }
+.next-track > div { flex: 1; min-width: 220px; }
+.track-switch { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+@media (max-width: 600px) { .ready li { grid-template-columns: minmax(0, 1fr) 70px; } .ready li .pbar { grid-column: 1 / -1; grid-row: 2; } }
+.roadmap-tracks { margin: 0 0 8px; width: fit-content; }
+.seg-link { flex: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 16px; color: var(--md-on-surface); font-weight: 500; font-size: 0.85rem; }
+.seg-link + .seg-link { border-left: 1px solid var(--md-outline); }
+.seg-link:hover { text-decoration: none; background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.seg-link[aria-selected='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.plan-hint { list-style: none; padding: 8px 16px; font-size: 0.875rem; }

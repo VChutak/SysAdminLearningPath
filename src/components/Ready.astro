@@ -1,0 +1,71 @@
+---
+// "Ready when": how far you are with the spines a spine builds on.
+// Full list (on a spine page) or a compact chip (on cards).
+import { getSite, spineParts } from '../lib/site.mjs';
+
+interface Props {
+  title: string;
+  compact?: boolean;
+}
+const { title, compact = false } = Astro.props;
+const site = getSite();
+const reqs = site.requiresOf(title).map((t: string) => site.byTitle.get(t)).filter(Boolean);
+const label = (t: string) => {
+  const p = spineParts(t);
+  return p.num ? `${p.num} · ${p.name}` : t;
+};
+---
+
+{
+  reqs.length > 0 &&
+    (compact ? (
+      <span class="ready-chip" data-ready-chip data-req={reqs.map((n: any) => n.slug).join(',')} />
+    ) : (
+      <section class="ready" data-ready data-req={reqs.map((n: any) => n.slug).join(',')} data-pagefind-ignore aria-label="Ready when">
+        <div class="ready-head">
+          <h2>Ready when</h2>
+          <span class="ready-sum" data-ready-sum />
+        </div>
+        <p class="muted ready-intro">This spine builds on the spines below. Each counts as done when 80% of its notes are marked Learned.</p>
+        <ul>
+          {reqs.map((n: any) => (
+            <li data-req-item={n.slug}>
+              <a href={n.url}>{label(n.title)}</a>
+              <span class="pbar"><i /></span>
+              <span class="ready-pct" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+}
+
+<script>
+  import { getState, subscribe } from '../lib/progress-client';
+  import { readiness, READY_AT } from '../lib/tracks';
+
+  function render() {
+    const s = getState();
+    document.querySelectorAll<HTMLElement>('[data-ready]').forEach((box) => {
+      const r = readiness(s, box.dataset.req!.split(','));
+      box.querySelector('[data-ready-sum]')!.textContent = r.ready ? 'Ready to start' : `${r.done} of ${r.total} done`;
+      box.classList.toggle('is-ready', r.ready);
+      r.parts.forEach((x) => {
+        const li = box.querySelector<HTMLElement>(`[data-req-item="${x.slug}"]`);
+        if (!li) return;
+        const pct = Math.round(x.p * 100);
+        li.querySelector<HTMLElement>('.pbar i')!.style.width = pct + '%';
+        li.querySelector('.ready-pct')!.textContent = x.p >= READY_AT ? `${pct}%, done` : `${pct}%`;
+        li.classList.toggle('done', x.p >= READY_AT);
+      });
+    });
+    document.querySelectorAll<HTMLElement>('[data-ready-chip]').forEach((c) => {
+      const r = readiness(s, c.dataset.req!.split(','));
+      c.textContent = r.ready ? 'Ready' : `Ready ${r.done}/${r.total}`;
+      c.classList.toggle('is-ready', r.ready);
+      c.title = r.ready ? 'Its Linux prerequisites are learned' : `${r.done} of ${r.total} prerequisite spines done`;
+    });
+  }
+  subscribe(render);
+  render();
+</script>

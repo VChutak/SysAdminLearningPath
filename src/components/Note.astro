@@ -11,6 +11,7 @@ import Fold from './Fold.astro';
 import Reread from './Reread.astro';
 import Verify from './Verify.astro';
 import Checkpoint from './Checkpoint.astro';
+import Ready from './Ready.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -22,6 +23,14 @@ const note = site.byTitle.get(title);
 const isIndex = title === 'Linux Roadmap';
 const isSpine = site.isSpine(title);
 const isRunbook = !!note?.runbook;
+// a track's own index (e.g. DevOps Roadmap), and outline pages not written yet
+const isTrackIndex = !isIndex && site.isTrackIndex(title);
+const isPlanned = !!note?.planned;
+const track = site.tracks.find((t: any) => t.id === site.trackOf(title));
+const trackSpines = track ? site.spinesOf(track.id) : site.spines;
+// studying applies to normal notes only
+const studyable = !isIndex && !isRunbook && !isTrackIndex && !isPlanned;
+const otherTracks = isIndex ? site.tracks.filter((t: any) => t.note && t.note.title !== title) : [];
 
 // breadcrumb
 const crumbs: any[] = [];
@@ -40,7 +49,7 @@ if (isRunbook) {
   crumbs.push({ title: 'Runbooks', url: '/runbooks/' });
 }
 
-const kids = site.children(title);
+const kids = site.children(title).filter((k: any) => !site.isTrackIndex(k.title));
 const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.parentOf(title));
 // runbooks page among runbooks, notes among notes
 const order = site.reading.filter((n: any) => !!n.runbook === isRunbook);
@@ -76,7 +85,29 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     </div>
   </div>
 
-  {isSpine && <div class="spine-badge" data-pagefind-ignore>Spine {spineParts(title).num} of {site.spines.length}</div>}
+  {
+    isSpine && (
+      <div class="spine-badge" data-pagefind-ignore>
+        Spine {spineParts(title).num} of {trackSpines.length}{track && track.id !== 'linux' && ` · ${track.name} track`}
+        {isPlanned && <span class="planned-tag">Planned</span>}
+      </div>
+    )
+  }
+  {
+    isTrackIndex && (
+      <div class="track-switch" data-pagefind-ignore>
+        <span class="muted">Your daily plan follows</span>
+        <div class="segmented small" id="track-pick" role="group" aria-label="Active track">
+          {site.tracks.map((t: any) => (
+            <button type="button" data-track={t.id}>
+              {t.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {!isRunbook && !isIndex && !isTrackIndex && <Ready title={title} />}
 
   {
     isRunbook && (
@@ -89,7 +120,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   }
 
   {
-    !isIndex && !isRunbook && (
+    studyable && (
       <div class="study-bar" data-pagefind-ignore>
         <div class="segmented small" id="note-status" role="group" aria-label="Your status for this note">
           <button type="button" data-status="none">Not started</button>
@@ -112,30 +143,50 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       </div>
     )
   }
-  {!isIndex && !isRunbook && <Reread slug={slug} />}
+  {studyable && <Reread slug={slug} />}
 
   <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`} data-runbook={isRunbook ? '' : undefined}>
     {isRunbook && <span hidden data-pagefind-filter="spine">Runbooks</span>}
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
     <Content />
   </article>
-  {!isIndex && !isRunbook && <Checkpoint slug={slug} next={next ? { title: label(next.title), url: next.url } : null} />}
+  {studyable && <Checkpoint slug={slug} next={next ? { title: label(next.title), url: next.url } : null} />}
 
   <div data-pagefind-ignore>
     {
       kids.length > 0 && (
         <section class="kids">
-          <h2>{isIndex ? 'All spines' : isSpine ? 'Topics in this spine' : 'Sub-pages'}</h2>
+          <h2>{isIndex || isTrackIndex ? 'All spines' : isSpine ? 'Topics in this spine' : 'Sub-pages'}</h2>
           <div class="card-grid">
             {kids.map((k: any) => (
-              <a class="card" href={k.url}>
+              <a class:list={['card', { 'is-planned': k.planned }]} href={k.url}>
                 <span class="card-title">{label(k.title)}</span>
                 {site.children(k.title).length > 0 && <span class="muted">{site.children(k.title).length} topics</span>}
+                {(k.planned || site.requiresOf(k.title).length > 0) && (
+                  <span class="card-tags">
+                    {k.planned && <span class="planned-tag">Planned</span>}
+                    <Ready title={k.title} compact />
+                  </span>
+                )}
               </a>
             ))}
           </div>
         </section>
       )
+    }
+
+    {
+      otherTracks.map((t: any) => (
+        <section class="next-track">
+          <div>
+            <h2>Next track: {t.name}</h2>
+            <p class="muted">
+              {site.spinesOf(t.id).length} spines that build on this Linux track. Most are planned outlines for now; each shows how ready you are from the Linux notes you have learned.
+            </p>
+          </div>
+          <a class="btn-tonal" href={t.note.url}>Open the {t.name} roadmap</a>
+        </section>
+      ))
     }
 
     {
@@ -154,8 +205,9 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     }
 
     {isRunbook && <RunMode title={title} slug={slug} />}
-    {!isIndex && !isRunbook && <ExplainBack title={title} slug={slug} />}
+    {studyable && <ExplainBack title={title} slug={slug} />}
     {!isRunbook && <Fold slug={slug} />}
+
 
     <nav class="pager">
       {
@@ -179,3 +231,16 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     </nav>
   </div>
 </Base>
+
+<script>
+  // the active-track switch on a track's index page
+  import { subscribe, getState } from '../lib/progress-client';
+  import { activeTrack, setActiveTrack } from '../lib/tracks';
+  const btns = document.querySelectorAll<HTMLButtonElement>('#track-pick [data-track]');
+  if (btns.length) {
+    const paint = () => btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.track === activeTrack(getState()))));
+    btns.forEach((b) => b.addEventListener('click', () => setActiveTrack(b.dataset.track as 'linux' | 'devops')));
+    subscribe(paint);
+    paint();
+  }
+</script>

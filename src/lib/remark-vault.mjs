@@ -5,7 +5,7 @@
 //  - every top-level block is stamped with its source line, so the
 //    "add page here" button knows where to insert the new link.
 import GithubSlugger from 'github-slugger';
-import { resolveTitle, urlFor, INDEX_TITLE } from './vault.mjs';
+import { resolveTitle, urlFor, INDEX_TITLE, TRACKS } from './vault.mjs';
 import { lineHash } from './linehash.mjs';
 import { parseYouTube, youtubeHast, embedUrl, watchUrl } from './youtube.mjs';
 
@@ -31,7 +31,9 @@ function wikiNode(embed, inner) {
   } else {
     const title = resolveTitle(target);
     if (title === '__CANVAS__') {
-      url = '/roadmap/';
+      // each track's canvas has its own map page
+      const tr = TRACKS.find((t) => t.canvas.toLowerCase() === String(target).trim().toLowerCase());
+      url = tr && tr.id !== 'linux' ? `/roadmap/${tr.id}/` : '/roadmap/';
     } else if (title) {
       url = urlFor(title) + (heading ? '#' + new GithubSlugger().slug(heading.trim()) : '');
     } else {

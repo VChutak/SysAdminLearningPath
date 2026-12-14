@@ -8,7 +8,7 @@ A personal Linux / sysadmin learning site built with [Astro](https://astro.build
 - `[[wikilinks]]`, `[[note|alias]]`, `[[note#heading]]`, callouts (`> [!tip]`, collapsible `> [!question]-`), tables and code all render as they do in Obsidian.
 - Search is handled by [Pagefind](https://pagefind.app). The index is built after every build, so new pages are searchable straight away. Press `/` to search.
 - `/sitemap-index.xml` and `/robots.txt` are regenerated on every build.
-- `/roadmap/` draws the Obsidian canvas as an interactive map.
+- `/roadmap/` draws the Obsidian canvas as an interactive map; `/roadmap/devops/` draws the DevOps track's canvas.
 - **Material 3 dark blue theme** by default. The sun/moon button switches to the matching light scheme.
 - **YouTube embeds**: any YouTube link on its own line, or `![caption](https://youtu.be/…)` (Obsidian's embed syntax), becomes a video player. The thumbnail loads first and the player only after a click, using youtube-nocookie. `youtu.be`, `watch?v=`, `shorts/`, `embed/` and `live/` links all work, and `?t=90` / `t=1m30s` start times are kept.
 
@@ -64,6 +64,16 @@ Progress is saved in the browser first. Once you unlock with the lock icon (the 
 
 The study data (`/data/*.json`: cards, commands, config blanks, errors) is built with the site and cached in the browser for 10 minutes, so moving between the study pages does not download it again. `scripts/pagefind.mjs` adds that header to the Vercel output after the build.
 
+## Tracks: Linux first, then DevOps
+
+The site has two tracks. The Linux Sysadmin track is the 22 numbered spines above. The DevOps track is a second set of spines, `D01 - Git and Version Control` … `D14 - Reliability and Incident Response`, under the `DevOps Roadmap` index note (with its own `DevOps-Roadmap.canvas`). The Linux spines were not renamed, so no progress is lost.
+
+- **Frontmatter**: DevOps spines carry `track: devops`. Notes without `track:` belong to the Linux track (a note under a DevOps spine inherits the track from its spine).
+- **`planned: true`** marks a spine that is only an outline. Planned spines show in the menus and on the roadmap (dimmed), but are left out of flashcards, the drill, mixed review, the daily plan and topic counts. To start a spine, remove `planned: true` and add notes with `parent: "[[D0x - …]]"`. D01 (Git) is already open.
+- **`requires:`** lists the spines a spine builds on, as wikilinks (for example `requires: ["[[13 - Networking]]"]`). The spine page shows a *Ready when* section with a progress bar for each one. A prerequisite counts as done once 80% of its notes are learned (`READY_AT` in `src/lib/tracks.ts`). These are soft prerequisites: nothing is locked.
+- **Active track**: the switch on the DevOps Roadmap page (Linux Sysadmin / DevOps) decides which track the dashboard's daily plan suggests new notes from. It is stored with your progress and syncs. While Linux is active, the plan mentions DevOps spines whose prerequisites you have finished.
+- The D06 note is named `D06 - CI-CD` because `/` cannot be used in a file name.
+
 ## Deploying on Vercel
 
 1. Import this repository in Vercel. It detects Astro, and the build command is `npm run build`.
@@ -94,11 +104,14 @@ To test editing locally, copy `.env.example` to `.env` and fill it in. Commits w
 ## Project layout
 
 ```
-content/                 Obsidian vault (notes + Linux-Roadmap.canvas)
+content/                 Obsidian vault (notes, Linux-Roadmap.canvas, DevOps-Roadmap.canvas)
 content/Runbooks/        runbooks (notes with type: runbook)
 src/lib/vault.mjs        reads notes, resolves [[links]] and aliases
 src/lib/remark-vault.mjs wikilinks, callouts, "add page here" anchors
-src/lib/site.mjs         spine tree, canvas ordering, backlinks, prev/next
+src/lib/site.mjs         spine tree, tracks, canvas ordering, backlinks, prev/next
+src/lib/tracks.ts        track readiness (Ready when) and the active track
+src/components/Ready.astro  the Ready when section and chips
+src/components/RoadmapView.astro  the canvas map (used by /roadmap/ and /roadmap/devops/)
 src/lib/insert.mjs       inserts the new link into the parent note
 src/pages/api/*          password check + GitHub commits (serverless)
 src/lib/study.mjs        flashcards + checklists extracted from notes

@@ -32,12 +32,15 @@ import Icon from '../components/Icon.astro';
     import { getState, subscribe, sync, update, today } from '../lib/progress-client';
     import { merge } from '../lib/progress-merge.mjs';
 
-    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook?: boolean; cards: number; checks: number };
+    import { readiness } from '../lib/tracks';
+    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook?: boolean; cards: number; checks: number; isIndex?: boolean; planned?: boolean; track?: string };
+    type Sp = { title: string; url: string; slug: string; track: string; planned: boolean; requires: string[] };
     type Card = { id: string; slug: string; spine: string | null };
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     let notes: N[] = [];
-    let spines: { title: string; url: string }[] = [];
+    let spines: Sp[] = [];
+    let tracks: { id: string; name: string; url: string }[] = [];
     let cards: Card[] = [];
 
     const bar = (v: number, max: number, cls = '') =>
@@ -47,7 +50,7 @@ import Icon from '../components/Icon.astro';
       if (!notes.length) return;
       const s = getState();
       const t = today();
-      const topics = notes.filter((n) => !n.isSpine && !n.runbook && n.slug !== 'index');
+      const topics = notes.filter((n) => !n.isSpine && !n.runbook && !n.isIndex && !n.planned);
       const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
       const learning = topics.filter((n) => s.notes[n.slug]?.s === 'learning');
       const checksTotal = notes.reduce((a, n) => a + n.checks, 0);
@@ -63,8 +66,26 @@ import Icon from '../components/Icon.astro';
         `${learned} of ${topics.length} topics learned (${learning.length} in progress), ${checksDone} of ${checksTotal} hands-on tasks done, ${mastered} of ${cards.length} flashcards mastered (${seen} seen). ` +
         `Today's plan, your streak and exam readiness are on the <a href="/dashboard/">dashboard</a>${due ? `; ${due} card${due === 1 ? ' is' : 's are'} due in a <a href="/mix/">mixed review</a>` : ''}.`;
 
-      $('spines').innerHTML = spines
-        .map((sp) => {
+      const row = (sp: Sp) => {
+          if (sp.planned) {
+            const r = readiness(s, sp.requires);
+            const [num, name] = sp.title.split(' - ');
+            return `<a class="sp-row is-planned" href="${sp.url}">
+            <span class="num">${esc(num)}</span><span class="sp-name">${esc(name || sp.title)} <span class="planned-tag">Planned</span></span>
+            <span class="sp-metric"><span class="muted">Ready</span> ${r.done}/${r.total} ${bar(r.done, r.total)}</span>
+          </a>`;
+          }
+          return spineRow(sp);
+        };
+      $('spines').innerHTML = tracks
+        .map((t, i) => {
+          const list = spines.filter((sp) => sp.track === t.id);
+          if (!list.length) return '';
+          return (i ? `<h3 class="track-head"><a href="${t.url}">${esc(t.name)} track</a></h3>` : '') + list.map(row).join('');
+        })
+        .join('');
+      function spineRow(sp: Sp) {
+        {
           const ns = topics.filter((n) => n.spine === sp.title);
           const l = ns.filter((n) => s.notes[n.slug]?.s === 'learned').length;
           const all = notes.filter((n) => n.spine === sp.title);
@@ -79,8 +100,8 @@ import Icon from '../components/Icon.astro';
             <span class="sp-metric"><span class="muted">Tasks</span> ${cd}/${ct} ${bar(cd, ct, 'tertiary')}</span>
             <span class="sp-metric"><span class="muted">Cards</span> ${cm}/${cs.length} ${bar(cm, cs.length, 'secondary')}</span>
           </a>`;
-        })
-        .join('');
+        }
+      }
 
       $('learning').innerHTML = learning.length
         ? learning.map((n) => `<a class="card" href="${n.url}"><span class="card-title">${esc(n.title)}</span><span class="muted">${esc(n.spine || '')}</span></a>`).join('')
@@ -114,6 +135,7 @@ import Icon from '../components/Icon.astro';
     Promise.all([fetch('/data/study.json').then((r) => r.json()), fetch('/data/cards.json').then((r) => r.json())]).then(([st, cs]) => {
       notes = st.notes;
       spines = st.spines;
+      tracks = st.tracks;
       cards = cs;
       render();
     });

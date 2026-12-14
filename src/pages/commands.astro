@@ -23,7 +23,7 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
     <div class="field compact">
       <select id="spine">
         <option value="">All spines</option>
-        {site.spines.map((s: any, i: number) => <option value={i}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+        {site.spines.map((s: any, i: number) => !s.planned && <option value={i}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
       </select>
       <label for="spine">Spine</label>
     </div>

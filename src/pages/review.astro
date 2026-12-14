@@ -17,7 +17,7 @@ const site = getSite();
     <div class="field compact">
       <select id="deck">
         <option value="">All spines</option>
-        {site.spines.map((s: any) => <option value={s.title}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+        {site.spines.filter((s: any) => !s.planned).map((s: any) => <option value={s.title}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
       </select>
       <label for="deck">Deck</label>
     </div>

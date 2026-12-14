@@ -7,6 +7,15 @@ import YAML from 'yaml';
 export const CONTENT_DIR = path.join(process.cwd(), 'content');
 export const CANVAS_FILE = 'Linux-Roadmap.canvas';
 export const INDEX_TITLE = 'Linux Roadmap';
+/**
+ * Learning tracks. Linux comes first; DevOps builds on it. A track has an index
+ * note and a canvas; its spines are "NN - Name" (Linux) or "DNN - Name" (DevOps),
+ * or any note with `track:` in its frontmatter.
+ */
+export const TRACKS = [
+  { id: 'linux', name: 'Linux Sysadmin', index: 'Linux Roadmap', canvas: 'Linux-Roadmap.canvas', spineRe: /^\d{2} - / },
+  { id: 'devops', name: 'DevOps', index: 'DevOps Roadmap', canvas: 'DevOps-Roadmap.canvas', spineRe: /^D\d{2} - / },
+];
 /** Sub-folder of the vault that holds runbooks (step-by-step procedures). */
 export const RUNBOOK_DIR = 'Runbooks';
 
@@ -89,6 +98,10 @@ export function loadVault() {
       parent: unlink(data.parent),
       order: typeof data.order === 'number' ? data.order : null,
       status: data.status || null,
+      track: data.track ? String(data.track) : null,
+      // a planned page is an outline: kept out of plans and statistics until written
+      planned: data.planned === true,
+      requires: (Array.isArray(data.requires) ? data.requires : data.requires ? [data.requires] : []).map(unlink).filter(Boolean),
       runbook: isRunbookFile(file) || data.type === 'runbook',
       body,
     };
@@ -144,9 +157,9 @@ export function extractLinks(md) {
 }
 
 /** Read the Obsidian canvas (or null if missing). */
-export function loadCanvas() {
+export function loadCanvas(file = CANVAS_FILE) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, CANVAS_FILE), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, file), 'utf8'));
   } catch {
     return null;
   }

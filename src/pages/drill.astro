@@ -34,7 +34,7 @@ const site = getSite();
       <select id="src">
         <option value="mine">Notes I am learning or have learned</option>
         <option value="all">All notes</option>
-        {site.spines.map((s: any, i: number) => <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+        {site.spines.map((s: any, i: number) => !s.planned && <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
       </select>
       <label for="src">From</label>
     </div>

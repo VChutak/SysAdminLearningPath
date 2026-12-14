@@ -85,8 +85,11 @@ import Icon from '../components/Icon.astro';
     import { streamAsk, hasKey, renderMd } from '../lib/ask-client';
     import { requestUnlock, toast } from '../lib/auth-ui';
     import { CONFS, CONF_LABEL } from '../lib/confidence';
+    import { activeTrack, readiness } from '../lib/tracks';
 
-    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
+    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean };
+    let spinesData: { title: string; url: string; track: string; planned: boolean; requires: string[] }[] = [];
+    let tracks: { id: string; name: string; url: string }[] = [];
     type Obj = { id: string; text: string; notes: string[] };
     type Exam = { id: string; name: string; code: string; sections: { name: string; objectives: Obj[] }[] };
 
@@ -204,7 +207,9 @@ import Icon from '../components/Icon.astro';
     function plan(s: State): Item[] {
       const t = today();
       const items: Item[] = [];
-      const learnable = notes.filter((n) => n.spine && !n.runbook);
+      // what to read next follows the active track (Linux until you switch on the DevOps roadmap page)
+      const track = activeTrack(s);
+      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && (n.track || 'linux') === track);
 
       // 1. mixed review: everything due (flashcards, drill items, re-reads) in one session
       const dueCards = Object.values(s.cards).filter((c) => c.due <= t).length;
@@ -251,6 +256,9 @@ import Icon from '../components/Icon.astro';
           href: nextNote.url,
           cta: st === 'learning' ? 'Continue' : 'Start',
         });
+      } else if (track !== 'linux' && !learnable.some((n) => !n.isSpine)) {
+        const tr = tracks.find((x) => x.id === track);
+        items.push({ icon: 'book', title: `No ${tr?.name || track} notes to read yet`, sub: 'Write the first topic notes under one of its spines (D01 Git is open now), or switch back to the Linux track.', href: tr?.url || '/', cta: 'Roadmap' });
       } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/progress/', cta: 'Progress', done: true });
 
       // 3. hands-on: a runbook or a break-fix scenario, whichever you did longer ago
@@ -323,6 +331,15 @@ import Icon from '../components/Icon.astro';
           </li>`,
         )
         .join('');
+      // a nudge when a planned spine of the next track has its prerequisites learned
+      if (activeTrack(s) === 'linux') {
+        const ready = spinesData.filter((sp) => sp.track !== 'linux' && sp.planned && sp.requires.length && readiness(s, sp.requires).ready);
+        if (ready.length)
+          $('plan').insertAdjacentHTML(
+            'beforeend',
+            `<li class="plan-hint muted">Ready for the DevOps track: <a href="${esc(ready[0].url)}">${esc(ready[0].title)}</a>${ready.length > 1 ? ` and ${ready.length - 1} more` : ''}. Its Linux prerequisites are learned.</li>`,
+          );
+      }
     }
 
     /* ---------- totals ---------- */
@@ -695,6 +712,8 @@ import Icon from '../components/Icon.astro';
     ])
       .then(([study, ex, scs]) => {
         notes = study.notes;
+        spinesData = study.spines;
+        tracks = study.tracks;
         exams = ex.exams;
         scenarios = scs;
         render();

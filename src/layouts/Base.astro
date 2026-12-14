@@ -26,6 +26,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const hasOutline = !wide && toc.filter((h) => h.depth >= 2 && h.depth <= 6 && h.text.trim()).length > 1;
 
 const path = Astro.url.pathname;
+// spines grouped by track: Linux first, then a header and the DevOps spines
+const navSpines: any[] = site.tracks.flatMap((t: any, i: number) => [...(i ? [{ header: t }] : []), ...site.spinesOf(t.id)]);
+const currentTrack = current ? site.trackOf(current) : null;
 const spineMap = Object.fromEntries(site.spines.map((s: any) => [s.slug, subtree(s.title).map(({ note }) => note.slug)]));
 
 function subtree(t: string, depth = 0): { note: any; depth: number }[] {
@@ -70,11 +73,17 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
           <button class="mega-btn" id="mega-btn" aria-expanded="false" aria-controls="mega-panel">Spines <Icon name="expand" size={20} /></button>
           <div class="mega-panel" id="mega-panel" hidden>
             {
-              site.spines.map((s: any) => {
+              navSpines.map((s: any) => {
+                if (s.header)
+                  return (
+                    <a class="mega-track" href={s.header.note?.url || '/'}>
+                      {s.header.name} track
+                    </a>
+                  );
                 const p = spineParts(s.title);
                 const count = subtree(s.title).length;
                 return (
-                  <a href={s.url} class:list={['mega-item', { active: s.title === currentSpine }]}>
+                  <a href={s.url} class:list={['mega-item', { active: s.title === currentSpine, 'is-planned': s.planned }]}>
                     <span class="num">{p.num}</span>
                     <span class="name">{p.name}</span>
                     <span class="count" data-spine-count={s.slug}>{count}</span>
@@ -121,12 +130,19 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/exams/" class:list={['side-home', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
         <ol class="spine-list">
           {
-            site.spines.map((s: any) => {
+            navSpines.map((s: any) => {
+              if (s.header)
+                return (
+                  <li class="track-head">
+                    <a href={s.header.note?.url || '/'}>{s.header.name} track</a>
+                    {currentTrack !== s.header.id && <span class="planned-tag">later</span>}
+                  </li>
+                );
               const p = spineParts(s.title);
               const open = s.title === currentSpine;
               const subs = subtree(s.title);
               return (
-                <li class:list={['spine-item', { open }]}>
+                <li class:list={['spine-item', { open, 'is-planned': s.planned }]}>
                   <div class:list={['spine-row', { active: s.title === current }]}>
                     <button
                       type="button"

@@ -88,7 +88,11 @@ export async function getStudy() {
       if (k > 1) id += `-${k}`;
       cards.push({ id, slug, note: n.title, url: n.url, spine, q: c.qHtml, a: c.aHtml });
     }
-    notes.push({ slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks });
+    notes.push({
+      slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks,
+      track: site.trackOf(n.title), planned: !!n.planned, isIndex: slug === 'index' || site.isTrackIndex(n.title),
+      requires: site.requiresOf(n.title).map((t) => site.byTitle.get(t)?.slug).filter(Boolean),
+    });
     // task ids as the page makes them: slug:hash, with -2, -3 for repeated texts
     const tseen = new Map();
     sink.tasks.forEach((t, i) => {
@@ -111,8 +115,9 @@ export async function getStudy() {
     }
   }
   for (const x of notes) x.links = [...rel.get(x.slug)];
-  const spines = site.spines.map((s) => ({ title: s.title, url: s.url, slug: s.slug }));
-  const data = { notes, cards, spines, tasks };
+  const spines = site.spines.map((s) => ({ title: s.title, url: s.url, slug: s.slug, track: s.track, planned: !!s.planned, requires: site.requiresOf(s.title).map((t) => site.byTitle.get(t)?.slug).filter(Boolean) }));
+  const tracks = site.tracks.map((t) => ({ id: t.id, name: t.name, index: t.index, url: t.note?.url || '/' }));
+  const data = { notes, cards, spines, tasks, tracks };
   cache = { stamp: site.stamp, data };
   return data;
 }
