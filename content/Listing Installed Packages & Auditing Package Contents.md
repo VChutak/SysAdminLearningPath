@@ -508,7 +508,7 @@ less /var/log/unattended-upgrades/unattended-upgrades.log          # automatic u
 
 ### A1. Package database internals
 
-- **RPM:** a database (SQLite on RHEL 9+) under `/var/lib/rpm` (newer layouts: `/usr/lib/sysimage/rpm` with a compatibility link). `rpm --rebuilddb` repairs index problems. `rpm -qa --dbpath /mnt/sysimage/var/lib/rpm` queries a **mounted** system (rescue scenarios).
+- **RPM:** a SQLite database (RHEL 9+). RHEL 9 keeps it in `/var/lib/rpm`; RHEL 10 and Fedora 36+ use `/usr/lib/sysimage/rpm`, with `/var/lib/rpm` left as a compatibility link. `rpm --rebuilddb` repairs index problems. `rpm -qa --dbpath /mnt/sysimage/var/lib/rpm` queries a **mounted** system (rescue scenarios).
 - **dpkg:** plain text. `/var/lib/dpkg/status` holds every package's state and metadata; `/var/lib/dpkg/info/PKG.list` the files; `PKG.md5sums` the checksums; `PKG.conffiles`, `.postinst`, … the rest. Backups live in `/var/backups/dpkg.status.*`, which is useful if `status` gets corrupted.
 - `dpkg --root=/mnt/target -l` / `dpkg-query --admindir=/mnt/var/lib/dpkg -l` query another root.
 

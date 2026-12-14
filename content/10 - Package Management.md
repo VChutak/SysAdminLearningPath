@@ -78,6 +78,24 @@ sudo flatpak uninstall -y org.example.App
 ```
 Full coverage, with a local practice repository: [[Flatpak]].
 
+> [!example] RHCSA (RHEL 10) software tasks, in exam form
+> ```bash
+> # Configure the given repositories (and keep signature checking on)
+> dnf config-manager --add-repo http://content.example.com/rhel10/x86_64/dvd/BaseOS
+> dnf config-manager --add-repo http://content.example.com/rhel10/x86_64/dvd/AppStream
+> rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release     # or the key URL you are given
+> dnf repolist ; dnf install -y httpd
+> # Install from the local file system
+> dnf install -y ./tool-1.2-1.el10.x86_64.rpm                   # resolves dependencies, unlike rpm -i
+> # Find, verify, inspect
+> dnf provides '*/semanage' ; rpm -qf /usr/bin/ls ; rpm -ql httpd | head ; rpm -V httpd
+> dnf history ; dnf history undo last
+> # Flatpak
+> flatpak remote-add --if-not-exists lab http://repo.lab.example.com/flatpak/lab.flatpakrepo
+> flatpak install -y lab org.example.App ; flatpak list --app ; flatpak uninstall -y org.example.App
+> ```
+> `dnf config-manager --add-repo` writes no `gpgcheck`/`gpgkey` lines (tested), so import the key or add `gpgkey=` before installing. Details: [[Package Repositories]], [[Install - Remove - Upgrade Packages]], [[Flatpak]].
+
 ---
 
 ## 4. Production Best Practices (Golden Images & Containers)

@@ -90,7 +90,7 @@ cat /var/log/unattended-upgrades/unattended-upgrades.log   # history of what was
 
 ## 3. RHEL/Fedora Family: `dnf-automatic`
 
-The direct RHEL-family equivalent, installed via `dnf install dnf-automatic`. Instead of a single daemon, it ships as **three separate systemd timer units**, each tied to a different mode of operation — a deliberately more explicit design than `unattended-upgrades`' single toggle:
+The direct RHEL-family equivalent, installed via `dnf install dnf-automatic`. Instead of a single daemon, it ships **`dnf-automatic.timer`** (does whatever `/etc/dnf/automatic.conf` says) plus **three preset timer units** that ignore the config's `download_updates`/`apply_updates` choice and force one mode each — a deliberately more explicit design than `unattended-upgrades`' single toggle:
 
 | Unit | Behavior |
 | :--- | :--- |
@@ -124,8 +124,8 @@ debuglevel = 1
 `upgrade_type = security` is the direct RHEL-family equivalent of Ubuntu's `Allowed-Origins` restriction to `*-security` — same underlying philosophy (patch known vulnerabilities automatically, leave general updates for a deliberate process), different configuration syntax.
 
 ```bash
-dnf-automatic --timer           # run one cycle manually, exactly as the timer would trigger it
-needs-restarting -r              # RHEL's equivalent check: does anything running need a restart/reboot to pick up patches?
+sudo dnf-automatic              # run one cycle now with the settings in automatic.conf (--timer only adds the timer's random delay)
+sudo dnf needs-restarting -r     # RHEL's equivalent check (exit 1 = reboot needed): does anything running need a restart/reboot to pick up patches?
 ```
 `needs-restarting -r` (part of the `dnf-utils`/`yum-utils` package) is functionally equivalent to Ubuntu's `/var/run/reboot-required` check, but goes further — it can also identify individual **running processes** still using now-replaced shared libraries, even when a full reboot isn't strictly required, which ties directly into the live-patching discussion in Section 4.
 

@@ -239,7 +239,7 @@ Linux **never overwrites the running kernel**. A new kernel is installed **next 
 uname -r                                   # running
 rpm -q kernel --last                       # RHEL: installed, newest first
 sudo grubby --info=ALL | grep -E '^(index|kernel|title)'
-sudo grubby --set-default=/boot/vmlinuz-5.14.0-427.el9.x86_64    # RHCSA-style task
+sudo grubby --set-default=/boot/vmlinuz-6.12.0-55.el10.x86_64    # RHCSA-style task (RHEL 10 kernel)
 ```
 
 > [!example] Day-to-day: "/boot is full" (mostly Ubuntu)

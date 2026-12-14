@@ -101,15 +101,15 @@ cat /etc/dnf/dnf.conf         # global settings ([main] section)
 ```ini
 # /etc/yum.repos.d/local-rhel.repo
 [BaseOS]
-name=RHEL 9 BaseOS
-baseurl=http://content.example.com/rhel9/x86_64/dvd/BaseOS
+name=RHEL 10 BaseOS
+baseurl=http://content.example.com/rhel10/x86_64/dvd/BaseOS
 enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 
 [AppStream]
-name=RHEL 9 AppStream
-baseurl=http://content.example.com/rhel9/x86_64/dvd/AppStream
+name=RHEL 10 AppStream
+baseurl=http://content.example.com/rhel10/x86_64/dvd/AppStream
 enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
@@ -132,10 +132,10 @@ gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 
 > [!tip] The RHCSA shortcut, and its trap
 > ```bash
-> sudo dnf config-manager --add-repo http://content.example.com/rhel9/x86_64/dvd/BaseOS
-> sudo dnf config-manager --add-repo http://content.example.com/rhel9/x86_64/dvd/AppStream
+> sudo dnf config-manager --add-repo http://content.example.com/rhel10/x86_64/dvd/BaseOS
+> sudo dnf config-manager --add-repo http://content.example.com/rhel10/x86_64/dvd/AppStream
 > ```
-> This creates `.repo` files with `baseurl` and `enabled=1` automatically, but **no GPG settings**. Since `gpgcheck=1` is the global default in `/etc/dnf/dnf.conf`, installs then fail with `GPG check FAILED` / `Public key ... is not installed`. Fix it by importing the key (`sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release`, or the URL you were given), or by adding `gpgkey=` lines. Use `gpgcheck=0` **only** if the task explicitly allows it. Check the result with `cat /etc/yum.repos.d/*.repo`.
+> This creates `.repo` files with `baseurl` and `enabled=1` automatically, but **no GPG settings** (tested with dnf 4: the generated file has only `name=created by dnf config-manager from ...`, `baseurl=` and `enabled=1`). Since `gpgcheck=1` is the global default in `/etc/dnf/dnf.conf`, installs then fail with `GPG check FAILED` / `Public key ... is not installed`. Fix it by importing the key (`sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release`, or the URL you were given), or by adding `gpgkey=` lines. Use `gpgcheck=0` **only** if the task explicitly allows it. Check the result with `cat /etc/yum.repos.d/*.repo`.
 
 ### 1.4 A local repository from the installation ISO (offline)
 
@@ -180,14 +180,14 @@ On Alma/Rocky, the key files are named differently (e.g. `RPM-GPG-KEY-AlmaLinux-
 
 ```bash
 sudo dnf config-manager --set-enabled crb            # Alma/Rocky repo ID 'crb'
-sudo subscription-manager repos --enable codeready-builder-for-rhel-9-$(arch)-rpms   # real RHEL
+sudo subscription-manager repos --enable codeready-builder-for-rhel-10-$(arch)-rpms  # real RHEL 10 (rhel-9 on RHEL 9)
 sudo dnf config-manager --set-disabled docker-ce-nightly
 
 sudo dnf --enablerepo=crb install some-devel-pkg      # enable for ONE command
 sudo dnf --disablerepo='*' --enablerepo=dvd-BaseOS install tree   # use ONLY one repo
 sudo dnf --repo=epel list available | head            # query just one repo
 ```
-`dnf config-manager` comes from **`dnf-plugins-core`** (installed on most systems). It just edits `enabled=` in the `.repo` files, which you can also do by hand. Newer **dnf5** (Fedora 41+) uses a different syntax (`dnf config-manager setopt crb.enabled=1`), so you'll meet both in docs.
+`dnf config-manager` comes from **`dnf-plugins-core`** (installed on most systems). RHEL 10 still uses **DNF 4**, so this syntax is the exam syntax; Fedora 41+ moved to DNF 5, where the forms are `dnf config-manager addrepo --from-repofile=URL` and `dnf config-manager setopt REPO.enabled=1`. It just edits `enabled=` in the `.repo` files, which you can also do by hand. Newer **dnf5** (Fedora 41+) uses a different syntax (`dnf config-manager setopt crb.enabled=1`), so you'll meet both in docs.
 
 ### 1.6 Metadata cache
 
@@ -207,9 +207,9 @@ dnf refreshes metadata automatically when it's older than `metadata_expire` (and
 sudo dnf install -y epel-release
 sudo dnf config-manager --set-enabled crb            # many EPEL packages need CRB
 
-# Real RHEL 9 (epel-release is NOT in Red Hat's repos)
-sudo subscription-manager repos --enable codeready-builder-for-rhel-9-$(arch)-rpms
-sudo dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
+# Real RHEL 10 (epel-release is NOT in Red Hat's repos; use 9 in both lines on RHEL 9)
+sudo subscription-manager repos --enable codeready-builder-for-rhel-10-$(arch)-rpms
+sudo dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
 
 dnf repolist | grep -i epel
 ```
@@ -438,7 +438,7 @@ sudo apt install -t noble-backports nginx    # one-off: prefer backports for thi
 | Adding PPAs and random repos on servers | Base repos, vendor repos with pinning, or containers for newer software | Supportability, security |
 | Every server talks to the internet | Internal mirrors with **snapshots** (Satellite content views, Pulp, aptly) | Reproducible patch levels, staged rollouts (dev → test → prod), offline security |
 | Hand-written repo files on each server | Repos configured by **Ansible** (`ansible.builtin.yum_repository`, `deb822_repository`, `apt_repository`) | Consistency across fleets |
-| RHEL 8 module streams | Versioned packages in RHEL 9 (`postgresql16`), application streams | Modularity is being phased out |
+| RHEL 8 module streams | Versioned packages in RHEL 9 (`postgresql16`), application streams | Modularity is removed in RHEL 10 |
 
 ---
 
