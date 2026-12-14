@@ -23,7 +23,12 @@ export type FillItem = {
   anchor: string;
   heading: string;
 };
-export type FillData = { items: (Omit<FillItem, 'kind' | 'blank'> & { kind: FillItem['blank'] })[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
+export type FillData = {
+  blocks: { lang: string; lines: string[]; note: number; anchor: string; heading: string }[];
+  items: { id: string; b: number; kind: FillItem['blank']; li: number; at: number; ans: string }[];
+  notes: { t: string; u: string; s: number }[];
+  spines: string[];
+};
 
 export type CmdItem = {
   id: string;
@@ -114,8 +119,23 @@ export function buildCommandItems(d: CommandsData) {
 
 export const MODE_OF = (id: string): Mode => (id.startsWith('opt:') ? 'opt' : id.startsWith('err:') ? 'err' : id.startsWith('fill:') ? 'fill' : 'cmd');
 
+const CONTEXT = 8; // lines shown above and below the blank
+let fillCache: { data: FillData; items: FillItem[] } | null = null;
 export function buildFillItems(d: FillData): FillItem[] {
-  return d.items.map((x) => ({ ...x, kind: 'fill', blank: x.kind }));
+  if (fillCache?.data === d) return fillCache.items;
+  const items = d.items.map((x) => {
+    const bl = d.blocks[x.b];
+    let from = Math.max(0, x.li - CONTEXT);
+    let to = Math.min(bl.lines.length, x.li + CONTEXT + 1);
+    while (from < x.li && !bl.lines[from].trim()) from++;
+    while (to > x.li + 1 && !bl.lines[to - 1].trim()) to--;
+    return {
+      id: x.id, kind: 'fill' as const, blank: x.kind, lang: bl.lang, lines: bl.lines.slice(from, to), li: x.li - from,
+      at: x.at, ans: x.ans, note: bl.note, anchor: bl.anchor, heading: bl.heading,
+    };
+  });
+  fillCache = { data: d, items };
+  return items;
 }
 
 /* ---------- checking typed answers (drill and mixed review) ---------- */

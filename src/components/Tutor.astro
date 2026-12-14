@@ -39,11 +39,12 @@ import Icon from './Icon.astro';
   </form>
 </aside>
 
-<button class="explain-pop" id="explain-pop" hidden><Icon name="school" size={16} /> Explain this</button>
+<button class="explain-pop" id="explain-pop" hidden><Icon name="school" size={16} /> Ask about this</button>
 
 <script>
   import { Marked } from 'marked';
   import { addCopyButton } from '../lib/study-ui';
+  import { requestUnlock, passwordRejected } from '../lib/auth-ui';
 
   type Msg = { role: 'user' | 'assistant'; content: string; shown?: string };
 
@@ -106,6 +107,7 @@ import Icon from './Icon.astro';
     $('tutor-actions').hidden = !ok;
     form.hidden = !ok;
   }
+  addEventListener('unlocked', refreshLock);
   document.querySelectorAll<HTMLElement>('[data-tutor-toggle]').forEach((b) =>
     b.addEventListener('click', () => {
       const p = b.dataset.tutorAsk && PROMPTS[b.dataset.tutorAsk];
@@ -120,7 +122,7 @@ import Icon from './Icon.astro';
   window.addEventListener('rightpanel', (e) => {
     if ((e as CustomEvent).detail !== 'tutor' && !panel.hidden) setOpen(false);
   });
-  $('tutor-unlock').addEventListener('click', () => $('lock-btn').click());
+  $('tutor-unlock').addEventListener('click', () => requestUnlock('The tutor uses your Anthropic API key, so it needs your edit password.'));
   new MutationObserver(refreshLock).observe(root, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) setOpen(false);
@@ -179,7 +181,7 @@ import Icon from './Icon.astro';
     const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
     log.replaceChildren(...msgs.map(bubble));
     if (!msgs.length) {
-      log.innerHTML = `<div class="tutor-empty"><p>${file ? `Ask anything about <b>${esc(title)}</b>, or pick a quick action below.` : 'Ask anything about Linux and system administration.'}</p><p class="muted">Tip: select text in a note and click <b>Explain this</b>.</p></div>`;
+      log.innerHTML = `<div class="tutor-empty"><p>${file ? `Ask anything about <b>${esc(title)}</b>, or pick a quick action below.` : 'Ask anything about Linux and system administration.'}</p><p class="muted">Tip: select text in a note and click <b>Ask about this</b>.</p></div>`;
     }
     if (atBottom || busy) log.scrollTop = log.scrollHeight;
     sendBtn.hidden = !!busy;
@@ -218,10 +220,7 @@ import Icon from './Icon.astro';
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
-        if (res.status === 401) {
-          localStorage.removeItem('editPassword');
-          root.classList.remove('can-edit');
-        }
+        if (res.status === 401) passwordRejected();
         throw new Error(data.error || `Request failed (${res.status})`);
       }
       const reader = res.body.getReader();
@@ -282,7 +281,7 @@ import Icon from './Icon.astro';
     }),
   );
 
-  /* ---------- "Explain this" on selected text ---------- */
+  /* ---------- "Ask about this" on selected text ---------- */
   const body = document.querySelector('.note-body');
   let picked = '';
   function hidePop() {

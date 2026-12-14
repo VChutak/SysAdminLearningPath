@@ -149,6 +149,18 @@ const tree = roots.length ? render(roots, 1) : '';
       }),
     );
 
+    // headings inside a folded section are dimmed here; clicking one still jumps there (and unfolds it)
+    function markFolded() {
+      for (const a of links) {
+        const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        const h = t?.closest('.note-body > *') as HTMLElement | null;
+        a.closest('li')!.classList.toggle('ol-folded', !!t && (t.classList.contains('fold-hidden') || !!h?.classList.contains('fold-hidden')));
+        a.closest('li')!.classList.toggle('ol-folded-head', !!t?.classList.contains('folded'));
+      }
+    }
+    addEventListener('folds-changed', markFolded);
+    markFolded();
+
     /* ---------- filter ---------- */
     const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     filter.addEventListener('input', () => {

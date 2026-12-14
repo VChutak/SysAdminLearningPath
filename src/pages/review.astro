@@ -26,6 +26,7 @@ const site = getSite();
       <label for="new-limit">New cards / day</label>
     </div>
     <div class="stats" id="stats"></div>
+    <button type="button" class="btn-text undo-btn" id="undo" hidden title="Undo last grade (U)"><Icon name="restart" size={18} class="flip" /> Undo</button>
   </div>
   <p class="note-filter" id="note-filter" hidden>
     Only cards from <a id="note-filter-link"></a> · <a href="/review/" id="note-filter-clear">show all</a>
@@ -51,16 +52,17 @@ const site = getSite();
     <p id="done-text"></p>
     <div class="row-btns">
       <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> Learn 10 more new cards</button>
-      <a class="btn-text" href="/progress/">See your progress</a>
+      <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
     </div>
   </section>
 
   <p class="muted" id="loading">Loading cards…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity } from '../lib/progress-client';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
+    import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
 
     type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
     const $ = (id: string) => document.getElementById(id)!;
@@ -78,6 +80,7 @@ const site = getSite();
     let queue: C[] = [];
     let current: C | null = null;
     let extraNew = 0;
+    let last: Snap | null = null; // for Undo
     let doneCount = 0;
 
     const newKey = () => `new:${today()}`;
@@ -89,6 +92,8 @@ const site = getSite();
     }
 
     function buildQueue() {
+      last = null;
+      $('undo').hidden = true;
       const s = getState();
       const t = today();
       const deck = all.filter(inDeck);
@@ -166,6 +171,8 @@ const site = getSite();
       const c = current;
       const prev = getState().cards[c.id];
       const t = today();
+      last = snapshot([['cards', c.id], ['meta', newKey()], ['meta', `a:${t}`]], { c, queue: [...queue], doneCount });
+      $('undo').hidden = false;
       update((s) => {
         logActivity(s);
         if (!prev) s.meta[newKey()] = { n: (s.meta[newKey()]?.n || 0) + 1, u: now() };
@@ -175,6 +182,17 @@ const site = getSite();
       if (g === 1) queue.splice(Math.min(3, queue.length), 0, c); // again: back in a few cards
       next();
     }
+
+    undoButton($('undo') as HTMLButtonElement, () => {
+      if (!last) return;
+      restore(last);
+      const { c, queue: q, doneCount: d } = last.extra;
+      queue = [c, ...q];
+      doneCount = d;
+      last = null;
+      $('undo').hidden = true;
+      next();
+    });
 
     $('show').addEventListener('click', show);
     document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) =>
@@ -206,10 +224,6 @@ const site = getSite();
       next();
     });
 
-    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
-    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
-    subscribe(renderSync);
-    renderSync();
 
     fetch('/data/cards.json')
       .then((r) => r.json())

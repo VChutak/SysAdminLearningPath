@@ -3,18 +3,17 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
 
-<Base title="My progress" description="Notes learned, hands-on tasks done and flashcards mastered, per spine." indexable={false} wide>
+<Base title="Progress by spine" description="Notes learned, hands-on tasks done and flashcards mastered, per spine." indexable={false} wide>
   <div class="page-head">
-    <h1>My progress</h1>
+    <h1>Progress by spine</h1>
     <div class="row-btns">
       <span class="muted sync-status" data-sync-status></span>
       <button class="chip" id="sync-now"><Icon name="sync" size={18} /> Sync now</button>
     </div>
   </div>
 
-  <div class="kpis" id="kpis"><p class="muted">Loading…</p></div>
+  <p class="muted exam-intro" id="kpis">Loading…</p>
 
-  <h2 class="section-title">By spine</h2>
   <div class="spine-progress" id="spines"></div>
 
   <h2 class="section-title">Learning right now</h2>
@@ -30,7 +29,7 @@ import Icon from '../components/Icon.astro';
   </div>
 
   <script>
-    import { getState, subscribe, statusText, getStatus, sync, update, today } from '../lib/progress-client';
+    import { getState, subscribe, sync, update, today } from '../lib/progress-client';
     import { merge } from '../lib/progress-merge.mjs';
 
     type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook?: boolean; cards: number; checks: number };
@@ -59,16 +58,10 @@ import Icon from '../components/Icon.astro';
       const mastered = cards.filter((c) => (s.cards[c.id]?.ivl || 0) >= 21).length;
       const due = cards.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).length;
 
-      $('kpis').innerHTML = [
-        ['Topics learned', learned, topics.length, `${learning.length} in progress`],
-        ['Hands-on tasks done', checksDone, checksTotal, 'tick them off inside each note'],
-        ['Flashcards mastered', mastered, cards.length, `${seen} seen · ${due} due today`],
-      ]
-        .map(
-          ([label, v, max, sub]) =>
-            `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${v}<small> / ${max}</small></div>${bar(v as number, max as number)}<div class="muted">${sub}</div></div>`,
-        )
-        .join('') + (due ? `<a class="btn-filled kpi-cta" href="/review/">Review ${due} due card${due === 1 ? '' : 's'}</a>` : '');
+      // the totals, streak and today's plan live on the dashboard; this page is the detail per spine
+      $('kpis').innerHTML =
+        `${learned} of ${topics.length} topics learned (${learning.length} in progress), ${checksDone} of ${checksTotal} hands-on tasks done, ${mastered} of ${cards.length} flashcards mastered (${seen} seen). ` +
+        `Today's plan, your streak and exam readiness are on the <a href="/dashboard/">dashboard</a>${due ? `; ${due} card${due === 1 ? ' is' : 's are'} due in a <a href="/mix/">mixed review</a>` : ''}.`;
 
       $('spines').innerHTML = spines
         .map((sp) => {
@@ -94,13 +87,9 @@ import Icon from '../components/Icon.astro';
         : '<p class="muted">Nothing yet. Mark a note as “Learning” at the top of the note, or tick off one of its hands-on tasks.</p>';
     }
 
-    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
-    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
     subscribe(() => {
-      renderSync();
       render();
     });
-    renderSync();
     $('sync-now').addEventListener('click', () => sync());
 
     $('export').addEventListener('click', () => {

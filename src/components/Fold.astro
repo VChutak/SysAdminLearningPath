@@ -58,6 +58,8 @@ const { slug } = Astro.props;
         } else more?.remove();
       }
       localStorage.setItem(key, JSON.stringify([...folded]));
+      // the outline dims the headings that are folded away
+      dispatchEvent(new Event('folds-changed'));
     }
     function toggle(id: string, fold = !folded.has(id)) {
       if (fold) folded.add(id);

@@ -1,0 +1,14 @@
+---
+// The one way a locked page says a feature needs the tutor: shown only while locked.
+import Icon from './Icon.astro';
+interface Props {
+  what: string;
+}
+const { what } = Astro.props;
+---
+
+<p class="needs-tutor" data-pagefind-ignore>
+  <Icon name="lock" size={18} />
+  <span>{what} uses the tutor, which works once you unlock the site with your edit password.</span>
+  <button type="button" class="btn-tonal" data-unlock={`${what} uses the tutor.`}>Unlock</button>
+</p>

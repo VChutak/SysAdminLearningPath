@@ -1,6 +1,7 @@
 // Streams an answer from /api/ask. Calls onText with the text so far; resolves
 // with the whole answer, or throws with a readable message.
 import { Marked } from 'marked';
+import { passwordRejected } from './auth-ui';
 
 export const hasKey = () => !!localStorage.getItem('editPassword');
 
@@ -13,10 +14,7 @@ export async function streamAsk(body: Record<string, unknown>, onText: (all: str
   });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      localStorage.removeItem('editPassword');
-      document.documentElement.classList.remove('can-edit');
-    }
+    if (res.status === 401) passwordRejected();
     throw new Error(data.error || `Request failed (${res.status})`);
   }
   const reader = res.body.getReader();

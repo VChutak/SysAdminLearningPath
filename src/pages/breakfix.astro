@@ -4,6 +4,7 @@
 // on your method. Scenarios live in src/data/scenarios.yaml.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import NeedsTutor from '../components/NeedsTutor.astro';
 ---
 
 <Base title="Break-fix lab" description="Troubleshoot simulated broken Linux servers and get a debrief on your method." indexable={false} wide>
@@ -19,7 +20,7 @@ import Icon from '../components/Icon.astro';
       print. Go from symptom to evidence to cause, fix it, verify it, then say what you found. The debrief scores your diagnosis and your
       method, and shows how a senior admin would have done it.
     </p>
-    <p class="muted edit-hint">The lab uses the tutor: unlock editing (lock icon) first.</p>
+    <NeedsTutor what="The break-fix lab" />
     <div class="bf-grid" id="bf-grid"><p class="muted">Loading scenarios…</p></div>
   </section>
 
@@ -71,8 +72,9 @@ import Icon from '../components/Icon.astro';
   </section>
 
   <script>
-    import { getState, subscribe, update, now, today, statusText, getStatus, logActivity } from '../lib/progress-client';
+    import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
     import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
+    import { requestUnlock } from '../lib/auth-ui';
 
     type Sc = { id: string; title: string; area: string; level: number; host: string; ticket: string; notes: { t: string; u: string }[] };
     type Turn = { cmd: string; out: string };
@@ -132,7 +134,8 @@ import Icon from '../components/Icon.astro';
       $('bf-title').textContent = sc.title;
       $('bf-ticket').textContent = sc.ticket;
       $('bf-host').textContent = sc.host;
-      $('bf-prompt').textContent = promptOf();
+      // on phones the input line shows just the #; the full prompt stays in the log above
+      $('bf-prompt').innerHTML = `<span class="bf-p-long">${esc(promptOf().slice(0, -1))}</span>#`;
       renderRun();
       scrollTo({ top: 0 });
       if (!sess.done) input.focus();
@@ -172,7 +175,7 @@ import Icon from '../components/Icon.astro';
 
     async function run(cmd: string) {
       if (busy || !sc || sess.done) return;
-      if (!hasKey()) return void (document.getElementById('lock-btn') as HTMLElement | null)?.click();
+      if (!hasKey()) return void requestUnlock('The break-fix lab uses the tutor.');
       if (cmd === 'clear') {
         $('bf-log').innerHTML = '';
         return;
@@ -247,7 +250,7 @@ import Icon from '../components/Icon.astro';
 
     async function debrief(diagnosis: string) {
       if (!sc || busy) return;
-      if (!hasKey()) return void (document.getElementById('lock-btn') as HTMLElement | null)?.click();
+      if (!hasKey()) return void requestUnlock('The break-fix lab uses the tutor.');
       $('bf-diag').hidden = true;
       $('bf-actions').hidden = true;
       $('bf-form').hidden = true;
@@ -322,10 +325,6 @@ import Icon from '../components/Icon.astro';
       else if (sc) close();
     });
 
-    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
-    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
-    subscribe(renderSync);
-    renderSync();
     subscribe(() => !sc && list.length && renderList());
 
     fetch('/data/scenarios.json')

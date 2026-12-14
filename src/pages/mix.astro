@@ -26,7 +26,15 @@ import Icon from '../components/Icon.astro';
       </select>
       <label for="len">Session</label>
     </div>
+    <div class="field compact">
+      <select id="src">
+        <option value="mine">Notes I am learning or have learned</option>
+        <option value="all">All notes</option>
+      </select>
+      <label for="src">New items from</label>
+    </div>
     <div class="stats" id="stats"></div>
+    <button type="button" class="btn-text undo-btn" id="undo" hidden title="Undo last grade or skip (U)"><Icon name="restart" size={18} class="flip" /> Undo</button>
   </div>
   <div class="mix-bar" id="mix-bar" hidden><div id="mix-fill"></div></div>
 
@@ -53,6 +61,7 @@ import Icon from '../components/Icon.astro';
         <button type="submit" form="t-form" class="btn-filled">Check <kbd>Enter</kbd></button>
         <button type="button" class="btn-text" id="t-hint-btn">Hint</button>
         <button type="button" class="btn-text" id="t-giveup">Show answer</button>
+        <button type="button" class="btn-text drill-skip" data-skip title="This prompt is not useful: never show it again">Skip for good</button>
       </div>
       <div class="drill-result" id="t-result" hidden>
         <p class="drill-verdict" id="t-verdict"></p>
@@ -66,7 +75,10 @@ import Icon from '../components/Icon.astro';
       <pre class="drill-error" id="e-error"></pre>
       <p class="fc-q drill-eq">What is the likely cause, and how do you confirm and fix it?</p>
       <div class="field drill-guess"><textarea id="e-guess" rows="3" placeholder="Your diagnosis (optional, but writing it down makes it stick)"></textarea></div>
-      <div class="fc-actions" id="e-ask-row"><button type="button" class="btn-filled" id="e-show">Show answer <kbd>Ctrl+Enter</kbd></button></div>
+      <div class="fc-actions" id="e-ask-row">
+        <button type="button" class="btn-filled" id="e-show">Show answer <kbd>Ctrl+Enter</kbd></button>
+        <button type="button" class="btn-text drill-skip" data-skip title="Never show this one again">Skip for good</button>
+      </div>
       <div class="drill-result" id="e-result" hidden>
         <h3 class="drill-h">Cause</h3>
         <div class="note-body drill-md" id="e-cause"></div>
@@ -101,6 +113,7 @@ import Icon from '../components/Icon.astro';
     <p id="done-text"></p>
     <div class="row-btns">
       <button class="btn-tonal" id="again"><Icon name="restart" size={18} /> Another round</button>
+      <button class="btn-filled" id="use-all" hidden>Use all notes</button>
       <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
     </div>
   </section>
@@ -108,9 +121,10 @@ import Icon from '../components/Icon.astro';
   <p class="muted" id="loading">Loading…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity, type Card } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity, type Card } from '../lib/progress-client';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
+    import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { dueRereads, markReread, rereadOf, INTERVALS, inDays } from '../lib/reread';
     import {
       buildCommandItems, buildFillItems, checkCommand, checkFill, fillHtml, hintHtml, tokens, esc, FILL_ASK,
@@ -125,6 +139,8 @@ import Icon from '../components/Icon.astro';
 
     const $ = (id: string) => document.getElementById(id)!;
     const lenSel = $('len') as HTMLSelectElement;
+    const srcSel = $('src') as HTMLSelectElement;
+    srcSel.value = localStorage.getItem('mix-src') === 'all' ? 'all' : 'mine';
     const input = $('t-in') as HTMLInputElement;
     const guess = $('e-guess') as HTMLTextAreaElement;
     lenSel.value = localStorage.getItem('mix-len') || '25';
@@ -151,6 +167,7 @@ import Icon from '../components/Icon.astro';
     let notes: { slug: string; title: string; url: string; spine: string | null }[] = [];
     let queue: Item[] = [];
     let total = 0;
+    let last: Snap | null = null; // for Undo
     let current: Item | null = null;
     let revealed = false;
     let hints = 0;
@@ -161,7 +178,7 @@ import Icon from '../components/Icon.astro';
 
     /* ---------- building the session ---------- */
     const slugOfUrl = (u: string) => u.replace(/^\/|\/$/g, '');
-    const learning = (slug: string) => ['learning', 'learned'].includes(getState().notes[slug]?.s);
+    const learning = (slug: string) => srcSel.value === 'all' || ['learning', 'learned'].includes(getState().notes[slug]?.s);
     const progressOf = (x: Item): Card | undefined => (x.kind === 'card' ? getState().cards[x.id] : getState().drill[x.id]);
     const noteSlugOf = (x: Item) =>
       x.kind === 'card' || x.kind === 'reread' ? x.slug
@@ -169,6 +186,8 @@ import Icon from '../components/Icon.astro';
         : slugOfUrl((x.kind === 'fill' ? fillData : cmdData).notes[x.note].u);
 
     function buildSession() {
+      last = null;
+      $('undo').hidden = true;
       const s = getState();
       const t = today();
       const len = Number(lenSel.value);
@@ -412,6 +431,8 @@ import Icon from '../components/Icon.astro';
       const prev = progressOf(x);
       const t = today();
       const nk = NEW[x.kind]?.key;
+      last = snapshot([[x.kind === 'card' ? 'cards' : 'drill', x.id], ['meta', `${nk}:${t}`], ['meta', `a:${t}`]], { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
+      $('undo').hidden = false;
       update((s) => {
         logActivity(s);
         if (!prev && nk) s.meta[`${nk}:${t}`] = { n: (s.meta[`${nk}:${t}`]?.n || 0) + 1, u: now() };
@@ -436,6 +457,8 @@ import Icon from '../components/Icon.astro';
       if (!current || current.kind !== 'reread') return;
       const x = current;
       if (clear !== null) {
+        last = snapshot([['meta', 'rr:' + x.slug], ['meta', `a:${today()}`]], { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
+        $('undo').hidden = false;
         update((s) => {
           markReread(s, x.slug, clear, now());
           logActivity(s);
@@ -452,16 +475,44 @@ import Icon from '../components/Icon.astro';
       const n = Object.entries(done).filter(([k]) => k !== 'reread').reduce((a, [, v]) => a + v, 0);
       const parts = Object.entries(done).map(([k, v]) => count(k, v));
       ($('again') as HTMLButtonElement).hidden = !total;
+      const noMine = !total && srcSel.value === 'mine' && !Object.values(getState().notes).some((n) => n.s === 'learning' || n.s === 'learned');
+      ($('use-all') as HTMLButtonElement).hidden = !noMine;
       if (!total) {
         $('done-h').textContent = 'Nothing to review right now';
-        $('done-text').textContent =
-          'Nothing is due, and there is nothing new left for today from the notes you are learning. Mark a note as Learning to bring its cards and commands in, or come back tomorrow.';
+        $('done-text').textContent = noMine
+          ? 'Nothing is due yet, and new items come from the notes you mark Learning (the bar at the top of each note). You have not marked any, so mark the note you are reading, or take new items from all notes.'
+          : 'Nothing is due, and there is nothing new left for today. Come back tomorrow.';
       } else {
         $('done-h').textContent = 'Session done';
         $('done-text').textContent = `${parts.join(', ')}.${n ? ` ${firstRight} of ${n} right the first time${missed.size ? `; ${missed.size} needed a second go` : ''}.` : ''}`;
       }
       stats();
     }
+
+    function skip() {
+      if (!current || current.kind === 'card' || current.kind === 'reread') return;
+      const x = current;
+      last = snapshot([['drill', x.id]], { x, queue: [...queue], done: { ...done }, firstRight, missed: [...missed] });
+      $('undo').hidden = false;
+      update((s) => {
+        s.drill[x.id] = { due: today() + 36500, ivl: 0, ease: 0, reps: 0, lapses: 0, u: now() };
+      });
+      next();
+    }
+
+    undoButton($('undo') as HTMLButtonElement, () => {
+      if (!last) return;
+      restore(last);
+      const e = last.extra;
+      queue = [e.x, ...e.queue];
+      done = e.done;
+      firstRight = e.firstRight;
+      missed.clear();
+      e.missed.forEach((id: string) => missed.add(id));
+      last = null;
+      $('undo').hidden = true;
+      next();
+    });
 
     /* ---------- wiring ---------- */
     $('c-show').addEventListener('click', reveal);
@@ -495,6 +546,16 @@ import Icon from '../components/Icon.astro';
         if (b && !b.disabled) (e.preventDefault(), grade(Number(e.key) as Grade));
       } else if (e.key === 'Enter' && e.target !== input && (e.target as HTMLElement).tagName !== 'BUTTON') (e.preventDefault(), grade(suggested));
     });
+    document.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', skip));
+    srcSel.addEventListener('change', () => {
+      localStorage.setItem('mix-src', srcSel.value);
+      buildSession();
+      next();
+    });
+    $('use-all').addEventListener('click', () => {
+      srcSel.value = 'all';
+      srcSel.dispatchEvent(new Event('change'));
+    });
     lenSel.addEventListener('change', () => {
       localStorage.setItem('mix-len', lenSel.value);
       buildSession();
@@ -505,10 +566,6 @@ import Icon from '../components/Icon.astro';
       next();
     });
 
-    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
-    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
-    subscribe(renderSync);
-    renderSync();
 
     Promise.all(['cards', 'commands', 'errors', 'fill', 'study'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())))
       .then(([c, cd, errs, fd, study]: any[]) => {

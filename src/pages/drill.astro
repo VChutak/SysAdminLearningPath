@@ -43,6 +43,7 @@ const site = getSite();
       <label for="new-limit">New / day</label>
     </div>
     <div class="stats" id="stats"></div>
+    <button type="button" class="btn-text undo-btn" id="undo" hidden title="Undo last grade or skip (U)"><Icon name="restart" size={18} class="flip" /> Undo</button>
   </div>
 
   <!-- commands and options -->
@@ -102,6 +103,8 @@ const site = getSite();
     <p id="done-text"></p>
     <div class="row-btns">
       <button class="btn-tonal" id="more-new"><Icon name="add" size={18} /> 10 more new ones</button>
+      <button class="btn-filled" id="use-s0" hidden>Start with spine 01</button>
+      <button class="btn-tonal" id="use-all" hidden>Use all notes</button>
       <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
     </div>
   </section>
@@ -109,9 +112,10 @@ const site = getSite();
   <p class="muted" id="loading">Loading…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity } from '../lib/progress-client';
     import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
+    import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { buildCommandItems, buildFillItems, tokens, checkCommand, checkFill, fillHtml, hintHtml, FILL_ASK, esc, type CommandsData, type FillData, type FillItem, type ErrorItem, type CmdItem, type Mode } from '../lib/drill-items';
 
     type Item = CmdItem | FillItem | (ErrorItem & { kind: 'err' });
@@ -147,8 +151,10 @@ const site = getSite();
     let checked = false;
     let suggested: Grade = 3;
     let extraNew = 0;
+    let last: Snap | null = null; // for Undo
     let doneCount = 0;
     let rightCount = 0;
+    let firstTry = false;
 
     /* ---------- which items ---------- */
     const slugOfUrl = (u: string) => u.replace(/^\/|\/$/g, '');
@@ -177,6 +183,8 @@ const site = getSite();
     };
 
     function buildQueue() {
+      last = null;
+      $('undo').hidden = true;
       const s = getState();
       // due items count wherever they came from, so a drilled one never gets lost
       const due = dueIn(mode).sort((a, b) => s.drill[a.id].due - s.drill[b.id].due);
@@ -214,11 +222,13 @@ const site = getSite();
         const pool = items[mode].filter((x) => inSource(x) && !skipped(x));
         const unseen = pool.filter((x) => !getState().drill[x.id]).length;
         let msg = doneCount ? `You practised ${doneCount} and got ${rightCount} right first time.` : 'Nothing is due right now.';
-        if (!pool.length && srcSel.value === 'mine')
-          msg += ' None of the notes you marked as learning or learned have any of these yet: mark a note as Learning (the bar at the top of each note), or choose All notes.';
+        const noMine = !pool.length && srcSel.value === 'mine';
+        if (noMine)
+          msg = 'This drills the notes you mark Learning or Learned (the bar at the top of each note), and none of yours have any of these yet. Start with the first spine, or drill everything.';
         else if (unseen) msg += ` ${unseen} in this set are still new.`;
         $('done-text').textContent = msg;
-        ($('more-new') as HTMLButtonElement).hidden = !unseen;
+        ($('more-new') as HTMLButtonElement).hidden = !unseen || noMine;
+        ($('use-s0') as HTMLButtonElement).hidden = ($('use-all') as HTMLButtonElement).hidden = !noMine;
         stats();
         return;
       }
@@ -316,11 +326,11 @@ const site = getSite();
       const needsSudo = x.kind === 'cmd' && /^\s*sudo\s/.test(x.code) && !/^\s*sudo\s/.test(input.value) && input.value.trim();
       $('d-note-txt').innerHTML = x.kind === 'fill'
         ? ''
-        : (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Explain this command</a>`;
+        : (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Break this command down</a>`;
       $('ask-row').hidden = true;
       $('d-result').hidden = false;
       showGrades((hints > 0 || giveUp) ? 2 : 4);
-      if (right && !hints) rightCount++;
+      firstTry = right && !hints;
     }
 
     function revealError() {
@@ -358,13 +368,15 @@ const site = getSite();
       const prev = getState().drill[x.id];
       const t = today();
       const k = newKey();
+      last = snapshot([['drill', x.id], ['meta', k], ['meta', `a:${t}`]], { x, queue: [...queue], doneCount, rightCount });
+      $('undo').hidden = false;
       update((s) => {
         logActivity(s);
         if (!prev) s.meta[k] = { n: (s.meta[k]?.n || 0) + 1, u: now() };
         s.drill[x.id] = schedule(prev, g, t, now());
       });
       doneCount++;
-      if (x.kind === 'err' && g >= 3) rightCount++;
+      if (x.kind === 'err' ? g >= 3 : firstTry) rightCount++;
       if (g === 1) queue.splice(Math.min(4, queue.length), 0, x);
       next();
     }
@@ -372,6 +384,8 @@ const site = getSite();
     function skip() {
       if (!current) return;
       const x = current;
+      last = snapshot([['drill', x.id]], { x, queue: [...queue], doneCount, rightCount });
+      $('undo').hidden = false;
       update((s) => {
         s.drill[x.id] = { due: today() + 36500, ivl: 0, ease: 0, reps: 0, lapses: 0, u: now() };
       });
@@ -393,6 +407,24 @@ const site = getSite();
       buildQueue();
       next();
     }
+
+    undoButton($('undo') as HTMLButtonElement, () => {
+      if (!last) return;
+      restore(last);
+      const e = last.extra;
+      queue = [e.x, ...e.queue];
+      doneCount = e.doneCount;
+      rightCount = e.rightCount;
+      last = null;
+      $('undo').hidden = true;
+      next();
+    });
+    const useSrc = (v: string) => {
+      srcSel.value = v;
+      srcSel.dispatchEvent(new Event('change'));
+    };
+    $('use-s0').addEventListener('click', () => useSrc('s0'));
+    $('use-all').addEventListener('click', () => useSrc('all'));
 
     /* ---------- wiring ---------- */
     $('d-form').addEventListener('submit', (e) => {
@@ -438,10 +470,6 @@ const site = getSite();
       next();
     });
 
-    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
-    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
-    subscribe(renderSync);
-    renderSync();
     setMode(mode);
 
     Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json()), fetch('/data/fill.json').then((r) => r.json())])

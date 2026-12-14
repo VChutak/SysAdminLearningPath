@@ -11,7 +11,8 @@ import Icon from './Icon.astro';
 <dialog id="unlock-dlg" class="dlg">
   <form method="dialog">
     <h3>Unlock editing</h3>
-    <p class="muted">Enter the <code>EDIT_PASSWORD</code> you set in Vercel. It is kept in this browser only.</p>
+    <p class="unlock-reason" id="unlock-reason" hidden></p>
+    <p class="muted">Enter the <code>EDIT_PASSWORD</code> you set in Vercel. It is kept in this browser only. Unlocking turns on editing, the tutor and syncing your progress.</p>
     <div class="field"><input type="password" id="unlock-pw" placeholder=" " autocomplete="current-password" required /><label for="unlock-pw">Password</label></div>
     <p class="err" id="unlock-err"></p>
     <div class="row">
@@ -70,6 +71,7 @@ import Icon from './Icon.astro';
 
 <script>
   import { parseYouTube, watchUrl, embedUrl } from '../lib/youtube.mjs';
+  import { toast, passwordRejected } from '../lib/auth-ui';
 
   type Anchor = { end: string; hash: string } | null;
   type Mode = 'page' | 'video';
@@ -81,13 +83,6 @@ import Icon from './Icon.astro';
   const currentFile = document.body.dataset.file || '';
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-  function toast(msg: string, ms = 4000) {
-    const t = $('toast');
-    t.innerHTML = msg;
-    t.hidden = false;
-    clearTimeout((t as any)._h);
-    if (ms) (t as any)._h = setTimeout(() => (t.hidden = true), ms);
-  }
 
   async function api(path: string, init: RequestInit = {}) {
     const res = await fetch(path, {
@@ -95,10 +90,7 @@ import Icon from './Icon.astro';
       headers: { 'content-type': 'application/json', 'x-edit-password': pw(), ...(init.headers || {}) },
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      localStorage.removeItem('editPassword');
-      root.classList.remove('can-edit');
-    }
+    if (res.status === 401) passwordRejected();
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
   }
@@ -115,6 +107,8 @@ import Icon from './Icon.astro';
     $('unlock-err').textContent = '';
     unlockDlg.showModal();
   });
+  // the reason is set by whoever asked (requestUnlock); clear it so a plain click on the lock shows none
+  unlockDlg.addEventListener('close', () => ($('unlock-reason').hidden = true));
   $('unlock-go').addEventListener('click', async (e) => {
     e.preventDefault();
     const value = $<HTMLInputElement>('unlock-pw').value;
@@ -125,6 +119,7 @@ import Icon from './Icon.astro';
       localStorage.setItem('editPassword', value);
       root.classList.add('can-edit');
       unlockDlg.close();
+      window.dispatchEvent(new Event('unlocked'));
       toast('Editing unlocked. Hover any paragraph and click <b>+</b> to add a page or a video there.');
     } catch (err: any) {
       $('unlock-err').textContent = err.message;

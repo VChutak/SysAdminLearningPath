@@ -94,16 +94,16 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         </div>
         {study && study.cards > 0 && (
           <a class="chip" href={`/review/?note=${slug}`}>
-            <Icon name="cards" size={18} /> {study.cards} flashcards
+            <Icon name="cards" size={18} /> {study.cards}<span class="lbl-long"> flashcards</span>
           </a>
         )}
         <button type="button" class="chip" data-explain-back title="Explain this note from memory and get it graded">
-          <Icon name="edit" size={18} /> Explain it back <span data-exp-score hidden></span>
+          <Icon name="edit" size={18} /> <span class="lbl-long">Explain it back</span><span class="lbl-short">Explain</span> <span data-exp-score hidden></span>
         </button>
-        <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> Ask the tutor</button>
+        <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> <span class="lbl-long">Ask the tutor</span><span class="lbl-short">Tutor</span></button>
         <span class="muted exp-nudge" data-exp-nudge hidden>Marked Learned: check it with Explain it back.</span>
-        {study && study.checks > 0 && <Verify title={title} slug={slug} />}
-        {study && study.checks > 0 && <span class="muted">{study.checks} hands-on tasks: tick them off as you go</span>}
+        {study && study.checks > 0 && <Verify title={title} slug={slug} tasks={study.checks} />}
+        {study && study.checks > 0 && <span class="muted lbl-long">{study.checks} hands-on tasks: tick them off as you go</span>}
       </div>
     )
   }

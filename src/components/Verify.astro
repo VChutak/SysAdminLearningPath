@@ -8,19 +8,21 @@ import Icon from './Icon.astro';
 interface Props {
   title: string;
   slug: string;
+  tasks: number;
 }
-const { title, slug } = Astro.props;
+const { title, slug, tasks } = Astro.props;
 ---
 
 <span class="verify-ctl" id="verify-ctl" data-slug={slug} data-title={title} data-pagefind-ignore>
-  <button type="button" class="chip" id="verify-btn" title="A command to check each hands-on task, and what it should show">
-    <Icon name="check" size={18} /> <span id="verify-label">Verify my work</span>
+  <button type="button" class="chip" id="verify-btn" title={`A command to check each of the ${tasks} hands-on tasks, and what it should show`}>
+    <Icon name="check" size={18} /> <span id="verify-label" class="lbl-long">Verify my work</span><span class="lbl-short" id="verify-short">Verify</span>
   </button>
   <span class="muted verify-msg" id="verify-msg" aria-live="polite"></span>
 </span>
 
 <script>
   import { streamAsk, hasKey, esc } from '../lib/ask-client';
+  import { requestUnlock } from '../lib/auth-ui';
   import { lineHash } from '../lib/linehash.mjs';
   import { addCopyButton } from '../lib/study-ui';
 
@@ -56,6 +58,7 @@ const { title, slug } = Astro.props;
       document.querySelectorAll('.task-verify').forEach((n) => n.remove());
       document.documentElement.classList.toggle('verify-on', show && !!checks);
       label.textContent = checks ? (show ? 'Hide checks' : 'Show checks') : 'Verify my work';
+      document.getElementById('verify-short')!.textContent = checks ? (show ? 'Hide checks' : 'Checks') : 'Verify';
       if (!checks || !show) return;
       checks.forEach((c) => {
         const t = tasks[c.n - 1];
@@ -96,7 +99,8 @@ const { title, slug } = Astro.props;
         return;
       }
       if (!hasKey()) {
-        msg.textContent = 'Unlock editing (lock icon) and the tutor writes a check for each task.';
+        requestUnlock('Verify my work uses the tutor to write a check for each task.');
+        addEventListener('unlocked', () => btn.click(), { once: true });
         return;
       }
       busy = true;

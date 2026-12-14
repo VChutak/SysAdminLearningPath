@@ -50,6 +50,7 @@ const { title, slug } = Astro.props;
   import { Marked } from 'marked';
   import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
   import { rereadOf, markReread } from '../lib/reread';
+  import { requestUnlock } from '../lib/auth-ui';
 
   const dlg = document.getElementById('exp-dlg') as HTMLDialogElement | null;
   if (dlg) {
@@ -91,8 +92,9 @@ const { title, slug } = Astro.props;
 
     function open() {
       if (!pw()) {
-        // the tutor needs the edit password: open the unlock dialog instead
-        document.getElementById('lock-btn')?.click();
+        // the tutor needs the edit password: ask for it, then carry on
+        requestUnlock('Explain it back uses the tutor to grade your explanation.');
+        addEventListener('unlocked', open, { once: true });
         return;
       }
       showWrite();

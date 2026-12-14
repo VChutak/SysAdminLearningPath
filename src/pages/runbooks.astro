@@ -108,7 +108,7 @@ const titles = site.notes.filter((n: any) => !n.runbook && n.slug).map((n: any) 
             </button>
           ))}
         </div>
-        <p class="muted edit-hint">Unlock editing (lock icon) to create runbooks from the site.</p>
+        <p class="muted edit-hint">Creating runbooks from the site needs editing unlocked. <button type="button" class="btn-text" data-unlock="Creating runbooks commits to GitHub, so it needs your edit password.">Unlock</button></p>
       </>
     )
   }

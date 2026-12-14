@@ -1,6 +1,7 @@
 // Browser-side progress store: works offline in localStorage and, once editing
 // is unlocked, syncs through /api/progress (merged per item, newest wins).
 import { emptyState, merge, normalize, stable } from './progress-merge.mjs';
+import { passwordRejected } from './auth-ui';
 
 export type Card = { due: number; ivl: number; ease: number; reps: number; lapses: number; u: number };
 export type State = {
@@ -98,6 +99,10 @@ export async function sync(): Promise<void> {
       body: JSON.stringify({ state }),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      passwordRejected();
+      return setStatus({ kind: 'local' });
+    }
     if (!res.ok) throw new Error(data.error || `Sync failed (${res.status})`);
     // keep anything changed while the request was in flight
     const local = stable(state) === sent ? emptyState() : state;

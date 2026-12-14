@@ -42,6 +42,7 @@ const examples = [
 
   <script>
     import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
+    import { requestUnlock } from '../lib/auth-ui';
     import { addCopyButton } from '../lib/study-ui';
     import { isOption, type CommandsData } from '../lib/drill-items';
 
@@ -106,7 +107,7 @@ const examples = [
       local(cmd);
       busy?.abort();
       if (!hasKey()) {
-        $('xp-answer').innerHTML = '<p class="muted">The explanation comes from the tutor: unlock editing (lock icon) to see it. Where your notes use this command is shown alongside.</p>';
+        $('xp-answer').innerHTML = '<p class="needs-tutor"><span>The explanation comes from the tutor, which works once you unlock the site. Where your notes use this command is shown alongside.</span><button type="button" class="btn-tonal" data-unlock="The command explainer uses the tutor.">Unlock</button></p>';
         return;
       }
       $('xp-answer').innerHTML = '<p class="muted">Explaining…</p>';
@@ -127,5 +128,7 @@ const examples = [
     const start = new URLSearchParams(location.search).get('c');
     if (start) explain(start);
     else input.focus();
+    // unlocked while a command is shown: explain it now
+    addEventListener('unlocked', () => input.value.trim() && !$('xp-out').hidden && explain(input.value));
   </script>
 </Base>

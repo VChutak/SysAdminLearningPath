@@ -12,8 +12,12 @@ const LANGS = new Set(['ini', 'conf', 'toml', 'yaml', 'yml', 'cron', 'crontab', 
 const TRIVIAL = new Set(
   'name description documentation hosts title id label version tags vars msg debug containername syslogidentifier summary comment alias aliases src dest path'.split(' '),
 );
+// Ansible/compose/k8s yaml keys: generic plumbing, not something worth recalling
+const YAML_GENERIC = new Set(
+  'cmd command shell become become_user when loop register with_items args include include_tasks import_tasks include_role image state src dest owner group mode line regexp content notify handlers tasks roles gather_facts http_port https_port port ports volumes environment restart labels kind apiversion metadata spec replicas containers'.split(' '),
+);
 const PER_BLOCK = 5;
-const CONTEXT = 8; // lines shown above and below the blanked one
+export const CONTEXT = 8; // lines shown above and below the blanked one
 
 /** Split off a trailing comment ("key=value   # why"), ignoring # inside quotes. */
 function codePart(line) {
@@ -77,6 +81,8 @@ function blankOf(line, lang) {
   if (!m) return null;
   const key = m[1];
   if (key.length < 3 || TRIVIAL.has(key.toLowerCase())) return null;
+  if ((lang === 'yaml' || lang === 'yml') && YAML_GENERIC.has(key.toLowerCase())) return null;
+  if (/^(http|https)_port$/.test(key)) return null;
   return { start: code.indexOf(key, lead), ans: key, kind: 'key' };
 }
 
@@ -88,6 +94,7 @@ export function getFillItems() {
   const notes = [];
   const noteIdx = new Map();
   const items = [];
+  const blocks = [];
   const seen = new Set();
   for (const n of site.notes) {
     for (const block of codeBlocks(n.body, (l) => LANGS.has(l))) {
@@ -106,6 +113,8 @@ export function getFillItems() {
         if (b.kind === 'key') {
           const re = new RegExp(`(^|[^\\w.-])${b.ans.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w.-]|$)`, 'g');
           if ((lower.match(re) || []).length > 1) return;
+          // ...or as part of a longer key there (SELINUX= next to SELINUXTYPE=)
+          if (lines.some((l, i) => i !== li && codePart(l).includes(b.ans))) return;
         }
         const key = line.trim().replace(/\s+/g, ' ');
         if (seen.has(key)) return;
@@ -115,32 +124,24 @@ export function getFillItems() {
       // prefer lines that come with an explanation
       cands.sort((a, c) => Number(c.commented) - Number(a.commented) || a.li - c.li);
       const hashBlock = lineHash(lines.join('\n'));
-      for (const c of cands.slice(0, PER_BLOCK)) {
+      const chosen = cands.slice(0, PER_BLOCK);
+      if (!chosen.length) continue;
+      if (!noteIdx.has(n.title)) {
+        noteIdx.set(n.title, notes.length);
+        notes.push({ t: n.title, u: n.url, s: site.spines.findIndex((x) => x.title === site.spineOf(n.title)) });
+      }
+      // each block is stored once (only the lines any of its items show); the page cuts the context per item
+      const from = Math.max(0, Math.min(...chosen.map((c) => c.li)) - CONTEXT);
+      const to = Math.min(lines.length, Math.max(...chosen.map((c) => c.li)) + CONTEXT + 1);
+      const b = blocks.length;
+      blocks.push({ lang: block.lang, lines: lines.slice(from, to), note: noteIdx.get(n.title), anchor: block.anchor, heading: block.heading });
+      for (const c of chosen) {
         seen.add(c.key);
-        if (!noteIdx.has(n.title)) {
-          noteIdx.set(n.title, notes.length);
-          notes.push({ t: n.title, u: n.url, s: site.spines.findIndex((x) => x.title === site.spineOf(n.title)) });
-        }
-        let from = Math.max(0, c.li - CONTEXT);
-        let to = Math.min(lines.length, c.li + CONTEXT + 1);
-        while (from < c.li && !lines[from].trim()) from++;
-        while (to > c.li + 1 && !lines[to - 1].trim()) to--;
-        items.push({
-          id: `fill:${hashBlock}${lineHash(c.key)}`,
-          lang: block.lang,
-          kind: c.b.kind,
-          lines: lines.slice(from, to),
-          li: c.li - from,
-          at: c.b.start,
-          ans: c.b.ans,
-          note: noteIdx.get(n.title),
-          anchor: block.anchor,
-          heading: block.heading,
-        });
+        items.push({ id: `fill:${hashBlock}${lineHash(c.key)}`, b, kind: c.b.kind, li: c.li - from, at: c.b.start, ans: c.b.ans });
       }
     }
   }
-  const data = { items, notes, spines: site.spines.map((s) => s.title) };
+  const data = { blocks, items, notes, spines: site.spines.map((s) => s.title) };
   cache = { stamp: site.stamp, data };
   return data;
 }
