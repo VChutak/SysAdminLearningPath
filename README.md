@@ -73,6 +73,8 @@ The site has two tracks. The Linux Sysadmin track is the 22 numbered spines abov
 - **`requires:`** lists the spines a spine builds on, as wikilinks (for example `requires: ["[[13 - Networking]]"]`). The spine page shows a *Ready when* section with a progress bar for each one. A prerequisite counts as done once 80% of its notes are learned (`READY_AT` in `src/lib/tracks.ts`). These are soft prerequisites: nothing is locked.
 - **Active track**: the switch on the DevOps Roadmap page (Linux Sysadmin / DevOps) decides which track the dashboard's daily plan suggests new notes from. It is stored with your progress and syncs. While Linux is active, the plan mentions DevOps spines whose prerequisites you have finished.
 - The D06 note is named `D06 - CI-CD` because `/` cannot be used in a file name.
+- **Where this leads**: a Linux note that a note of another track links to shows those spines at the bottom of the page (*Where this leads*). Each DevOps spine's *Already in your notes* list is what feeds this, so adding a Linux note there, or linking it from a DevOps topic note, links the two. The Linux notes themselves are not changed.
+- **Using AI here**: every DevOps spine has a section on where AI helps in that area and how to keep it safe; the DevOps Roadmap page has the rules that apply to all of them (AI drafts, tools verify; least privilege for agents; untrusted input stays untrusted).
 
 ## Deploying on Vercel
 

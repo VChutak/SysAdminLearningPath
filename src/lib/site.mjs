@@ -114,6 +114,22 @@ export function getSite() {
   /** Prerequisite spines of a note, resolved to titles. */
   const requiresOf = (title) => (notes.find((n) => n.title === title)?.requires || []).map(resolveTitle).filter((t) => t && t !== '__CANVAS__');
 
+  /**
+   * Spines of other tracks that build on a note: any note of another track that links to it
+   * counts for its spine (the DevOps spines list the Linux notes they build on).
+   */
+  const leadsTo = (title) => {
+    const own = trackOf(title);
+    if (!own || trackIndexes.has(title)) return [];
+    const out = new Set();
+    for (const b of backlinks.get(title) || []) {
+      const tr = trackOf(b.title);
+      const sp = spineOf(b.title);
+      if (tr && tr !== own && sp) out.add(sp);
+    }
+    return spines.filter((s) => out.has(s.title));
+  };
+
   model = {
     stamp: vault.stamp,
     notes,
@@ -131,6 +147,7 @@ export function getSite() {
     isTrackIndex: (t) => trackIndexes.has(t),
     trackOf,
     requiresOf,
+    leadsTo,
     /** A planned page (`planned: true`) is an outline: no plans, statistics or reviews yet. */
     isPlanned: (t) => !!notes.find((n) => n.title === t)?.planned,
   };

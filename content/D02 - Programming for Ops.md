@@ -26,18 +26,43 @@ Builds on (learn these first):
 
 - [[17 - Shell Programming]]
 
-Already in your notes:
+Already in your notes (each of these links back here under *Where this leads*):
 
 - [[Writing Scripts]]
+- [[Variables]]
+- [[Conditionals]]
+- [[Loops]]
+- [[Debugging]]
+- [[Environment Variables]]
+- [[Standard Streams, Pipes & tee]]
+- [[HTTP Clients & File Transfers]]
 
 ## What this spine will cover
 
-- Python: data types, functions, modules, virtual environments, `pip`
-- Working with files, JSON and YAML, calling commands with `subprocess`
-- Talking to REST APIs (`requests`), CLI tools with `argparse`
-- Testing with `pytest`, linting and formatting
+- Python: data types, functions, modules
+- Project tooling: `uv` for environments and dependencies, `ruff` for linting and formatting
+- Files, JSON and YAML; calling commands with `subprocess`
+- REST APIs (`requests`/`httpx`), cloud SDKs, CLI tools with `argparse`
+- Testing with `pytest`, type hints
 - When a shell script should become a program
-- Go basics: building a static binary, reading cloud-native source code
+- Calling an LLM API from a script: structured (JSON) output, retries, cost
+- Go basics: a static binary, reading cloud-native source code
+
+## Using AI here
+
+Where it helps:
+
+- Pair programming with an AI coding assistant (Claude Code, GitHub Copilot): you describe the change, it drafts, you review
+- Write the tests first, then let the assistant implement until they pass
+- Explaining unfamiliar code and library APIs line by line
+- Small ops tools that call an LLM: summarise logs, classify alerts, draft tickets
+
+Keep it safe:
+
+- Run and test everything it writes; generated code that only looks right is the common failure
+- Check that every package it imports really exists before installing it (made-up names get registered by attackers)
+- Never paste credentials, customer data or internal hostnames into a prompt
+- Learn the language yourself first: you cannot review code you could not have written
 
 ## Certifications
 

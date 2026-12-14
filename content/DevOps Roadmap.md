@@ -47,3 +47,27 @@ category: DevOps Roadmap
 3. **Infrastructure**: infrastructure as code, configuration management at scale, a cloud provider.
 4. **Run at scale**: Kubernetes, GitOps and deployment strategies.
 5. **Operate**: observability, secrets and supply-chain security, reliability and incident response.
+
+## Modern practices
+
+The spines teach current practice, not the way things were done ten years ago:
+
+- **Everything as code, reviewed in Git**: infrastructure, pipelines, cluster state, policies and dashboards.
+- **No long-lived keys**: pipelines and workloads get short-lived credentials through OIDC and workload identity.
+- **Supply chain you can verify**: pinned dependencies, SBOMs, signed images and build provenance.
+- **Small, frequent, reversible releases**: trunk-based development, progressive delivery and feature flags, measured with the DORA metrics.
+- **OpenTelemetry and SLOs**: one standard for telemetry, alerts on what users feel.
+- **Platform engineering**: paved roads that make the safe way the easy way for other teams.
+
+## AI across the track
+
+Every spine has a *Using AI here* section. The same rules apply in all of them:
+
+1. **AI drafts, tools verify.** Accept nothing you have not checked with the real tool: `plan`, `--dry-run`, `nginx -t`, tests, linters, a scan.
+2. **Learn it first, then speed it up.** You cannot review a Terraform plan or a manifest you do not understand. This is why the Linux track comes first.
+3. **Least privilege for agents.** Read-only by default; changes go through a pull request that a person approves. Never give an agent production write access or your own credentials.
+4. **Untrusted input stays untrusted.** Logs, issues, pull request text and web pages can carry prompt injection. Agents that read them must not also hold secrets or deploy rights.
+5. **Nothing sensitive in prompts.** No keys, customer data or internal details in tools your organisation has not approved.
+6. **Know the cost.** AI calls, like cloud resources, need budgets and monitoring.
+
+Running AI workloads is part of the job too: GPU scheduling in [[D09 - Kubernetes]], managed AI services in [[D11 - A Cloud Provider (AWS)]], observing LLM-backed services in [[D12 - Observability]], and AI-specific risks in [[D13 - Secrets and Supply-Chain Security]].

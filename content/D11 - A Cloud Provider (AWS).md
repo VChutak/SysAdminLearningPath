@@ -28,23 +28,47 @@ Builds on (learn these first):
 - [[22 - Cloud & Virtualization]]
 - [[D07 - Infrastructure as Code]]
 
-Already in your notes:
+Already in your notes (each of these links back here under *Where this leads*):
 
 - [[Cloud Basics]]
+- [[Virtualization: KVM & libvirt]]
+- [[cloud-init & Images]]
+- [[Subnetting]]
+- [[IP Routing]]
+- [[Firewall & Packet Filtering]]
+- [[Backups]]
+- [[Snapshots & Restore Testing]]
 
 ## What this spine will cover
 
-- IAM: users, roles, policies, least privilege
+- IAM: roles over users, least privilege, IAM Identity Center, no long-lived access keys
+- Multi-account setups: AWS Organizations and guardrails
 - Networking: VPC, subnets, route tables, security groups
-- Compute: EC2, autoscaling groups, load balancers
+- Compute: EC2, autoscaling groups, load balancers, Graviton (arm64)
 - Storage: S3, EBS, backups
 - Managed services: RDS, EKS, Lambda
-- Cost and the shared responsibility model
+- Managed AI services (Amazon Bedrock) from an operator's point of view
+- Cost: tagging, budgets, FinOps basics; the shared responsibility model
+
+## Using AI here
+
+Where it helps:
+
+- Drafting IAM policies from a description of what a role needs
+- Explaining a bill or a cost spike
+- Translating between AWS, Azure and GCP names for the same service
+
+Keep it safe:
+
+- Check generated IAM policies for wildcards and test them with IAM Access Analyzer before use
+- Give AI tools short-lived, read-only roles; never your admin credentials
+- AI API calls cost money too: put them under budgets like any other service
 
 ## Certifications
 
 - AWS Solutions Architect Associate
-- AWS SysOps Administrator Associate
+- AWS CloudOps Engineer Associate (formerly SysOps Administrator)
+- AWS AI Practitioner, optional
 
 ## Topics
 

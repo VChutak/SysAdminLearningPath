@@ -50,7 +50,10 @@ if (isRunbook) {
 }
 
 const kids = site.children(title).filter((k: any) => !site.isTrackIndex(k.title));
-const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.parentOf(title));
+// spines of later tracks that build on this note (shown on their own, not again under Linked from)
+const leadsTo = site.leadsTo(title);
+const leadSet = new Set(leadsTo.map((s: any) => s.title));
+const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.parentOf(title) && !leadSet.has(b.title));
 // runbooks page among runbooks, notes among notes
 const order = site.reading.filter((n: any) => !!n.runbook === isRunbook);
 const pos = order.indexOf(note);
@@ -187,6 +190,29 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
           <a class="btn-tonal" href={t.note.url}>Open the {t.name} roadmap</a>
         </section>
       ))
+    }
+
+    {
+      leadsTo.length > 0 && (
+        <section class="leads-to">
+          <h2>Where this leads</h2>
+          <p class="muted">
+            {isSpine ? 'Later spines that build on this one:' : 'This note is groundwork for these later spines:'}
+          </p>
+          <ul>
+            {leadsTo.map((s: any) => {
+              const tr = site.tracks.find((t: any) => t.id === s.track);
+              return (
+                <li>
+                  <a href={s.url}>{label(s.title)}</a>
+                  <span class="muted">{tr ? `${tr.name} track` : ''}</span>
+                  {s.planned && <span class="planned-tag">Planned</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
     }
 
     {
