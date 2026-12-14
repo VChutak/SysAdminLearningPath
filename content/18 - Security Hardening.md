@@ -66,6 +66,26 @@ sudo ufw allow from 192.0.2.0/24 to any port 22 proto tcp
 > [!warning] Exam tip
 > Always allow SSH **before** switching a host to a default-deny policy, and test from a **second session** before closing the one you're using — a locked-out production firewall change is one of the fastest ways to need physical/console access to recover.
 
+> [!example] RHCSA (RHEL 10) security tasks, in exam form
+> ```bash
+> # SELinux mode: now and persistently
+> setenforce 1; sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+> # Contexts: inspect, set a rule, apply it
+> ls -Z /srv/web; ps -eZ | grep httpd
+> semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"; restorecon -Rv /srv/web
+> # Non-standard port for a confined service
+> semanage port -a -t http_port_t -p tcp 82
+> # Booleans, persistent
+> setsebool -P httpd_enable_homedirs on
+> # Firewall, persistent
+> firewall-cmd --permanent --add-port=82/tcp; firewall-cmd --reload
+> # sudo for a group without a password prompt
+> echo '%admins ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/admins; visudo -cf /etc/sudoers.d/admins
+> # Key-based SSH
+> ssh-keygen -t ed25519; ssh-copy-id user@server
+> ```
+> Every change must survive a reboot: use `-P` on booleans, `--permanent` plus `--reload` on firewalld, and `semanage` plus `restorecon` (never `chcon` alone) for contexts. Default file permissions (umask) are covered in [[04 - Working with Files]].
+
 ---
 
 ## 3. Hands-On Checklist
@@ -81,5 +101,5 @@ sudo ufw allow from 192.0.2.0/24 to any port 22 proto tcp
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]]
-- **Children:** [[SELinux]], [[AppArmor]], [[Firewall]]
+- **Children:** [[SELinux]], [[AppArmor]], [[Firewall]], [[Sudoers & PAM]], [[Auditd]], [[fail2ban & Brute-Force Defence]], [[TLS Certificates]], [[CIS Baselines & OpenSCAP]]
 - **Related Notes:** [[04 - Working with Files]], [[08 - User Management]], [[Cron Jobs]], [[NFS, autofs & Samba]]

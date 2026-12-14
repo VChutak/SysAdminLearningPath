@@ -43,6 +43,11 @@ cat /sys/module/apparmor/parameters/enabled      # Y if the running kernel has i
 sudo aa-status
 ```
 
+> [!note] Distribution defaults changed recently
+> Ubuntu and Debian still ship AppArmor enabled. SUSE moved the other way: SLES 16 and new openSUSE Tumbleweed installs default to SELinux, so "SUSE uses AppArmor" is only true for SLES 15 and older systems.
+>
+> Ubuntu 24.04 also uses AppArmor to restrict **unprivileged user namespaces** (`kernel.apparmor_restrict_unprivileged_userns = 1`). If a sandboxed app (some browsers, rootless container tools, AppImages) fails with a namespace or permission error on 24.04, check `journalctl -k | grep apparmor` before blaming the app.
+
 > [!note] What I tested, and the one real limitation
 > My sandbox kernel was **not built with AppArmor support** (`/sys/module/apparmor/parameters/enabled` doesn't exist; `aa-status` correctly reports **`apparmor not present`**, exit code 1 — itself the real, correct behavior of that command on an unsupported kernel). This also means the packaged Python admin tools (`aa-enforce`, `aa-complain`, `aa-unconfined`, `aa-genprof`) fail with an unrelated `LibAppArmor` binding import error in this specific package build, separate from the kernel issue. What I **could** and did test for real, which doesn't require the kernel module: **`apparmor_parser -Q`**, the **syntax validator**, against a profile I wrote myself — confirming a valid profile parses cleanly, then deliberately breaking it two different ways and capturing the **real, exact parser error messages** (including the line number). I also inspected the genuine shipped profile files, `tunables/`, and `abstractions/` structure Ubuntu installs by default. Everywhere else, this note is explicit about describing standard, well-documented AppArmor behavior rather than claiming it as locally verified.
 

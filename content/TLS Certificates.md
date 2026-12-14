@@ -15,6 +15,15 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > [[Web Servers & Reverse Proxy]] already mentioned TLS termination as something nginx/HAProxy do, without explaining what a certificate actually *is* or how one is obtained. [[Sudoers & PAM]] covered proving identity to a local machine; this note covers proving identity **over the network** — how a client can trust that `example.com` is really who it claims to be, and how that trust is encoded, issued, and renewed in practice.
 
+## Certification mapping
+
+> [!abstract] Where this shows up on exams
+> | Exam | What's tested |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not an objective |
+> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): PKI, certificates, `openssl`, trust stores |
+> | **LFCS** | Not listed directly; useful when configuring web servers and proxies |
+
 ---
 
 ## 1. The Problem TLS Solves, in Plain Terms
@@ -63,8 +72,11 @@ A server is responsible for presenting the **full chain** (its own cert plus the
 ## 4. Self-Signed Certificates — Encryption Without Trust
 
 ```bash
-openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes \
+  -subj "/CN=dev.example.lan" -addext "subjectAltName=DNS:dev.example.lan"
 ```
+Include `subjectAltName`: browsers and `curl` match the hostname only against SAN entries, so a certificate with just a CN fails hostname verification even after you trust it. `-subj` also skips the interactive prompts. Both commands were tested on OpenSSL 3.0.13 (RHEL 10 ships OpenSSL 3.2+, which accepts the same syntax).
+
 A **self-signed** certificate is signed by its own private key rather than by any CA — it provides genuine encryption, but zero third-party-verified identity assurance, since anyone can generate one claiming to be anybody. Browsers correctly show a hard warning ("Your connection is not private") for these on the public internet. Their legitimate real-world use is internal/development purposes: a local dev environment, an internal tool never exposed publicly, or testing TLS configuration itself before a real certificate is obtained — not production public-facing services.
 
 ---
@@ -83,7 +95,20 @@ openssl x509 -in server.crt -noout -text
 
 # Test an actual live TLS connection to a server and see its full chain
 openssl s_client -connect example.com:443 -showcerts
+
+# Will this certificate still be valid in 30 days? (exit code 0 = yes, 1 = expires sooner)
+openssl x509 -in server.crt -noout -checkend 2592000
 ```
+
+### Trusting a private CA on the system
+
+| | RHEL / Fedora | Ubuntu / Debian |
+| :--- | :--- | :--- |
+| Drop the CA certificate in | `/etc/pki/ca-trust/source/anchors/` | `/usr/local/share/ca-certificates/` (file must end in `.crt`) |
+| Rebuild the bundle | `update-ca-trust` | `update-ca-certificates` |
+| Result used by curl, dnf, openssl | `/etc/pki/tls/certs/ca-bundle.crt` | `/etc/ssl/certs/ca-certificates.crt` |
+
+On RHEL the system-wide **crypto policy** also decides which protocols and key sizes are allowed: `update-crypto-policies --show` (normally `DEFAULT`). RHEL 10's DEFAULT policy rejects SHA-1 signatures and RSA keys under 2048 bits, so an old internal certificate can suddenly fail after an upgrade.
 A **CSR (Certificate Signing Request)** is the file sent *to* a CA when requesting a real certificate — it contains the public key and the requested domain name(s), signed by the matching private key to prove the requester genuinely controls that key pair. The CA never needs or sees the private key itself; only the CSR.
 
 > [!tip] `openssl x509 -text` is the single most useful day-to-day command here
@@ -93,7 +118,7 @@ A **CSR (Certificate Signing Request)** is the file sent *to* a CA when requesti
 
 ## 6. Let's Encrypt and Certbot — How Nearly Everyone Gets Real Certificates Today
 
-Historically, a real CA-signed certificate cost money and required manual renewal. **Let's Encrypt** changed this by offering free, automated, short-lived (90-day) certificates via the **ACME protocol** — and **Certbot** is the most common client implementing that protocol on Linux.
+Historically, a real CA-signed certificate cost money and required manual renewal. **Let's Encrypt** changed this by offering free, automated, short-lived (90-day) certificates via the **ACME protocol**. On RHEL, `certbot` comes from EPEL; on Ubuntu, from the archive or a snap — and **Certbot** is the most common client implementing that protocol on Linux.
 
 ```bash
 # Automatically detect and configure nginx, obtaining + installing the cert in one step
@@ -116,6 +141,9 @@ Because Let's Encrypt certificates expire every 90 days (deliberately short, to 
 ```bash
 systemctl list-timers | grep certbot
 ```
+
+> [!warning] Lifetimes are getting shorter
+> The CA/Browser Forum has voted to cut the maximum public certificate lifetime in steps: 200 days from March 2026, 100 days from March 2027, 47 days from March 2029. Let's Encrypt has announced a move from 90-day to 45-day certificates by 2028, and it stopped sending expiry reminder emails in 2025. Manual renewal is no longer a workable plan; monitor expiry yourself (for example with `openssl x509 -checkend`).
 This is precisely the same operational pattern as [[Patch Management]]'s `dnf-automatic`/`unattended-upgrades` timers — a background, unattended, scheduled task whose entire job is to prevent a human from having to remember a recurring maintenance task, with real consequences (an expired certificate breaks the site entirely, the same way an unpatched CVE sits exposed) if it silently fails and nobody notices.
 
 ---
@@ -146,12 +174,47 @@ This is also exactly why a certificate alone being "valid" doesn't guarantee a s
 
 ## 9. Advanced / Troubleshooting
 
-- **OCSP and certificate revocation**: a certificate can be marked revoked before its expiry (if the private key is known to be compromised) — OCSP (Online Certificate Status Protocol) is how a client checks this in real time; OCSP stapling lets the server proactively attach this proof to the handshake itself rather than making every client query the CA separately, reducing latency and a privacy leak (the CA otherwise learns every site a client visits).
+- **OCSP and certificate revocation**: a certificate can be marked revoked before its expiry (if the private key is known to be compromised). OCSP (Online Certificate Status Protocol) was the real-time check, but Let's Encrypt shut down its OCSP service in 2025 and publishes CRLs instead, and browsers increasingly rely on pushed CRL sets; short lifetimes are the industry's main answer to revocation now. OCSP stapling lets the server proactively attach this proof to the handshake itself rather than making every client query the CA separately, reducing latency and a privacy leak (the CA otherwise learns every site a client visits).
 - **TLS 1.3 vs TLS 1.2**: TLS 1.3 is the current standard — faster handshake (fewer round trips), and it removed support for several older, now-considered-insecure cipher suites entirely; hardening guides increasingly recommend disabling TLS 1.0/1.1 entirely in server configs (nginx/HAProxy — see [[Web Servers & Reverse Proxy]]) since both are deprecated and insecure by modern standards.
 - **HSTS (HTTP Strict Transport Security)**: an HTTP response header telling browsers "always use HTTPS for this domain, never fall back to plain HTTP, even if a user types `http://` or clicks an old link" — closes a specific downgrade-attack window that a certificate alone doesn't address.
 - **Mutual TLS (mTLS)**: the client *also* presents a certificate, and the server verifies it — used for service-to-service authentication (common in [[Kubernetes Basics|Kubernetes]]/microservice environments via a service mesh) rather than typical browser-to-server traffic, where only the server authenticates to the client.
 - **Certificate Transparency (CT) logs**: publicly auditable, append-only logs that every publicly-trusted CA is now required to record every issued certificate into — lets a domain owner monitor for a certificate being fraudulently issued for their domain by a compromised or careless CA, something that was previously undetectable until the fraudulent cert was actually used maliciously.
 - **`openssl` as a general-purpose Swiss-army tool**: beyond certificates, the same `openssl` binary handles raw symmetric/asymmetric encryption, hashing, and random data generation — worth knowing it isn't a TLS-only tool, even though that's its most common day-to-day use for a sysadmin.
+
+---
+
+## Self-Check
+
+> [!question]- Why does a self-signed certificate with only a CN fail in `curl` even after you add it to the trust store?
+> Clients match the hostname against Subject Alternative Names only. Generate it with `-addext "subjectAltName=DNS:host"`.
+
+> [!question]- Which file does a CA receive when you request a certificate, and what does it never see?
+> The CSR (public key plus requested names, signed by your key). It never sees the private key.
+
+> [!question]- How do you make RHEL trust an internal CA?
+> Copy the CA certificate to `/etc/pki/ca-trust/source/anchors/` and run `update-ca-trust`.
+
+> [!question]- Which ACME challenge is required for a wildcard certificate?
+> DNS-01 (a TXT record under `_acme-challenge`).
+
+> [!question]- How do you check from a script whether a certificate expires within 30 days?
+> `openssl x509 -in cert.pem -noout -checkend 2592000`; exit code 1 means it expires within that window.
+
+---
+
+## Quick Cheat Sheet
+
+| Task | Command |
+| :--- | :--- |
+| Self-signed cert with SAN | `openssl req -x509 -newkey rsa:4096 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/CN=h" -addext "subjectAltName=DNS:h"` |
+| New key + CSR | `openssl req -new -newkey rsa:2048 -nodes -keyout s.key -out s.csr` |
+| Inspect a cert | `openssl x509 -in cert.pem -noout -text` |
+| Expiry date only | `openssl x509 -in cert.pem -noout -enddate` |
+| Live server chain | `openssl s_client -connect host:443 -showcerts` |
+| Trust a CA (RHEL) | copy to `/etc/pki/ca-trust/source/anchors/`, `update-ca-trust` |
+| Trust a CA (Ubuntu) | copy `.crt` to `/usr/local/share/ca-certificates/`, `update-ca-certificates` |
+| Crypto policy (RHEL) | `update-crypto-policies --show` |
+| Renewal test | `certbot renew --dry-run` |
 
 ---
 

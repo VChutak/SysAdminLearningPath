@@ -110,6 +110,9 @@ SELINUXTYPE=targeted
 
 `setenforce` changes only the running kernel. **The config file decides the next boot.** `sestatus` shows both ("Current mode" and "Mode from config file"); a mismatch means the change will not survive a reboot.
 
+> [!warning] RHEL 9/10: `SELINUX=disabled` in the config file no longer fully disables SELinux
+> Since RHEL 9, setting `SELINUX=disabled` in `/etc/selinux/config` only stops the policy from **loading**; the kernel still runs SELinux code. The supported way to disable it completely is the kernel argument: `sudo grubby --update-kernel ALL --args selinux=0` (undo with `--remove-args selinux`). You should rarely need either: for diagnosis use permissive mode, and the exam expects **enforcing**.
+
 **One-boot overrides** at the GRUB prompt (append to the kernel line): `enforcing=0` (boot permissive) or `selinux=0` (boot with SELinux fully off). Useful for rescue; see [[GRUB]].
 
 ### Permissive is a diagnostic, not a fix
@@ -431,7 +434,7 @@ In the targeted policy ordinary logins map to `unconfined_u`, so **you** are not
 
 Ubuntu and Debian use **AppArmor**, not SELinux. Both are MAC systems, but they work differently:
 
-| | **SELinux** (RHEL family) | **AppArmor** (Ubuntu, Debian, SUSE) |
+| | **SELinux** (RHEL family; SLES 16 and openSUSE now default to it too) | **AppArmor** (Ubuntu, Debian; SLES 15 and older openSUSE) |
 | :--- | :--- | :--- |
 | Identifies objects by | **Labels** stored on files (extended attributes) | **Paths** (`/var/www/**`) |
 | Policy lives in | Binary policy modules; managed with `semanage` | Text profiles in `/etc/apparmor.d/` |

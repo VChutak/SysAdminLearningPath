@@ -16,6 +16,18 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > Every note under this parent so far — [[Sudoers & PAM]], [[fail2ban & Brute-Force Defence]], [[TLS Certificates|TLS Certificates (openssl, certbot)]], [[Auditd|Auditing with auditd]] — covered one individual hardening mechanism in isolation. This note is about the layer above all of them: **how an organization defines "hardened" as a concrete, checkable standard**, applies it consistently across many systems, and *proves* compliance rather than just assuming it. This is where individual techniques stop being separate tips and start being one measurable, auditable posture.
 
+## Certification mapping
+
+> [!abstract] Where this shows up on exams
+> | Exam | What's tested |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not an objective. OpenSCAP scanning and remediation is tested in EX415 (Security) |
+> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): hardening baselines, CIS/STIG concepts, compliance scanning |
+> | **LFCS** | Not listed |
+
+> [!note] Profile IDs
+> CIS profiles in `scap-security-guide` are `cis_server_l1`, `cis` (Level 2 Server), `cis_workstation_l1` and `cis_workstation_l2`, each prefixed with `xccdf_org.ssgproject.content_profile_`. Confirm the exact list with `oscap info` on your release before scanning.
+
 ---
 
 ## 1. The Problem: "Harden the Server" Is Not a Checklist
@@ -51,12 +63,13 @@ mount | grep cramfs             # CIS Level 1 expects this filesystem module to 
 
 ```bash
 # List the security profiles available for this specific system
-oscap info /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+# (RHEL 10 file shown; RHEL 9 uses ssg-rhel9-ds.xml, Ubuntu content is ssg-ubuntu2404-ds.xml when packaged)
+oscap info /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml
 
-# Run a scan against a specific profile (e.g. CIS Level 1 Server) and generate an HTML report
-oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis \
+# Run a scan against a specific profile (CIS Level 1 Server) and generate an HTML report
+oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
   --results results.xml --report report.html \
-  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+  /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml
 ```
 The resulting HTML report lists every single check from the chosen profile, marked **pass**, **fail**, or **not applicable**, with the same rationale/remediation detail the underlying benchmark defines — turning what would be a multi-hour manual audit into a single command and a readable report.
 
@@ -70,9 +83,9 @@ The resulting HTML report lists every single check from the chosen profile, mark
 Beyond reporting, OpenSCAP can generate an actual remediation script (or Ansible playbook, or Puppet manifest — tying directly into [[19 - Automation & Config Management]]) that applies the fixes for every failing check automatically:
 
 ```bash
-oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis \
+oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
   --remediate --results results.xml \
-  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+  /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml
 ```
 
 > [!danger] Never run automated remediation blind on a production system
@@ -96,7 +109,7 @@ oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis \
 ## 6. Where This Fits RHCSA / Linux+ / Real Work
 
 > [!warning] Scope check for certification prep
-> OpenSCAP specifically is explicitly within RHCSA's system-security objectives (scanning a system and remediating issues using SCAP content is a named task type on the exam). CIS/STIG benchmarks themselves aren't something to memorize line-by-line for either exam — what matters is understanding *what* a security baseline is, why automated scanning against one matters at scale, and being comfortable running `oscap xccdf eval` against a real profile.
+> OpenSCAP is **not** an RHCSA objective on RHEL 9 or 10; it belongs to Red Hat's security exam (EX415, Red Hat Certified Specialist in Security). Linux+ (XK0-006) covers hardening baselines and compliance scanning at the concept level. CIS/STIG benchmarks themselves aren't something to memorize line-by-line for either exam — what matters is understanding *what* a security baseline is, why automated scanning against one matters at scale, and being comfortable running `oscap xccdf eval` against a real profile.
 
 In real day-to-day work, this entire area shows up constantly in regulated or security-conscious environments:
 - **New server provisioning**: running a CIS/STIG scan as one of the very last steps before a new server goes into production, as standard practice rather than an afterthought

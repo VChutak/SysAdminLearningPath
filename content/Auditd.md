@@ -15,6 +15,15 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > [[Sudoers & PAM]] covered *authentication* — who's allowed to log in, and as whom. [[fail2ban & Brute-Force Defence]] covered defending against *external* attack attempts. `auditd` is different from both: it's not about preventing or authenticating anything — it's about creating an **unalterable, detailed record of what actually happened** on a system, at the kernel level, regardless of which user or process did it. This is the tool reached for *after* something has already happened and needs to be understood, proven, or investigated — and it's a genuinely high-yield RHCSA topic specifically.
 
+## Certification mapping
+
+> [!abstract] Where this shows up on exams
+> | Exam | What's tested |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not an objective on RHEL 9 or 10. Useful background for "Manage security" and for reading `/var/log/audit/audit.log` when troubleshooting SELinux denials (`ausearch -m AVC`) |
+> | **CompTIA Linux+ (XK0-006)** | Domain 3 (Security): audit logging concepts, `auditctl`, `ausearch`, `aureport` |
+> | **LFCS** | Not listed |
+
 ---
 
 ## 1. What Problem auditd Solves That Logging Alone Doesn't
@@ -103,7 +112,7 @@ Nobody reads raw `audit.log` lines directly as a first step in practice — `aus
 ausearch -k passwd_changes              # every event matching this rule's key
 ausearch -ui 1000                       # every event for a specific user ID
 ausearch -ts recent                     # events from the recent past
-ausearch -m USER_LOGIN -su ok           # successful login events specifically
+ausearch -m USER_LOGIN --success yes    # successful login events specifically (-sv yes)
 
 aureport -au --summary                  # summary of authentication events
 aureport -f                             # summary of file-access events
@@ -116,7 +125,7 @@ aureport --failed                       # summary of just the failed events acro
 ## 6. Where This Fits RHCSA / Linux+ / Compliance Work
 
 > [!warning] Scope check for certification prep
-> `auditd` fundamentals — enabling the service, writing both file-watch and syscall rules, using `ausearch`/`aureport` to review results — are explicitly within RHCSA scope (system auditing is a named objective), and appear in Linux+ as well, though generally with less depth expected than RHCSA. This is one of the more concretely testable topics in this entire roadmap, since it's almost entirely command-based rather than conceptual.
+> `auditd` is **not** an RHCSA objective on RHEL 9 or RHEL 10; no exam task asks for audit rules. It sits in Linux+ (XK0-006) Domain 3 (Security) at the recognition level, and it is a core topic for security-focused exams and real compliance work (STIG, PCI-DSS). This is one of the more concretely testable topics in this entire roadmap, since it's almost entirely command-based rather than conceptual.
 
 Beyond certification, `auditd` is frequently a hard **compliance requirement** in regulated environments (PCI-DSS, HIPAA, government/defense standards like STIG) — these standards often mandate specific auditable events by name (all authentication attempts, all use of privileged commands, all changes to specific security-relevant files), and `auditd` is the standard Linux mechanism for satisfying that requirement, not an optional nice-to-have hardening extra in those contexts.
 
@@ -135,10 +144,41 @@ Beyond certification, `auditd` is frequently a hard **compliance requirement** i
 ## 8. Advanced / Troubleshooting
 
 - **Immutable mode (`-e 2`)**: an audit rule configuration can be locked so that it cannot be changed again until the next reboot — a deliberate tamper-resistance measure in high-security environments, specifically to prevent an attacker who gains root from simply disabling or altering auditing to cover their tracks mid-session.
-- **`auditd` vs. `auditwatch`/third-party SIEM shipping**: in larger environments, raw audit data is commonly shipped off-host to a centralized security monitoring platform (tying back to [[Centralized Logging]]'s broader point about correlating activity across many hosts) rather than relying on reviewing `ausearch` locally on each individual machine after the fact.
+- **Shipping audit data off-host**: the `audisp-remote` plugin (package `audispd-plugins`) or a log shipper forwards events to a central collector or SIEM. In larger environments, raw audit data is commonly shipped off-host to a centralized security monitoring platform (tying back to [[Centralized Logging]]'s broader point about correlating activity across many hosts) rather than relying on reviewing `ausearch` locally on each individual machine after the fact.
 - **Performance impact of broad syscall auditing**: watching extremely common syscalls across an entire busy system (rather than scoping rules narrowly, as in the `auid>=1000` filter example in Section 3) can introduce measurable overhead — rule scoping isn't just about log volume/noise, it's a real performance consideration on busy production systems.
 - **`auoms`/eBPF-based alternatives**: newer, eBPF-based auditing/observability tools exist as a lighter-weight alternative to the traditional audit subsystem for some use cases — worth being aware the space is evolving, even though classic `auditd` remains the standard, exam-relevant, and most universally-deployed tool today.
 - **SELinux AVC denials appear in the audit log too**: a denied SELinux action (see [[18 - Security Hardening]]'s SELinux material) is recorded as an `AVC` audit event, searchable the same way (`ausearch -m avc`) — meaning `auditd` is also frequently the very first place to look when troubleshooting an unexplained SELinux-related permission denial, not only for the "who changed this file" use case this note otherwise emphasizes.
+
+---
+
+## Self-Check
+
+> [!question]- Why does `auid` matter more than `uid` when investigating a sudo session?
+> `auid` is set at login and survives `su` and `sudo`, so it names the person who logged in. `uid`/`euid` change to 0 after escalation.
+
+> [!question]- You added a rule with `auditctl -w /etc/shadow -p wa`. Why is it gone after a reboot, and how do you make it permanent?
+> `auditctl` changes only the running kernel. Put the rule in a file under `/etc/audit/rules.d/` and load it with `augenrules --load`.
+
+> [!question]- How do you list every event produced by rules tagged with key `passwd_changes`?
+> `ausearch -k passwd_changes` (add `-i` to translate numeric IDs into names).
+
+> [!question]- Why does `systemctl restart auditd` fail on RHEL?
+> The unit sets `RefuseManualStop=yes` so a stop cannot go unrecorded. Use `service auditd restart` (or `augenrules --load` when only rules changed).
+
+---
+
+## Quick Cheat Sheet
+
+| Task | Command |
+| :--- | :--- |
+| Watch a file for writes and attribute changes | `auditctl -w /etc/passwd -p wa -k passwd_changes` |
+| List loaded rules | `auditctl -l` |
+| Persistent rules | file in `/etc/audit/rules.d/`, then `augenrules --load` |
+| Search by key | `ausearch -k passwd_changes -i` |
+| SELinux denials | `ausearch -m AVC -ts recent` |
+| Summary report | `aureport --summary` |
+| Restart the daemon (RHEL) | `service auditd restart` |
+| Lock rules until reboot | `-e 2` as the last line of the rules |
 
 ---
 
