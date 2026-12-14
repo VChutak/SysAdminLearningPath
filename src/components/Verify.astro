@@ -1,0 +1,127 @@
+---
+// "Verify my work": the tutor writes one read-only check per hands-on task of
+// the note (a command and what its output should show), shown under each task.
+// The checks are kept on this device (localStorage), keyed to the task list, so
+// they are written once and regenerated only when the tasks change. Nothing is
+// written to the note.
+import Icon from './Icon.astro';
+interface Props {
+  title: string;
+  slug: string;
+}
+const { title, slug } = Astro.props;
+---
+
+<span class="verify-ctl" id="verify-ctl" data-slug={slug} data-title={title} data-pagefind-ignore>
+  <button type="button" class="chip" id="verify-btn" title="A command to check each hands-on task, and what it should show">
+    <Icon name="check" size={18} /> <span id="verify-label">Verify my work</span>
+  </button>
+  <span class="muted verify-msg" id="verify-msg" aria-live="polite"></span>
+</span>
+
+<script>
+  import { streamAsk, hasKey, esc } from '../lib/ask-client';
+  import { lineHash } from '../lib/linehash.mjs';
+  import { addCopyButton } from '../lib/study-ui';
+
+  type Check = { n: number; check: string; expect: string };
+  const ctl = document.getElementById('verify-ctl');
+  if (ctl) {
+    const slug = ctl.dataset.slug!;
+    const title = ctl.dataset.title!;
+    const btn = document.getElementById('verify-btn') as HTMLButtonElement;
+    const label = document.getElementById('verify-label')!;
+    const msg = document.getElementById('verify-msg')!;
+    const KEY = 'verify:' + slug;
+    const SHOW = 'verify-show:' + slug;
+
+    // the hands-on tasks, in page order, with their text (nested lists left out)
+    const tasks = [...document.querySelectorAll<HTMLLIElement>('.note-body li.task-list-item')].map((li) => {
+      const clone = li.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('ul, ol, .task-verify').forEach((n) => n.remove());
+      return { li, text: (clone.textContent || '').replace(/\s+/g, ' ').trim() };
+    });
+    const sig = lineHash(tasks.map((t) => t.text).join('\n'));
+
+    const load = (): Check[] | null => {
+      try {
+        const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+        return v && v.sig === sig ? v.checks : null;
+      } catch {
+        return null;
+      }
+    };
+
+    function render(checks: Check[] | null, show: boolean) {
+      document.querySelectorAll('.task-verify').forEach((n) => n.remove());
+      document.documentElement.classList.toggle('verify-on', show && !!checks);
+      label.textContent = checks ? (show ? 'Hide checks' : 'Show checks') : 'Verify my work';
+      if (!checks || !show) return;
+      checks.forEach((c) => {
+        const t = tasks[c.n - 1];
+        if (!t || (!c.check && !c.expect)) return;
+        const box = document.createElement('div');
+        box.className = 'task-verify';
+        box.innerHTML = c.check
+          ? `<span class="tv-label">Check</span><pre class="tv-cmd"><code>${esc(c.check)}</code></pre><span class="tv-label">Expect</span><span class="tv-expect">${esc(c.expect)}</span>`
+          : `<span class="tv-label">Self-check</span><span class="tv-expect">${esc(c.expect)}</span>`;
+        // after the task's own text, before any nested list
+        const nested = t.li.querySelector(':scope > ul, :scope > ol');
+        t.li.insertBefore(box, nested);
+        const pre = box.querySelector<HTMLElement>('pre');
+        if (pre) addCopyButton(pre);
+      });
+    }
+
+    let checks = load();
+    render(checks, !!checks && localStorage.getItem(SHOW) !== '0');
+
+    function parse(out: string): Check[] {
+      const a = out.indexOf('['), b = out.lastIndexOf(']');
+      if (a < 0 || b < a) throw new Error('The tutor did not return the checks. Try again.');
+      const arr = JSON.parse(out.slice(a, b + 1));
+      if (!Array.isArray(arr)) throw new Error('Unexpected answer from the tutor.');
+      return arr
+        .filter((x: any) => x && Number.isInteger(x.n))
+        .map((x: any) => ({ n: x.n, check: String(x.check || '').trim(), expect: String(x.expect || '').trim() }));
+    }
+
+    let busy = false;
+    btn.addEventListener('click', async () => {
+      if (busy) return;
+      if (checks) {
+        const show = !document.documentElement.classList.contains('verify-on');
+        localStorage.setItem(SHOW, show ? '1' : '0');
+        render(checks, show);
+        return;
+      }
+      if (!hasKey()) {
+        msg.textContent = 'Unlock editing (lock icon) and the tutor writes a check for each task.';
+        return;
+      }
+      busy = true;
+      btn.disabled = true;
+      msg.textContent = `Writing checks for ${tasks.length} tasks…`;
+      try {
+        const list = tasks.map((t, i) => `${i + 1}. ${t.text}`).join('\n');
+        const out = await streamAsk(
+          { task: 'verify', file: document.body.dataset.file || '', title, messages: [{ role: 'user', content: `The hands-on tasks:\n\n${list}` }] },
+          (all) => {
+            const n = (all.match(/"n"\s*:/g) || []).length;
+            msg.textContent = `Writing checks… ${n} of ${tasks.length}`;
+          },
+        );
+        checks = parse(out);
+        localStorage.setItem(KEY, JSON.stringify({ sig, checks }));
+        localStorage.setItem(SHOW, '1');
+        msg.textContent = '';
+        render(checks, true);
+      } catch (e: any) {
+        msg.textContent = e?.message || 'Could not write the checks.';
+      } finally {
+        busy = false;
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

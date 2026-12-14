@@ -9,6 +9,7 @@ import RunMode from './RunMode.astro';
 import ExplainBack from './ExplainBack.astro';
 import Fold from './Fold.astro';
 import Reread from './Reread.astro';
+import Verify from './Verify.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -101,6 +102,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         </button>
         <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> Ask the tutor</button>
         <span class="muted exp-nudge" data-exp-nudge hidden>Marked Learned: check it with Explain it back.</span>
+        {study && study.checks > 0 && <Verify title={title} slug={slug} />}
         {study && study.checks > 0 && <span class="muted">{study.checks} hands-on tasks: tick them off as you go</span>}
       </div>
     )

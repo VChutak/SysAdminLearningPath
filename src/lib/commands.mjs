@@ -46,7 +46,7 @@ function splitComment(line) {
   return [line.trimEnd(), ''];
 }
 
-const plainHeading = (h) =>
+export const plainHeading = (h) =>
   h
     .replace(/\[\[([^\]|]+)\\?\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
@@ -54,8 +54,8 @@ const plainHeading = (h) =>
     .replace(/[`*]/g, '')
     .trim();
 
-function* shellLines(body) {
-  // yields { heading, anchor, lines[] } per shell block
+/** Yields { heading, anchor, lang, lines[] } for every fenced block whose language passes `accept`. */
+export function* codeBlocks(body, accept) {
   const slugger = new GithubSlugger();
   let heading = '';
   let anchor = '';
@@ -73,7 +73,7 @@ function* shellLines(body) {
     }
     if (fence) {
       if (line.trim().startsWith(fence)) {
-        if (SHELL.has(lang)) yield { heading, anchor, lines: buf };
+        if (accept(lang)) yield { heading, anchor, lang, lines: buf };
         fence = null;
       } else buf.push(line);
       continue;
@@ -133,7 +133,7 @@ export function getCommands() {
       const w = commandOf(m[1]);
       if (w) inlineCount.set(w, (inlineCount.get(w) || 0) + 1);
     }
-    for (const block of shellLines(n.body)) {
+    for (const block of codeBlocks(n.body, (l) => SHELL.has(l))) {
       for (const e of parseBlock(block.lines)) {
         const cmd = commandOf(e.code);
         if (!cmd) continue;

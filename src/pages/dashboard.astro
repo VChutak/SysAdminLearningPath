@@ -62,7 +62,7 @@ import Icon from '../components/Icon.astro';
     import { MASTERED_DAYS } from '../lib/srs';
     import { objectiveScore } from '../lib/readiness';
     import { dueRereads } from '../lib/reread';
-    import { buildCommandItems, MODE_OF, type CommandsData, type ErrorItem } from '../lib/drill-items';
+    import { buildCommandItems, MODE_OF, type CommandsData, type ErrorItem, type FillData } from '../lib/drill-items';
 
     type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number };
     type Obj = { id: string; text: string; notes: string[] };
@@ -200,14 +200,14 @@ import Icon from '../components/Icon.astro';
       });
 
       // command drill
-      const dueBy = { cmd: 0, opt: 0, err: 0 };
+      const dueBy = { cmd: 0, opt: 0, err: 0, fill: 0 };
       for (const [id, c] of Object.entries(s.drill)) if (c.ease !== 0 && c.due <= t) dueBy[MODE_OF(id)]++;
-      const drillDue = dueBy.cmd + dueBy.opt + dueBy.err;
+      const drillDue = dueBy.cmd + dueBy.opt + dueBy.err + dueBy.fill;
       const drillNewLimit = Number(localStorage.getItem('drill-new-limit-cmd') || localStorage.getItem('drill-new-limit') || 15);
       const drillNew = Math.max(0, drillNewLimit - (s.meta[`dnew:${t}`]?.n || 0));
       const drillAny = drillDue + drillNew;
       const topMode = (Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][0] : 'cmd');
-      const dueParts = [dueBy.cmd && plural(dueBy.cmd, 'command'), dueBy.opt && `${dueBy.opt} option ${dueBy.opt === 1 ? 'item' : 'items'}`, dueBy.err && plural(dueBy.err, 'error')].filter(Boolean).join(', ');
+      const dueParts = [dueBy.cmd && plural(dueBy.cmd, 'command'), dueBy.opt && `${dueBy.opt} option ${dueBy.opt === 1 ? 'item' : 'items'}`, dueBy.err && plural(dueBy.err, 'error'), dueBy.fill && `${dueBy.fill} config ${dueBy.fill === 1 ? 'blank' : 'blanks'}`].filter(Boolean).join(', ');
       items.push({
         icon: 'keyboard',
         title: drillAny ? `Drill ${drillDue ? plural(drillDue, 'item') + ' due' : plural(drillNew, 'new command')}` : 'Drill is done for today',
@@ -215,6 +215,19 @@ import Icon from '../components/Icon.astro';
         href: `/drill/?mode=${topMode}`,
         cta: drillAny ? 'Drill' : 'Open',
         done: !drillAny,
+      });
+
+      // mixed review first: the quickest way through everything that is due
+      const mixDue = dueCards + drillDue;
+      items.unshift({
+        icon: 'sync',
+        title: mixDue ? `Mixed review: ${plural(Math.min(mixDue, 25), 'item')}` : 'Mixed review',
+        sub: mixDue
+          ? `Flashcards, commands, config blanks and errors shuffled together${mixDue > 25 ? ` (${mixDue} due in all)` : ''}. Or do them one kind at a time below.`
+          : 'Nothing due; a few new items from the notes you are learning.',
+        href: '/mix/',
+        cta: 'Start',
+        done: false,
       });
 
       // keep reading: where you were last, the first note there you haven't learned
@@ -350,7 +363,7 @@ import Icon from '../components/Icon.astro';
         kpi('Topics learned', `${learned}<small> / ${topics.length}</small>`, pct(learned, topics.length), `${learning} in progress`, '/progress/'),
         kpi('Tasks done', `${Math.min(tasks, taskTotal)}<small> / ${taskTotal}</small>`, pct(tasks, taskTotal), 'checklist items in the notes', '/progress/'),
         kpi('Cards mastered', `${mastered}<small> / ${cardTotal}</small>`, pct(mastered, cardTotal), `${Object.keys(s.cards).length} seen, ${Object.values(s.cards).filter((c) => c.due <= t).length} due`, '/review/'),
-        kpi('Commands drilled', `${drilled.length}`, -1, `${drillStrong} mastered (${MASTERED_DAYS}+ day interval)`, '/drill/'),
+        kpi('Drill items practised', `${drilled.length}`, -1, `${drillStrong} mastered (${MASTERED_DAYS}+ day interval)`, '/drill/'),
         kpi('Notes explained', `${explained.length}`, -1, explained.length ? `average score ${Math.round(explained.reduce((a, r) => a + r.n, 0) / explained.length)}%, ${explained.filter((r) => r.n >= 70).length} at 70% or more` : 'use Explain it back on a note', '/progress/'),
         kpi('Runbooks practised', `${ran}<small> / ${rbs.length}</small>`, pct(ran, rbs.length), `${plural(runs, 'run')} in total`, '/runbooks/'),
       ].join('');
@@ -483,13 +496,17 @@ import Icon from '../components/Icon.astro';
           cardText = new Map(cards.map((c) => ((tmp.innerHTML = c.q), [c.id, { q: tmp.textContent || '', slug: c.slug }])));
         }
         if (needDrill && !drillText) {
-          const [cd, errs]: [CommandsData, ErrorItem[]] = await Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json())]);
+          const [cd, errs, fd]: [CommandsData, ErrorItem[], FillData] = await Promise.all(['commands', 'errors', 'fill'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())) as any);
           const built = buildCommandItems(cd);
           drillText = new Map();
           const slug = (u: string) => u.replace(/^\/|\/$/g, '');
           for (const x of [...built.cmd, ...built.opt]) {
             const n = cd.notes[x.note];
             drillText.set(x.id, { text: `${x.desc}: ${x.code}`, url: n.u + (x.anchor ? '#' + x.anchor : ''), slug: slug(n.u), label: x.kind === 'opt' ? 'Options' : 'Command' });
+          }
+          for (const x of fd.items) {
+            const n = fd.notes[x.note];
+            drillText.set(x.id, { text: `${x.lines[x.li].trim()} (blank: ${x.ans})`, url: n.u + (x.anchor ? '#' + x.anchor : ''), slug: slug(n.u), label: 'Config' });
           }
           for (const e of errs) drillText.set(e.id, { text: e.error, url: e.notes[0]?.u || '/drill/?mode=err', slug: e.notes[0]?.s || '', label: 'Error' });
         }
@@ -513,7 +530,7 @@ import Icon from '../components/Icon.astro';
         ...drillL.map(([id, c]) => {
           const x = drillText?.get(id);
           const n = x ? notes.find((m) => m.slug === x.slug) : undefined;
-          return { c, label: x?.label || { cmd: 'Command', opt: 'Options', err: 'Error' }[MODE_OF(id)], text: x?.text || 'Drill item', url: x?.url || '/drill/', note: n };
+          return { c, label: x?.label || { cmd: 'Command', opt: 'Options', err: 'Error', fill: 'Config' }[MODE_OF(id)], text: x?.text || 'Drill item', url: x?.url || '/drill/', note: n };
         }),
       ]
         .sort((a, b) => b.c.lapses - a.c.lapses || a.c.ease - b.c.ease)
@@ -578,6 +595,7 @@ import Icon from '../components/Icon.astro';
   <template data-icon="book"><Icon name="book" size={22} /></template>
   <template data-icon="check"><Icon name="check" size={22} /></template>
   <template data-icon="restart"><Icon name="restart" size={22} /></template>
+  <template data-icon="sync"><Icon name="sync" size={22} /></template>
   <template data-icon="play"><Icon name="play" size={22} /></template>
   <template data-icon="exam"><Icon name="exam" size={22} /></template>
 </Base>

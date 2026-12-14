@@ -1,0 +1,527 @@
+---
+// Mixed review: one short session that interleaves everything that is due
+// (flashcards, commands, options, config blanks, error messages) plus a few new
+// items from the notes you are learning, and ends with the re-reads that are due.
+// Same scheduling and the same progress entries as the flashcards and drill pages.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Mixed review" description="Flashcards, commands, config blanks and error messages, mixed in one session." indexable={false} wide>
+  <div class="page-head">
+    <h1>Mixed review</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+  <p class="muted exam-intro">
+    Everything that is due, shuffled together: flashcards, commands, options, config blanks and error messages, plus a few new ones from the notes you are learning. Switching between kinds is harder than doing one kind at a time, and that is exactly why it sticks better.
+  </p>
+
+  <div class="review-controls">
+    <div class="field compact narrow">
+      <select id="len">
+        <option value="15">15 items</option>
+        <option value="25">25 items</option>
+        <option value="40">40 items</option>
+        <option value="80">80 items</option>
+      </select>
+      <label for="len">Session</label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="mix-bar" id="mix-bar" hidden><div id="mix-fill"></div></div>
+
+  <section class="flashcard drill-card mix-card" id="card" hidden>
+    <div class="fc-meta"><span class="mix-kind" id="m-kind"></span><span class="fc-spine" id="m-spine"></span><a id="m-note"></a><span id="m-head"></span></div>
+
+    <!-- flashcard -->
+    <div id="k-card" hidden>
+      <div class="fc-q" id="c-q"></div>
+      <div class="fc-a note-body" id="c-a" hidden></div>
+      <div class="fc-actions" id="c-show-row"><button class="btn-filled" id="c-show">Show answer <kbd>Space</kbd></button></div>
+    </div>
+
+    <!-- commands, options, config blanks -->
+    <div id="k-type" hidden>
+      <div class="fc-q" id="t-q"></div>
+      <pre class="cmd-code drill-template" id="t-template" hidden><code></code></pre>
+      <div class="drill-hint" id="t-hint" hidden></div>
+      <form class="drill-form" id="t-form" autocomplete="off">
+        <span class="drill-prompt" id="t-prompt" aria-hidden="true">$</span>
+        <input id="t-in" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your answer" />
+      </form>
+      <div class="fc-actions" id="t-ask-row">
+        <button type="submit" form="t-form" class="btn-filled">Check <kbd>Enter</kbd></button>
+        <button type="button" class="btn-text" id="t-hint-btn">Hint</button>
+        <button type="button" class="btn-text" id="t-giveup">Show answer</button>
+      </div>
+      <div class="drill-result" id="t-result" hidden>
+        <p class="drill-verdict" id="t-verdict"></p>
+        <div class="drill-line"><span class="muted">Answer</span><pre class="cmd-code"><code id="t-answer"></code></pre></div>
+        <div class="drill-line" id="t-yours-row"><span class="muted">Yours</span><pre class="cmd-code"><code id="t-yours"></code></pre></div>
+      </div>
+    </div>
+
+    <!-- error messages -->
+    <div id="k-err" hidden>
+      <pre class="drill-error" id="e-error"></pre>
+      <p class="fc-q drill-eq">What is the likely cause, and how do you confirm and fix it?</p>
+      <div class="field drill-guess"><textarea id="e-guess" rows="3" placeholder="Your diagnosis (optional, but writing it down makes it stick)"></textarea></div>
+      <div class="fc-actions" id="e-ask-row"><button type="button" class="btn-filled" id="e-show">Show answer <kbd>Ctrl+Enter</kbd></button></div>
+      <div class="drill-result" id="e-result" hidden>
+        <h3 class="drill-h">Cause</h3>
+        <div class="note-body drill-md" id="e-cause"></div>
+        <h3 class="drill-h">Confirm and fix</h3>
+        <div class="note-body drill-md" id="e-fix"></div>
+        <p class="drill-links" id="e-notes"></p>
+      </div>
+    </div>
+
+    <!-- re-read -->
+    <div id="k-reread" hidden>
+      <p class="fc-q">Re-read <a id="r-link" target="_blank" rel="noopener"></a></p>
+      <p class="muted" id="r-sub"></p>
+      <div class="fc-actions">
+        <a class="btn-tonal" id="r-open" target="_blank" rel="noopener"><Icon name="book" size={18} /> Open the note</a>
+        <button type="button" class="btn-text" id="r-forgot">I'd forgotten parts</button>
+        <button type="button" class="btn-filled" id="r-clear"><Icon name="check" size={18} /> Still clear</button>
+        <button type="button" class="btn-text" id="r-later">Not now</button>
+      </div>
+    </div>
+
+    <div class="fc-actions grades drill-grades" id="grade-row" hidden>
+      <button class="grade g1" data-grade="1"><b>Again</b><span></span><kbd>1</kbd></button>
+      <button class="grade g2" data-grade="2"><b>Hard</b><span></span><kbd>2</kbd></button>
+      <button class="grade g3" data-grade="3"><b>Good</b><span></span><kbd>3</kbd></button>
+      <button class="grade g4" data-grade="4"><b>Easy</b><span></span><kbd>4</kbd></button>
+    </div>
+  </section>
+
+  <section class="fc-done" id="done" hidden>
+    <h2 id="done-h">Session done</h2>
+    <p id="done-text"></p>
+    <div class="row-btns">
+      <button class="btn-tonal" id="again"><Icon name="restart" size={18} /> Another round</button>
+      <a class="btn-text" href="/dashboard/">Back to the dashboard</a>
+    </div>
+  </section>
+
+  <p class="muted" id="loading">Loading…</p>
+
+  <script>
+    import { getState, update, now, today, subscribe, statusText, getStatus, logActivity, type Card } from '../lib/progress-client';
+    import { schedule, preview, type Grade } from '../lib/srs';
+    import { addCopyButton } from '../lib/study-ui';
+    import { dueRereads, markReread, rereadOf, INTERVALS, inDays } from '../lib/reread';
+    import {
+      buildCommandItems, buildFillItems, checkCommand, checkFill, fillHtml, hintHtml, tokens, esc, FILL_ASK,
+      type CommandsData, type FillData, type FillItem, type ErrorItem, type CmdItem,
+    } from '../lib/drill-items';
+
+    type CardItem = { kind: 'card'; id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
+    type ErrItem = ErrorItem & { kind: 'err' };
+    type Reread = { kind: 'reread'; id: string; slug: string; title: string; url: string; spine: string | null };
+    type Item = CardItem | CmdItem | FillItem | ErrItem | Reread;
+    type Kind = Item['kind'];
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const lenSel = $('len') as HTMLSelectElement;
+    const input = $('t-in') as HTMLInputElement;
+    const guess = $('e-guess') as HTMLTextAreaElement;
+    lenSel.value = localStorage.getItem('mix-len') || '25';
+
+    const LABEL: Record<Kind, string> = { card: 'Flashcard', cmd: 'Command', opt: 'Options', fill: 'Config', err: 'Error', reread: 'Re-read' };
+    const NAMES: Record<Kind, [string, string]> = {
+      card: ['flashcard', 'flashcards'], cmd: ['command', 'commands'], opt: ['option item', 'option items'],
+      fill: ['config blank', 'config blanks'], err: ['error message', 'error messages'], reread: ['re-read', 're-reads'],
+    };
+    const count = (k: string, n: number) => `${n} ${NAMES[k as Kind][n === 1 ? 0 : 1]}`;
+    // new items per session, and the daily counters and limits they share with their own pages
+    const NEW: Record<string, { per: number; key: string; limit: () => number }> = {
+      card: { per: 4, key: 'new', limit: () => Number(localStorage.getItem('fc-new-limit') || 20) },
+      cmd: { per: 2, key: 'dnew', limit: () => Number(localStorage.getItem('drill-new-limit-cmd') || localStorage.getItem('drill-new-limit') || 15) },
+      opt: { per: 1, key: 'onew', limit: () => Number(localStorage.getItem('drill-new-limit-opt') || 15) },
+      fill: { per: 2, key: 'fnew', limit: () => Number(localStorage.getItem('drill-new-limit-fill') || 10) },
+      err: { per: 1, key: 'enew', limit: () => Number(localStorage.getItem('drill-new-limit-err') || 5) },
+    };
+
+    let cards: CardItem[] = [];
+    let cmdData: CommandsData;
+    let fillData: FillData;
+    let pools: Record<'cmd' | 'opt' | 'fill' | 'err', Item[]> = { cmd: [], opt: [], fill: [], err: [] };
+    let notes: { slug: string; title: string; url: string; spine: string | null }[] = [];
+    let queue: Item[] = [];
+    let total = 0;
+    let current: Item | null = null;
+    let revealed = false;
+    let hints = 0;
+    let suggested: Grade = 3;
+    let done: Record<string, number> = {};
+    let firstRight = 0;
+    const missed = new Set<string>();
+
+    /* ---------- building the session ---------- */
+    const slugOfUrl = (u: string) => u.replace(/^\/|\/$/g, '');
+    const learning = (slug: string) => ['learning', 'learned'].includes(getState().notes[slug]?.s);
+    const progressOf = (x: Item): Card | undefined => (x.kind === 'card' ? getState().cards[x.id] : getState().drill[x.id]);
+    const noteSlugOf = (x: Item) =>
+      x.kind === 'card' || x.kind === 'reread' ? x.slug
+        : x.kind === 'err' ? x.notes[0]?.s || ''
+        : slugOfUrl((x.kind === 'fill' ? fillData : cmdData).notes[x.note].u);
+
+    function buildSession() {
+      const s = getState();
+      const t = today();
+      const len = Number(lenSel.value);
+      const byKind: Record<string, Item[]> = {};
+      // due first, most overdue first
+      const due = (list: Item[]) => list.filter((x) => { const c = progressOf(x); return c && c.ease !== 0 && c.due <= t; }).sort((a, b) => progressOf(a)!.due - progressOf(b)!.due);
+      byKind.card = due(cards);
+      for (const k of ['cmd', 'opt', 'fill', 'err'] as const) byKind[k] = due(pools[k]);
+      // then a few new ones from the notes you are learning, within today's limits
+      for (const [k, cfg] of Object.entries(NEW)) {
+        const left = Math.min(cfg.per, cfg.limit() - (s.meta[`${cfg.key}:${t}`]?.n || 0));
+        if (left <= 0) continue;
+        const list = k === 'card' ? cards : pools[k as keyof typeof pools];
+        const fresh = list.filter((x) => !progressOf(x) && (x.kind === 'err' ? x.notes.some((n) => learning(n.s)) : learning(noteSlugOf(x))));
+        // spread new items over different notes
+        const seen = new Set<string>();
+        const pick: Item[] = [];
+        for (const x of fresh) {
+          const n = noteSlugOf(x);
+          if (seen.has(n)) continue;
+          seen.add(n);
+          pick.push(x);
+          if (pick.length >= left) break;
+        }
+        byKind[k].push(...pick);
+      }
+      // how many of each kind: in proportion to what is waiting, at least one of each
+      const kinds = Object.keys(byKind).filter((x) => byKind[x].length);
+      const waiting = kinds.reduce((a, x) => a + byKind[x].length, 0);
+      const quota: Record<string, number> = {};
+      for (const x of kinds) quota[x] = waiting <= len ? byKind[x].length : Math.max(1, Math.round((len * byKind[x].length) / waiting));
+      let over = kinds.reduce((a, x) => a + quota[x], 0) - len;
+      while (over > 0) {
+        const big = kinds.reduce((a, x) => (quota[x] > quota[a] ? x : a));
+        quota[big]--;
+        over--;
+      }
+      // spread each kind evenly over the session, then avoid the same note twice in a row
+      // (swapping with a later item of the same kind keeps the spread)
+      const placed: { x: Item; pos: number }[] = [];
+      for (const x of kinds) {
+        const n = quota[x];
+        const off = Math.random();
+        byKind[x].slice(0, n).forEach((it, j) => placed.push({ x: it, pos: (j + off) / n + Math.random() * 0.02 }));
+      }
+      const out = placed.sort((a, b) => a.pos - b.pos).map((p) => p.x);
+      for (let i = 1; i < out.length; i++) {
+        if (noteSlugOf(out[i]) !== noteSlugOf(out[i - 1])) continue;
+        const j = out.findIndex((y, k) => k > i && noteSlugOf(y) !== noteSlugOf(out[i - 1]) && y.kind === out[i].kind);
+        if (j > 0) [out[i], out[j]] = [out[j], out[i]];
+      }
+      // finish with the re-reads that are due (two at most)
+      const rr = dueRereads(s, notes.map((n) => n.slug)).slice(0, 2);
+      for (const r of rr) {
+        const n = notes.find((x) => x.slug === r.slug)!;
+        out.push({ kind: 'reread', id: 'rr:' + n.slug, slug: n.slug, title: n.title, url: n.url, spine: n.spine });
+      }
+      queue = out;
+      total = out.length;
+      done = {};
+      firstRight = 0;
+      missed.clear();
+    }
+
+    function stats() {
+      const counts: Record<string, number> = {};
+      for (const x of [current, ...queue]) if (x) counts[x.kind] = (counts[x.kind] || 0) + 1;
+      const left = queue.length + (current ? 1 : 0);
+      $('stats').innerHTML =
+        `<span><b>${left}</b> left</span>` +
+        Object.entries(counts).map(([k, n]) => `<span>${count(k, n).replace(/^(\d+)/, '<b>$1</b>')}</span>`).join('');
+      const pct = total ? Math.round(((total - left) / total) * 100) : 0;
+      $('mix-bar').hidden = !total;
+      $('mix-fill').style.width = pct + '%';
+    }
+
+    /* ---------- showing one item ---------- */
+    function meta(x: Item) {
+      let spine: string | null = null, title = '', url = '', head = '';
+      if (x.kind === 'card') (spine = x.spine), (title = x.note), (url = x.url);
+      else if (x.kind === 'reread') (spine = x.spine), (title = x.title), (url = x.url);
+      else if (x.kind === 'err') (title = x.context), (url = '');
+      else {
+        const d = x.kind === 'fill' ? fillData : cmdData;
+        const n = d.notes[x.note];
+        spine = d.spines[n.s] || null;
+        title = n.t;
+        url = n.u + (x.anchor ? '#' + x.anchor : '');
+        head = x.heading && x.heading !== n.t ? x.heading : '';
+      }
+      $('m-kind').textContent = LABEL[x.kind];
+      $('m-kind').dataset.kind = x.kind;
+      $('m-spine').textContent = spine ? spine.replace(/^(\d+) - /, '$1 · ') : '';
+      $('m-spine').hidden = !spine;
+      const a = $('m-note') as HTMLAnchorElement;
+      a.textContent = title.replace(/^\d+ - /, '');
+      if (url) (a.href = url), (a.target = '_blank'), (a.rel = 'noopener');
+      else a.removeAttribute('href');
+      $('m-head').textContent = head;
+    }
+
+    function next() {
+      current = queue.shift() || null;
+      revealed = false;
+      hints = 0;
+      $('grade-row').hidden = true;
+      for (const id of ['k-card', 'k-type', 'k-err', 'k-reread']) $(id).hidden = true;
+      if (!current) return finish();
+      $('done').hidden = true;
+      $('card').hidden = false;
+      const x = current;
+      meta(x);
+      if (x.kind === 'card') {
+        $('k-card').hidden = false;
+        $('c-q').innerHTML = x.q;
+        $('c-a').innerHTML = x.a;
+        $('c-a').hidden = true;
+        $('c-show-row').hidden = false;
+        ($('c-show') as HTMLButtonElement).focus();
+      } else if (x.kind === 'err') {
+        $('k-err').hidden = false;
+        $('e-error').textContent = x.error;
+        $('e-result').hidden = true;
+        $('e-ask-row').hidden = false;
+        guess.value = '';
+        guess.readOnly = false;
+        guess.focus();
+      } else if (x.kind === 'reread') {
+        $('k-reread').hidden = false;
+        const r = rereadOf(getState(), x.slug);
+        for (const id of ['r-link', 'r-open']) ($(id) as HTMLAnchorElement).href = x.url;
+        $('r-link').textContent = x.title;
+        $('r-sub').textContent = `A learned note, due for its ${r && r.stage ? 'next' : 'first'} spaced re-read. Skim it top to bottom, then say how it went. Still clear: it comes back ${inDays(INTERVALS[Math.min((r?.stage ?? 0) + 1, INTERVALS.length - 1)])}.`;
+      } else showTyped(x);
+      stats();
+    }
+
+    function showTyped(x: CmdItem | FillItem) {
+      $('k-type').hidden = false;
+      const tpl = $('t-template');
+      tpl.classList.toggle('fill-block', x.kind === 'fill');
+      if (x.kind === 'fill') {
+        $('t-q').textContent = FILL_ASK[x.blank];
+        tpl.querySelector('code')!.innerHTML = fillHtml(x);
+        tpl.hidden = false;
+        $('t-prompt').textContent = x.lang;
+        input.placeholder = 'type what goes in the blank';
+      } else if (x.kind === 'opt') {
+        $('t-q').textContent = x.desc;
+        tpl.querySelector('code')!.innerHTML = tokens(x.code).map((t, i) => (x.blanks!.includes(i) ? '<span class="blank">___</span>' : esc(t))).join(' ');
+        tpl.hidden = false;
+        $('t-prompt').textContent = 'options';
+        input.placeholder = `type the ${x.blanks!.length === 1 ? 'option' : `${x.blanks!.length} options`}`;
+      } else {
+        $('t-q').textContent = x.desc;
+        tpl.hidden = true;
+        $('t-prompt').textContent = '$';
+        input.placeholder = 'type the command';
+      }
+      $('t-hint').hidden = true;
+      ($('t-hint-btn') as HTMLButtonElement).disabled = false;
+      $('t-result').hidden = true;
+      $('t-ask-row').hidden = false;
+      input.value = '';
+      input.readOnly = false;
+      input.classList.remove('ok', 'bad');
+      input.focus();
+    }
+
+    /* ---------- answering ---------- */
+    function reveal() {
+      if (!current || revealed) return;
+      const x = current;
+      if (x.kind === 'card') {
+        $('c-a').hidden = false;
+        $('c-show-row').hidden = true;
+        $('c-a').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+        suggested = 3;
+        showGrades(4);
+      } else if (x.kind === 'err') {
+        $('e-cause').innerHTML = x.cause;
+        $('e-fix').innerHTML = x.fix;
+        $('e-fix').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+        $('e-notes').innerHTML = x.notes.length ? 'Read more: ' + x.notes.map((n) => `<a class="rb-tag" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`).join(' ') : '';
+        $('e-ask-row').hidden = true;
+        $('e-result').hidden = false;
+        guess.readOnly = true;
+        suggested = 3;
+        showGrades(4, false);
+      }
+      revealed = true;
+    }
+
+    function check(giveUp = false) {
+      if (!current || revealed || (current.kind !== 'cmd' && current.kind !== 'opt' && current.kind !== 'fill')) return;
+      const x = current;
+      if (!input.value.trim() && !giveUp) return void input.focus();
+      const r = x.kind === 'fill' ? checkFill(x, input.value, giveUp) : checkCommand(x, input.value, giveUp);
+      revealed = true;
+      input.readOnly = true;
+      input.classList.add(r.right ? 'ok' : 'bad');
+      $('t-answer').innerHTML = r.answerHtml;
+      $('t-yours').innerHTML = r.yoursHtml;
+      $('t-yours-row').hidden = r.hideYours;
+      if (x.kind === 'fill') $('t-template').querySelector('code')!.innerHTML = fillHtml(x, true);
+      $('t-verdict').innerHTML = giveUp
+        ? 'Here it is. Say it to yourself once before you move on.'
+        : r.right
+          ? `<b class="ok">Correct.</b>${r.note ? ' ' + r.note : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
+          : `<b class="bad">Not quite.</b> If yours does the same thing, grade it yourself.`;
+      $('t-ask-row').hidden = true;
+      $('t-result').hidden = false;
+      suggested = giveUp || !input.value.trim() ? 1 : r.right ? (hints ? 2 : 3) : 1;
+      showGrades(hints > 0 || giveUp ? 2 : 4);
+    }
+
+    function hint() {
+      if (!current || revealed || (current.kind !== 'cmd' && current.kind !== 'opt' && current.kind !== 'fill')) return;
+      hints++;
+      $('t-hint').innerHTML = hintHtml(current, hints);
+      $('t-hint').hidden = false;
+      if (hints >= 2) ($('t-hint-btn') as HTMLButtonElement).disabled = true;
+      input.focus();
+    }
+
+    function showGrades(maxGrade: number, focus = true) {
+      const prev = progressOf(current!);
+      document.querySelectorAll<HTMLButtonElement>('#grade-row [data-grade]').forEach((b) => {
+        const g = Number(b.dataset.grade) as Grade;
+        b.querySelector('span')!.textContent = preview(prev, g, today());
+        b.classList.toggle('suggest', g === suggested);
+        b.disabled = g > maxGrade;
+      });
+      $('grade-row').hidden = false;
+      if (focus) document.querySelector<HTMLElement>('#grade-row .suggest')?.focus();
+    }
+
+    function grade(g: Grade) {
+      if (!current || !revealed || current.kind === 'reread') return;
+      const x = current;
+      const prev = progressOf(x);
+      const t = today();
+      const nk = NEW[x.kind]?.key;
+      update((s) => {
+        logActivity(s);
+        if (!prev && nk) s.meta[`${nk}:${t}`] = { n: (s.meta[`${nk}:${t}`]?.n || 0) + 1, u: now() };
+        if (x.kind === 'card') s.cards[x.id] = schedule(prev, g, t, now());
+        else s.drill[x.id] = schedule(prev, g, t, now());
+      });
+      if (!missed.has(x.id)) {
+        done[x.kind] = (done[x.kind] || 0) + 1;
+        if (g >= 3) firstRight++;
+      }
+      if (g === 1) {
+        missed.add(x.id);
+        // put it back a few items later, but before any re-reads at the end
+        const rrAt = queue.findIndex((q) => q.kind === 'reread');
+        const at = Math.min(4, rrAt < 0 ? queue.length : rrAt);
+        queue.splice(at, 0, x);
+      }
+      next();
+    }
+
+    function rereadDone(clear: boolean | null) {
+      if (!current || current.kind !== 'reread') return;
+      const x = current;
+      if (clear !== null) {
+        update((s) => {
+          markReread(s, x.slug, clear, now());
+          logActivity(s);
+        });
+        done.reread = (done.reread || 0) + 1;
+      }
+      next();
+    }
+
+    function finish() {
+      current = null;
+      $('card').hidden = true;
+      $('done').hidden = false;
+      const n = Object.entries(done).filter(([k]) => k !== 'reread').reduce((a, [, v]) => a + v, 0);
+      const parts = Object.entries(done).map(([k, v]) => count(k, v));
+      ($('again') as HTMLButtonElement).hidden = !total;
+      if (!total) {
+        $('done-h').textContent = 'Nothing to review right now';
+        $('done-text').textContent =
+          'Nothing is due, and there is nothing new left for today from the notes you are learning. Mark a note as Learning to bring its cards and commands in, or come back tomorrow.';
+      } else {
+        $('done-h').textContent = 'Session done';
+        $('done-text').textContent = `${parts.join(', ')}.${n ? ` ${firstRight} of ${n} right the first time${missed.size ? `; ${missed.size} needed a second go` : ''}.` : ''}`;
+      }
+      stats();
+    }
+
+    /* ---------- wiring ---------- */
+    $('c-show').addEventListener('click', reveal);
+    $('e-show').addEventListener('click', reveal);
+    $('t-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (revealed) grade(suggested);
+      else check();
+    });
+    $('t-hint-btn').addEventListener('click', hint);
+    $('t-giveup').addEventListener('click', () => check(true));
+    $('r-clear').addEventListener('click', () => rereadDone(true));
+    $('r-forgot').addEventListener('click', () => rereadDone(false));
+    $('r-later').addEventListener('click', () => rereadDone(null));
+    document.querySelectorAll<HTMLElement>('#grade-row [data-grade]').forEach((b) => b.addEventListener('click', () => grade(Number(b.dataset.grade) as Grade)));
+    guess.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) (e.preventDefault(), reveal());
+    });
+    input.addEventListener('keydown', (e) => {
+      if (!revealed && e.key === 'Tab' && !e.shiftKey && !input.value) (e.preventDefault(), hint());
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!current || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+      const tag = (e.target as HTMLElement).tagName;
+      if (tag === 'SELECT' || (tag === 'INPUT' && e.target !== input) || (tag === 'TEXTAREA' && !(e.target as HTMLTextAreaElement).readOnly)) return;
+      if (e.target === input && !revealed) return;
+      if (!revealed && current.kind === 'card' && (e.key === ' ' || e.key === 'Enter')) return void (e.preventDefault(), reveal());
+      if (!revealed) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const b = document.querySelector<HTMLButtonElement>(`#grade-row [data-grade="${e.key}"]`);
+        if (b && !b.disabled) (e.preventDefault(), grade(Number(e.key) as Grade));
+      } else if (e.key === 'Enter' && e.target !== input && (e.target as HTMLElement).tagName !== 'BUTTON') (e.preventDefault(), grade(suggested));
+    });
+    lenSel.addEventListener('change', () => {
+      localStorage.setItem('mix-len', lenSel.value);
+      buildSession();
+      next();
+    });
+    $('again').addEventListener('click', () => {
+      buildSession();
+      next();
+    });
+
+    const syncEl = document.querySelector<HTMLElement>('[data-sync-status]')!;
+    const renderSync = () => (syncEl.textContent = statusText(getStatus()));
+    subscribe(renderSync);
+    renderSync();
+
+    Promise.all(['cards', 'commands', 'errors', 'fill', 'study'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())))
+      .then(([c, cd, errs, fd, study]: any[]) => {
+        cards = (c as Omit<CardItem, 'kind'>[]).map((x) => ({ ...x, kind: 'card' as const }));
+        cmdData = cd;
+        fillData = fd;
+        const built = buildCommandItems(cd);
+        pools = { cmd: built.cmd, opt: built.opt, fill: buildFillItems(fd), err: (errs as ErrorItem[]).map((e) => ({ ...e, kind: 'err' as const })) };
+        notes = study.notes.filter((n: any) => !n.runbook && n.slug !== 'index');
+        $('loading').hidden = true;
+        buildSession();
+        next();
+      })
+      .catch(() => ($('loading').textContent = 'Could not load the review items.'));
+  </script>
+</Base>

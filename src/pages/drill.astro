@@ -4,8 +4,10 @@
 //   Commands  read what a command does, type the command
 //   Options   the command with its options blanked out, type the options
 //   Errors    a real error message, recall the cause and the fix
+//   Config    a config block from the notes with one part blanked out
 // Commands and options come from the cheat-sheet extraction (a shell line plus
-// its comment); errors come from src/data/errors.yaml.
+// its comment); errors come from src/data/errors.yaml; config blanks from the
+// notes' ini/yaml/cron/sshd/... blocks (src/lib/configs.mjs).
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
@@ -23,6 +25,7 @@ const site = getSite();
     <button type="button" role="tab" data-mode="cmd">Commands <span class="badge" data-due="cmd" hidden></span></button>
     <button type="button" role="tab" data-mode="opt">Options <span class="badge" data-due="opt" hidden></span></button>
     <button type="button" role="tab" data-mode="err">Errors <span class="badge" data-due="err" hidden></span></button>
+    <button type="button" role="tab" data-mode="fill">Config <span class="badge" data-due="fill" hidden></span></button>
   </div>
   <p class="muted exam-intro" id="intro"></p>
 
@@ -109,12 +112,12 @@ const site = getSite();
     import { getState, update, now, today, subscribe, statusText, getStatus, logActivity } from '../lib/progress-client';
     import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
-    import { buildCommandItems, tokens, optionSet, type CommandsData, type ErrorItem, type CmdItem, type Mode } from '../lib/drill-items';
+    import { buildCommandItems, buildFillItems, tokens, checkCommand, checkFill, fillHtml, hintHtml, FILL_ASK, esc, type CommandsData, type FillData, type FillItem, type ErrorItem, type CmdItem, type Mode } from '../lib/drill-items';
 
-    type Item = CmdItem | (ErrorItem & { kind: 'err' });
+    type Item = CmdItem | FillItem | (ErrorItem & { kind: 'err' });
+    const MODES: Mode[] = ['cmd', 'opt', 'err', 'fill'];
 
     const $ = (id: string) => document.getElementById(id)!;
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     const params = new URLSearchParams(location.search);
     const srcSel = $('src') as HTMLSelectElement;
     const limitIn = $('new-limit') as HTMLInputElement;
@@ -125,17 +128,19 @@ const site = getSite();
       cmd: 'You get what a command does, taken from the comments in your notes. Type the command from memory and press Enter. Ones you get right come back later and later; the ones you miss come back tomorrow.',
       opt: 'The command is there, its options are blanked out. Type just the options, in any order: -la, -l -a and -a -l all count.',
       err: 'A real error message. Say (or write) what causes it and how you would confirm and fix it, then compare and grade yourself honestly.',
+      fill: 'A config file from your notes (systemd units, sshd_config, crontabs, yaml, sudoers...) with one part blanked out. Type what goes in the blank: usually the directive name.',
     };
-    const NEW_DEFAULT: Record<Mode, number> = { cmd: 15, opt: 15, err: 5 };
-    const NEW_KEY: Record<Mode, string> = { cmd: 'dnew', opt: 'onew', err: 'enew' };
+    const NEW_DEFAULT: Record<Mode, number> = { cmd: 15, opt: 15, err: 5, fill: 10 };
+    const NEW_KEY: Record<Mode, string> = { cmd: 'dnew', opt: 'onew', err: 'enew', fill: 'fnew' };
 
-    let mode: Mode = (['cmd', 'opt', 'err'].includes(params.get('mode') || '') ? params.get('mode') : localStorage.getItem('drill-mode') || 'cmd') as Mode;
+    let mode: Mode = (MODES.includes(params.get('mode') || '') ? params.get('mode') : localStorage.getItem('drill-mode') || 'cmd') as Mode;
     srcSel.value = localStorage.getItem('drill-src') || 'mine';
     if (!srcSel.value) srcSel.value = 'mine';
 
     let data: CommandsData;
+    let fillData: FillData;
     let errors: ErrorItem[] = [];
-    let items: Record<Mode, Item[]> = { cmd: [], opt: [], err: [] };
+    let items: Record<Mode, Item[]> = { cmd: [], opt: [], err: [], fill: [] };
     let queue: Item[] = [];
     let current: Item | null = null;
     let hints = 0;
@@ -156,11 +161,12 @@ const site = getSite();
         if (v === 'mine') return x.notes.some((n) => ['learning', 'learned'].includes(s.notes[n.s]?.s));
         return x.notes.some((n) => spineOfUrl.get(n.u) === Number(v.slice(1)));
       }
+      const note = (x.kind === 'fill' ? fillData : data).notes[x.note];
       if (v === 'mine') {
-        const st = s.notes[slugOfUrl(data.notes[x.note].u)]?.s;
+        const st = s.notes[slugOfUrl(note.u)]?.s;
         return st === 'learning' || st === 'learned';
       }
-      return data.notes[x.note].s === Number(v.slice(1));
+      return note.s === Number(v.slice(1));
     }
     const skipped = (x: Item) => getState().drill[x.id]?.ease === 0;
     const newKey = () => `${NEW_KEY[mode]}:${today()}`;
@@ -187,7 +193,7 @@ const site = getSite();
       $('stats').innerHTML =
         `<span><b>${queue.length}</b> in this session</span><span><b>${dueIn(mode).length}</b> due</span>` +
         `<span><b>${seen}</b> / ${pool.length} practised</span><span><b>${strong}</b> mastered</span>`;
-      (['cmd', 'opt', 'err'] as Mode[]).forEach((m) => {
+      MODES.forEach((m) => {
         const b = document.querySelector<HTMLElement>(`[data-due="${m}"]`)!;
         const n = dueIn(m).length;
         b.textContent = String(n);
@@ -222,10 +228,10 @@ const site = getSite();
       stats();
     }
 
-    function showCommand(x: CmdItem) {
+    function showCommand(x: CmdItem | FillItem) {
       $('ecard').hidden = true;
       $('card').hidden = false;
-      const note = data.notes[x.note];
+      const note = (x.kind === 'fill' ? fillData : data).notes[x.note];
       const sp = data.spines[note.s];
       $('d-spine').textContent = sp ? sp.replace(/^(\d+) - /, '$1 · ') : '';
       $('d-spine').hidden = !sp;
@@ -233,9 +239,15 @@ const site = getSite();
       a.textContent = note.t.replace(/^\d+ - /, '');
       a.href = note.u + (x.anchor ? '#' + x.anchor : '');
       $('d-head').textContent = x.heading && x.heading !== note.t ? x.heading : '';
-      $('d-q').textContent = x.desc;
+      $('d-q').textContent = x.kind === 'fill' ? FILL_ASK[x.blank] : x.desc;
       const tpl = $('d-template');
-      if (x.kind === 'opt') {
+      tpl.classList.toggle('fill-block', x.kind === 'fill');
+      if (x.kind === 'fill') {
+        tpl.querySelector('code')!.innerHTML = fillHtml(x);
+        tpl.hidden = false;
+        input.placeholder = 'type what goes in the blank';
+        $('d-prompt').textContent = x.lang;
+      } else if (x.kind === 'opt') {
         const ts = tokens(x.code);
         tpl.querySelector('code')!.innerHTML = ts.map((t, i) => (x.blanks!.includes(i) ? '<span class="blank">___</span>' : esc(t))).join(' ');
         tpl.hidden = false;
@@ -268,78 +280,43 @@ const site = getSite();
     }
 
     /* ---------- hints ---------- */
-    const shape = (t: string) => t.replace(/^(-{0,2}.)(.*)$/, (_m, a, b) => a + b.replace(/[^\s/=.:,]/g, '_'));
     function hint() {
       if (!current || checked || current.kind === 'err') return;
       hints++;
-      const x = current;
-      const ts = tokens(x.code);
-      let h: string;
-      if (x.kind === 'opt') {
-        const opts = x.blanks!.map((i) => ts[i]);
-        h = hints === 1 ? `${opts.length === 1 ? 'One option' : `${opts.length} options`}: <code>${esc(opts.map((o) => o.replace(/^(-{1,2}).*/, '$1…')).join(' '))}</code>` : `Shape: <code>${esc(opts.map(shape).join(' '))}</code>`;
-      } else h = hints === 1 ? `It starts with <code>${esc(x.name)}</code>` : `Shape: <code>${esc(ts.map((t, i) => (i === 0 ? t : shape(t))).join(' '))}</code>`;
-      $('d-hint').innerHTML = h;
+      $('d-hint').innerHTML = hintHtml(current, hints);
       $('d-hint').hidden = false;
       if (hints >= 2) ($('d-hint-btn') as HTMLButtonElement).disabled = true;
       input.focus();
     }
 
     /* ---------- checking ---------- */
-    // longest common subsequence over tokens, to mark what was missing or extra
-    function diff(want: string[], got: string[]) {
-      const m = want.length, n = got.length;
-      const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = want[i] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-      const keepW = new Set<number>(), keepG = new Set<number>();
-      for (let i = 0, j = 0; i < m && j < n; ) {
-        if (want[i] === got[j]) (keepW.add(i++), keepG.add(j++));
-        else if (L[i + 1][j] >= L[i][j + 1]) i++;
-        else j++;
-      }
-      return { keepW, keepG };
-    }
-
     function check(giveUp = false) {
       if (!current || checked || current.kind === 'err') return;
       const x = current;
-      const got = tokens(input.value);
-      if (!got.length && !giveUp) return void input.focus();
-      const want = tokens(x.code);
-      let right = false, sameSet = false;
-      let answerHtml: string, yoursHtml: string;
-      if (x.kind === 'opt') {
-        const wantOpts = x.blanks!.map((i) => want[i]);
-        const ws = optionSet(wantOpts), gs = optionSet(got);
-        right = !giveUp && ws.join(' ') === gs.join(' ');
-        const gotSet = new Set(gs);
-        const wantSet = new Set(ws);
-        const hit = (o: string) => optionSet([o]).every((p) => gotSet.has(p));
-        answerHtml = want.map((t, i) => (x.blanks!.includes(i) ? (right || hit(t) ? `<b>${esc(t)}</b>` : `<mark>${esc(t)}</mark>`) : esc(t))).join(' ');
-        yoursHtml = got.map((t) => (optionSet([t]).every((p) => wantSet.has(p)) ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
-        $('d-yours-row').hidden = !got.length || right;
-      } else {
-        const exact = got.join(' ') === want.join(' ');
-        sameSet = !exact && got.length === want.length && [...got].sort().join(' ') === [...want].sort().join(' ');
-        right = !giveUp && (exact || sameSet);
-        const { keepW, keepG } = diff(want, got);
-        answerHtml = want.map((t, i) => (keepW.has(i) || right ? esc(t) : `<mark>${esc(t)}</mark>`)).join(' ');
-        yoursHtml = got.map((t, i) => (keepG.has(i) || right ? esc(t) : `<del>${esc(t)}</del>`)).join(' ');
-        $('d-yours-row').hidden = !got.length || exact;
-      }
+      if (!input.value.trim() && !giveUp) return void input.focus();
+      const got = input.value.trim();
+      const r = x.kind === 'fill' ? checkFill(x, input.value, giveUp) : checkCommand(x, input.value, giveUp);
+      const right = r.right;
+      const answerHtml = r.answerHtml, yoursHtml = r.yoursHtml;
+      $('d-yours-row').hidden = r.hideYours;
       checked = true;
       input.readOnly = true;
       $('d-answer').innerHTML = answerHtml;
       $('d-yours').innerHTML = yoursHtml;
       input.classList.add(right ? 'ok' : 'bad');
-      suggested = giveUp || !got.length ? 1 : right ? (hints ? 2 : 3) : 1;
+      if (x.kind === 'fill') $('d-template').querySelector('code')!.innerHTML = fillHtml(x, true);
+      suggested = giveUp || !got ? 1 : right ? (hints ? 2 : 3) : 1;
       $('d-verdict').innerHTML = giveUp
         ? 'Here it is. Read it, then type it once yourself before you move on.'
         : right
-          ? `<b class="ok">Correct.</b>${sameSet ? ' Same words in a different order.' : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
-          : `<b class="bad">Not quite.</b> Marked: what the answer has that yours doesn't. If yours does the same thing, grade it yourself.`;
+          ? `<b class="ok">Correct.</b>${r.note ? ' ' + r.note : ''}${hints ? ' With a hint, so it counts as Hard.' : ''}`
+          : x.kind === 'fill'
+            ? `<b class="bad">Not quite.</b> The answer is filled in above. If yours is an equivalent spelling, grade it yourself.`
+            : `<b class="bad">Not quite.</b> Marked: what the answer has that yours doesn't. If yours does the same thing, grade it yourself.`;
       const needsSudo = x.kind === 'cmd' && /^\s*sudo\s/.test(x.code) && !/^\s*sudo\s/.test(input.value) && input.value.trim();
-      $('d-note-txt').innerHTML = (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Explain this command</a>`;
+      $('d-note-txt').innerHTML = x.kind === 'fill'
+        ? ''
+        : (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Explain this command</a>`;
       $('ask-row').hidden = true;
       $('d-result').hidden = false;
       showGrades((hints > 0 || giveUp) ? 2 : 4);
@@ -467,13 +444,14 @@ const site = getSite();
     renderSync();
     setMode(mode);
 
-    Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json())])
-      .then(([d, errs]: [CommandsData, ErrorItem[]]) => {
+    Promise.all([fetch('/data/commands.json').then((r) => r.json()), fetch('/data/errors.json').then((r) => r.json()), fetch('/data/fill.json').then((r) => r.json())])
+      .then(([d, errs, fd]: [CommandsData, ErrorItem[], FillData]) => {
         data = d;
         errors = errs;
+        fillData = fd;
         d.notes.forEach((n) => spineOfUrl.set(n.u, n.s));
         const built = buildCommandItems(d);
-        items = { cmd: built.cmd, opt: built.opt, err: errors.map((e) => ({ ...e, kind: 'err' as const })) };
+        items = { cmd: built.cmd, opt: built.opt, err: errors.map((e) => ({ ...e, kind: 'err' as const })), fill: buildFillItems(fd) };
         $('loading').hidden = true;
         buildQueue();
         next();

@@ -3,11 +3,27 @@
 // Ids are derived from the command text, so they survive rebuilds:
 //   cmd:<hash>  type the whole command      opt:<hash>  fill in the options
 //   err:<id>    error message -> cause and fix
+//   fill:<hash> a config block with one part blanked (from /data/fill.json)
 
 export type CmdTuple = [string, string, number, string, string];
 export type CommandsData = { commands: { name: string; items: CmdTuple[] }[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
 export type ErrorItem = { id: string; error: string; context: string; cause: string; fix: string; notes: { t: string; u: string; s: string }[] };
-export type Mode = 'cmd' | 'opt' | 'err';
+export type Mode = 'cmd' | 'opt' | 'err' | 'fill';
+export type FillItem = {
+  id: string;
+  kind: 'fill';
+  /** key: a directive name; cron: the schedule; opts: mount options; fstype; rule: a sudoers rule */
+  blank: 'key' | 'cron' | 'opts' | 'fstype' | 'rule';
+  lang: string;
+  lines: string[];
+  li: number;
+  at: number;
+  ans: string;
+  note: number;
+  anchor: string;
+  heading: string;
+};
+export type FillData = { items: (Omit<FillItem, 'kind' | 'blank'> & { kind: FillItem['blank'] })[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
 
 export type CmdItem = {
   id: string;
@@ -96,4 +112,114 @@ export function buildCommandItems(d: CommandsData) {
   return cmdCache;
 }
 
-export const MODE_OF = (id: string): Mode => (id.startsWith('opt:') ? 'opt' : id.startsWith('err:') ? 'err' : 'cmd');
+export const MODE_OF = (id: string): Mode => (id.startsWith('opt:') ? 'opt' : id.startsWith('err:') ? 'err' : id.startsWith('fill:') ? 'fill' : 'cmd');
+
+export function buildFillItems(d: FillData): FillItem[] {
+  return d.items.map((x) => ({ ...x, kind: 'fill', blank: x.kind }));
+}
+
+/* ---------- checking typed answers (drill and mixed review) ---------- */
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+// longest common subsequence over tokens, to mark what was missing or extra
+function diff(want: string[], got: string[]) {
+  const m = want.length, n = got.length;
+  const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = want[i] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const keepW = new Set<number>(), keepG = new Set<number>();
+  for (let i = 0, j = 0; i < m && j < n; ) {
+    if (want[i] === got[j]) (keepW.add(i++), keepG.add(j++));
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
+  }
+  return { keepW, keepG };
+}
+
+export type Checked = {
+  right: boolean;
+  /** extra words for the verdict, e.g. "Same words in a different order." */
+  note: string;
+  answerHtml: string;
+  yoursHtml: string;
+  /** hide the "Yours" row (nothing typed, or identical to the answer) */
+  hideYours: boolean;
+};
+
+export function checkCommand(x: CmdItem, value: string, giveUp = false): Checked {
+  const got = tokens(value);
+  const want = tokens(x.code);
+  if (x.kind === 'opt') {
+    const wantOpts = x.blanks!.map((i) => want[i]);
+    const ws = optionSet(wantOpts), gs = optionSet(got);
+    const right = !giveUp && ws.join(' ') === gs.join(' ');
+    const gotSet = new Set(gs), wantSet = new Set(ws);
+    const hit = (o: string) => optionSet([o]).every((p) => gotSet.has(p));
+    return {
+      right,
+      note: '',
+      answerHtml: want.map((t, i) => (x.blanks!.includes(i) ? (right || hit(t) ? `<b>${esc(t)}</b>` : `<mark>${esc(t)}</mark>`) : esc(t))).join(' '),
+      yoursHtml: got.map((t) => (optionSet([t]).every((p) => wantSet.has(p)) ? esc(t) : `<del>${esc(t)}</del>`)).join(' '),
+      hideYours: !got.length || right,
+    };
+  }
+  const exact = got.join(' ') === want.join(' ');
+  const sameSet = !exact && got.length === want.length && [...got].sort().join(' ') === [...want].sort().join(' ');
+  const right = !giveUp && (exact || sameSet);
+  const { keepW, keepG } = diff(want, got);
+  return {
+    right,
+    note: sameSet ? 'Same words in a different order.' : '',
+    answerHtml: want.map((t, i) => (keepW.has(i) || right ? esc(t) : `<mark>${esc(t)}</mark>`)).join(' '),
+    yoursHtml: got.map((t, i) => (keepG.has(i) || right ? esc(t) : `<del>${esc(t)}</del>`)).join(' '),
+    hideYours: !got.length || exact,
+  };
+}
+
+const ws = (s: string) => s.trim().replace(/\s+/g, ' ');
+export function checkFill(x: FillItem, value: string, giveUp = false): Checked {
+  const got = ws(value), want = ws(x.ans);
+  let right = false, note = '';
+  if (!giveUp && got) {
+    if (got === want) right = true;
+    else if (x.blank === 'opts' && got.split(',').sort().join(',') === want.split(',').sort().join(',')) (right = true), (note = 'Same options in a different order.');
+    else if (got.toLowerCase() === want.toLowerCase()) {
+      right = true;
+      note = /^(ini|systemd|yaml|yml|toml)$/.test(x.lang) ? 'Mind the capitals: these keys are case-sensitive.' : 'Capitals differ; this file does not care.';
+    }
+  }
+  return { right, note, answerHtml: `<b>${esc(x.ans)}</b>`, yoursHtml: esc(got), hideYours: !got || right };
+}
+
+/** The block with the blank, as HTML. `filled` shows the answer in place instead. */
+export function fillHtml(x: FillItem, filled = false) {
+  return x.lines
+    .map((l, i) => {
+      if (i !== x.li) return esc(l);
+      const mid = filled ? `<b class="fill-ans">${esc(x.ans)}</b>` : `<span class="blank">${'_'.repeat(Math.min(Math.max(x.ans.length, 4), 24))}</span>`;
+      return `<span class="fill-line">${esc(l.slice(0, x.at))}${mid}${esc(l.slice(x.at + x.ans.length))}</span>`;
+    })
+    .join('\n');
+}
+
+export const FILL_ASK: Record<FillItem['blank'], string> = {
+  key: 'Which key or directive goes in the blank?',
+  cron: 'Which schedule goes in the blank? (five fields, or @daily and friends)',
+  opts: 'Which mount options go in the blank?',
+  fstype: 'Which file system type goes in the blank?',
+  rule: 'Which sudoers rule goes in the blank?',
+};
+
+/** Hints: 1 = the first letters, 2 = the shape. */
+const shape = (t: string) => t.replace(/^(-{0,2}.)(.*)$/, (_m, a, b) => a + b.replace(/[^\s/=.:,]/g, '_'));
+export function hintHtml(x: CmdItem | FillItem, n: number) {
+  if (x.kind === 'fill') {
+    const a = x.ans;
+    return n === 1 ? `${a.length} characters, starts with <code>${esc(a.slice(0, x.blank === 'key' ? 1 : 2))}</code>` : `Shape: <code>${esc(a.replace(/([A-Za-z0-9])([A-Za-z0-9]*)/g, (_m, f, r) => f + r.replace(/./g, '_')))}</code>`;
+  }
+  const ts = tokens(x.code);
+  if (x.kind === 'opt') {
+    const opts = x.blanks!.map((i) => ts[i]);
+    return n === 1 ? `${opts.length === 1 ? 'One option' : `${opts.length} options`}: <code>${esc(opts.map((o) => o.replace(/^(-{1,2}).*/, '$1…')).join(' '))}</code>` : `Shape: <code>${esc(opts.map(shape).join(' '))}</code>`;
+  }
+  return n === 1 ? `It starts with <code>${esc(x.name)}</code>` : `Shape: <code>${esc(ts.map((t, i) => (i === 0 ? t : shape(t))).join(' '))}</code>`;
+}

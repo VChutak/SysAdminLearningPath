@@ -26,6 +26,7 @@ How to answer:
 
 Special requests:
 - "Quiz me": ask ONE question at a time about the note, wait for the answer, grade it, explain, then ask the next.
+- "Why" question: test understanding, not recall. Show ONE short, realistic situation from this note's topic where something fails or behaves unexpectedly: a few lines of command output, a log excerpt, an error, or a config snippet plus what the admin expected. Ask "Why does this happen, and what would you check or change?" Then stop and wait. When they answer, grade the reasoning (right mechanism, partly right, or wrong), explain the actual mechanism in a few sentences, show the command that proves it, and offer the next one. Vary the situations: permissions and SELinux, ordering and dependencies, defaults that surprise, RHEL vs Ubuntu differences, quoting and globbing, caching and stale state.
 - "Lab task": give one realistic hands-on task they can do on a practice VM, with a goal, constraints, a hint hidden under "Hint:", and how to verify success. Do not give the solution until asked.
 - "Flashcards": write 3 to 6 cards in exactly this Obsidian format, one blank line between cards, and nothing before or after them:
 
@@ -100,6 +101,16 @@ Reply in Markdown with these parts:
 4. "Try it safely": one or two commands to experiment with it without risk.
 If the input is not a valid command, say what is wrong and suggest the likely intended command. Keep it compact. Never use emojis.`;
 
+// "Verify my work": a way to check each hands-on task of a note was really done.
+const VERIFY = `This turn is a "verify my work" request. The learner did (or is doing) the hands-on tasks of the note above on a practice VM and wants to check each one, the way an exam grader would. The tasks are listed in the message, numbered.
+
+For EACH task give the single best read-only check: a command that shows the task was done correctly, and what its output should show. Prefer checks that prove the result, not the action (check the mounted file system, not that mount was typed; check the persistent setting, not just the runtime one). When a reboot matters, say what to check after it. Use RHEL commands, with the Ubuntu form after " || " only where it differs. Never suggest a command that changes the system.
+When a task cannot be checked with a command (it asks you to explain, write, compare or observe), leave "check" empty and put a one-line self-check in "expect".
+
+Reply with ONLY a JSON array, one object per task, in the same order, and nothing before or after it:
+[{"n": 1, "check": "findmnt /data", "expect": "/data mounted from /dev/vdb1 as xfs"}]
+Keep "expect" under 140 characters. Never use emojis.`;
+
 const notes = new Map<string, { at: number; text: string }>();
 
 async function noteText(file: string) {
@@ -132,12 +143,12 @@ export const POST: APIRoute = ({ request }) =>
       throw new HttpError(503, 'The tutor is not set up: add ANTHROPIC_API_KEY in Vercel and redeploy.');
 
     const input = await request.json().catch(() => ({}));
-    const task = ['explain', 'breakfix', 'debrief', 'command'].includes(input.task) ? (input.task as string) : '';
+    const task = ['explain', 'breakfix', 'debrief', 'command', 'verify'].includes(input.task) ? (input.task as string) : '';
     const messages = cleanMessages(input.messages, task === 'breakfix' ? MAX_TURNS_LAB : MAX_TURNS);
     const title = typeof input.title === 'string' ? input.title.slice(0, 200) : '';
     const file = input.file && !['breakfix', 'debrief', 'command'].includes(task) ? validFile(input.file) : '';
     const note = file ? await noteText(file) : '';
-    if (task === 'explain' && !note) throw new HttpError(400, 'Explain it back needs a note.');
+    if ((task === 'explain' || task === 'verify') && !note) throw new HttpError(400, 'This needs a note.');
     const scenario = task === 'breakfix' || task === 'debrief' ? SCENARIOS.find((x) => x.id === input.scenario) : undefined;
     if ((task === 'breakfix' || task === 'debrief') && !scenario) throw new HttpError(400, 'Unknown scenario.');
 
@@ -156,13 +167,14 @@ export const POST: APIRoute = ({ request }) =>
       if (note) system.push({ type: 'text', text: `The learner is reading the note "${title}":\n\n<note>\n${note}\n</note>`, cache_control: { type: 'ephemeral' } });
       else system.push({ type: 'text', text: 'The learner is not on a specific note right now.', cache_control: { type: 'ephemeral' } });
       if (task === 'explain') system.push({ type: 'text', text: EXPLAIN });
+      if (task === 'verify') system.push({ type: 'text', text: VERIFY });
     }
 
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 16000,
       // the simulated shell should answer fast; everything else thinks a bit more
-      output_config: { effort: task === 'breakfix' ? 'low' : 'medium' },
+      output_config: { effort: task === 'breakfix' || task === 'verify' ? 'low' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system,

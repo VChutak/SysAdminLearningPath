@@ -83,9 +83,9 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/dashboard/" class:list={[{ active: path.startsWith('/dashboard') }]}>Dashboard</a>
         <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Review <span class="badge" data-due-badge hidden></span></a>
         <a href="/drill/" class:list={[{ active: path.startsWith('/drill') }]}>Drill</a>
-        <a href="/runbooks/" class:list={[{ active: path.startsWith('/runbooks') }]}>Runbooks</a>
-        <a href="/commands/" class:list={[{ active: path.startsWith('/commands') }]}>Commands</a>
-        <a href="/exams/" class:list={[{ active: path.startsWith('/exams') }]}>Exams</a>
+        <a href="/runbooks/" class:list={['nav-x3', { active: path.startsWith('/runbooks') }]}>Runbooks</a>
+        <a href="/commands/" class:list={['nav-x2', { active: path.startsWith('/commands') }]}>Commands</a>
+        <a href="/exams/" class:list={['nav-x1', { active: path.startsWith('/exams') }]}>Exams</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
         <Icon name="search" size={22} /><span>Search notes</span><kbd>/</kbd>
@@ -104,6 +104,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
         <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
+        <a href="/mix/" class:list={['side-home', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
         <a href="/review/" class:list={['side-home', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
         <a href="/drill/" class:list={['side-home', { active: path.startsWith('/drill') }]}><Icon name="keyboard" size={20} /> Drill</a>
         <a href="/runbooks/" class:list={['side-home', { active: path.startsWith('/runbooks') }]}><Icon name="play" size={20} /> Runbooks</a>

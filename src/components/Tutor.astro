@@ -26,6 +26,7 @@ import Icon from './Icon.astro';
     <button class="chip" data-ask="review" data-runbook-only hidden>Review runbook</button>
     <button class="chip" data-ask="simpler">Explain simpler</button>
     <button class="chip" data-ask="quiz">Quiz me</button>
+    <button class="chip" data-ask="why" title="A realistic failure from this topic: explain why it happens">Why does it fail?</button>
     <button class="chip" data-ask="lab">Lab task</button>
     <button class="chip" data-ask="cards">Make flashcards</button>
     <button class="chip" data-ask="summary">Key points</button>
@@ -71,6 +72,7 @@ import Icon from './Icon.astro';
   const PROMPTS: Record<string, { ask: string; label: string }> = {
     simpler: { label: 'Explain simpler', ask: 'Explain the core idea of this note in simpler terms, as if to someone new to Linux. Use one everyday analogy and one small command example.' },
     quiz: { label: 'Quiz me', ask: 'Quiz me on this note. One question at a time.' },
+    why: { label: 'Why does it fail?', ask: 'Give me a "why" question about this note.' },
     lab: { label: 'Lab task', ask: 'Give me a lab task for this note.' },
     cards: { label: 'Make flashcards', ask: 'Make flashcards for the most important things in this note that are easy to forget.' },
     review: { label: 'Review this runbook', ask: 'Review this runbook as a senior Linux sysadmin would. Point out missing or out-of-order steps, risky or wrong commands, a missing or weak Verify and Roll back section, and RHEL vs Ubuntu differences. Then give the concrete fixes as a short list, with the corrected commands.' },
