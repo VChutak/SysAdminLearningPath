@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Set enforcing and permissive modes; list and identify SELinux file and process context; restore default file contexts; use boolean settings to modify system SELinux settings; manage SELinux port labels*. RHEL 10 dropped the separate "diagnose policy violations" objective, but you still need `ausearch`/`sealert` to find why a task fails |
 > | **CompTIA Linux+ (XK0-006)** | **3.3** OS hardening; **5.4** Security issues. Topics: implement and configure SELinux and AppArmor: modes, contexts, booleans, `getenforce`, `setenforce`, `sestatus`, `semanage`, `restorecon`, `chcon`, `audit2allow` |
-> | **LPIC-1** | Not part of the LPIC-1 objectives; appears in higher LPIC levels (security specialisation) |
+> | **LPIC-1 (v5.0)** | Not tested: the 101/102 objectives contain no mandatory access control (SELinux is LPIC-3 Security material) |
 > | **LFCS** | Operations Deployment: Create and enforce MAC using SELinux |
 
 > [!warning] Exam tip

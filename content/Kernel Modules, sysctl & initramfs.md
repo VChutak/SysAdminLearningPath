@@ -20,7 +20,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not separate objectives on RHEL 9 or 10. Supports *modify the system bootloader* and *manage tuning profiles*; `sysctl` persistence often appears inside other tasks |
 > | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **1.2** Device management. Topics: System Management: kernel modules (`lsmod`, `modprobe`, `modinfo`), `sysctl`, initramfs |
-> | **LPIC-1 (101.1)** | Hardware settings and kernel modules |
+> | **LPIC-1 (v5.0)** | **101.1** Determine and configure hardware settings. Topics: `lsmod`, `modprobe`, `modinfo`, `lspci`, `lsusb`, `/sys` and `/proc`, udev (`sysctl` itself is LPIC-2) |
 > | **LFCS** | Operations Deployment: Configure kernel parameters, persistent and non-persistent |
 
 ---

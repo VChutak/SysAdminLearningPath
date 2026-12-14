@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure time service clients**; **configure the hostname**; general system configuration |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: **System time**: NTP/chrony, time zones; **hostname and locale configuration** |
-> | **LPIC-1 (103/105)** | Localization and internationalization (`locale`, `LC_*`), time zone/clock |
+> | **LPIC-1 (v5.0)** | **107.3** Localisation and internationalisation; **108.1** Maintain system time. Topics: `locale`, `LANG`/`LC_*`, `iconv`, time zones; `date`, `hwclock`, `timedatectl`, chrony and NTP |
 > | **LFCS** | Networking: Set and synchronize system time using time servers; Networking: Configure IPv4 and IPv6 networking and hostname resolution |
 
 > [!warning] Exam tip

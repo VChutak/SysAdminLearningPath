@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a dedicated objective, but `tar`, `rsync`, `gzip`/`cpio` compression and archiving are explicitly listed tools, and LVM snapshots (used for backup consistency) are |
 > | **CompTIA Linux+ (XK0-006)** | **1.6** Backup and restore. Topics: **Backup and restore operations**: `tar`, `rsync`, `cpio`, `dd`, backup strategies (full/incremental/differential) |
-> | **LPIC-1 (104.5 / 102.1)** | Backup operations, `cpio`, `tar`, `dd` |
+> | **LPIC-1 (v5.0)** | **103.3** Perform basic file management. Topics: `tar`, `cpio`, `dd` (backup strategy itself is not an LPIC-1 objective) |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

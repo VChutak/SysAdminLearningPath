@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Add new partitions and logical volumes, and swap to a system non-destructively*; *configure systems to mount file systems at boot by UUID or label* (swap entries in `/etc/fstab`) |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.5** Performance issues. Topics: System Management: swap creation and management, memory troubleshooting |
-> | **LPIC-1 (101)** | 104.1 *Create partitions and filesystems* (`mkswap`); 104.3 *Control mounting and unmounting* (swap in fstab); 104.2 (`free`) |
+> | **LPIC-1 (v5.0)** | **102.1** Design hard disk layout; **104.1** Create partitions and filesystems; **104.3** Control mounting and unmounting of filesystems. Topics: Swap sizing, `mkswap`, `swapon`, swap in `/etc/fstab` |
 > | **LFCS** | Storage: Configure and manage swap space |
 
 > [!warning] Exam tip

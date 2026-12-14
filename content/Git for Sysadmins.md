@@ -30,6 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective, but "manage system configuration" skills increasingly assume version control in real environments |
 > | **CompTIA Linux+ (XK0-006)** | **4.4** Git. Topics: Git workflow: clone, commit, branches, merge and rebase, tags, stash/reset, `.gitignore` |
+> | **LPIC-1 (v5.0)** | Not tested: version control is not in the 101/102 objectives |
 > | **LFCS** | Essential Commands: Basic Git operations |
 > | **DevOps/SRE roles (not a cert, near-universal expectation)** | "Config as code," GitOps, and code review of infrastructure changes are standard practice |
 

@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory-intensive processes, adjust process priority with `nice`/`renice`, and kill processes**; read load average (`uptime`) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.1** Monitoring; **5.5** Performance issues. Topics: System monitoring and troubleshooting: `top`, `htop`, `ps`, `free`, `vmstat`, `uptime`, `kill`, `nice`/`renice`, performance bottlenecks |
-> | **LPIC-1 (103.5, 103.6)** | Create, monitor and kill processes; modify process execution priorities (`nice`, `renice`, `top`, `ps`) |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes; **103.6** Modify process execution priorities. Topics: `top`, `htop`, `ps`, `nice`, `renice` |
 > | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

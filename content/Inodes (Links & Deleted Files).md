@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Create hard and soft links; list and identify file attributes; diagnose and correct problems with file systems and disk space |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **2.1** Files and directories; **5.2** Hardware, storage and OS issues. Topics: System Management (storage): `df`, `du`, inodes, hard vs symbolic links, `ln`, `stat`, `lsof`; troubleshoot "disk full" with free blocks versus free inodes |
-> | **LPIC-1 (101/102)** | 104.2 Maintain the integrity of filesystems (`df`, `du`, `dumpe2fs`, `tune2fs`, `debugfs`); 104.6 Create and change hard and symbolic links |
+> | **LPIC-1 (v5.0)** | **104.2** Maintain the integrity of filesystems; **104.6** Create and change hard and symbolic links. Topics: `df -i`, `du`, `dumpe2fs`, `tune2fs`, `debugfs`; hard and symbolic links |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems; Essential Commands: Troubleshoot diskspace issues |
 
 > [!warning] Exam tip

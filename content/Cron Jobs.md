@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Schedule tasks using `at`, `cron` and systemd timer units** (RHEL 10 wording; RHEL 9 named only `at` and `cron`): user and system cron jobs, one-off `at` jobs, and a `.timer` + `.service` pair written by hand |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **2.5** systemd. Topics: **Automate and schedule jobs**: `cron`, `crontab`, `at`, `systemd` timers, access control files |
-> | **LPIC-1 (107.2)** | **Automate system administration tasks by scheduling jobs**: `crontab`, `/etc/cron.*`, `at`, `anacron`, `systemd` timers |
+> | **LPIC-1 (v5.0)** | **107.2** Automate system administration tasks by scheduling jobs. Topics: `crontab`, `/etc/cron.*`, `at`, `anacron`, `cron.allow`/`cron.deny`, systemd timers |
 > | **LFCS** | Operations Deployment: Manage or schedule jobs for executing commands |
 
 > [!warning] Exam tip

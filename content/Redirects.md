@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Use input-output redirection (`>`, `>>`, `\|`, `2>`, etc.)*. Also used constantly in tasks like "save the output of X to file Y" and *use grep and regular expressions to analyze text* |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: System Management and Scripting: redirection, pipes, `tee`, `xargs` |
-> | **LPIC-1 (101)** | 103.4 *Use streams, pipes and redirects* |
+> | **LPIC-1 (v5.0)** | **103.4** Use streams, pipes and redirects. Topics: `>`, `>>`, `<`, `<<`, `2>`, `2>&1`, `&>` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

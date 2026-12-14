@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure IPv4 and IPv6 addresses**, **configure hostname resolution**, **configure network services to start automatically**. Expect `nmcli` and `hostnamectl` tasks that must **survive a reboot** |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: Configure and troubleshoot networking: `ip`, `nmcli`, `netplan`, `hostnamectl`, routes, bonding, VLANs, `/etc/hosts`, `/etc/resolv.conf` |
-> | **LPIC-1 (109.2)** | Persistent network configuration; `ip`, `ifup/ifdown`, `/etc/network/interfaces` (Debian) |
+> | **LPIC-1 (v5.0)** | **109.2** Persistent network configuration. Topics: `ip`, `nmcli`, `hostnamectl`, `/etc/hosts`, `/etc/network/interfaces` (Debian), NetworkManager |
 > | **LFCS** | Networking: Configure IPv4 and IPv6 networking and hostname resolution; Networking: Configure bridge and bonding devices; Networking: Configure static routing |
 
 > [!warning] Exam tip

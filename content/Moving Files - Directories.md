@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, delete, copy, and move files and directories*; also SELinux context behavior when moving files |
 > | **CompTIA Linux+ (XK0-006)** | **2.1** Files and directories. Topics: System Management domain: file and directory operations |
-> | **LPIC-1 (101)** | Topic 103.3 *Perform basic file management* |
+> | **LPIC-1 (v5.0)** | **103.3** Perform basic file management. Topics: `mv`, globbing |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 ---

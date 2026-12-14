@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Locate and interpret system log files and journals**; troubleshoot with live logs |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **3.1** Authentication, authorization, accounting. Topics: Log viewing and troubleshooting: `tail`, `head`, `journalctl`, `less` |
-> | **LPIC-1 (103.2, 108.2)** | **`tail`** is named in text filters; system logging |
+> | **LPIC-1 (v5.0)** | **103.2** Process text streams using filters; **108.2** System logging. Topics: `tail` is named in the filters objective; following logs |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Snap: not tested** (Red Hat does not ship it). **Flatpak: tested on RHEL 10**: *configure access to Flatpak repositories* and *install and remove Flatpak software packages*. Study [[Flatpak]] for the exam; this note is the background and comparison |
 > | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: Package management concepts, including universal/portable formats (Snap, Flatpak, AppImage). Check the current exam objectives for the exact wording |
-> | **LPIC-1** | Core focus is `dpkg`/`apt` and `rpm`/`dnf`/`yum`; Snap shows up as a practical Ubuntu skill (especially LFCS-style tasks on Ubuntu) |
+> | **LPIC-1 (v5.0)** | Not tested: the package objectives cover only `dpkg`/`apt` (102.4) and `rpm`/`yum`/`dnf`/`zypper` (102.5) |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip

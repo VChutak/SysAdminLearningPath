@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Create hard and soft links*. Also appears indirectly (systemd enable/mask symlinks, `alternatives`) |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **2.1** Files and directories. Topics: System Management: links, inodes, filesystem concepts |
-> | **LPIC-1 (101)** | 104.6 *Create and change hard and symbolic links* |
+> | **LPIC-1 (v5.0)** | **104.6** Create and change hard and symbolic links. Topics: `ln`, `ln -s`, inode sharing, dangling links |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 ---

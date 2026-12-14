@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Create simple shell scripts**, process script inputs, process output of commands within a script. Quoting underlies all of them |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Basic shell scripting: shell script elements, shell parameter expansion, comparisons, search and replace |
-> | **LPIC-1 (105.2)** | **Customize or write simple scripts**: use standard `sh` syntax, command substitution, correct shebang |
+> | **LPIC-1 (v5.0)** | **105.2** Customize or write simple scripts. Topics: Standard `sh` syntax, quoting, command substitution, correct shebang |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

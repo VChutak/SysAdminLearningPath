@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective, but underpins *create hard and soft links*, *diagnose and correct file permission problems*, file system troubleshooting, and `find` usage |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **2.1** Files and directories; **5.2** Hardware, storage and OS issues. Topics: System Management / Troubleshooting: inode exhaustion, `df -i`, `stat`, file attributes (`chattr`/`lsattr`), storage troubleshooting |
-> | **LPIC-1 (101/104)** | 104.2 *Maintain the integrity of filesystems* (`df -i`, `du`, `tune2fs`, `xfs_info`); 104.6 hard and symbolic links |
+> | **LPIC-1 (v5.0)** | **104.2** Maintain the integrity of filesystems; **104.6** Create and change hard and symbolic links. Topics: `df -i`, `du`, `tune2fs`, `xfs_info`; hard and symbolic links |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems; Essential Commands: Troubleshoot diskspace issues |
 
 > [!warning] Exam tip

@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Identify CPU/memory intensive processes and kill processes*; *adjust process scheduling*; *manage tuning profiles* (`tuned`): load analysis is how you find what to act on (see [[07 - Process Management\|07 - Process Management]]) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: Troubleshooting: high load, CPU/memory/IO bottlenecks, `uptime`, `top`, `vmstat`, `iostat`, `sar` |
-> | **LPIC-1 (103.5/103.6)** | Monitor and manage processes: `uptime`, `top`, `free`, `w`; process priorities |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes; **103.6** Modify process execution priorities. Topics: `uptime`, `top`, `free`, `w`; process priorities |
 > | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip

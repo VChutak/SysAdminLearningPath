@@ -32,7 +32,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create and remove physical volumes*; *assign physical volumes to volume groups*; *create and delete logical volumes*; **extend existing logical volumes**; *add new partitions and logical volumes, and swap to a system non-destructively*; mount by UUID or label (see [[Mounts]]) |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: LVM (pv/vg/lv commands, resizing, snapshots) |
-> | **LPIC-1 (101/102)** | 104.1 *Create partitions and filesystems* (LVM awareness); deeper LVM is LPIC-2 (203/204) |
+> | **LPIC-1 (v5.0)** | **102.1** Design hard disk layout. Topics: Basic LVM features as part of disk layout design (deeper LVM is LPIC-2 203/204) |
 > | **LFCS** | Storage: Configure and manage LVM storage |
 
 > [!warning] Exam tip

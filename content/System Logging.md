@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Locate and interpret system log files and journals; preserve system journals (persistent storage)**; use `logger`; know `/var/log/messages`, `/var/log/secure` and rsyslog configuration |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting. Topics: Log management: syslog facilities/severities, `rsyslog`, `journald`, `logger`, remote logging, `logrotate` |
-> | **LPIC-1 (108.2, 108.3)** | System logging: `syslog`/`rsyslog` configuration, `logger`, `journald`, `logrotate` |
+> | **LPIC-1 (v5.0)** | **108.2** System logging. Topics: `syslog`/`rsyslog` facilities and priorities, `logger`, journald, `logrotate` |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

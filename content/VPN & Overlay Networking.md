@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective. Container networking on top of namespaces ([[Podman]]) left the RHCSA with RHEL 10 and is now tested in EX188 |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **3.5** Cryptography. Topics: Network concepts: tunnelling and VPN, bridges, VLANs, namespaces, container networking. Check the current objectives for exact wording |
-> | **LPIC-1** | Basic networking (109); SSH port forwarding and tunnels (110.3) |
+> | **LPIC-1 (v5.0)** | **110.3** Securing data with encryption. Topics: SSH port forwarding and tunnels only; VPNs are not in the objectives |
 > | **LFCS** | Networking: Configure the OpenSSH server and client; Networking: Configure bridge and bonding devices |
 > | **DevOps / cloud roles** | Very relevant: site-to-site VPNs, Kubernetes networking, zero-trust overlays |
 

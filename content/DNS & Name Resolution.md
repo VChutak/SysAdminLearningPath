@@ -26,6 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure hostname resolution**: `/etc/hosts`, DNS servers and search domains in the NetworkManager profile (`ipv4.dns`, `ipv4.dns-search`), `hostnamectl`, checking with `getent hosts` and `dig` |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: Name resolution: `nsswitch.conf`, `resolv.conf`, `systemd-resolved`, `dig`/`host`/`nslookup` |
+> | **LPIC-1 (v5.0)** | **109.4** Configure client side DNS. Topics: `/etc/hosts`, `/etc/resolv.conf`, `/etc/nsswitch.conf`, `host`, `dig`, `getent`, systemd-resolved |
 > | **LFCS** | Networking: Configure IPv4 and IPv6 networking and hostname resolution; Networking: Monitor and troubleshoot networking |
 
 ---

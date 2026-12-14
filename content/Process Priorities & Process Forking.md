@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Adjust process scheduling** (`nice`, `renice`, and `tuned` profiles, see [[07 - Process Management]]); *identify CPU/memory intensive processes and kill processes*; `systemctl set-property`-style resource limits |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: System Management: process priorities (`nice`, `renice`), `ionice`, `ulimit`, cgroups; Troubleshooting: resource exhaustion |
-> | **LPIC-1 (103.6)** | *Modify process execution priorities*: `nice`, `ps`, `renice`, `top` (listed objective) |
+> | **LPIC-1 (v5.0)** | **103.6** Modify process execution priorities. Topics: `nice`, `renice`, `ps`, `top`, default priority |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Determine application and service specific constraints |
 
 > [!warning] Exam tip

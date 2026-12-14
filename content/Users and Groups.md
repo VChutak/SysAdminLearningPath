@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, delete, and modify local groups and group memberships*; *configure superuser access* (admin groups); *diagnose and correct file permission problems* (shared group directories with the set-GID bit are still a classic task, though no longer a named objective on RHEL 10). Rootless Podman and subordinate UIDs were RHEL 9 container topics |
 > | **CompTIA Linux+ (XK0-006)** | **2.2** Local accounts. Topics: Services and User Management: users, groups, identity files; Security: privileged groups |
-> | **LPIC-1 (102)** | 107.1 *Manage user and group accounts and related system files* |
+> | **LPIC-1 (v5.0)** | **107.1** Manage user and group accounts and related system files; **110.2** Setup host security. Topics: `/etc/passwd`, `/etc/shadow`, `/etc/group`, `getent`; shadow passwords |
 > | **LFCS** | Users and Groups: Create and manage local user and group accounts |
 
 Creating and deleting users, passwords, and password aging are covered in [[Create / Delete / Update Users|Create - Delete - Update]].

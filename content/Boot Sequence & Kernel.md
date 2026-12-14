@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Boot, reboot and shut down normally; boot into different targets; **interrupt the boot process** to gain access; modify the bootloader; locate and read logs and journals. Kernel modules and `sysctl` come up in real tasks even where not listed as separate objectives |
 > | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **1.2** Device management; **5.2** Hardware, storage and OS issues. Topics: **Boot process** (UEFI/BIOS, bootloader, kernel, `initrd`/`initramfs`, init); **kernel modules** (`lsmod`, `modprobe`, `modinfo`, `depmod`, `rmmod`); `sysctl`; `dmesg`; rebuilding initramfs; troubleshooting boot failures |
-> | **LPIC-1 (101.1–101.3)** | Boot the system: firmware, bootloader, kernel parameters, init, boot messages (`dmesg`, `journalctl`); change runlevels/targets |
+> | **LPIC-1 (v5.0)** | **101.1** Determine and configure hardware settings; **101.2** Boot the system; **101.3** Change runlevels / boot targets and shutdown or reboot the system. Topics: Firmware, bootloader, kernel parameters, init, boot messages (`dmesg`, `journalctl`), runlevels and targets |
 > | **LFCS** | Operations Deployment: Configure kernel parameters, persistent and non-persistent; Operations Deployment: Recover from hardware, operating system, or filesystem failures |
 >
 > Exam objectives change between versions, so check the current official objective list for your exam.

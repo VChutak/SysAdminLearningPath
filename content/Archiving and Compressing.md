@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Archive, compress, unpack, and uncompress files using `tar`, `star`, `gzip`, and `bzip2`* (RHEL 10 wording; `star` is covered in Section 6.1). Typical task: "Create `/root/backup.tar.bz2` containing `/usr/local`" |
 > | **CompTIA Linux+ (XK0-006)** | **1.6** Backup and restore. Topics: System Management: archiving, compression, backup tools |
-> | **LPIC-1 (101)** | 103.3 *Perform basic file management* (`tar`, `cpio`, `dd`, `gzip`, `gunzip`, `bzip2`, `xz`) |
+> | **LPIC-1 (v5.0)** | **103.3** Perform basic file management. Topics: `tar`, `cpio`, `dd`, `gzip`/`gunzip`, `bzip2`, `xz` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 ---

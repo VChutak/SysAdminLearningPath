@@ -26,7 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Use input-output redirection (`\|`, `>`, `2>`…); use grep and regular expressions to analyze text: nearly every task chains commands |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Pipes, `xargs`, `tee`, filters in one-liners and scripts |
-> | **LPIC-1 (103.4)** | Use streams, pipes and redirects: pipe the output of one command to another; `tee`; `xargs` |
+> | **LPIC-1 (v5.0)** | **103.4** Use streams, pipes and redirects. Topics: Pipe the output of one command to another; `tee`; `xargs` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

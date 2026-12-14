@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Install and update software packages from Red Hat Content Delivery Network, a remote repository, or from the local file system*, plus the RHEL 10 group *Manage software*: RPM repositories and packages, and **Flatpak** remotes and apps (see [[Flatpak]]). Also kernel selection (`grubby`), and services after updates |
 > | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: System Management: install/remove/update with `dnf`/`apt`/`rpm`/`dpkg`, version locking, updates |
-> | **LPIC-1 (101)** | 102.4 *Use Debian package management*; 102.5 *Use RPM and YUM package management* |
+> | **LPIC-1 (v5.0)** | **102.4** Use Debian package management; **102.5** Use RPM and YUM package management. Topics: `apt`, `dpkg`, `dnf`/`yum`, `rpm`, `zypper` |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 Repositories are covered in [[Package Repositories]], searching in [[Finding & Installing Packages]], and querying installed software in [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]].

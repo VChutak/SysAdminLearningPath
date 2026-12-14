@@ -26,6 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | "Configure superuser access": grant sudo through `wheel` or a file in `/etc/sudoers.d/`, validated with `visudo`. Password aging and lockout tasks touch `chage`, `pwquality.conf` and `faillock` (enabled through `authselect`, never by hand-editing `system-auth`) |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.3** OS hardening; **3.4** Account hardening. Topics: sudo/sudoers, PAM modules and stacks, account lockout and password policy |
+> | **LPIC-1 (v5.0)** | **110.1** Perform security administration tasks. Topics: `sudo` and `/etc/sudoers`; PAM itself is LPIC-2 (210.2) |
 > | **LFCS** | Users and Groups: Create and manage local user and group accounts; Users and Groups: Configure user resource limits; Users and Groups: Configure the system to use LDAP user and group accounts |
 
 > [!success] Tested

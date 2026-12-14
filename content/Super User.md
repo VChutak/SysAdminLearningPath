@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure superuser access*; *create, delete, and modify local user accounts and groups* (adding users to `wheel`); *change passwords*; *interrupt the boot process to gain access to a system* (root password recovery); SSH root-login settings |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.3** OS hardening. Topics: Security domain: least privilege, `sudo`, `su`, PAM, auditing |
-> | **LPIC-1 (102)** | 110.1 *Perform security administration tasks* (`sudo`, `su`, `/etc/sudoers`) |
+> | **LPIC-1 (v5.0)** | **110.1** Perform security administration tasks. Topics: `sudo`, `su`, `/etc/sudoers`, `visudo` |
 > | **LFCS** | Users and Groups: Create and manage local user and group accounts |
 
 > [!danger] Safety rule for practicing this note

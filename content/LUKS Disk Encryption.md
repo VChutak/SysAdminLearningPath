@@ -20,7 +20,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Not an objective** on RHEL 9 or RHEL 10 (encrypted volumes were part of older RHEL 7-era exams). Still standard knowledge for RHEL admins, and covered in RH134 |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **3.5** Cryptography. Topics: Security: disk encryption, LUKS, `cryptsetup` |
-> | **LPIC-1 / LPIC-2** | LPIC-2 (encrypted filesystems with dm-crypt/LUKS) |
+> | **LPIC-1 (v5.0)** | Not tested: 110.3 covers SSH and GPG only; dm-crypt/LUKS is LPIC-2 and LPIC-3 Security |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems |
 
 > [!note] What was tested

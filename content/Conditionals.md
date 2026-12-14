@@ -26,7 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Conditionally execute code (`if`, `test`, `[ ]`, etc.)** and **process shell command exit codes**: both explicit objectives |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Conditionals (`if`, `case`), comparisons, shell script elements |
-> | **LPIC-1 (105.2)** | Test return values for success or failure; use `test`/`[ ]`, `if`, `case`; chain commands (`&&`, `\|\|`, `;`) |
+> | **LPIC-1 (v5.0)** | **105.2** Customize or write simple scripts. Topics: Test return values; `test`/`[ ]`, `if`, `case`; chain commands with `&&`, `\|\|`, `;` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

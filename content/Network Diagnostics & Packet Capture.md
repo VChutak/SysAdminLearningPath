@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Listening services and ports (`ss -tulpn`), connectivity checks, firewall/SELinux port issues. `tcpdump` itself is not a typical exam task |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: Network troubleshooting: `ping`, `traceroute`/`mtr`, `ss`/`netstat`, `nc`, `tcpdump`, `ethtool`, `nmap`, `dig` |
-> | **LPIC-1 (109.3)** | Basic network troubleshooting: `ip`, `ping`, `traceroute`, `netstat`/`ss`, `nc` |
+> | **LPIC-1 (v5.0)** | **109.3** Basic network troubleshooting. Topics: `ip`, `ping`, `traceroute`, `tracepath`, `ss`/`netstat`, `nc` |
 > | **LFCS** | Networking: Monitor and troubleshoot networking |
 
 > [!warning] Exam tip

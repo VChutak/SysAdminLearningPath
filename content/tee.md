@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Input-output redirection; creating and editing files, often **`… \| sudo tee file`** |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Redirection and pipes: `tee`, `xargs` |
-> | **LPIC-1 (103.4)** | **`tee`** is named in the objective (use streams, pipes and redirects) |
+> | **LPIC-1 (v5.0)** | **103.4** Use streams, pipes and redirects. Topics: `tee` is named in the objective |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

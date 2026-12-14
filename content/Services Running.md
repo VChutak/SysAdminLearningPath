@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Start, stop, and check the status of network services*; *start and stop services and configure services to start automatically at boot*; *identify CPU/memory intensive processes and kill processes*; *configure firewall settings using firewall-cmd*; SELinux port labels (*manage SELinux port labeling*) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **2.5** systemd; **5.2** Hardware, storage and OS issues. Topics: System Management: systemd units and states, `ss`, process states (zombies); Troubleshooting: services not starting, port conflicts |
-> | **LPIC-1 (101.3, 103.5, 109.3)** | Runlevels/targets and services; process monitoring (`ps`, `pstree`, `kill`); network troubleshooting (`ss`, `netstat`, `lsof`) |
+> | **LPIC-1 (v5.0)** | **101.3** Change runlevels / boot targets and shutdown or reboot the system; **103.5** Create, monitor and kill processes; **109.3** Basic network troubleshooting; **110.2** Setup host security. Topics: Targets and services; `ps`, `pstree`; `ss`, `netstat`, `lsof`; turning off network services you don't use |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Networking: Monitor and troubleshoot networking |
 
 > [!warning] Exam tip

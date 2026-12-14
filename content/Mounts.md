@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure systems to mount file systems at boot by UUID or label*; *mount and unmount network file systems using NFS*; **configure autofs**; *create, mount, unmount, and use vfat, ext4, and xfs file systems*; local ISO repositories (see [[Package Repositories]]) |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: mounting, fstab, network filesystems, mount options |
-> | **LPIC-1 (101)** | 104.3 *Control mounting and unmounting of filesystems* (fstab, `mount`, labels, UUIDs) |
+> | **LPIC-1 (v5.0)** | **104.3** Control mounting and unmounting of filesystems. Topics: `/etc/fstab`, `mount`/`umount`, labels and UUIDs, systemd mount units |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems; Storage: Use remote filesystems and network block devices; Storage: Configure filesystem automounters |
 
 > [!warning] Exam tip

@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Manage default file permissions** (`umask`); **diagnose and correct file permission problems**, where ACLs and the SGID bit are the usual fixes. RHEL 10 no longer names ACLs or set-GID directories as separate objectives, but tasks still use them |
 > | **CompTIA Linux+ (XK0-006)** | **2.1** Files and directories; **3.3** OS hardening. Topics: **Permissions management**: `chmod`, SUID/SGID/sticky, ACLs, `umask` |
-> | **LPIC-1 (104.6/104.7)** | **ACLs**, special permissions, `umask` |
+> | **LPIC-1 (v5.0)** | **104.5** Manage file permissions and ownership. Topics: SUID, SGID and sticky bit, `umask`; ACLs (`setfacl`/`getfacl`) are not in the v5.0 objectives but help on the job |
 > | **LFCS** | Users and Groups: Configure and manage ACLs |
 
 > [!warning] Exam tip

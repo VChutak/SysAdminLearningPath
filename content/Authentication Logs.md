@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Locate and interpret system log files and journals*; *preserve system journals*; *securely transfer files / configure key-based authentication for SSH*; troubleshooting login and sudo problems (see [[Checking Service Logs]], [[Logs Location]]) |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.4** Account hardening; **5.4** Security issues. Topics: Security: PAM, account lockout, log review, `last`/`lastb`, SSH hardening; Troubleshooting: authentication issues |
-> | **LPIC-1 (108.2, 110.1)** | System logging (rsyslog, journal); security administration (`last`, `w`, `who`, sudo) |
+> | **LPIC-1 (v5.0)** | **108.2** System logging; **110.1** Perform security administration tasks. Topics: rsyslog and the journal; `last`, `w`, `who`, sudo logging |
 > | **LFCS** | Users and Groups: Create and manage local user and group accounts; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

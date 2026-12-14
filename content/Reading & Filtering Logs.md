@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Locate and interpret system log files and journals**; use `grep`/regular expressions to analyze text; `journalctl` filtering |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **3.1** Authentication, authorization, accounting; **5.2** Hardware, storage and OS issues. Topics: **Log analysis and troubleshooting**: `tail`, `less`, `grep`, `awk`, `sed`, `journalctl`, `zcat`/`zgrep`, `/var/log` |
-> | **LPIC-1 (103.2, 103.7, 108.2)** | Text filters, regular expressions, system logging |
+> | **LPIC-1 (v5.0)** | **103.2** Process text streams using filters; **103.7** Search text files using regular expressions; **108.2** System logging. Topics: Text filters, regular expressions, `journalctl` filtering |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

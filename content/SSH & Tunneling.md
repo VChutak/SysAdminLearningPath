@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Access remote systems using SSH**, **configure key-based authentication**, secure SSH with `sshd_config`, **SELinux port labelling** (`semanage port`), firewall rules for the SSH port |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **3.3** OS hardening; **3.5** Cryptography. Topics: SSH client/server configuration, keys, `scp`/`sftp`, **SSH tunnels / port forwarding**, host-key management, hardening |
-> | **LPIC-1 (110.3)** | Securing data with encryption: SSH keys, `ssh-agent`, `ssh-keygen`, tunnels |
+> | **LPIC-1 (v5.0)** | **110.3** Securing data with encryption. Topics: `ssh-keygen`, `ssh-agent`, `ssh-add`, `authorized_keys`, host keys, port forwarding (110.3 also covers GPG) |
 > | **LFCS** | Networking: Configure the OpenSSH server and client; Networking: Configure packet filtering, port redirection, and NAT |
 
 > [!warning] Exam tip

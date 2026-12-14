@@ -26,7 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Underpins almost every task: *locate and interpret system log files and journals*, *preserve system journals* (`/var/log/journal`), *configure systems to mount file systems* (`/etc/fstab`, `/mnt`), bootloader files in `/boot`, documentation in `/usr/share/doc` |
 > | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts. Topics: System Management domain: filesystem hierarchy and file locations |
-> | **LPIC-1 (101)** | 104.7 *Find system files and place files in the correct location* (FHS, `which`, `whereis`, `locate`, `type`) |
+> | **LPIC-1 (v5.0)** | **104.7** Find system files and place files in the correct location. Topics: FHS, `which`, `whereis`, `locate`, `updatedb`, `type` |
 > | **LFCS** | Storage: Manage and configure the virtual file system |
 
 ---

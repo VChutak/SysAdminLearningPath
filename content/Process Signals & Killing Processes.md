@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory intensive processes and kill processes**; start/stop services (`systemctl`); manage services that must reload config (`systemctl reload`) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs. Topics: System Management: `kill`, `killall`, `pkill`, signals (SIGTERM, SIGKILL, SIGHUP), `nohup`; Troubleshooting: unresponsive processes |
-> | **LPIC-1 (103.5)** | *Send signals to processes*: `kill`, `killall`, `pkill`, `pgrep`, `nohup`, `xkill`; signal names and numbers (listed objectives) |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes. Topics: `kill`, `killall`, `pkill`, `pgrep`, `nohup`; signal names and numbers |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

@@ -31,6 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective — this is the layer **above** what RHCSA tests (`top`, `journalctl`, `systemctl status`), the fleet-wide version of the same questions |
 > | **CompTIA Linux+ (XK0-006)** | **5.1** Monitoring; **5.5** Performance issues. Topics: **System monitoring tools and concepts**; increasingly references Prometheus-style metrics alongside classic `sar`/`vmstat` |
+> | **LPIC-1 (v5.0)** | Not tested: monitoring is LPIC-2 (200 Capacity Planning) |
 > | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services |
 > | **DevOps/SRE roles (not a cert, near-universal expectation)** | Prometheus + Grafana is close to a de facto standard stack; "write a PromQL query" and "explain an alert's lifecycle" are common interview questions |
 

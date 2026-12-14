@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, delete, copy, and move files and directories*; copying files between systems securely (`scp`/`sftp`/`rsync` over SSH); SELinux labels after copying |
 > | **CompTIA Linux+ (XK0-006)** | **1.6** Backup and restore; **2.1** Files and directories. Topics: System Management: file operations, `rsync`, `scp`, backups |
-> | **LPIC-1 (101)** | 103.3 *Perform basic file management* (`cp`, `mv`, globbing) |
+> | **LPIC-1 (v5.0)** | **103.3** Perform basic file management. Topics: `cp`, `mv`, globbing |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 ---

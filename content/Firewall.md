@@ -32,7 +32,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure firewall settings using `firewall-cmd` / `firewalld`*: zones, services, ports, permanent vs runtime, rich rules |
 > | **CompTIA Linux+ (XK0-006)** | **3.2** Firewalls. Topics: firewall tools (`firewalld`, `ufw`, `iptables`, `nftables`), zones, ports, allow/deny rules, port forwarding, NAT, persistence |
-> | **LPIC-1** | Host security basics only; detailed packet filtering and NAT are LPIC-2 topics |
+> | **LPIC-1 (v5.0)** | Not tested: the 101/102 objectives have no firewall configuration; packet filtering is LPIC-2 (212.1) |
 > | **LFCS** | Networking: Configure packet filtering, port redirection, and NAT |
 
 > [!warning] Exam tip

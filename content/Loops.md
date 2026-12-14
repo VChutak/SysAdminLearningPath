@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use looping constructs (`for`, etc.) to process file and command-line input**: explicit objective |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Shell script elements: loops (`while`, `for`), comparisons, conditionals |
-> | **LPIC-1 (105.2)** | Use standard `sh` syntax (loops and tests); test return values; chained commands |
+> | **LPIC-1 (v5.0)** | **105.2** Customize or write simple scripts. Topics: `for`, `while`, `seq`, tests and return values, chained commands |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

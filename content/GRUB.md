@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Interrupt the boot process in order to gain access to a system* (root password reset); *boot systems into different targets manually*; **Modify the system bootloader** (RHEL 10 objective: kernel arguments and default kernel with `grubby`, GRUB timeout and settings) |
 > | **CompTIA Linux+ (XK0-006)** | **1.1** Basic Linux concepts; **5.2** Hardware, storage and OS issues. Topics: System Management: boot process, bootloaders, kernel parameters, GRUB configuration |
-> | **LPIC-1 (101)** | 101.2 *Boot the system*; 102.2 *Install a boot manager* (GRUB 2 configuration, `grub-install`, `grub-mkconfig`) |
+> | **LPIC-1 (v5.0)** | **101.2** Boot the system; **102.2** Install a boot manager. Topics: GRUB 2 configuration, `grub-install`, `grub-mkconfig`, kernel parameters at boot; GRUB Legacy awareness |
 > | **LFCS** | Operations Deployment: Configure kernel parameters, persistent and non-persistent; Operations Deployment: Recover from hardware, operating system, or filesystem failures |
 
 > [!warning] Exam tip

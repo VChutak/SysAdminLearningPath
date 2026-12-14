@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use input-output redirection (`>`, `>>`, `\|`, `2>`, `&>`)**; process text with `grep`, `sort`, `wc`, `cut`; write simple shell scripts that check exit codes |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Shell basics: redirection, pipes, `tee`, `xargs`, here-documents, exit codes (`$?`), shell scripting |
-> | **LPIC-1 (103.4)** | **Use streams, pipes and redirects** (`tee`, `xargs`, `>`, `>>`, `<`, `<<`, `\|`, `2>`, `2>&1`) |
+> | **LPIC-1 (v5.0)** | **103.4** Use streams, pipes and redirects. Topics: `tee`, `xargs`, `>`, `>>`, `<`, `<<`, `\|`, `2>`, `2>&1` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

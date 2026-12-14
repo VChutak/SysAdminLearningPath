@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Configure access to RPM repositories* (RHEL 10 *Manage software* group) and *install and update software packages from Red Hat Content Delivery Network, a remote repository, or from the local file system*, which in practice means **configuring repositories** (often given a URL by the exam). Flatpak remotes are the other half of that group: see [[Flatpak]] |
 > | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: System Management: package management, repositories, GPG verification |
-> | **LPIC-1 (101)** | 102.4 *Use Debian package management* (`sources.list`, `apt`); 102.5 *Use RPM and YUM package management* (repos, `dnf`) |
+> | **LPIC-1 (v5.0)** | **102.4** Use Debian package management; **102.5** Use RPM and YUM package management. Topics: `sources.list`, `apt`; `.repo` files, `dnf`/`yum`, `zypper` repositories |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip

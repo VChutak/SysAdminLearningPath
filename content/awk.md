@@ -26,7 +26,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Processing text and command output (`awk` one-liners appear in tasks and scripts) |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text processing: `awk`, `sed`, `cut`, `sort`, `grep` |
-> | **LPIC-1 (103.2, 103.7)** | `awk` appears alongside `sed`/regex topics; know basic field printing |
+> | **LPIC-1 (v5.0)** | **103.2** Process text streams using filters; **103.7** Search text files using regular expressions. Topics: `awk` is not named in v5.0, but sits alongside `sed`/regex work; know basic field printing |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

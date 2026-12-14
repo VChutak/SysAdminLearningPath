@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Process shell command exit codes**; troubleshooting your own exam scripts (syntax errors, permissions, shebang) is half the battle |
 > | **CompTIA Linux+ (XK0-006)** | **4.2** Shell scripting. Topics: Troubleshooting scripts and automation, exit codes, `bash -x`, log analysis, **cron/systemd** failures |
-> | **LPIC-1 (105.2)** | Test return values; select the correct interpreter with the shebang; script location, ownership, execute and SUID rights |
+> | **LPIC-1 (v5.0)** | **105.2** Customize or write simple scripts. Topics: Test return values; the shebang selects the interpreter; script location, ownership, execute and SUID rights |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

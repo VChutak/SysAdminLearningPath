@@ -37,7 +37,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Querying packages is used constantly: finding which package provides/owns something, locating config files (`rpm -qc`) and docs (`rpm -qd`, *use documentation in /usr/share/doc*) |
 > | **CompTIA Linux+ (XK0-006)** | **2.4** Software; **3.6** Compliance and audit. Topics: System Management: `rpm`/`dpkg` queries, verification; Security: integrity checks |
-> | **LPIC-1 (101)** | 102.4 *Use Debian package management* (`dpkg -l/-L/-S/-s`, `dpkg-query`); 102.5 *Use RPM and YUM package management* (`rpm -q` options, `-V`, `--checksig`) |
+> | **LPIC-1 (v5.0)** | **102.4** Use Debian package management; **102.5** Use RPM and YUM package management. Topics: `dpkg -l/-L/-S/-s`, `dpkg-query`; `rpm -q` options, `rpm -V`, `rpm --checksig` |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 ---

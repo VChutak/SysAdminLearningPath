@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Identify CPU/memory intensive processes and kill processes**; *adjust process scheduling*; troubleshooting services (see [[Services Running]]) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs; **5.5** Performance issues. Topics: System Management: `ps`, `top`, `htop`, `pgrep`, `lsof`, process states; Troubleshooting: high CPU/memory processes |
-> | **LPIC-1 (103.5, 103.6)** | `ps`, `top`, `pgrep`, `pkill`, `uptime`, `free`, `watch`; process states and priorities |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes; **103.6** Modify process execution priorities. Topics: `ps`, `top`, `pgrep`, `pkill`, `uptime`, `free`, `watch`; process states and priorities |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip

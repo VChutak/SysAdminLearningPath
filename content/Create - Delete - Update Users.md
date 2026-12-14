@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objectives: *Create, delete, and modify local user accounts*; *Change passwords and adjust password aging for local user accounts*; *Create, delete, and modify local groups and group memberships*; *Configure superuser access* |
 > | **CompTIA Linux+ (XK0-006)** | **2.2** Local accounts; **3.4** Account hardening. Topics: Services and User Management, plus Security: accounts, password policy, account locking |
-> | **LPIC-1 (102)** | 107.1 *Manage user and group accounts and related system files* |
+> | **LPIC-1 (v5.0)** | **107.1** Manage user and group accounts and related system files; **110.2** Setup host security. Topics: `useradd`, `usermod`, `userdel`, `groupadd`, `chage`, `/etc/passwd` and `/etc/shadow`, `nologin` shells |
 > | **LFCS** | Users and Groups: Create and manage local user and group accounts |
 
 > [!warning] Exam tip

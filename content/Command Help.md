@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objective: *Locate, read, and use system documentation including man, info, and files in `/usr/share/doc`*. It's also your **only reference** during the exam |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: System Management: using man pages and command help |
-> | **LPIC-1 (101)** | 103.1 *Work on the command line*, which includes using and navigating `man` |
+> | **LPIC-1 (v5.0)** | **103.1** Work on the command line. Topics: `man`, `man` sections, `apropos`, `whatis` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 ---

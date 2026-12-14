@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use input-output redirection (`>`, `>>`, `\|`, `2>`, etc.)**: explicit objective |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Redirection, pipes, `tee`, `xargs`; standard streams in scripting and troubleshooting |
-> | **LPIC-1 (103.4)** | **Use streams, pipes and redirects**: redirect and combine standard input, output and error; `tee`; `xargs` |
+> | **LPIC-1 (v5.0)** | **103.4** Use streams, pipes and redirects. Topics: Redirect and combine standard input, output and error; `tee`; `xargs` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

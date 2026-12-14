@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Process script inputs (`$1`, `$2`, …)**, process output of commands in a script, process exit codes: all explicit |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations; **4.2** Shell scripting. Topics: Variables, shell parameter expansion, environment variables, `read`, `export`, `source` |
-> | **LPIC-1 (105.1, 105.2)** | Set and export environment variables; command substitution; test return values |
+> | **LPIC-1 (v5.0)** | **105.1** Customize and use the shell environment; **105.2** Customize or write simple scripts. Topics: Set and export variables; command substitution; test return values |
 > | **LFCS** | Users and Groups: Manage personal and system-wide environment profiles |
 
 > [!warning] Exam tip

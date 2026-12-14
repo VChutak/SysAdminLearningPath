@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **RHEL 10 group *Manage software***: *Configure access to Flatpak repositories*; *Install and remove Flatpak software packages* (the other two items are RPM repositories and packages, see [[Package Repositories]]) |
 > | **CompTIA Linux+ (XK0-006)** | **2.4** Software. Topics: Package management: sandboxed and portable application formats (Flatpak, Snap, AppImage) |
-> | **LPIC-1** | Background; core focus remains `rpm`/`dnf` and `dpkg`/`apt` |
+> | **LPIC-1 (v5.0)** | Not tested: the package objectives cover only `dpkg`/`apt` (102.4) and `rpm`/`yum`/`dnf`/`zypper` (102.5) |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
 > [!warning] Exam tip

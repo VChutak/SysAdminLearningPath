@@ -28,7 +28,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, mount, unmount, and use vfat, ext4, and xfs file systems*; *extend existing logical volumes* (with the filesystem); mount by UUID or label; troubleshooting boot problems caused by filesystems |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues. Topics: System Management: filesystem types, `mkfs`, `fsck`, `resize2fs`, `xfs_*` tools, `tune2fs`, quotas, storage troubleshooting |
-> | **LPIC-1 (101)** | 104.1 *Create partitions and filesystems*; 104.2 *Maintain the integrity of filesystems* (`fsck`, `e2fsck`, `xfs_repair`, `tune2fs`, `df`, `du`) |
+> | **LPIC-1 (v5.0)** | **104.1** Create partitions and filesystems; **104.2** Maintain the integrity of filesystems. Topics: `mkfs`, ext4/XFS/Btrfs, `fsck`, `e2fsck`, `xfs_repair`, `tune2fs`, `df`, `du` |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems |
 
 > [!warning] Exam tip

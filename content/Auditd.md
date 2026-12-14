@@ -22,6 +22,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective on RHEL 9 or 10. Useful background for "Manage security" and for reading `/var/log/audit/audit.log` when troubleshooting SELinux denials (`ausearch -m AVC`) |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **3.6** Compliance and audit. Topics: audit logging concepts, `auditctl`, `ausearch`, `aureport` |
+> | **LPIC-1 (v5.0)** | Not tested: audit rules are not in the 101/102 objectives |
 > | **LFCS** | Not listed |
 
 ---

@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text/command output: sorting is part of many tasks |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `sort`, `uniq`, `cut`, `awk`, `grep` |
-> | **LPIC-1 (103.2)** | **`sort`** is named in "process text streams using filters" |
+> | **LPIC-1 (v5.0)** | **103.2** Process text streams using filters. Topics: **`sort`** is named in "process text streams using filters" |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

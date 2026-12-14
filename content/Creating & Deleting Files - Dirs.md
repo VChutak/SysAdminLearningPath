@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create, delete, copy, and move files and directories*; *Use input-output redirection (`>`, `>>`, `\|`, `2>`)*; default permissions. Red Hat's training also covers `systemd-tmpfiles` |
 > | **CompTIA Linux+ (XK0-006)** | **2.1** Files and directories; **5.2** Hardware, storage and OS issues. Topics: System Management (file operations) and Troubleshooting (disk full, open deleted files) |
-> | **LPIC-1 (101)** | 103.3 *Perform basic file management*, 103.4 *Use streams, pipes and redirects* |
+> | **LPIC-1 (v5.0)** | **103.3** Perform basic file management; **103.4** Use streams, pipes and redirects. Topics: `touch`, `mkdir`, `rm`, `rmdir`, globbing, redirects |
 > | **LFCS** | Essential Commands: Troubleshoot diskspace issues |
 
 ---

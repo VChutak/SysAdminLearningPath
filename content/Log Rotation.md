@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Locate and interpret log files; manage `systemd-journald` persistence; keep `/var` from filling; use `systemd` timers |
 > | **CompTIA Linux+ (XK0-006)** | **3.1** Authentication, authorization, accounting; **5.2** Hardware, storage and OS issues. Topics: **Log management**: `logrotate`, `rsyslog`, `journald`, `/var/log`, disk-space troubleshooting |
-> | **LPIC-1 (108.2)** | **System logging**: log rotation with `logrotate`, `rsyslog`, `journald` |
+> | **LPIC-1 (v5.0)** | **108.2** System logging. Topics: `logrotate`, rsyslog, journald size limits |
 > | **LFCS** | Essential Commands: Troubleshoot diskspace issues; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
 
 > [!warning] Exam tip

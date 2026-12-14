@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Identify CPU/memory intensive processes and kill processes*; *add swap non-destructively* (see [[Swap Space\|Swap]]); storage tasks need `df`/`lsblk` checks; *preserve system journals* (journal size) |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues; **5.5** Performance issues. Topics: Troubleshooting: memory (OOM, swapping, `free`, `vmstat`), storage (`df`, `du`, inode exhaustion, full filesystems) |
-> | **LPIC-1 (103.5, 104.2)** | `free`, `top`, `ps`; maintaining filesystem integrity: `df`, `du`, monitoring free space and inodes |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes; **104.2** Maintain the integrity of filesystems. Topics: `free`, `top`, `ps`; `df`, `du`, free space and inodes |
 > | **LFCS** | Essential Commands: Troubleshoot diskspace issues; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip

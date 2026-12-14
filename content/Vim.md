@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Create and edit text files** (explicit objective): every task on the exam involves editing configuration files; `vi`/`vim` are the standard tools (see [[Nano]] for the alternative) |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: System Management / Scripting: editing files with `vi`/`vim` and `nano`; setting `EDITOR`; configuration file editing in troubleshooting scenarios |
-> | **LPIC-1 (103.8)** | **Perform basic file editing operations using vi** (explicit objective): `i`, `o`, `a`, `c`, `d`, `p`, `y`, `dd`, `yy`, `/`, `?`, `h j k l`, `ZZ`, `:w!`, `:q!`, `:e!` |
+> | **LPIC-1 (v5.0)** | **103.8** Basic file editing. Topics: `vi` editing: `i`, `o`, `a`, `c`, `d`, `p`, `y`, `dd`, `yy`, `/`, `?`, `h j k l`, `ZZ`, `:w!`, `:q!`, `:e!` |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

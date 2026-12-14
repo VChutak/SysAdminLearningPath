@@ -30,7 +30,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Mount and unmount network file systems using NFS**; **configure autofs** (direct + indirect maps, home directories); persistent mounts in `/etc/fstab` |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **1.4** Network services and configuration. Topics: **Network file sharing**: NFS, Samba/CIFS, `mount` options, `/etc/exports`, `exportfs`, `showmount`, `smb.conf` |
-> | **LPIC-1 / LPIC-2** | **NFS server and client configuration** (LPIC-2 209), **Samba server configuration** (209), `fstab` network entries |
+> | **LPIC-1 (v5.0)** | **104.3** Control mounting and unmounting of filesystems. Topics: Network filesystems in `/etc/fstab` and mount options only; NFS and Samba servers are LPIC-2 (209) |
 > | **LFCS** | Storage: Use remote filesystems and network block devices; Storage: Configure filesystem automounters |
 
 > [!warning] Exam tip

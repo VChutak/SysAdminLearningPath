@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Supports *identify CPU/memory intensive processes and kill processes* and *adjust process scheduling* (managing jobs you started); running long tasks safely during the exam (e.g. a big `dnf` or copy) |
 > | **CompTIA Linux+ (XK0-006)** | **2.3** Processes and jobs. Topics: System Management: process management, job control (`bg`, `fg`, `jobs`, `nohup`, `&`), `tmux`/`screen` |
-> | **LPIC-1 (103.5)** | *Create, monitor and kill processes*: `&`, `bg`, `fg`, `jobs`, `kill`, `nohup`, `screen`, `tmux` (explicitly listed) |
+> | **LPIC-1 (v5.0)** | **103.5** Create, monitor and kill processes. Topics: `&`, `bg`, `fg`, `jobs`, `kill`, `nohup`, `screen`, `tmux` (all named in the objective) |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Operations Deployment: Manage or schedule jobs for executing commands |
 
 > [!warning] Exam tip

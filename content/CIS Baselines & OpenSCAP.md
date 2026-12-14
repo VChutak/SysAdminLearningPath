@@ -23,6 +23,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective. OpenSCAP scanning and remediation is tested in EX415 (Security) |
 > | **CompTIA Linux+ (XK0-006)** | **3.3** OS hardening; **3.6** Compliance and audit. Topics: hardening baselines, CIS/STIG concepts, compliance scanning |
+> | **LPIC-1 (v5.0)** | Not tested: hardening baselines are not in the 101/102 objectives |
 > | **LFCS** | Not listed |
 
 > [!note] Profile IDs

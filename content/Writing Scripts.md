@@ -31,7 +31,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | *Create simple shell scripts*: conditionally execute code (`if`, `test`, `[ ]`), use loops (`for`) to process files and command-line input, process script inputs (`$1`, `$2`…), process the output and **exit codes** of commands inside a script |
 > | **CompTIA Linux+ (XK0-006)** | **4.2** Shell scripting. Topics: shell script elements such as variables, conditionals, loops, comparisons, shell built-ins, redirection, exit codes, plus running scripts from cron/systemd |
-> | **LPIC-1 (102-500)** | Topic 105.2 *Customize or write simple scripts* (shebang, `test`/`[ ]`, loops, `$?`, positional parameters, `read`) |
+> | **LPIC-1 (v5.0)** | **105.2** Customize or write simple scripts. Topics: Shebang, `test`/`[ ]`, loops, `$?`, positional parameters, `read`, `mail` to root |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

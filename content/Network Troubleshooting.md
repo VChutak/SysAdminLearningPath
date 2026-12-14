@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Services that do not answer: `ss`, `systemctl`, firewalld, **SELinux port labels**, hostname/DNS configuration |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: **Troubleshooting** (about a third of the exam's mindset): network connectivity, name resolution, firewall, service, certificate issues |
-> | **LPIC-1** | Network troubleshooting, DNS client tools, logs, certificates basics |
+> | **LPIC-1 (v5.0)** | **109.3** Basic network troubleshooting; **109.4** Configure client side DNS. Topics: Connectivity, routes and ports; DNS client checks with `host`, `dig`, `getent` |
 > | **LFCS** | Networking: Monitor and troubleshoot networking; Networking: Configure IPv4 and IPv6 networking and hostname resolution |
 
 > [!warning] Exam tip

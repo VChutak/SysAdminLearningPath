@@ -25,7 +25,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Use grep and basic regular expressions to analyze text**; find settings and log entries |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Regular expressions, `grep`/`egrep`, searching files and logs |
-> | **LPIC-1 (103.7)** | **Search text files using regular expressions** (`grep`, `egrep`, `fgrep`, `sed`) |
+> | **LPIC-1 (v5.0)** | **103.7** Search text files using regular expressions. Topics: `grep`, `egrep`, `fgrep`, `sed`, basic and extended regular expressions |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

@@ -24,7 +24,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Analyzing text and command output; counting results in scripts |
 > | **CompTIA Linux+ (XK0-006)** | **1.5** Shell operations. Topics: Text filters: `wc` with `cut`, `sort`, `uniq`, `grep` |
-> | **LPIC-1 (103.2)** | **`wc`** is named in "process text streams using filters" |
+> | **LPIC-1 (v5.0)** | **103.2** Process text streams using filters. Topics: **`wc`** is named in "process text streams using filters" |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

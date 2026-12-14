@@ -22,6 +22,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective |
 > | **CompTIA Linux+ (XK0-006)** | **3.5** Cryptography. Topics: PKI, certificates, `openssl`, trust stores |
+> | **LPIC-1 (v5.0)** | Not tested: 110.3 covers SSH and GPG, not X.509 certificates |
 > | **LFCS** | Essential Commands: Work with SSL certificates |
 
 ---

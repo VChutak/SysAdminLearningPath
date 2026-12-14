@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Explicit objectives: *Locate and interpret system log files and journals*; *Preserve system journals*. Also used for troubleshooting every other task |
 > | **CompTIA Linux+ (XK0-006)** | **2.5** systemd; **3.1** Authentication, authorization, accounting; **5.2** Hardware, storage and OS issues. Topics: System Management and Troubleshooting: `journalctl`, syslog, log locations |
-> | **LPIC-1 (102)** | 108.2 *System logging* (`journalctl`, `journald.conf`, rsyslog, logger, logrotate basics) |
+> | **LPIC-1 (v5.0)** | **108.2** System logging. Topics: `journalctl`, `journald.conf`, rsyslog, `logger`, `logrotate` basics |
 > | **LFCS** | Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services; Essential Commands: Create, configure, and troubleshoot services |
 
 Log rotation, central log collection, and rsyslog configuration belong in [[14 - Logs Management]].

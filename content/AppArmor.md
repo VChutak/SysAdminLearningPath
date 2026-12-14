@@ -27,7 +27,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not tested directly (RHEL uses SELinux) — but "explain MAC concepts" interview/real-world questions assume you know both |
 > | **CompTIA Linux+ (XK0-006)** | **3.3** OS hardening. Topics: explicitly lists **both** SELinux and AppArmor: modes, profiles, `aa-status`, `aa-complain`, `aa-enforce` |
-> | **LPIC-1** | Not tested: the 101/102 objectives contain no mandatory access control (SELinux and AppArmor are LPIC-3 Security material) |
+> | **LPIC-1 (v5.0)** | Not tested: the 101/102 objectives contain no mandatory access control (SELinux and AppArmor are LPIC-3 Security material) |
 > | **LFCS** | Not a listed competency in the current curriculum; assumed background for its hands-on tasks |
 
 > [!warning] Exam tip

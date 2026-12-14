@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **RHEL 9 only** (not on the RHEL 10 objectives). The RHEL 9 group was *Manage containers*: find/retrieve images from a registry, inspect, run/start/stop/list, **build from a Containerfile**, persistent storage, **run a container as a systemd service that starts at boot** |
 > | **CompTIA Linux+ (XK0-006)** | **1.7** Virtualization; **2.6** Containers. Topics: Containers and virtualization concepts: images, registries, `podman`/`docker`, volumes, networking, orchestration basics |
-> | **LPIC-1 / LPIC-2** | Virtualization/containers topics (concepts, `podman`/`docker` basics) |
+> | **LPIC-1 (v5.0)** | **102.6** Linux as a virtualization guest. Topics: Container concepts (the objective asks for awareness of containers, not `podman` commands) |
 > | **LFCS** | Operations Deployment: Configure container engines, create and manage containers |
 
 > [!warning] Exam tip

@@ -22,7 +22,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Not an objective** on RHEL 9 or RHEL 10. Useful background for storage work, but you won't be asked to build an array |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage. Topics: System Management: RAID levels, `mdadm`, `/proc/mdstat` |
-> | **LPIC-1 / LPIC-2** | LPIC-2 204.1 *Configuring RAID* |
+> | **LPIC-1 (v5.0)** | Not tested: software RAID is LPIC-2 (204.1 Configuring RAID) |
 > | **LFCS** | Storage: Create, manage, and troubleshoot filesystems |
 
 > [!note] Tested?

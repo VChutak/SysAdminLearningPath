@@ -24,6 +24,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not an objective (fail2ban is not in RHEL's own repositories) |
 > | **CompTIA Linux+ (XK0-006)** | **3.4** Account hardening. Topics: brute-force mitigation, fail2ban jails, log-driven blocking |
+> | **LPIC-1 (v5.0)** | Not tested: LPIC-2 territory (212 System Security) |
 > | **LFCS** | Not listed |
 
 ---

@@ -29,7 +29,7 @@ category: Linux Roadmap
 > | :--- | :--- |
 > | **RHCSA (EX200)** | Not a named objective. Supports *identify CPU/memory intensive processes and kill processes*, *adjust process scheduling* and *manage tuning profiles* (`tuned`); processes stuck in D state |
 > | **CompTIA Linux+ (XK0-006)** | **1.3** Storage; **5.2** Hardware, storage and OS issues; **5.5** Performance issues. Topics: **Troubleshooting storage and performance**: `iostat`, `iotop`, `vmstat`, `sar`, `lsof`, `dd`, I/O scheduler, high iowait |
-> | **LPIC-1 / LPIC-2** | System performance, `vmstat`/`iostat`/`sar` (LPIC-2: capacity planning) |
+> | **LPIC-1 (v5.0)** | Not tested: LPIC-1 has no performance objective; `vmstat`/`iostat`/`sar` and capacity planning are LPIC-2 (200.1) |
 > | **LFCS** | Storage: Monitor storage performance; Essential Commands: Monitor and troubleshoot system performance and services |
 
 > [!warning] Exam tip
