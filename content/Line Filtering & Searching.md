@@ -87,7 +87,7 @@ nl -ba /etc/systemd/system/orders-api.service | sed -n '15,30p'
 
 ## 4. Legacy vs. Modern Patterns You Will Stumble Upon at Work
 
-- **`egrep` & `fgrep` Deprecation Warnings:** GNU `grep` 3.8+ (Ubuntu 24.04+, RHEL 9+) emits `egrep: warning: egrep is obsolescent; using grep -E` on `stderr`—which can corrupt scripts that merge `2>&1`! Always write **`grep -E`** and **`grep -F`**.
+- **`egrep` & `fgrep` Deprecation Warnings:** Upstream GNU `grep` 3.8+ (Fedora 37+, RHEL 10) emits `egrep: warning: egrep is obsolescent; using grep -E` on `stderr` (RHEL 9 ships grep 3.6, so no warning; Debian and Ubuntu patch the warning out: tested silent on Ubuntu 24.04 with grep 3.11)—which can corrupt scripts that merge `2>&1`! Always write **`grep -E`** and **`grep -F`**.
 - **Modern Rust Alternative — Ripgrep (`rg`):** On developer laptops, CI runners, and modern bastion hosts, **`rg "pattern"`** is ubiquitous because it automatically respects `.gitignore`, skips binary files, and parallelizes directory traversal across all CPU cores. Keep using POSIX `grep -E` inside portable server scripts, and `rg` for fast interactive searches where installed.
 - **`zgrep` for Rotated Logs:** Never forget that `/var/log/` rotates older logs to `.gz`—`zgrep -E "OOM|OutOfMemory" /var/log/syslog*` searches both uncompressed current logs and `.gz` archives seamlessly.
 

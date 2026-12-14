@@ -356,7 +356,7 @@ tar -cf - -C /src . | tar -xpf - -C /dst
 | Topic | RHEL / Alma / Rocky | Ubuntu |
 | :--- | :--- | :--- |
 | Package names | `tar gzip bzip2 xz zstd zip unzip` | `tar gzip bzip2 xz-utils zstd zip unzip` |
-| GNU tar version | RHEL 9: 1.34 (`--zstd` OK). RHEL 8: 1.30 (no `--zstd`; use `-I zstd`) | Current LTS: 1.34+ |
+| GNU tar version | RHEL 10: 1.35, RHEL 9: 1.34 (`--zstd` OK). RHEL 8: 1.30 (no `--zstd`; use `-I zstd`) | Current LTS: 1.34+ |
 | SELinux labels in tar | `--selinux` matters | Not relevant (AppArmor) |
 | Rotated logs | Date suffix, **uncompressed** by default (`messages-YYYYMMDD`) | Numbered, **gzip-compressed** (`syslog.2.gz`) |
 | `pigz` (parallel gzip) | `dnf install pigz` | `apt install pigz` |

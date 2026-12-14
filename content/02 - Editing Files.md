@@ -65,6 +65,12 @@ export VISUAL=vim
 
 ---
 
+
+> [!example] RHCSA (RHEL 10): "Create and edit text files"
+> Any editor is allowed. With `vim`: `vim /etc/hosts`, `i` to insert, `Esc`, `:wq` to save and quit (`:q!` to discard); `/word` searches, `dd` deletes a line, `u` undoes. `nano` is often installed too (`Ctrl+O` save, `Ctrl+X` exit). For one-line changes, `sed -i 's/^old/new/' file` or `echo 'line' >> file` is faster and harder to get wrong under time pressure.
+
+---
+
 ## 4. Hands-On Checklist
 - [ ] Run `vimtutor` in your terminal and complete Lessons 1–4
 - [ ] Practice pasting multi-line YAML into Vim using `:set paste` without broken indentation

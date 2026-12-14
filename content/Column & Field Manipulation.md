@@ -345,7 +345,7 @@ split -l 1000 -d input.txt numeric-      # x00, x01, ...
 split -l 1000 input.txt alphabetic-      # xaa, xab, ... (the default)
 ```
 
-**`-n <N>` (systemd 229+, GNU coreutils 8.29+).** Split into exactly `N` files, balanced by line count, rather than by a fixed size. Useful when you want a fixed number of parallel workers:
+**`-n <N>` (GNU coreutils 8.8+, so every current distribution).** Split into exactly `N` files, balanced by line count, rather than by a fixed size. Useful when you want a fixed number of parallel workers:
 
 ```bash
 split -n 8 bigfile.txt chunk-   # exactly 8 chunks, balanced

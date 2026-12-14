@@ -173,7 +173,7 @@ df -h .                                       # space barely changes after a ref
 | | RHEL | Ubuntu |
 | :--- | :--- | :--- |
 | Default filesystem | **XFS**, reflink enabled by default since RHEL 8 (`xfs_info / \| grep reflink`) | **ext4**: **no** reflink support |
-| `cp` default | coreutils 8.32 (RHEL 9): **no** reflink unless you ask (`--reflink=auto`) | coreutils 9.x: `--reflink=auto` **is the default** (useful only on Btrfs/XFS) |
+| `cp` default | coreutils 8.32 (RHEL 9): **no** reflink unless you ask (`--reflink=auto`). RHEL 10 (coreutils 9.x): `--reflink=auto` is the default, and XFS supports it, so a large `cp` on RHEL 10 is a near-instant shared-extent copy | coreutils 9.x: `--reflink=auto` **is the default** (useful only on Btrfs/XFS) |
 
 > [!danger] Cloning a running database is still a bad copy
 > A reflink copy is just as **inconsistent** as a normal copy if the source is changing (PostgreSQL, MySQL, VM disks in use). **Stop the service first**, or use a snapshot or the database's own backup tools (see [[Archiving and Compressing]]).
@@ -309,7 +309,7 @@ sha256sum bigfile /mnt/backup/bigfile                      # compare checksums o
 | Topic | RHEL / Alma / Rocky | Ubuntu |
 | :--- | :--- | :--- |
 | `cp -i` alias for root | Yes | No |
-| coreutils / `cp` | RHEL 9: 8.32 (no `--update=none`, no default reflink) | 9.x: `--reflink=auto` default, `--update=` options |
+| coreutils / `cp` | RHEL 9: 8.32 (no `--update=none`, no default reflink); RHEL 10: 9.x (reflink by default, `--update=` options) | 9.x: `--reflink=auto` default, `--update=` options |
 | Reflink-capable default FS | **XFS** (yes) | ext4 (no) |
 | SELinux labels on copy | `cp` → destination default; `cp -a`/`rsync -X` → source label (then `restorecon`) | N/A (AppArmor) |
 | `rsync` | Install if missing (`dnf install rsync`) | Usually installed |

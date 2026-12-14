@@ -367,7 +367,7 @@ sudo find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -exec ls -l {} \;
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |
 | :--- | :--- | :--- |
 | `acl` package | `acl` (usually preinstalled) | `acl` (usually preinstalled) |
-| ACL support on root filesystem | On by default for XFS (RHEL 8/9 default fs) and ext4 | On by default for ext4 (Ubuntu's usual default) |
+| ACL support on root filesystem | On by default for XFS (RHEL 8/9/10 default fs) and ext4 | On by default for ext4 (Ubuntu's usual default) |
 | System umask default | `022` (root), `002` (non-root users, via `/etc/profile`'s UID-based check) | `022` for all interactive users by default |
 | Where default umask lives | `/etc/profile`, `/etc/bashrc`, `/etc/login.defs` (`UMASK`) | `/etc/profile`, `/etc/bash.bashrc`, `/etc/login.defs` |
 | SELinux interaction with SUID/ACL | A SUID binary also needs the right **type** (e.g. `passwd_exec_t`) — SELinux denial can block it even with the bit set | AppArmor profiles rarely restrict this |

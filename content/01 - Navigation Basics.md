@@ -75,6 +75,21 @@ Knowing where Linux stores files lets you troubleshoot any distribution ([[Ubunt
 
 ---
 
+
+> [!example] RHCSA (RHEL 10): "Create, delete, copy, and move files and directories"
+> ```bash
+> mkdir -p /srv/proj/{src,docs}          # parents + several dirs at once
+> touch /srv/proj/src/a.c
+> cp -a /srv/proj /srv/proj.bak          # -a keeps modes, owners, times (and SELinux labels)
+> mv /srv/proj.bak /root/                 # move (or rename)
+> rm -r /root/proj.bak                    # rmdir only removes EMPTY directories
+> find /etc -name '*.conf' -size +20k -type f        # locate files by name/size/type
+> find / -user harry -type f -exec cp -a {} /root/harry-files/ \; 2>/dev/null   # classic task
+> ```
+> All of these except the `find -user harry ... -exec cp` line were run on a test system (`find -user` itself was tested with another account).
+
+---
+
 ## 4. Hands-On Checklist
 - [ ] Navigate `/etc`, `/var/log`, and `/proc` using `cd`, `ls -laht`, and `pwd -P`
 - [ ] Create a nested project skeleton in a single command using `mkdir -p` and brace expansion `{a,b,c}`

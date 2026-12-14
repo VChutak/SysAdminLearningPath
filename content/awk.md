@@ -381,7 +381,7 @@ gawk -v IGNORECASE=1 '/error/' file                                     # case-i
 gawk --csv '{print $2}' file.csv                                        # real CSV parsing (gawk 5.3+)
 gawk -v FPAT='([^,]+)|("[^"]+")' '{print $2}' file.csv                  # quoted CSV with FPAT (older gawk)
 ```
-Check what's installed: `gawk --version`; for RHEL 8/9 base gawk is 4.2/5.1: `--csv` needs 5.3+.
+Check what's installed: `gawk --version`; RHEL 8/9 ship gawk 4.2/5.1 (no `--csv`, which needs 5.3+); RHEL 10 ships 5.3, so `--csv` works there.
 
 ### A2. Multi-line records
 ```bash

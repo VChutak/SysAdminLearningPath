@@ -592,7 +592,7 @@ g-   g+                                                   " walk the undo TREE (
 vim scp://alice@web01//etc/nginx/nginx.conf       # netrw: edit over scp (note the // for an absolute path); no sudo
 vim https://example.com/file.txt                  # read-only fetch (netrw)
 vim -                                             # read from a pipe: some_command | vim -
-vim -b file.bin   (:%!xxd  and  :%!xxd -r)        # binary/hex editing
+vim -b file.bin                   # binary/hex editing: inside, :%!xxd and back with :%!xxd -r
 sshfs user@host:/etc /mnt/remote-etc              # mount remote files and use local Vim (see [[Mounts]] Advanced A3)
 ```
 `:Explore` (netrw) browses directories inside Vim. For **editing as root over SSH**: `ssh -t host sudoedit /etc/file` (the editor runs on the remote host as you).

@@ -101,11 +101,26 @@ EOF
 The **`root` user (`UID 0`)** bypasses all kernel permission checks. In production, direct `root` SSH login is disabled (see [[SSH & Tunneling|SSH]]), and administrators elevate privileges per command via **`sudo`**:
 
 ```bash
-sudo systemctl restart nginx         # Execute a single command as root (logged to /var/log/auth.log!)
+sudo systemctl restart nginx         # Execute a single command as root (logged to /var/log/secure on RHEL, /var/log/auth.log on Ubuntu)
 sudo -u postgres psql                # Run a command as a specific service user ('postgres')
 sudo -i                              # Open an interactive root login shell (loads /root/.profile)
 sudo visudo                          # Safely edit /etc/sudoers with syntax validation
 ```
+
+---
+
+
+> [!example] RHCSA (RHEL 10) essential-tools tasks covered by this spine
+> ```bash
+> # Locate, read and use system documentation
+> man -k partition ; man 5 fstab ; info coreutils ; ls /usr/share/doc/chrony*
+> # Input/output redirection
+> grep -E '^(root|daemon):' /etc/passwd > /root/found.txt 2> /root/err.txt
+> cmd >> log 2>&1 ; cmd &> /dev/null ; cmd | tee out.txt
+> # Log in and switch users in multiuser targets
+> su - alice ; sudo -i ; ssh alice@server2 ; exit
+> ```
+> If `man -k` finds nothing, rebuild the index with `mandb`.
 
 ---
 

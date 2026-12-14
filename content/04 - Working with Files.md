@@ -110,6 +110,23 @@ readlink -f /var/www/current
 
 ---
 
+
+> [!example] RHCSA (RHEL 10) file tasks, in exam form
+> ```bash
+> # Archive, compress, unpack, uncompress (tar, star, gzip, bzip2)
+> tar -czf /root/etc.tar.gz /etc ; tar -tzf /root/etc.tar.gz | head
+> tar -cjf /root/home.tar.bz2 /home ; tar -xjf /root/home.tar.bz2 -C /tmp/restore
+> gzip file ; gunzip file.gz ; bzip2 file ; bunzip2 file.bz2
+> # Hard and soft links
+> ln /srv/a.c /srv/a.hard ; ln -s /etc/hosts /root/hosts.sym ; stat -c '%h %n' /srv/a.hard
+> # List, set and change standard ugo/rwx permissions
+> chmod 750 /srv/proj ; chmod u+x,g-w file ; chown alice:devs file
+> chmod g+s /srv/shared ; chmod +t /srv/drop        # set-GID dir, sticky bit
+> ```
+> Tested on a test system: the link count went to 2, `ls -ld` showed `drwxr-x---` and `drwxr-sr-x`, and both archives listed and extracted. `star` usage is in [[Archiving and Compressing]].
+
+---
+
 ## 5. Hands-On Checklist
 - [ ] Practice setting `600`, `644`, `700`, and `755` permissions and verify access behavior as a non-owner user
 - [ ] Bundle `/etc` into a `.tar.gz` archive, inspect its contents with `tar -tvf`, and extract it to `/tmp/test-restore`
