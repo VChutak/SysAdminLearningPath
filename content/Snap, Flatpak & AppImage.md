@@ -132,10 +132,10 @@ sudo snap download hello-world       # fetch .snap + .assert for offline/air-gap
 snap run --shell hello-world         # open a shell inside the snap's sandbox to debug confinement issues
 snap list --all | awk '/disabled/'   # old revisions waiting for cleanup
 ```
-> [!bug] Fixed from the original
-> - "`snap revert` … with zero dependency breakage" was too strong: revert restores the previous **revision and its saved data**; changes the newer version made outside the snap (for example to a shared database) are not undone.
-> - Strict snaps are not blocked from "network interfaces" in general; the `network` interface is normally auto-connected. The restriction applies to the file system and to hardware or system resources that need an explicit interface.
-> - The Linux+ matrix remains useful, but "frequently tested" should be verified against the current objectives; RHCSA does not test snaps at all.
+> [!warning] Watch out
+> - `snap revert` restores the previous **revision and its saved data**; changes the newer version made outside the snap (for example to a shared database) are not undone.
+> - Strict snaps are not blocked from the network in general; the `network` interface is normally auto-connected. The restriction applies to the file system and to hardware or system resources that need an explicit interface.
+> - Check the Linux+ matrix against the current objectives; RHCSA does not test snaps at all.
 
 ---
 

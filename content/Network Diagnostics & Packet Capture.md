@@ -70,8 +70,8 @@ curl -sv --connect-timeout 2 http://127.0.0.1:18081/ 2>&1 | grep -i refused    #
 
 The ladder is a **method**, not a ritual: start at the layer where the symptom points, and go down if that layer is fine. Also remember **DNS** ("is it a name problem?"): `getent hosts NAME` and `dig NAME` before you blame the network ([[DNS & Name Resolution]]).
 
-> [!bug] Fixed from the original
-> - The original labelled the capture row "Layer 7". `tcpdump` sees frames, IP, TCP/UDP **and** payload, so it is a cross-layer tool.
+> [!warning] Watch out
+> - `tcpdump` is a cross-layer tool: it sees frames, IP, TCP/UDP **and** payload, not just one layer.
 > - "Connection refused means the firewall is open" is not always true: a firewall rule with `REJECT --reject-with tcp-reset` also produces a refusal. Confirm on the server with `ss` and the firewall rules.
 
 ---
@@ -190,7 +190,7 @@ sudo tcpdump -nn -i any 'tcp[13] == 2'                  # SYN only; equivalent t
 sudo tcpdump -nn -tttt -i any port 80                   # human-readable timestamps (-ttt = delta between packets)
 sudo tcpdump -nn -i any -w - port 443 | tshark -r - ... # pipe to tshark/Wireshark CLI (needs tshark installed)
 ```
-> [!bug] Fixed from the original
+> [!warning] Watch out
 > - `-C 100` means **100 million bytes per file**, not 100 MiB; `-W 5` keeps a ring of five files. Without `-W`, files fill the disk.
 > - `-s 0` (full packets) is only needed on old tcpdump versions; the default snap length is now 262144 bytes. It is harmless to keep.
 > - On **Ubuntu**, an AppArmor profile limits where `tcpdump` may write; a `Permission denied` when writing to some directories means: write under your home directory, or adjust the profile. `tcpdump` also drops privileges to the `tcpdump` user after opening the NIC (`-Z root` changes that).

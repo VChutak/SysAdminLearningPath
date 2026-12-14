@@ -129,11 +129,11 @@ AllowTcpForwarding yes
 ClientAliveInterval 300
 ClientAliveCountMax 3
 ```
-> [!bug] Fixed from the original
-> - The original said drop-ins are "parsed *before* the main directives" without the condition: that is true **only when the `Include` is at the top** of `sshd_config` (it is on current RHEL and Ubuntu). Always confirm the **effective** value with `sudo sshd -T`.
-> - **Name collisions:** vendor files such as `50-redhat.conf` (RHEL), `50-cloud-init.conf` (Ubuntu cloud images, often sets `PasswordAuthentication yes`) or `01-*.conf` files from images can override or be overridden by yours. Name your file so it sorts **before** the one you need to beat (`01-`/`10-`), then check with `sshd -T`.
-> - Trailing `# comments` after values were removed from the example; several versions treat them as part of the value.
-> - "Blocks brute-force bots 100%" was too strong: it removes **password guessing**, but bots still connect and fill logs. Combine with firewall source restrictions, `fail2ban`/`sshguard`, and non-exposed management networks.
+> [!warning] Watch out
+> - Drop-ins are parsed before the main directives **only when the `Include` is at the top** of `sshd_config` (it is on current RHEL and Ubuntu). Always confirm the **effective** value with `sudo sshd -T`.
+> - **Name collisions:** vendor files such as `50-redhat.conf` (RHEL), `50-cloud-init.conf` (Ubuntu cloud images, often sets `PasswordAuthentication yes`) or `01-*.conf` files from images can override or be overridden by yours. For most keywords the first value read wins, so name your file to sort **before** the one you need to beat (`01-`/`10-`), then check with `sshd -T`.
+> - Avoid trailing `# comments` after values; several versions treat them as part of the value.
+> - Disabling passwords removes **password guessing**, but bots still connect and fill logs. Combine with firewall source restrictions, `fail2ban`/`sshguard`, and non-exposed management networks.
 > - `ClientAliveInterval` detects **unresponsive** clients, not idle users: a connected but idle user stays logged in. For an idle timeout use shell `TMOUT`, or a policy in a jump host/session manager.
 
 ### Mandatory Pre-Reload Validation Workflow
@@ -181,8 +181,8 @@ ssh -p 2222 deploy@SERVER                              # test from a second term
 > [!warning] Ubuntu 22.10 / 24.04+: `ssh.socket`
 > Newer Ubuntu releases start SSH through **systemd socket activation** (`ssh.socket`), and the **listening port comes from the socket unit, not from `Port` in `sshd_config`**. To change the port: create a drop-in with `sudo systemctl edit ssh.socket` (set `ListenStream=` empty first, then `ListenStream=2222`), run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Or switch back to a classic service (`systemctl disable --now ssh.socket; systemctl enable --now ssh.service`). Check which one runs: `systemctl status ssh.socket ssh.service`.
 
-> [!bug] Fixed from the original
-> The original covered only the SELinux step. A changed port also needs the **firewall rule**, and Ubuntu 24.04 needs the **socket** change; `sshd -t` does **not** detect SELinux or firewall problems. Check denials with `sudo ausearch -m avc -ts recent` and `journalctl -u sshd -b`.
+> [!warning] Changing the port takes three changes
+> A changed port needs the **SELinux** port label, the **firewall rule**, and on Ubuntu 24.04 the **socket** change. `sshd -t` does **not** detect SELinux or firewall problems. Check denials with `sudo ausearch -m avc -ts recent` and `journalctl -u sshd -b`.
 
 ---
 
@@ -223,7 +223,7 @@ ssh -O check 10.0.20.99 ; ssh -O exit 10.0.20.99           # inspect / close the
 ```
 *(Bonus: `ControlMaster auto` multiplexes later `ssh`, `scp` and `rsync` commands over **one** existing connection, so repeated commands are instant.)*
 
-> [!bug] Fixed from the original
+> [!warning] Socket path length
 > `ControlPath ~/.ssh/cm-%r@%h:%p` can exceed the **UNIX socket path length limit** (about 104-108 characters) with long hostnames and fails with "path too long". `%C` is a short hash of the connection details. Also create the socket directory and keep it private (`700`). `ProxyJump` needs OpenSSH 7.3+ (RHEL 8+ and Ubuntu 18.04+ are fine).
 
 ### 4.1 Designing a bastion (jump) host

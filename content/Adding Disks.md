@@ -88,8 +88,8 @@ lsblk -Jf /dev/nvme1n1 | jq -r '.blockdevices[] | [.name, .fstype // "none", (.m
 
 If the target device is already formatted as a whole-disk filesystem, this step is what stops you from running `fdisk` over a live superblock.
 
-> [!bug] Fixed from the original: `mountpoint` vs `mountpoints`
-> Older `lsblk` (util-linux < 2.37, e.g. **RHEL 8**) emits a single `"mountpoint"` string. Newer versions (**RHEL 9, Ubuntu 22.04+**) emit a `"mountpoints"` **array**, and `null` entries for unmounted devices. A `jq` filter using `.mountpoint` silently returns `null` (looks "unmounted") on new systems, which is the dangerous direction. The filter above reads the array form; for both versions use `(.mountpoints // [.mountpoint])`.
+> [!warning] `mountpoint` vs `mountpoints`
+> Older `lsblk` (util-linux < 2.37, e.g. **RHEL 8**) emits a single `"mountpoint"` string. Newer versions (**RHEL 9/10, Ubuntu 22.04+**) emit a `"mountpoints"` **array**, and `null` entries for unmounted devices. A `jq` filter using `.mountpoint` silently returns `null` (looks "unmounted") on new systems, which is the dangerous direction. The filter above reads the array form; for both versions use `(.mountpoints // [.mountpoint])`.
 
 ---
 
@@ -165,8 +165,8 @@ sudo parted -s -a optimal /dev/nvme1n1 mkpart primary xfs 0% 100%
 sudo parted -s /dev/nvme1n1 set 1 lvm on      # Optional: mark partition flag as LVM
 ```
 
-> [!bug] Fixed from the original: order of `wipefs -a`
-> The original listed `wipefs -a` **after** `mklabel`/`mkpart`. On a whole disk, `wipefs -a` erases the partition-table signature, so running it *after* partitioning **destroys the table you just created**. Wipe first, then partition. In the `parted mkpart` command, `primary` is just the partition **name** on GPT, and `xfs` is only a type hint: **it does not create a filesystem** (that is `mkfs.xfs`, Section 5).
+> [!warning] Run `wipefs -a` before partitioning, not after
+> On a whole disk, `wipefs -a` erases the partition-table signature, so running it *after* `mklabel`/`mkpart` **destroys the table you just created**. Wipe first, then partition. In the `parted mkpart` command, `primary` is just the partition **name** on GPT, and `xfs` is only a type hint: **it does not create a filesystem** (that is `mkfs.xfs`, Section 5).
 
 The ordering above is deliberate. `parted -s` and `mkfs` execute without asking for confirmation the moment they are pointed at a device; the only protection against writing to the wrong disk is a read-only pre-check immediately before the write. `wipefs -n` lists existing filesystem, RAID, and partition-table signatures without removing them (**empty output means no signatures found**). `lsblk -Jf` confirms which device is actually the one you intend to target. Only after both checks should `mklabel` or `mkpart` run.
 
@@ -190,8 +190,8 @@ The ordering above is deliberate. `parted -s` and `mkfs` execute without asking 
 
 The `failed_when` guard is what separates a production-safe playbook from a lab script. It refuses to proceed when the disk already carries a filesystem or partition table, forcing an explicit decision rather than silently destroying data.
 
-> [!bug] Fixed from the original: the guard's string match
-> The original matched `'UUID'` or `'PARTITION TABLE'` in the output. `wipefs -n` prints a table whose header contains `UUID` only when signatures exist, and it labels partition tables by type (`gpt`, `PMBR`, `dos`), never with the words "PARTITION TABLE", so the second test never fires. Testing for **any output** is simpler and covers every signature type. It also needs `become: true` (root).
+> [!note] Why the guard tests for any output
+> `wipefs -n` prints a table whose header contains `UUID` only when signatures exist, and it labels partition tables by type (`gpt`, `PMBR`, `dos`), never with words like "PARTITION TABLE". Matching on specific strings misses cases; testing for **any output** covers every signature type. It also needs `become: true` (root).
 
 ---
 

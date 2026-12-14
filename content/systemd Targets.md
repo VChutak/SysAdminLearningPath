@@ -115,9 +115,9 @@ systemd-analyze critical-chain                     # the chain of units that det
 - `systemctl start X.target` adds units; **`isolate`** also **stops everything that does not belong**.
 - **One-off boot into another target:** add `systemd.unit=multi-user.target` on the GRUB kernel line (Section 3); it does not change the default.
 
-> [!bug] Fixed from the original
-> - The original said rescue mode "stops networking". More precisely: booted into `rescue.target`, networking is **never started**; **isolating** it from a running system **stops** `sshd` and the network (that is the reason for the SSH warning below).
-> - It did not mention that **`runlevel`** output can differ (`unknown` in containers or without `systemd-sysv`), see Section 6.
+> [!note] Rescue mode and networking
+> - Booted into `rescue.target`, networking is **never started**; **isolating** it from a running system **stops** `sshd` and the network (that is the reason for the SSH warning below).
+> - **`runlevel`** output can differ (`unknown` in containers or without `systemd-sysv`), see Section 6.
 
 ---
 
@@ -180,9 +180,6 @@ systemctl reboot                      # or: systemctl default   (or exit) to car
 UUID=3f6a...  /data    xfs   defaults,nofail,x-systemd.device-timeout=10s   0 0     # boot continues if the disk is missing
 nas01:/export /mnt/nas nfs   _netdev,nofail,x-systemd.automount,noauto       0 0     # network share: mounted on first access
 ```
-> [!bug] Fixed from the original
-> - Added **`systemctl --failed`**, **`findmnt --verify`** (it reports unknown devices, missing mount points and bad options: tested here against a deliberately broken file) and **a reboot to confirm** a clean boot, which is what the exam checks.
-> - Added the explanation of *why* a failed mount leads to emergency mode and how `nofail`/`x-systemd.device-timeout` prevent it.
 
 ### RHEL root password reset (`rd.break`): RHCSA classic
 1. At GRUB press `e`, append **`rd.break`** to the `linux` line, press `Ctrl+x`. You get a shell in the initramfs (no password asked).

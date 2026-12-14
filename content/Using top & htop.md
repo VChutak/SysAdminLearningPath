@@ -82,11 +82,11 @@ MiB Swap:   4096.0 total,   3980.0 free,    116.0 used.   8920.4 avail Mem
 | **`hi` / `si`** | **Hardware / software interrupts** | Time handling device interrupts and kernel softirqs (network packet processing, timers). A persistently high `si` (for example above ~10-15% on one core) points to heavy network packet rates, or a bad NIC/driver setting; DDoS traffic is one possible cause |
 | **`st`** | **Steal time** | **VM only:** time the hypervisor ran something else while your vCPU wanted to run. Sustained `st` (above a few %) means an oversubscribed host or noisy neighbours, or **CPU credit exhaustion on burstable cloud instances** (AWS `t`-family, Azure B-series), where throttling can appear as steal |
 
-> [!bug] Fixed from the original
-> - **"`wa` = the bottleneck is storage, not CPU"** was too absolute. `wa` is idle time with outstanding I/O: **low `wa` does not prove the disks are fine** (the time may be hidden on other CPUs, or the stall may be in a `D`-state process on a busy CPU), and **high `wa` on a quiet disk** can be a slow network filesystem. Confirm with `vmstat 1` (column `b`), `iostat -x 1` and PSI ([[Analyzing Disk Performance]]).
-> - **`si` > 15% "indicates an interrupt storm / DDoS"** is a rule of thumb, not a diagnosis. Check the per-CPU view (`1`), `/proc/softirqs`, packet rates (`sar -n DEV 1`) and the NIC queue configuration.
+> [!warning] Watch out
+> - **High `wa` does not simply mean "storage is the bottleneck".** `wa` is idle time with outstanding I/O: **low `wa` does not prove the disks are fine** (the time may be hidden on other CPUs, or the stall may be in a `D`-state process on a busy CPU), and **high `wa` on a quiet disk** can be a slow network filesystem. Confirm with `vmstat 1` (column `b`), `iostat -x 1` and PSI ([[Analyzing Disk Performance]]).
+> - **High `si`** is a hint, not a diagnosis of an interrupt storm or DDoS. Check the per-CPU view (`1`), `/proc/softirqs`, packet rates (`sar -n DEV 1`) and the NIC queue configuration.
 > - **Steal on AWS `t3/t4g`:** credit exhaustion in standard mode throttles the instance and may show as `st`; "unlimited" mode costs money instead. Check CloudWatch CPU credit metrics, not just `top`.
-> - The original called `top` "guaranteed to be installed on every POSIX system, including busybox". `top` is not in POSIX, minimal container images often **do not include it**, and **busybox `top` has fewer options** (no `-o`, different keys). Install `procps-ng`/`procps`, or read `/proc` and use `ps`.
+> - `top` is not part of POSIX, minimal container images often **do not include it**, and **busybox `top` has fewer options** (no `-o`, different keys). Install `procps-ng`/`procps`, or read `/proc` and use `ps`.
 
 ### Reading the sample like an SRE
 Load 4.12 with 24.8% `wa`, 8.2% `st` and little free CPU: tasks are queueing on **storage** and the **VM is also losing CPU to the hypervisor**. Fixing the application CPU use would not help; look at the disks and at the cloud instance type or noisy neighbours first. Only 612 MB free is **not** a problem here (8.9 GB available, 116 MB swap used).
@@ -138,10 +138,9 @@ Load 4.12 with 24.8% `wa`, 8.2% `st` and little free CPU: tasks are queueing on 
 
 **More `top` command-line options:** `top -u deploy` (one user), `top -p 1234,5678` (specific PIDs), `top -H -p PID` (threads of one process), `top -d 1` (1 s refresh), `top -c`, `top -w 200` (wider output in batch mode), `top -o %MEM`. Run `man top` for the full key list and `h` inside `top` for help.
 
-> [!bug] Fixed from the original
-> - The batch example `top -b -n 1 -o %MEM | head -n 25` was written with an **unescaped `|` inside a table cell**, which breaks the table in Obsidian (the pipe is now escaped).
+> [!warning] Watch out
 > - **`top -b -n 1` gives misleading CPU percentages:** the first iteration reports averages **since boot** (or since the last sample), not the current rate. Use **`-n 2`** (and `-d 1`) and read the **second** block, or use `vmstat 1 5` / `mpstat 1 5`.
-> - `H` in `top` toggles **thread** display (it does not specifically show "kernel threads"; those already appear as ordinary tasks such as `kworker`, `kthreadd`).
+> - `H` in `top` toggles **thread** display (kernel threads such as `kworker` and `kthreadd` already appear as ordinary tasks).
 
 ---
 

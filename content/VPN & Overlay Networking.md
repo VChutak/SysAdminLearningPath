@@ -63,10 +63,6 @@ sudo modprobe wireguard && lsmod | grep wireguard                  # is the kern
 
 **Choosing:** WireGuard for simple, fast, Linux-to-Linux or mesh/overlay designs; **IPsec** when you must interoperate with a cloud or hardware VPN gateway or satisfy a compliance rule; OpenVPN when you need TCP/443 traversal or existing tooling. **Tailscale/NetBird/ZeroTier** add key distribution, NAT traversal and ACLs on top of WireGuard-like tunnels.
 
-> [!bug] Fixed from the original
-> - OpenVPN was labelled "legacy"; it is older but still widely used and actively maintained. The comparison now states the trade-offs instead.
-> - IPsec text now names **Libreswan** (the implementation Red Hat ships and supports) alongside strongSwan.
-
 ---
 
 ## 2. Hands-On `WireGuard` Setup (`wg` & `wg-quick`)
@@ -83,8 +79,8 @@ umask 077                                             # so the key file is never
 wg genkey | sudo tee /etc/wireguard/private.key | wg pubkey | sudo tee /etc/wireguard/public.key
 sudo cat /etc/wireguard/public.key                    # this one you may share
 ```
-> [!bug] Fixed from the original
-> The original ran `chmod 600` *after* creating the key, which leaves a short window where the private key may be readable. Set `umask 077` first (and keep `/etc/wireguard` at `0700`).
+> [!warning] Create keys with a private umask
+> Running `chmod 600` *after* creating the key leaves a short window where the private key may be readable. Set `umask 077` first (and keep `/etc/wireguard` at `0700`).
 
 ### Step 2: Server configuration (`/etc/wireguard/wg0.conf`, mode `0600`)
 ```ini
@@ -115,9 +111,9 @@ Endpoint = vpn.example.com:51820                 # public IP/name and UDP port o
 AllowedIPs = 10.100.0.0/24                       # split tunnel: only VPN subnet; use 0.0.0.0/0, ::/0 for a full tunnel
 PersistentKeepalive = 25                         # on the peer BEHIND NAT, so the NAT mapping stays open
 ```
-> [!bug] Fixed from the original
-> - `PersistentKeepalive` was placed only in the server's peer block. It must be set on the side that **sits behind NAT** (usually the client/laptop), because that side sends the keepalive packets to keep the NAT mapping alive.
-> - The original showed only the server file; a working tunnel needs both ends.
+> [!warning] Watch out
+> - `PersistentKeepalive` belongs on the side that **sits behind NAT** (usually the client/laptop), because that side sends the keepalive packets to keep the NAT mapping alive.
+> - A working tunnel needs a config on **both** ends.
 
 ### Step 3: Bring it up, enable at boot, open the firewall
 ```bash
@@ -150,8 +146,8 @@ If peers reach the internet or the server's LAN through this host, add masquerad
 PostUp   = nft add table ip wgnat; nft add chain ip wgnat post '{ type nat hook postrouting priority 100 ; }'; nft add rule ip wgnat post oifname "eth0" masquerade
 PostDown = nft delete table ip wgnat
 ```
-> [!bug] Fixed from the original
-> - `nft add rule ip nat postrouting ...` only works if table `nat` and chain `postrouting` **already exist**, and `nft delete rule ...` needs a rule **handle**, so the original `PostDown` would fail. A dedicated table is created in `PostUp` and deleted as a whole in `PostDown`.
+> [!warning] Watch out
+> - `nft add rule ip nat postrouting ...` only works if table `nat` and chain `postrouting` **already exist**, and `nft delete rule ...` needs a rule **handle**. That's why the example creates a dedicated table in `PostUp` and deletes it as a whole in `PostDown`.
 > - `sysctl -w` in `PostUp` is not persistent; `/etc/sysctl.d/` is the reliable place.
 > - On firewalld systems, prefer `firewall-cmd --add-masquerade` (and a trusted zone for `wg0`) over raw nft rules, so the two tools do not fight.
 

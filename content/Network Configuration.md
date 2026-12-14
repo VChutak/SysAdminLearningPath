@@ -109,9 +109,9 @@ The `proto` field tells you who created a route: `kernel` (automatic for a conne
 ip -c neigh show
 # 'FAILED' or 'INCOMPLETE' for your default gateway proves a Layer-2 problem (wrong VLAN, switch port, security group, wrong subnet mask)
 ```
-> [!bug] Fixed from the original
-> - `ip neigh` entries in `STALE` or `DELAY` are normal (the cache entry is just old), only `FAILED`/`INCOMPLETE` for a host that should answer indicates a problem.
-> - The `down` command in the snippet is kept as a lab command, but with a warning: on a remote host `ip link set dev eth0 down` (or `nmcli connection down`) cuts your own session.
+> [!warning] Watch out
+> - `ip neigh` entries in `STALE` or `DELAY` are normal (the cache entry is just old); only `FAILED`/`INCOMPLETE` for a host that should answer indicates a problem.
+> - On a remote host, `ip link set dev eth0 down` (or `nmcli connection down`) cuts your own session. Use it only from a console.
 
 ---
 
@@ -177,10 +177,10 @@ nmcli connection edit ens192                 # interactive editor; 'save persist
 > 4. Editing a `.nmconnection` file by hand without `chmod 600` and `sudo nmcli connection reload`, then `nmcli connection up NAME`.
 > 5. Typing the **device** name where a **profile** name is expected (they often differ).
 
-> [!bug] Fixed from the original
-> - Examples now use the profile name `ens192` (what RHEL 9 installers and cloud images create). `System eth0` is the older ifcfg-style profile name, which you still meet on upgraded RHEL 7/8 hosts.
-> - The original said `nmcli connection up` re-applies "atomically". It re-activates the connection; `nmcli device reapply` is the gentler way to change a live device. Neither is a substitute for a console fallback.
-> - `ifcfg` files were described as "removed completely in RHEL 9". Correction: in RHEL 9 new profiles are **keyfiles** and ifcfg is **deprecated** (existing `ifcfg-*` still work through a compatibility plugin; `nmcli connection migrate` converts them). **RHEL 10 drops ifcfg support**.
+> [!note] Profiles, reapply and ifcfg
+> - Examples use the profile name `ens192` (what RHEL 9/10 installers and cloud images create). `System eth0` is the older ifcfg-style profile name, which you still meet on upgraded RHEL 7/8 hosts.
+> - `nmcli connection up` re-activates the connection; `nmcli device reapply` is the gentler way to change a live device. Neither is a substitute for a console fallback.
+> - RHEL 9 creates new profiles as **keyfiles** and only deprecates ifcfg (existing `ifcfg-*` still work through a compatibility plugin; `nmcli connection migrate` converts them). **RHEL 10 drops ifcfg support**.
 
 ### DNS and hostname resolution (RHCSA objective)
 ```bash

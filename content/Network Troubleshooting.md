@@ -83,9 +83,8 @@ sudo tcpdump -nn -i any port 8080       curl -v --connect-timeout 3 http://SERVE
 # Refusal in the capture:  Flags [S]  followed immediately by  Flags [R.]
 ```
 
-> [!bug] Fixed from the original
-> - The original said a refusal *proves* the firewalls allowed the packets. A firewall `REJECT --reject-with tcp-reset` also produces a refusal, so the safe statement is: *something answered*, so the path works at least to that device.
-> - The "run it from the server" advice did not say how to see **who** refused; use the capture shown above.
+> [!warning] Watch out
+> A refusal does not prove the firewalls allowed the packets: a firewall `REJECT --reject-with tcp-reset` also produces one. The safe statement is: *something answered*, so the path works at least to that device. To see **who** refused, use the capture shown above.
 
 ---
 
@@ -199,8 +198,7 @@ ping -c 3 -M do -s 1392 PEER               # use 1392 when the tunnel MTU is 142
 - **`tcp_tw_reuse`** can help clients with many TIME-WAIT sockets; do **not** copy old guides that tell you to enable `tcp_tw_recycle` (removed from the kernel) or to shrink timeouts blindly.
 - **MTU blackhole:** small packets work, big downloads hang. If probes with `-M do` fail at 1472 but pass at a lower size, find the smaller MTU on the path. Fix by lowering the MTU on the tunnel/overlay interface (VPN 1420, VXLAN 1450), enabling **MSS clamping** on the gateway (`iptables/nft ... tcp option maxseg size set rt mtu`), or letting ICMP "fragmentation needed" through the firewall ([[VPN & Overlay Networking]]).
 
-> [!bug] Fixed from the original
-> - The original listed *five* outage types in the introduction but only four runbooks; **DNS** and **conntrack exhaustion** were missing. They now have a runbook each (Section 3 and Section 6).
+> [!warning] Watch out
 > - Widening the ephemeral range to `10240 65535` can overlap ports your services use. Reserve them with `ip_local_reserved_ports`.
 > - `nstat -az` prints totals since boot (including zeros); use `nstat` without `-a` for a delta while reproducing the problem.
 

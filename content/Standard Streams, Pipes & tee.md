@@ -126,9 +126,9 @@ ls /tmp /does/not/exist 3>&1 1>&2 2>&3 3>&- | grep -i 'cannot'      # stdout →
 - **`SIGPIPE` and exit status 141:** when a process **writes to a pipe whose reader has exited** (for example after `head -n 1` has finished), the kernel sends it **`SIGPIPE`**, and it normally dies with status **128 + 13 = 141**. It does so at its **next write**, not at the instant `head` quits. This is how `zcat big.gz | head` stops early without reading gigabytes. (Verified: `yes | head -1` shows `PIPESTATUS=141 0`.)
 - Pipes are **unidirectional** and **anonymous**. For unrelated processes use a **named pipe** (`mkfifo /tmp/p`), see Advanced.
 
-> [!bug] Fixed from the original
-> - "SIGPIPE is sent when `head` finishes reading 10 lines" was imprecise: it is sent **to the writer on its next write**, not to `head`'s predecessor at the moment `head` exits.
-> - "You can stream a 500 GB log through `grep | awk | sort` using almost zero RAM" is true for `grep` and `awk` but **not for `sort`**, which has to see all lines (it uses temp files on disk). The corrected wording is above.
+> [!warning] Watch out
+> - SIGPIPE is sent **to the writer on its next write** after the reader has exited, not at the moment `head` finishes.
+> - Streaming a huge log through `grep | awk` uses almost no RAM, but **`sort` has to see all lines** (it spills to temp files on disk).
 
 > [!danger] The pipeline exit-status masking trap (`set -o pipefail`)
 > By default in Bash (and POSIX `sh`) **`cmd1 | cmd2` returns the exit status of ONLY the last command**. If `pg_dump prod_db | gzip > backup.sql.gz` fails halfway because the database goes away, `gzip` still finishes normally and returns **`0`**, leaving a **truncated or empty backup that looks valid**.
@@ -173,10 +173,10 @@ zcat access.log.gz | tee \
 
 More `tee` options: `-a` append · `-i` ignore Ctrl-C (so a log keeps writing) · `-p` / `--output-error=warn-nopipe` behave sensibly when a downstream pipe closes · several files at once: `tee a.log b.log`.
 
-> [!bug] Fixed from the original
-> - **Example 1 loses the deploy script's exit status** (the pipeline returns `tee`'s `0`). Add `set -o pipefail` (or check `${PIPESTATUS[0]}`), otherwise a failed deploy looks successful in CI. Tested: `false | tee /dev/null` → `rc=0` without `pipefail`, `1` with it. Also the script's own buffering and colours: when output goes to a pipe, many programs stop printing colours and switch to block buffering (Section 4).
-> - **Example 3 used `net.ipv4.ip_local_port_range = 1024 65535`**, which lets outgoing connections take **ports that your own services listen on** (for example 3306, 5432, 8080) and can make services fail to start. Use a range above service ports (for example `32768 60999`, the default) and reserve special ports with `net.ipv4.ip_local_reserved_ports`. `somaxconn = 65535` is also unnecessary on most systems; **4096** is the kernel default since 5.4 and the application's own backlog setting must match.
-> - **Example 4 had three problems:** (1) the filter `'"status":500'` only matches **JSON** logs, but nginx/Apache access logs are not JSON: on the lab file `grep -c '"status":500'` returns **0**, so the original would produce an **empty file**; use the status **field** (`$9 ~ /^5/`) or a space-delimited pattern. (2) Process substitution is **Bash/zsh only**. (3) **The background `>(…)` commands run asynchronously**: when the pipeline ends the files may **not be finished yet**, so a following command that reads them can see partial data. Wait, or use named pipes with `wait` (below).
+> [!warning] Watch out
+> - **A pipe into `tee` hides the first command's exit status** (the pipeline returns `tee`'s `0`). Add `set -o pipefail` (or check `${PIPESTATUS[0]}`), otherwise a failed deploy looks successful in CI. Tested: `false | tee /dev/null` → `rc=0` without `pipefail`, `1` with it. Also, when output goes to a pipe, many programs stop printing colours and switch to block buffering (Section 4).
+> - **`net.ipv4.ip_local_port_range = 1024 65535`** lets outgoing connections take **ports that your own services listen on** (for example 3306, 5432, 8080) and can make services fail to start. Use a range above service ports (for example `32768 60999`, the default) and reserve special ports with `net.ipv4.ip_local_reserved_ports`. `somaxconn = 65535` is also unnecessary on most systems; **4096** is the kernel default since 5.4 and the application's own backlog setting must match.
+> - **Log filters:** `'"status":500'` only matches **JSON** logs; nginx/Apache access logs are not JSON (`grep -c '"status":500'` returns **0** on them), so filter on the status **field** (`$9 ~ /^5/`). Process substitution is **Bash/zsh only**, and the background `>(…)` commands run **asynchronously**: when the pipeline ends the files may not be finished yet. Wait, or use named pipes with `wait` (below).
 
 **A fan-out that is safe to read afterwards** (named pipes plus `wait`; tested):
 ```bash
@@ -212,8 +212,8 @@ echo "starting"; some_command
   ```
 - `stdbuf` works by preloading a library, so it only helps **dynamically linked C programs that keep the default buffering**; it does nothing for statically linked binaries or programs that manage their own buffers (Python, Java, many Go programs).
 
-> [!bug] Fixed from the original
-> The original put `stdbuf -oL` on the **last** `awk`, whose output goes to the terminal and is **already line-buffered**; the stage that needed `--line-buffered` was `grep` (which the example had), so the extra `stdbuf` was harmless but unnecessary. The example above shows the minimal correct form.
+> [!note] Where buffering matters
+> Only stages whose output goes into another pipe need line buffering (`grep --line-buffered`, `stdbuf -oL`). The **last** command writes to the terminal, which is already line-buffered, so `stdbuf` there does nothing.
 
 ### 2. Subshell variable scope loss (`cmd | while read ...`)
 - In Bash every stage of a pipeline runs in its **own process (a subshell)**, so variables set in the loop **vanish when the pipeline ends**. Verified:

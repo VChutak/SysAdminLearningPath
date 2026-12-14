@@ -121,7 +121,7 @@ ls -l logs/                                       # app.log (new, empty) + app.l
 }
 ```
 
-> [!bug] Fixed from the original
+> [!warning] Watch out
 > 1. **Inline comments** (`daily  # Rotate every day…`) are not valid logrotate syntax. Comments must be on lines of their own; depending on the version, a trailing comment is a parse error (`unexpected text`/unknown option) or is silently mis-parsed. Inside `postrotate … endscript` the content is a **shell script**, so `#` comments there are fine.
 > 2. **`missingok`** means "don't complain if the **log file** doesn't exist", not "if the directory is empty".
 > 3. **`maxsize`** does not rotate "immediately": it is evaluated **only when logrotate runs**. With a daily timer, a file that hits 200 MB at 09:00 waits until the next run (see Section 5 for faster schedules).

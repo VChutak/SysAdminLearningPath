@@ -76,8 +76,7 @@ Every script begins with a **shebang (`#!`)** on line 1, telling the kernel's `e
   chmod 0755 /usr/local/bin/healthcheck.sh
   ```
 
-> [!bug] Fixed from the original
-> - **The section title promised `PATH` resolution but the text never explained it.** It is covered in the next two sub-sections.
+> [!warning] Watch out
 > - **You cannot put options in an `env` shebang the way you might expect.** `#!/usr/bin/env bash -eu` fails: `env` looks for a program literally named `bash -eu` (tested: `No such file or directory`). Put `set -eu` inside the script, or use `#!/usr/bin/env -S bash -eu` (GNU `env -S`, tested).
 > - **On RHEL `/bin/sh` is Bash in POSIX mode, on Ubuntu it is dash.** A script that says `#!/bin/sh` and uses `[[ ]]` **appears to work on RHEL and breaks on Ubuntu** (tested on dash: `[[: not found`, arrays give `Syntax error: "(" unexpected`).
 
@@ -177,8 +176,8 @@ fi
 ```
 *(Notice: Inside `[[ ... ]]`, a right-hand regex pattern should **not** be quoted if you want regex matching—e.g., `[[ "$s" =~ ^[0-9]+$ ]]`. For anything longer than a one-liner, keep the regex in a variable: `re='^v[0-9]+\.[0-9]+$'; [[ $v =~ $re ]]`, and read the captured groups from `${BASH_REMATCH[1]}`.)*
 
-> [!bug] Fixed from the original
-> The original example mixed `"$SERVICE_STATE"` with `-r "$CONFIG_FILE"` but never said that `[[ ]]` is **Bash-only**. In plain `sh` scripts use `[ ... ]` with quoted variables and `&&` *between* brackets (`[ -n "$a" ] && [ -r "$f" ]`), because `-a`/`-o` inside `[ ]` are obsolete and ambiguous.
+> [!warning] `[[ ]]` is Bash-only
+> In plain `sh` scripts use `[ ... ]` with quoted variables and `&&` *between* brackets (`[ -n "$a" ] && [ -r "$f" ]`), because `-a`/`-o` inside `[ ]` are obsolete and ambiguous.
 
 ### Test operators you will use daily
 
@@ -263,8 +262,8 @@ echo "${archive%.tar.zst}" # orders-api-2026.11.19 (exact suffix removed)
 echo "${archive##*-}"     # 2026.11.19.tar.zst (longest prefix match up to last '-')
 ```
 
-> [!bug] Fixed from the original
-> The comment on `${archive%%.*}` said "shortest suffix match from right". **`%%` is the longest match**; the shortest is the single-`%` form. I ran both: `${archive%%.*}` gives `orders-api-2026`, while `${archive%.*}` gives `orders-api-2026.11.19.tar`. Mnemonic: `#` sits on the keyboard to the **left** of `$` (prefix), `%` to the **right** (suffix); doubled means greedy.
+> [!tip] `%` vs `%%`
+> **`%%` is the longest suffix match**; the shortest is the single-`%` form. Tested: `${archive%%.*}` gives `orders-api-2026`, while `${archive%.*}` gives `orders-api-2026.11.19.tar`. Mnemonic: `#` sits on the keyboard to the **left** of `$` (prefix), `%` to the **right** (suffix); doubled means greedy.
 
 ### Cheat table (outputs verified)
 
@@ -303,10 +302,10 @@ IFS=$'\n\t'
 | **`set -o pipefail`** | Makes a pipeline return non-zero if **any** command in the pipe fails (not just the last command!) | Without `pipefail`, `pg_dump mydb \| gzip > dump.sql.gz` exits `0` even if `pg_dump` crashed halfway through! |
 | **`IFS=$'\n\t'`** | Restricts word splitting to newlines and tabs (omitting space `' '`) | Prevents filenames containing spaces (like `report 2026.pdf`) from splitting into separate broken arguments |
 
-> [!bug] Fixed from the original
-> - **The table broke in Obsidian.** The pipe in `pg_dump mydb | gzip` was not escaped, so the row was split into extra columns. Inside table cells every `|` must be written `\|`.
-> - **`IFS=$'\n\t'` is a safety net, not a replacement for quoting.** It has side effects I confirmed: `"$*"` is now joined with **newlines** instead of spaces, and `read a b <<< "x y"` no longer splits (`a="x y"`, `b=""`). The original's `log_info` helper used `"$*"`; under this `IFS` it would print each word on its own line. The fixed template below sets `local IFS=' '` inside the logging functions. Many teams leave the `IFS` line out and simply **quote everything**.
-> - **The original `local val=$(cmd)` warning said "many Bash versions"**. I tested it: it masks the failure in **every** version (see the pitfalls table).
+> [!warning] Watch out
+> - **Inside table cells every `|` must be written `\|`**, or Obsidian splits the row into extra columns.
+> - **`IFS=$'\n\t'` is a safety net, not a replacement for quoting.** Side effects (tested): `"$*"` is joined with **newlines** instead of spaces, and `read a b <<< "x y"` no longer splits (`a="x y"`, `b=""`). A logging helper that uses `"$*"` would print each word on its own line, which is why the template below sets `local IFS=' '` inside the logging functions. Many teams leave the `IFS` line out and simply **quote everything**.
+> - **`local val=$(cmd)` masks the failure of `cmd` in every Bash version** (tested; see the pitfalls table).
 
 > [!example]- Prove pipefail to yourself
 > ```bash
@@ -367,7 +366,7 @@ fi
 src=$1; dest=$2
 ```
 
-For real options use **`getopts`**. The version below replaces the original's (explanations follow); I ran every case:
+For real options use **`getopts`**. Explanations follow the script; every case was tested:
 
 ```bash
 usage() { echo "Usage: ${0##*/} [-e env] [-d] [-h] file..." >&2; }
@@ -393,11 +392,10 @@ shift $((OPTIND - 1))                  # what is left in "$@" are the operands (
 | `file1 -d` | `getopts` **stops at the first non-option**: `-d` is *not* parsed and lands in the operands |
 | `-e -d` | `-d` is swallowed as the **value** of `-e` (`env=-d`): validate values |
 
-> [!bug] Fixed from the original
-> - **`-h` exited with status 2.** Help requested by the user is success (`exit 0`); only genuine misuse is `2`.
-> - **The usage text said `[-d dry-run]`, as if `-d` took a value.** It is a plain switch.
-> - **`h|*) usage` merged "missing value" and "unknown option"**, so the user never learned which mistake they made. The `:` and `*` cases above separate them.
-> - **The checklist asked for `-n` and `-t <target>` but the example script used `-e` and `-d`.** The hands-on list below now matches the template.
+> [!note] Option parsing details
+> - **`-h` should exit 0.** Help requested by the user is success; only genuine misuse is `2`.
+> - A switch such as `-d` (dry run) takes no value, so write it as `[-d]` in the usage text, not `[-d dry-run]`.
+> - Keep "missing value" (`:`) and "unknown option" (`*`) as separate `case` branches, so the user learns which mistake they made.
 > - `getopts` handles only **short** options (`-e`). For `--env=prod` style, loop over `"$@"` with `case`, or use GNU `getopt` (see Advanced).
 
 ---
@@ -414,7 +412,7 @@ A `trap` runs a command when the script receives a signal or exits. The usual jo
 | `ERR` | A command fails (same cases as `set -e`) | Needs `set -E` to also fire inside functions |
 | `KILL` (`kill -9`) | **Cannot be trapped** | Nothing runs; see "Locks" in section 12 |
 
-The original pattern, shown first so you can recognise it in older scripts:
+The common pattern, shown first so you can recognise it in older scripts:
 
 ```bash
 cleanup() {
@@ -428,12 +426,11 @@ cleanup() {
 trap cleanup EXIT INT TERM
 ```
 
-> [!bug] Fixed from the original
-> I ran this pattern and found two problems:
+> [!warning] Two traps in the usual `trap` pattern (tested)
 > 1. **Cleanup runs twice.** On `Ctrl+C` or `SIGTERM`, the signal handler calls `exit`, which fires the `EXIT` trap again (output: `cleanup #1` then `cleanup #2`). Harmless only when cleanup is idempotent.
 > 2. **The exit code can be wrong.** Inside the signal trap `$?` is simply the status of the last command. When the signal arrives *between* builtins (I tested `while :; do :; done` + `kill -TERM`), `$?` is `0`, so **the script exits 0 after being killed**; systemd or CI records a success.
 >
-> **Fix:** trap `EXIT` only for cleanup, and give each signal its own explicit exit code. This is the pattern I tested (exit 130 on INT, 143 on TERM, temp dir removed in both cases):
+> **Fix:** trap `EXIT` only for cleanup, and give each signal its own explicit exit code. Tested pattern (exit 130 on INT, 143 on TERM, temp dir removed in both cases):
 > ```bash
 > TMP_DIR=$(mktemp -d)
 > cleanup() {
@@ -487,11 +484,11 @@ systemctl status nginx
 set +x
 ```
 
-> [!bug] Fixed from the original
-> - **The `PS4=… bash -x script` one-liner did not work in my test.** On Bash 5.2 (Ubuntu 24.04) the timestamp prefix was ignored and I got the plain `+ ` prefix, both with the variable set in front of the command and with it exported. **Setting `PS4` inside the script, before `set -x`, worked** (`+ [1796316334.636713] ps4b.sh:4: x=1`). Do that.
+> [!warning] Watch out
+> - **`PS4=… bash -x script` on the command line may be ignored.** On Bash 5.2 (Ubuntu 24.04) the timestamp prefix was ignored both with the variable in front of the command and exported. **Setting `PS4` inside the script, before `set -x`, worked** (`+ [1796316334.636713] ps4b.sh:4: x=1`). Do that.
 > - **`EPOCHREALTIME` needs Bash 5.0+.** It does not exist on RHEL 8 (Bash 4.4); there use `$(date +%s.%N)` or omit it.
 > - **`bash -n` only finds syntax errors.** It reports `unexpected end of file` for an unclosed `if` but says nothing about a misspelt command: `nosuchcmd_xyz` passes `bash -n` with exit 0 (tested).
-> - **Added:** `set -x` prints secrets. A variable such as `TOKEN=s3cret` or a header `Authorization: s3cret` appears in clear text in the trace (tested). Wrap secret-handling lines in `set +x … set -x`, and never leave traces in shared CI logs.
+> - **`set -x` prints secrets.** A variable such as `TOKEN=s3cret` or a header `Authorization: s3cret` appears in clear text in the trace (tested). Wrap secret-handling lines in `set +x … set -x`, and never leave traces in shared CI logs.
 
 ```bash
 # Trace with file name + line number, set inside the script:

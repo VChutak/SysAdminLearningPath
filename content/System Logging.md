@@ -74,9 +74,6 @@ sudo rsyslogd -v | head -2                                   # version
 - **Why both?** The journal is great for *local, structured* queries (`journalctl -u sshd -p err --since ...`); rsyslog is great for *text files, compatibility, remote forwarding and tools that expect `/var/log/*`*.
 - **Persistence differs:** Ubuntu keeps the journal on disk; **RHEL defaults to `Storage=auto` and `/var/log/journal` does not exist by default**, so the journal is **lost at reboot** (rsyslog's text files still survive). See Section 5.
 
-> [!bug] Fixed from the original
-> The original diagram and text implied rsyslog always gets data through "`imjournal` / socket" without saying which distribution does which, and never said that on RHEL the journal is volatile by default. Both are now explicit, because both matter for the exam and for incident work.
-
 ---
 
 ## 2. Syslog Facilities & Severity Levels (RHCSA & Linux+ Must-Know!)
@@ -142,9 +139,9 @@ local0.info                                 /var/log/custom-app.log
 # 3. Forward all logs reliably over TCP ('@@') to a central log collector (single '@' = UDP):
 *.*                                         @@10.0.50.100:514
 ```
-> [!bug] Fixed from the original
-> - Rule 2's comment said "ONLY exact severity err (`.=err`)" but the rule written was **`*.err;authpriv.none`**, which matches **err and everything more severe**. The exact-match form is **`*.=err`** (shown above).
-> - Rule 3 is shown with the classic `@@` syntax, but forwarding **everything** with no queue loses data when the collector is down. The reliable form is in Section 4.
+> [!warning] Watch out
+> - `*.err` matches **err and everything more severe**. The exact-match form is **`*.=err`**.
+> - Forwarding **everything** with the classic `@@` syntax and no queue loses data when the collector is down. The reliable form is in Section 4.
 
 **What the default files look like** (so you can find where messages end up):
 
