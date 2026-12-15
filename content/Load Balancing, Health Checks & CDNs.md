@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Load Balancing, Health Checks & CDNs
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > A load balancer is what makes "one server" into "a service": it spreads requests across instances, stops sending traffic to broken ones, and lets you take an instance out for a deploy without users noticing. A CDN does the same at the edge of the internet, serving cached content close to users. This note explains the concepts with a real HAProxy in front of three small backends: you kill one, drain one, and watch what clients see. The configuration of nginx and HAProxy as products is in [[D04 - Web Servers and Reverse Proxies]]; here the subject is the behaviour.

@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # AppArmor (Path-Based Mandatory Access Control on Ubuntu/Debian)
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > [[SELinux]] covers RHEL's mandatory access control (MAC) system in depth, including a comparison table pointing here. **AppArmor** is the **Ubuntu/Debian default** — a different MAC implementation of the same core idea: even a process running as root, or a compromised web server, is confined to **only what its profile explicitly allows**, regardless of normal Unix permissions. Where SELinux labels *files* with a security type, AppArmor attaches a profile to a *program path* and lists what that program may touch. Since you'll primarily work on Ubuntu day to day and need RHEL (SELinux) for certification, understanding **both** — and translating between them — is exactly what a working sysadmin needs.
@@ -503,4 +503,3 @@ sudo systemctl reload apparmor          # reload all profiles after editing seve
 
 - **Parent Node:** [[18 - Security Hardening]]
 - **Related:** [[SELinux]] (the RHEL-family equivalent; Section 12 there is this note's mirror image), [[Firewall]] (the other half of host hardening), [[File Permissions]] / [[Managing Permissions]] / [[ACLs, umask & Special Permissions]] (the classic layer AppArmor sits on top of), [[Podman]] (container confinement), [[Reading & Filtering Logs]] / [[System Logging|System Logging (rsyslog & journald)]] (finding denials), [[Creating New Services]] (profiles for custom daemons)
-- **Master Index:** [[Linux Roadmap]]

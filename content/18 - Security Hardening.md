@@ -11,7 +11,7 @@ outcome: "Harden a server beyond file permissions: SSH, SELinux or AppArmor, fir
 
 # 18 - Security Hardening
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]]
 
 > [!info] Core Spine Node
 > Classic Unix permissions ([[04 - Working with Files]]) answer "can this **user** touch this file?" Hardening adds two more independent layers on top: **mandatory access control** (confining what a **program** may do, even as root) and a **firewall** (controlling what traffic may reach the host at all). A misconfigured firewall rule or an over-broad SELinux/AppArmor policy are among the most common causes of "it works locally but not in production," and a missing one is among the most common causes of a breach. Which MAC system you meet depends entirely on the distro — **RHEL uses SELinux**, **Ubuntu/Debian use AppArmor** — but the firewall layer underneath (`nftables`, wrapped by `firewalld` or `ufw`) is shared ground either way.

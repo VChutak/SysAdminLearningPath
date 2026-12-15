@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # grep
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `grep` ("global regular expression print") **searches text for lines that match a pattern** and prints them. It is probably the most used command in a sysadmin's day: *find the error in the log, find which config file sets this option, check whether a package is installed, filter a command's output, test whether a string exists in a script.* It reads files or stdin, so it works at any point of a pipeline. Learn it well: the options (`-i -v -n -c -r -l -o -w -x -A -B -C -q`), the **three regex flavours** (basic, extended `-E`, fixed `-F`), and the **exit status**, which is how scripts use it.

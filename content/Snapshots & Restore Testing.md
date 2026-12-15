@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Snapshots & Restore Testing (LVM, Btrfs)
 
-**Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[21 - Backup & Recovery]]
 
 > [!info] Sub-Node
 > [[Software RAID (mdadm)|RAID (mdadm)]] already made the point that RAID protects against *disk failure*, not against deleting the wrong file or a bad application update corrupting data — redundancy isn't backup. This note covers the tool that actually does address that gap at the filesystem/volume level: **snapshots** — a point-in-time, space-efficient copy of a volume's state — using both LVM (the traditional, works-everywhere mechanism) and Btrfs (a modern filesystem with snapshots built in natively). It also covers the single most skipped, most important discipline in all of backup/recovery: **actually testing a restore**, not just trusting that backups exist.

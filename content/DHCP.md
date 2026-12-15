@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # DHCP (Dynamic Host Configuration Protocol)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > DHCP is how most machines get an IP address, default gateway, and DNS servers **without** a human typing them in. Every "my laptop just works on any network I plug it into" moment is DHCP running in the background. A sysadmin needs to understand it from both sides: as the **client** (what happens when a Linux box boots and asks for an address) and, less often but just as importantly, as the **server/relay** administrator troubleshooting why a client *isn't* getting one.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Create / Delete / Update Users (`useradd`, `usermod`, `userdel`, `passwd` & `chage`)
 
-**Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[08 - User Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Managing the **lifecycle of accounts** is a core security and compliance responsibility (ISO 27001, SOC 2, and in the EU frameworks like NIS2 and DORA). That means creating accounts for people and **service accounts** for software, changing them as roles change, **locking people out immediately** when they leave, and retiring accounts cleanly without leaving orphaned files behind. Admins use predictable, **non-interactive** commands (`useradd`, `usermod`, `chage`) that work in scripts and automation, know exactly how **RHEL and Ubuntu differ** in their defaults, and treat offboarding as a **checklist**, not a single command.

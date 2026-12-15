@@ -14,7 +14,7 @@ outcome: "Use Git daily and in teams: branches, rebases, reviews, recovering los
 
 # D01 - Git and Version Control
 
-**Parent:** [[DevOps Roadmap]] | **Next:** [[D02 - Programming for Ops]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Next:** [[D02 - Programming for Ops]]
 
 > [!info] Core Spine Node (DevOps track)
 > Everything in DevOps lives in Git: application code, pipelines, infrastructure and cluster state. This spine goes from daily Git use to the workflows teams use to change production safely.

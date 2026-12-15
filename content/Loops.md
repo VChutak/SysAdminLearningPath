@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Loops
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Loops are how a script does the same job for many things: every file in a directory, every host in a list, every line of a CSV of new users, or "try again until the service is up". They are the backbone of sysadmin automation. They are also where **quoting mistakes become expensive**, because a bad loop multiplies a bug across hundreds of files or servers. The rule of this note: **loop over arrays, globs, and `read -r` lines, never over the output of `ls` or an unquoted `$(cat file)`**, and when the job is big, let a purpose-built tool (`find`, `xargs`, `awk`, **Ansible**) do the looping.

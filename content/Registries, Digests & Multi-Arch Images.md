@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # Registries, Digests & Multi-Arch Images
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > An image becomes useful when it is in a registry, where servers, CI and Kubernetes can pull it. This note looks at what a registry actually stores (manifests, layers, indexes), why a tag is only a movable label and a digest is the real identity, how one image name can serve both Intel and ARM machines, and how to move and inspect images without pulling them.

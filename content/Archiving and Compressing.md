@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Archiving and Compressing (`tar`, `gzip`, `zstd`, `xz`, `zip`)
 
-**Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[04 - Working with Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Following the Unix philosophy (*"do one thing well"*), Linux separates **archiving** (bundling many files, including directory structure, permissions, ownership, and symlinks, into **one** file, usually with `tar`) from **compressing** (making data smaller with `gzip`, `bzip2`, `xz`, or `zstd`). `tar` can call a compressor for you, which is where names like `.tar.gz` come from. Modern admins prefer **`zstd`** for speed, still use **`gzip`** for compatibility, preserve metadata when it matters, **list an archive before extracting it**, and remember that **an archive is not a backup until you've tested restoring it**.

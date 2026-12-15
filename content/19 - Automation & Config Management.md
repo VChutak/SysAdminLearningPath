@@ -12,7 +12,7 @@ outcome: "Automate configuration across machines with Ansible, so changes are re
 
 # 19 - Automation & Config Management
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[18 - Security Hardening]] | **Next:** [[20 - Monitoring & Observability]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[18 - Security Hardening]] | **Next:** [[20 - Monitoring & Observability]]
 
 > [!info] Core Spine Node
 > Everything earlier in this vault — users, packages, firewalls, cron, SELinux/AppArmor — was done **by hand, on one machine**, one command at a time. That stops scaling the moment there's more than one server or more than one admin. This spine covers the three practices that turn "a pile of servers configured by memory" into **managed infrastructure**: **version control** for anything that defines how a system should look, **configuration management** to enforce that definition idempotently across a fleet, and **observability** to know, continuously, whether the fleet is actually in the state it's supposed to be.

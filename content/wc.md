@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # wc
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `wc` ("word count") counts **lines, words, characters, and bytes**. In practice sysadmins use it almost only as the last stage of a pipeline: *how many users are logged in, how many files match, how many failed logins, how many lines in this config?* It is simple, but its details (what exactly counts as a line, bytes vs characters, why the file name appears or not) cause real mistakes in scripts and exam answers.

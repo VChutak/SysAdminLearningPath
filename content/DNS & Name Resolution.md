@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # DNS & Name Resolution (`/etc/nsswitch.conf`, `/etc/hosts`, `systemd-resolved`, `dig` & Split-DNS)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production SRE)
 > *"It's always DNS."* Roughly half of all production service-discovery, TLS certificate, and Kubernetes inter-pod outages stem from misconfigured name resolution, stale negative DNS caches, or `ndots:5` search-domain amplification. Mastering the Linux **NSS lookup chain (`/etc/nsswitch.conf` → `/etc/hosts` → `systemd-resolved` / `/etc/resolv.conf`)** and **`dig` / `resolvectl`** lets you pinpoint any DNS failure in seconds.

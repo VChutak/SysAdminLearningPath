@@ -12,7 +12,7 @@ category: Linux Roadmap
 
 # Monitoring (Prometheus, node_exporter, PromQL & Alerting)
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Every tool so far in this vault (`top`, `df`, `journalctl`, `nfsstat`...) answers "what's happening **right now**, on **this one machine**, because I logged in and asked." That doesn't scale past a handful of servers, and it tells you nothing about **trends** or lets anyone **find out about a problem before a user reports it**. **Monitoring** means continuously collecting metrics, storing their history, querying them, and **alerting** a human when something crosses a threshold — automatically, at any hour. **Prometheus** is today's dominant open-source standard for this, and understanding its model (metrics, scraping, PromQL, alerting rules) transfers directly to nearly every commercial monitoring platform (Datadog, Grafana Cloud, New Relic all use the same core ideas).
@@ -515,4 +515,3 @@ amtool check-config alertmanager.yml
 
 - **Parent Node:** [[17 - Shell Programming]]
 - **Related:** [[Uptime and Load]], [[Available Memory / Disk]], [[Using top & htop]] (the same data this note's exporter reads), [[System Logging|System Logging (rsyslog & journald)]] (logging vs metrics), [[Firewall]] (securing exporter ports), [[Creating New Services]] (running exporters under systemd), [[Cron Jobs]] / [[Time, Hostname & Locale]] (scrape/evaluation intervals depend on a correct clock), [[Git for Sysadmins]] (storing and reviewing config/alert-rule changes), [[Ansible Basics]] (deploying this whole stack at fleet scale)
-- **Master Index:** [[Linux Roadmap]]

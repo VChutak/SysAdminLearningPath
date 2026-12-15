@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Adding Disks (`lsblk`, MBR vs. GPT, `fdisk`, `gdisk`, `parted` & Cloud Volumes)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > Attaching a raw block device (AWS EBS, GCP Persistent Disk, VMware VMDK, or bare-metal NVMe) and taking it cleanly from **unpartitioned hardware → MBR/GPT partition table → kernel partition refresh → filesystem/LVM → persistent `/etc/fstab` mount** is a foundational skill tested on both **RHCSA** and **CompTIA Linux+**.

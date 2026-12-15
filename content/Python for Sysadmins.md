@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Python for Sysadmins
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope
 > Bash is the right tool for gluing commands together. Once a script needs real data structures, error handling, JSON, an HTTP API or more than a page of logic, Python is usually easier to get right. This note covers the Python a Linux administrator needs to read and write small tools: running scripts, data types, control flow, files, running commands, arguments and exit codes, modules, `pip` and virtual environments, and the PEP 8 style guide. It is not a full Python course.

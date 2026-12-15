@@ -16,7 +16,7 @@ verified: 2026-12-15
 
 # SBOMs, Scanning & Signing Images
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Three questions about any image you run: what is inside it, does any of it have known vulnerabilities, and did it really come from your build? A **software bill of materials** (SBOM) answers the first, a **scanner** the second, and a **signature** the third. This note produces all three for the lab images with Syft, Trivy and cosign, and shows how to read a scanner report without panicking or ignoring it.

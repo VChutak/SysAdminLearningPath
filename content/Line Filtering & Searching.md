@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Line Filtering & Searching (`grep`, `head`, `tail`, `wc`, `nl`)
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > During an incident, production servers hold gigabytes of `/var/log/` files and nested `/etc/` configuration trees. Mastering **`grep`**, **`head`**, **`tail`**, **`wc`**, and **`nl`**—including **log-rotation resilience (`tail -F`)**, **context lines (`-C`)**, **offset slicing (`tail -n +2`)**, and **fast ASCII locale searching (`LC_ALL=C grep`)**—lets you isolate root causes in seconds without exhausting host RAM.

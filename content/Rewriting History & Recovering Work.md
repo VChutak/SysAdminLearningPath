@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Rewriting History & Recovering Work
 
-**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Git almost never loses a commit; people lose track of where it is. This note covers tidying your branch before review (interactive rebase, fixups), moving single fixes between branches (cherry-pick), the three kinds of `reset`, getting "lost" work back with `reflog`, and letting Git find the commit that broke something (`bisect`).

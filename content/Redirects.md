@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Redirects (`stdin`, `stdout`, `stderr` & File Descriptors)
 
-**Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[03 - Shell and Other Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every Linux process talks to the world through numbered **file descriptors (FDs)**: **`0` = stdin** (input), **`1` = stdout** (normal output), **`2` = stderr** (errors). **Redirection** sends those streams to files, other commands, or nowhere. It's how you save output, log cron jobs, hide noise, feed data into programs, and build pipelines. Getting the details right (the **left-to-right order** of redirections, writing root-owned files with **`sudo tee`**, **here-documents**, and **pipes**) is fundamental to reliable scripts, cron jobs, systemd wrappers, and troubleshooting.

@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Testing Python with pytest & Type Hints
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > An ops tool is trusted with production: it deletes old backups, rotates certificates, pages people at 3 a.m. Tests are how you change it next month without breaking it, and type hints are how a checker finds the mistakes tests miss. This note tests `diskcheck` with `pytest` (fixtures, `tmp_path`, `monkeypatch`, parametrize, a fake HTTP transport), checks it with `mypy`, and ends with the question every ops person meets: when should a shell script become a program like this?

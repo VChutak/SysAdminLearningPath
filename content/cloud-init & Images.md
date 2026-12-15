@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # cloud-init & Images
 
-**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[22 - Cloud & Virtualization]]
 
 > [!info] Sub-Node
 > [[22 - Cloud & Virtualization]] covers KVM/libvirt and cloud fundamentals broadly. This note is about one specific, extremely common piece of that puzzle: **how a brand-new VM — whether on a public cloud provider or a local KVM host — gets configured automatically the very first time it boots**, with no human ever sitting at a console typing `hostnamectl set-hostname` or pasting in an SSH key by hand. This is the glue between "a generic image file" and "a working, uniquely-configured server," and it underlies virtually every VM launched on AWS/Azure/GCP/OpenStack/local KVM today.

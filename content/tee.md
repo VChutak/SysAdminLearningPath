@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # tee
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `tee` reads stdin and writes it **both to stdout and to one or more files**, like a T-shaped pipe fitting. It solves two everyday sysadmin problems: **"I want to watch the output *and* keep a copy"** and **"I need to write to a root-owned file from a pipeline"** (`sudo cmd > /etc/file` fails because the redirect runs as you; `cmd | sudo tee /etc/file` works). It is small, but it appears in installation guides, scripts, and exam tasks constantly.

@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Logs Location (`/var/log/`, `journald` Storage, Kernel & Audit Logs Across Distros)
 
-**Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[14 - Logs Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Incident Forensics)
 > During a 3 a.m. outage or a timed **RHCSA / Linux+** task, knowing **where each part of the system writes its logs**, on **RHEL** vs. **Ubuntu**, saves critical minutes. Modern Linux logs in several places at once:

@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # Container Networking, Service Meshes & Zero Trust
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Containers and Kubernetes look like magic networking until you build the pieces yourself. They are ordinary Linux features: network namespaces, veth pairs, a bridge, routes, and NAT rules. [[VPN & Overlay Networking]] built namespaces, bridges and VXLAN. This note uses them to build two "pods" and a Kubernetes-style **Service** virtual IP with nftables, then hits, and fixes, a real problem Kubernetes had to solve. It ends with the layers built on top: CNI plugins, service meshes (and when not to use one), and zero-trust access as the replacement for a flat VPN.

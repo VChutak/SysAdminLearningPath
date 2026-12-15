@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # Log Rotation (`logrotate` Architecture, `copytruncate` vs. `postrotate` & Dry-Run Testing)
 
-**Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[14 - Logs Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Unrotated application logs are the **#1 cause of root/var filesystem exhaustion outages** on Linux servers. **`logrotate`** automates compressing, renaming, mailing, and purging aged log files on a scheduled cadence (triggered daily via **`logrotate.timer`** on modern systemd distros or `/etc/cron.daily/logrotate` on legacy systems). Writing custom `/etc/logrotate.d/` drop-ins and testing them with **`logrotate -d`** is a core operational and certification skill.

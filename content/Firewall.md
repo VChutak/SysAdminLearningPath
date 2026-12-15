@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Hardening)
 > A **host firewall** decides which network packets may reach, leave, or cross your Linux machine. On Linux the packet filtering is done by the kernel (**netfilter**), and you control it through one of several tools: **nftables** (the modern, native language), **firewalld** (the RHEL-family default), **ufw** (the Ubuntu default), or the old **iptables** commands (still everywhere in older documentation and scripts). This note teaches the concepts once, then shows the same tasks in all three tools.

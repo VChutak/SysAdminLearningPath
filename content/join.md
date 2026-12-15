@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # join
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `join` merges two files **by a common key field**, like a SQL `JOIN` for text files: "take this list of usernames with their UIDs and this list of usernames with their last-login dates and give me one table". Where [[paste]] glues lines by **position**, `join` matches them by **content**. Its great catch: **both inputs must be sorted on the join field, with the same locale and rules**, otherwise results are silently incomplete (or you get a warning).

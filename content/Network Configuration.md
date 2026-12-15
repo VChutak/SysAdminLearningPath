@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Network Configuration (`iproute2`, `nmcli`, `Netplan`, `systemd-networkd`, Bonding & VLANs)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production SRE)
 > Persistent network configuration (static IPv4/IPv6 addresses, default gateways, DNS servers, hostnames, and secondary IP addresses) is a **core RHCSA (EX200) objective** and a daily DevOps skill. In modern Linux, legacy `net-tools` (`ifconfig`, `route`, `arp`) is obsolete and replaced by **`iproute2` (`ip`)** for live kernel inspection, and by **`NetworkManager` (`nmcli`)** (RHEL 8/9/10) or **`Netplan` / `systemd-networkd`** (Ubuntu/Debian) for persistence.

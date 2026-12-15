@@ -46,11 +46,14 @@ export const POST: APIRoute = ({ request }) =>
       if (!parent) throw new HttpError(404, `Parent file "${parentFile}" not found in the repository.`);
       // Don't add a second link if the parent already links to it (e.g. clicking a "missing" link).
       const already = new RegExp(`\\[\\[${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\\\?[|#][^\\]]*)?\\]\\]`, 'i').test(parent.content);
-      if (!already) {
+      if (already) placed = 'existing';
+      // Without an anchor the parent's "Sub-pages" cards come from this note's parent: field; no edit needed.
+      else if (!input.anchor) placed = 'subpages';
+      else {
         const res = insertLink(parent.content, title, input.anchor || null);
         files.push({ file: parentFile, content: res.content });
         placed = res.placed;
-      } else placed = 'existing';
+      }
     }
 
     const sha = await commitFiles(files, `Add note: ${title}${parentTitle ? ` (under ${parentTitle})` : ''}`);

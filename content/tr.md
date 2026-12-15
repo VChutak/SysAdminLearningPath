@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # tr
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `tr` ("translate") works on **single characters**: it converts them (`a-z` → `A-Z`), deletes them (`-d`), squeezes repeats (`-s`), or keeps only some (`-cd`). It reads **only stdin** and writes stdout: you can't give it a file name, so you always write `tr … < file` or `cmd | tr …`. It is the small tool that fixes the practical problems of text: Windows line endings, repeated spaces that break `cut`, uppercase/lowercase, unwanted characters, and turning `:` or `,` lists into one-per-line.

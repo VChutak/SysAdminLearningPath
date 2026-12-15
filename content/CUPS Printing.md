@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # CUPS Printing (`lpadmin`, `lpstat`, `lp`/`lpr`, Queues & `cups-browsed`)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Certification Focus (LPIC-1 108.4 + Production Ops)
 > **CUPS** (Common UNIX Printing System) is the print system on practically every Linux and macOS machine. A daemon, **`cupsd`**, keeps a **queue** for each printer, accepts jobs over **IPP** (Internet Printing Protocol, port **631**), converts documents with filters and sends them to the printer. Servers rarely print, but you will meet CUPS on desktops and print servers, in the LPIC-1 exam, and in security advisories (`cups-browsed` had a serious remote vulnerability in 2024). This note covers managing queues and jobs from the command line, the configuration files, and how to lock CUPS down.

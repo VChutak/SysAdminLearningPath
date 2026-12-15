@@ -12,7 +12,7 @@ verified: 2026-12-15
 
 # Packet Analysis (tcpdump)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > [[netstat & ss|netstat]] tells you **which** connections exist. [[ping]] and [[ICMP]] tell you whether a host is reachable at all. **Packet analysis** is the next level down: actually seeing the bytes crossing the wire — the TCP handshake, the HTTP headers, the DNS query — rather than inferring what happened from state tables and summaries. `tcpdump` is the standard command-line tool for this; it's also exactly what a GUI tool like Wireshark is built on top of, reading the exact same capture format.

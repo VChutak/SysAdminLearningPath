@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # head
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `head` prints the **first part** of its input: the first 10 lines by default. Sysadmins use it to peek at a big file without opening it, to keep the **top N** of a sorted list ("the 5 busiest IPs"), to show only the header and first results of a command, and to grab the first line or the first few bytes of something. It is the companion of [[tail]] (the end of the file). Like every tool in this section it reads files **or stdin**, so it works at the end of any pipeline.

@@ -15,7 +15,6 @@ outcome: "Search, filter and transform text and logs with grep, sed, awk, sort a
 
 # 05 - Text Processing
 
-**Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!abstract] Spine node
 > Small tools that each do one thing to a stream of lines, chained with pipes: search, cut, sort, count, transform. The sub-nodes are listed below; this page gives the map and the RHCSA tasks.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Cloud Basics: VMs, IAM, Storage (AWS/Azure)
 
-**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[22 - Cloud & Virtualization]]
 
 > [!info] Sub-Node
 > [[Virtualization: KVM & libvirt|KVM & libvirt]] covered virtualization on a single host you directly manage. This note is the conceptual bridge from that to a **public cloud provider** — AWS and Azure specifically, since those are the two most commonly encountered in real job postings — where the same core idea (a VM running on a hypervisor) is wrapped in a much larger platform of managed services, identity controls, and storage tiers. This is a map of the vocabulary and mental models, not a hands-on walkthrough of either console — the goal is recognizing what something is called and roughly what it's for, so an actual job or a free-tier account becomes navigable rather than overwhelming.

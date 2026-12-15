@@ -11,7 +11,7 @@ outcome: "Partition, format, mount and grow storage with LVM, fix full disks and
 
 # 11 - Disks and Filesystems
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[10 - Package Management]] | **Next:** [[12 - Booting Linux]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[10 - Package Management]] | **Next:** [[12 - Booting Linux]]
 
 > [!info] Core Spine Node
 > Storage outages—full root volumes, exhausted inodes, unmounted cloud block volumes after reboot, or misconfigured swap—take down production databases and container hosts faster than almost any other issue. Mastering block devices, **Inodes**, **`ext4`/`xfs`**, **LVM**, **`/etc/fstab`**, and **Swap** lets you expand storage online without downtime.

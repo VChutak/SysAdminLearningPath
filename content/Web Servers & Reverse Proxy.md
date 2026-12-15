@@ -12,7 +12,7 @@ verified: 2026-12-15
 
 # Web Servers & Reverse Proxy (nginx, HAProxy)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > A **web server** serves content directly (static files, or handing requests to an application). A **reverse proxy** sits in front of one or more backend servers, accepting client requests on their behalf and forwarding them onward — the client never talks to the backend directly at all. **nginx** is the most common tool used for both roles simultaneously; **HAProxy** is a dedicated reverse proxy/load balancer, rarely used to serve content directly. Nearly every production web architecture beyond "one server, one app" involves at least one of these.

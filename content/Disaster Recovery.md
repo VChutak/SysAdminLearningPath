@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Disaster Recovery: RPO, RTO, Runbooks
 
-**Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[21 - Backup & Recovery]]
 
 > [!info] Sub-Node
 > [[Snapshots & Restore Testing]] introduced RTO/RPO briefly and focused on the mechanics of one restore. [[Incident Response & Runbooks]] covered responding to an ordinary production incident. This note is about the scenario one level more severe than either: **an entire site, region, or piece of critical infrastructure becomes unavailable** — and the deliberate, pre-planned process (not improvisation) for getting the business back to an acceptable state, within an acceptable amount of time, with an acceptable amount of data loss. Disaster recovery (DR) is where backup mechanics, restore testing, and incident process all get combined into one organization-level plan.

@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Swap Space (`mkswap`, `swapon`, Swap Partitions vs. Swap Files, `swappiness` & `zram`)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > **Swap** is disk (or compressed RAM) space the kernel can use to hold memory pages that don't fit in, or aren't worth keeping in, physical RAM. Adding **persistent** swap, either as a **partition / LVM volume** or as a **swap file**, is a classic **RHCSA** and **Linux+** task. In real operations you also need to understand **what swap does and doesn't do**: it gives the kernel room to move rarely used memory out of the way, but heavy swapping ("thrashing") makes systems crawl. You should know how **`vm.swappiness`** affects that, why swap files need **fully allocated** blocks, and what **zram/zswap** are.

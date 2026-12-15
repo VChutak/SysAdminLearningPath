@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Ansible Basics (Playbooks, Inventory, Idempotency & Vault)
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Everything so far in this vault — users, packages, firewalls, cron, Samba — you've done **by hand, on one machine**. Real environments have dozens to thousands of servers that must end up in the **same, known state**, repeatedly, without an admin SSHing into each one. **Ansible** is the industry-default tool for this: it's **agentless** (just SSH + Python), describes the *desired state* in YAML, and is **idempotent** (running it twice changes nothing the second time). RHCE (the level above RHCSA) is built entirely around Ansible, and many DevOps/SRE job postings list it as a baseline skill.
@@ -611,4 +611,3 @@ ansible-galaxy collection install NAMESPACE.COLLECTION
 
 - **Parent Node:** [[17 - Shell Programming]]
 - **Related:** [[Writing Scripts]] (when a shell script is still the right tool), [[Cron Jobs]] (`ansible-pull` scheduling), [[Backups]] (same vault/secrets-storage discipline), [[Firewall]] / [[SELinux]] (common Ansible-managed subsystems), [[Creating New Services]] (the `service`/`systemd` modules), [[Users and Groups]] (the `user`/`group` modules)
-- **Master Index:** [[Linux Roadmap]]

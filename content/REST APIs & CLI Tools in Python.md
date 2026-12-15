@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # REST APIs & CLI Tools in Python
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Almost everything in DevOps has an HTTP API: GitHub, monitoring, ticketing, DNS providers, every cloud. This note covers calling REST APIs from Python properly (timeouts, authentication from the environment, errors, retries and pagination), using a cloud SDK instead of raw HTTP when one exists, and wrapping it all in a command-line interface with `argparse`. At the end, `diskcheck` gets real options and posts failures to a webhook.

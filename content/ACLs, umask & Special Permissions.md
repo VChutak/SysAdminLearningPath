@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # ACLs, umask & Special Permissions (`setfacl`, `umask`, SUID/SGID/Sticky)
 
-**Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[08 - User Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Classic `rwx` for owner/group/other ([[File Permissions]], [[Managing Permissions]]) can't express "give *this one extra user* access without changing group ownership" — that's what **ACLs** are for. Two more things shape permissions every day: **umask** (what permissions *new* files get) and the **special bits** SUID/SGID/sticky, which is how `passwd` can update a root-owned file, how `/tmp` stays usable by everyone, and how a shared project directory keeps one group owning everything written into it. All three are explicit RHCSA objectives.
@@ -537,4 +537,3 @@ find / -xdev -perm -2000 -type f 2>/dev/null   # audit SGID files
 
 - **Parent Node:** [[08 - User Management]]
 - **Related:** [[File Permissions]], [[Managing Permissions]], [[Users and Groups]], [[Super User]], [[Creating New Services]] (`UMask=`), [[NFS, autofs & Samba]] (ACLs over NFSv4), [[SELinux]] (labels are a separate layer from ACLs), [[Soft Links / Hard Links]]
-- **Master Index:** [[Linux Roadmap]]

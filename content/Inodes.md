@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Inodes (`stat`, `df -i`, Directory Entries & Inode Exhaustion Forensics)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > Every file, directory, symlink, socket, FIFO, and device node on a Linux filesystem (ext4, XFS, Btrfs…) is described by an **inode** ("index node"): a numbered record holding the file's **metadata** (type, permissions, owner, size, timestamps, where the data lives). The one thing an inode does **not** hold is the **filename**. Names live in **directories**, which map names to inode numbers. That single idea explains hard links, why deleting an open file doesn't free space, why `mv` within a filesystem is instant, and the classic outage where `df -h` shows **plenty of free space** but every write fails with **`No space left on device`** because the filesystem has **run out of inodes**.

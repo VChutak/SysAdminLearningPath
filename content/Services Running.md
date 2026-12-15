@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Services Running (`systemctl`, `ss`, Process Trees & Zombie Daemons)
 
-**Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[06 - Server Review]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > When you take over an unfamiliar server, or log in during an incident, you need a quick, trustworthy picture of three things: **what is supposed to run** (systemd units, enabled at boot), **what is actually running** (processes, their state and owners), and **what is listening on the network** (`ss -tulpn`). Comparing them exposes crashed or crash-looping services, services that run but don't listen where clients expect, port conflicts (`Address already in use`), forgotten hand-started processes, and things that shouldn't be there at all. This note is the **review** angle; creating and managing units is covered in [[09 - Service Management (systemd)]], [[Starting / Stopping Services]], [[Checking Service Status]], and [[Creating New Services]].

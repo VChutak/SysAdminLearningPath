@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Backups (`tar`, `rsync`, `restic`/`borg` & Restore Strategy)
 
-**Parent:** [[21 - Backup & Recovery]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[21 - Backup & Recovery]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Every other skill in this vault (LVM snapshots, filesystems, permissions, databases) is worthless if there's no way back when a disk dies, a developer runs `rm -rf` in the wrong directory, or ransomware hits. Backups are not a tool, they are a **discipline**: the **3-2-1 rule**, a tested **restore**, and a retention policy you actually enforce. This note covers the classic Unix tools (`tar`, `rsync`) RHCSA/Linux+ expect, and the modern deduplicating tools (`restic`, `borg`) that real teams run today.
@@ -452,4 +452,3 @@ borg check /path/to/repo    borg prune --keep-daily=7 --keep-weekly=4 /path/to/r
 
 - **Parent Node:** [[21 - Backup & Recovery]]
 - **Related:** [[Archiving and Compressing]], [[LVM]] (snapshot-based consistent backups), [[Cron Jobs]] (scheduling), [[SELinux]] (`restorecon` after bulk restores), [[ACLs, umask & Special Permissions]] (preserving ACLs across backup/restore), [[NFS, autofs & Samba]] (network backup targets), [[Super User]] (protecting backup credentials)
-- **Master Index:** [[Linux Roadmap]]

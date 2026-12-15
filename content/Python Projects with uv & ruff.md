@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Python Projects with uv & ruff
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[Python for Sysadmins]] taught the language: one script, `pip` and a virtual environment made by hand. This note turns a script into a **project**: a folder with `pyproject.toml`, a lock file, a command you can install, a linter and a formatter. The tool for the project is `uv`, and the tool for style is `ruff`. Both are single fast binaries, and both have become the default in new Python projects. The rest of D02 builds one small tool, `diskcheck`, inside the project you create here.

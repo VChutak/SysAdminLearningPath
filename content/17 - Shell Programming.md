@@ -17,7 +17,6 @@ outcome: "Write safe, readable Bash scripts with arguments, error handling and t
 
 # 17 - Shell Programming
 
-**Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!abstract] Spine node
 > Turning commands you already know into repeatable scripts: variables, quoting, tests, loops, arguments, error handling, and running them on a schedule. The sub-nodes are listed below; this page gives the map and the RHCSA tasks.

@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # ping
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > [[ICMP]] covers *why* `ping` works (Echo Request/Reply, TTL, the sysctls and firewall rules that affect it). This note is about `ping` as a day-to-day **tool**: the flags worth actually knowing, how to read its output correctly, and the specific ways people misuse or misread it in real troubleshooting.

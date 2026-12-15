@@ -10,7 +10,7 @@ outcome: "Size up an unfamiliar or misbehaving server in about a minute: load, m
 
 # 06 - Server Review
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[05 - Text Processing|05 - Text Processing]] | **Next:** [[07 - Process Management|07 - Process Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[05 - Text Processing|05 - Text Processing]] | **Next:** [[07 - Process Management|07 - Process Management]]
 
 > [!info] Core Spine Node
 > **Server Review** is your first 60-second triage checklist whenever you [[SSH & Tunneling|SSH]] into an unfamiliar, slow, or misbehaving Linux server. Before changing configurations or restarting services, inspect **uptime/load averages**, **authentication logs**, **active services**, and **available memory/disk capacity** to build an accurate situational picture.

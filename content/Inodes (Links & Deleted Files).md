@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Inodes (File Metadata, Hard & Symbolic Links, Inode Exhaustion, Deleted-but-Open Files)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + LPIC-1)
 > An **inode** is the filesystem's record for one file: who owns it, its permissions, its size, its timestamps, and where its data lives on disk. It does **not** contain the file name or the data itself. Understanding inodes explains three things every administrator meets: how **hard links and symbolic links** really work, why a disk can report **"No space left on device" while `df -h` shows free space**, and why deleting a huge log **does not free the space**.

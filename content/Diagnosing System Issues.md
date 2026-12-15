@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & `strace`)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node Scope & Production SRE Philosophy
 > When paged into a degraded Linux server, disciplined SREs never run random commands—they follow **Brendan Gregg's 60-Second Linux Performance Checklist** and the **USE Method (Utilization, Saturation, Errors)** across every hardware/kernel subsystem (**CPU → Memory → Disk I/O → Network → Application Syscalls**), then drill down to the exact failing process with **`pidstat`** and **`strace`**.

@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # MTA Basics (Postfix, `/etc/aliases`, `~/.forward` & the Mail Queue)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Certification Focus (LPIC-1 108.3 + Production Ops)
 > A **Mail Transfer Agent (MTA)** is the server program that accepts email and passes it on, either to another mail server over **SMTP** or into a local mailbox. Most sysadmins never run a company mail server (that is usually Microsoft 365, Google Workspace or a dedicated team). But almost every Linux server still needs a **small local MTA**, because system tools send their reports by mail: `cron` job output, `smartd` disk warnings, `mdadm` RAID failures, unattended upgrades. Without an MTA those messages are silently lost. This note covers the parts you need for that job and for the exam: what an MTA does, the **sendmail-compatible commands** every MTA provides, **aliases**, **`.forward`**, and the **queue**.

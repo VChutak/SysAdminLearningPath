@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Network Troubleshooting (End-to-End Incident Playbook: DNS, Sockets, TLS, MTU & Packet Drops)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node Scope & Production SRE Playbook
 > While [[Network Diagnostics & Packet Capture]] covers the individual tools (`ss`, `mtr`, `tcpdump`), this note provides **structured, symptom-driven incident runbooks** for the **most common real-world Linux network problems**: *"Connection refused"*, *"Connection timed out"*, *DNS failures*, *TLS handshake / expired certificate failures*, *silent packet drops / MTU blackholes*, and *ephemeral port / conntrack exhaustion*.

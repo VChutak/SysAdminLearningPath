@@ -10,7 +10,7 @@ outcome: "Troubleshoot methodically from the bottom up: isolate whether a proble
 
 # 15 - Troubleshooting
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming|14 - Shell Programming]] | **Next:** [[16 - Containerization]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[17 - Shell Programming|14 - Shell Programming]] | **Next:** [[16 - Containerization]]
 
 > [!info] Core Spine Node
 > When an application reports *"Connection timed out"* or *"Connection refused"*, systematic bottom-up network and system troubleshooting isolates whether the fault is local socket binding, DNS resolution, a [[Firewall]] drop, asymmetric routing, or a slow backend service—without guesswork.

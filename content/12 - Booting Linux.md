@@ -11,7 +11,7 @@ outcome: "Explain each stage of the Linux boot, and recover a server that will n
 
 # 12 - Booting Linux
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[11 - Disks and Filesystems]] | **Next:** [[13 - Networking|13 - Networking]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[11 - Disks and Filesystems]] | **Next:** [[13 - Networking|13 - Networking]]
 
 > [!info] Core Spine Node
 > When a Linux server fails to boot after a kernel upgrade, corrupted `/etc/fstab`, or cloud instance resize, understanding the **6-stage Linux boot pipeline**, **GRUB2 boot loader**, **`initramfs`**, and **kernel/boot logs (`dmesg`, `journalctl -b`)** lets you recover unbootable machines via serial console or rescue mode instead of rebuilding from scratch.

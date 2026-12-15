@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # CIS Baselines & OpenSCAP
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node
 > Every note under this parent so far — [[Sudoers & PAM]], [[fail2ban & Brute-Force Defence]], [[TLS Certificates|TLS Certificates (openssl, certbot)]], [[Auditd|Auditing with auditd]] — covered one individual hardening mechanism in isolation. This note is about the layer above all of them: **how an organization defines "hardened" as a concrete, checkable standard**, applies it consistently across many systems, and *proves* compliance rather than just assuming it. This is where individual techniques stop being separate tips and start being one measurable, auditable posture.

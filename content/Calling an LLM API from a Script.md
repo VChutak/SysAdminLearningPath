@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Calling an LLM API from a Script
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[AI-Assisted Administration]] is about using an AI assistant yourself, at a prompt. This note is about putting a language model **inside a tool**: a script that sends log lines to an LLM API and gets back a classification it can act on. The model is just one more REST API, with three differences that matter for ops: its answers vary, it costs money per word, and whatever you send it leaves your network. The examples use Anthropic's Claude API and its Python SDK; other providers work the same way with different names.

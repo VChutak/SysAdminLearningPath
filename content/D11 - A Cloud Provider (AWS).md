@@ -15,7 +15,7 @@ outcome: "Build and run services on AWS with sound networking, identity, cost co
 
 # D11 - A Cloud Provider (AWS)
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D10 - GitOps and Deployment Strategies]] | **Next:** [[D12 - Observability]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D10 - GitOps and Deployment Strategies]] | **Next:** [[D12 - Observability]]
 
 > [!info] Planned spine
 > One cloud learned well transfers to the others. AWS is the most common choice; the same ideas map to Azure and GCP.

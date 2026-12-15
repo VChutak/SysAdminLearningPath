@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # TLS Certificates (openssl, certbot)
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node
 > [[Web Servers & Reverse Proxy]] already mentioned TLS termination as something nginx/HAProxy do, without explaining what a certificate actually *is* or how one is obtained. [[Sudoers & PAM]] covered proving identity to a local machine; this note covers proving identity **over the network** — how a client can trust that `example.com` is really who it claims to be, and how that trust is encoded, issued, and renewed in practice.

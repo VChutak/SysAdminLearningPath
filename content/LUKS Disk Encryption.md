@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # LUKS Disk Encryption
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node
 > **LUKS** (Linux Unified Key Setup) is the standard way Linux encrypts block devices at rest — a partition, a whole disk, an LVM logical volume. It's the practical answer to "what happens to this data if someone steals the physical drive" — a question that matters for laptops, decommissioned servers, and cloud volumes alike.

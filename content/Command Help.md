@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Command Help (`man`, `--help`, `info`, `tldr`)
 
-**Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[03 - Shell and Other Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Production servers often have **no internet access**: air-gapped networks, regulated banking and government systems, emergency recovery shells. So does the **RHCSA exam room**. Knowing how to use the documentation that's already **on the machine** (`man` pages and their sections, Bash's `help`, `--help` flags, `info`, and `/usr/share/doc/`) lets you check exact option syntax and config file formats in seconds, instead of guessing or relying on half-remembered blog posts.

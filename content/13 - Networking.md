@@ -14,7 +14,6 @@ outcome: "Configure addresses, routes, DNS and firewalls, and test connectivity 
 
 # 13 - Networking
 
-**Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!abstract] Spine node
 > How a Linux host gets on the network and stays reachable: addresses and routes, name resolution, time, remote access, and the services that sit on top. The sub-nodes are listed below; this page gives the map and the RHCSA tasks.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Checking Service Logs (`journalctl` & `systemd-journald` Forensics)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **`systemd-journald`** collects log messages from services (their stdout/stderr), the kernel, syslog-style messages, and the boot process, and stores them in an **indexed binary journal**. Every entry gets **trusted metadata** added by journald itself (`_PID`, `_UID`, `_SYSTEMD_UNIT`, `_COMM`, `_BOOT_ID`, …), so you can filter precisely instead of grepping text. Mastering **`journalctl`** (filtering by unit, time, priority, and boot; following live; exporting JSON) and making sure the journal is **persistent** lets you find the root cause of problems, even after a crash or reboot, and even on systems without `/var/log/messages` or `/var/log/syslog`.

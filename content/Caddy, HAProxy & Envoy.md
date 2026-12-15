@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Caddy, HAProxy & Envoy
 
-**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > nginx is not the only reverse proxy you will meet. **Caddy** gets HTTPS right with almost no configuration. **HAProxy** is the specialist load balancer, found in front of databases and large sites. **Envoy** is the API-driven proxy inside service meshes and many Kubernetes gateways. This note runs the same two backends behind each, so you can compare the configuration style, the defaults and the tools for looking inside.

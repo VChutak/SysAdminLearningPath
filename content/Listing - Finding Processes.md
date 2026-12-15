@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Listing / Finding Processes (`ps`, `pgrep`, `top`, `htop`, `lsof` & `/proc`)
 
-**Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[07 - Process Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every running program on Linux is a **process** with a unique number, the **PID**, a parent (**PPID**), an owner, a state, and resources (CPU, memory, open files). The kernel publishes all of this as files under **`/proc/<PID>/`**, and every tool in this note (`ps`, `top`, `pgrep`, `lsof`) reads from there. You'll use these tools constantly: *"Is nginx running? Which process uses all the memory? What is this strange process, where did it come from, and what files does it have open?"* Modern practice: use **`pgrep`** instead of `ps | grep` in scripts, **custom `ps -eo` columns** for precise reports, **`top`/`htop`** for live views, and **`/proc` + `lsof`** for deep inspection.

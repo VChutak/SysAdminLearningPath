@@ -9,7 +9,7 @@ verified: 2026-12-15
 
 # IP Routing
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > [[Subnetting]] established *where the boundaries are* between networks. **Routing** is the next question: once a packet needs to leave its own subnet, how does the kernel decide where to actually send it? Every Linux host — not just dedicated routers — makes this decision for every single outbound packet, and `ip route` is the tool for reading and controlling exactly how.

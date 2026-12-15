@@ -15,7 +15,7 @@ outcome: "Release safely with GitOps, progressive delivery and rollbacks, so dep
 
 # D10 - GitOps and Deployment Strategies
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D09 - Kubernetes]] | **Next:** [[D11 - A Cloud Provider (AWS)]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D09 - Kubernetes]] | **Next:** [[D11 - A Cloud Provider (AWS)]]
 
 > [!info] Planned spine
 > GitOps makes Git the source of truth for what runs in a cluster, deployment strategies make releasing safe, and platform engineering turns both into a paved road for other teams.

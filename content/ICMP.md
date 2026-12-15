@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # ICMP (Internet Control Message Protocol)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > **ICMP** is not a protocol for carrying application data — no sysadmin "connects to a server over ICMP." It's the Internet layer's **error-reporting and diagnostic channel**: a router tells you a destination is unreachable, a packet's TTL expired, or simply answers "yes, I'm here" via `ping`. Understanding ICMP well means understanding two things at once: what `ping`/`traceroute` actually do on the wire, and why a security team blocking ICMP "for safety" is one of the most common and most overrated hardening decisions a sysadmin will have to push back on or explain.

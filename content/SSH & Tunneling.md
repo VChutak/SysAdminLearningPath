@@ -14,7 +14,7 @@ verified: 2026-12-14
 
 # SSH & Tunneling (`sshd` Hardening, `ed25519` Keys, `ProxyJump` Bastions & Port Forwarding)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Bastions)
 > **OpenSSH (`ssh` / `sshd`)** is the administrative backbone of Linux infrastructure and a **core objective for RHCSA (EX200) and CompTIA Linux+**: connecting to remote systems, **key-based authentication**, server-side hardening in `/etc/ssh/sshd_config.d/`, SELinux/firewall handling of non-standard ports, and **port-forwarding tunnels**. Mastering `~/.ssh/config`, `ProxyJump (-J)` and `ssh-agent` lets you reach locked-down private networks safely **without copying private keys onto bastion hosts**.

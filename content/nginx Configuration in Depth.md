@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # nginx Configuration in Depth
 
-**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[Web Servers & Reverse Proxy]] introduced server blocks, `proxy_pass` and TLS termination. This note is about the parts of nginx that cause most real incidents: how a request is matched to a `server` and a `location`, the trailing-slash rule of `proxy_pass`, upstream pools with keep-alive, timeouts and retries that are on by default, and how to see the configuration nginx is actually running. Every behaviour below was produced with a local nginx and two small backends.

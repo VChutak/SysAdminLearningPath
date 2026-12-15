@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # Snap (and Universal Linux Packaging: `snap`, `flatpak`, `AppImage`)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (CompTIA Linux+)
 > Traditional `.deb` and `.rpm` packages are tightly coupled to a specific OS distribution version's shared libraries (`glibc`, `OpenSSL`). **Universal package formats**: **Snap (`snapd`)**, **Flatpak**, and **AppImage** bundle an application together with its runtime dependencies into a self-contained (and, for Snap and Flatpak, sandboxed) package that can run across Ubuntu, Debian, RHEL, Rocky, and Fedora.

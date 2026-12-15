@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # paste
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `paste` is the **opposite of `cut`**: it glues lines from several files (or streams) **side by side**, line N of file 1 + line N of file 2. In its other mode (`-s`) it takes **many lines and joins them into one**, which is how you turn a list into a comma-separated string, sum a column of numbers, or reflow a single column into rows. It is small, but it is the right tool for building columns from separate command outputs and for list-to-string conversions that scripts need all the time. When you need to match lines by a **key** rather than by position, use [[join]].

@@ -14,7 +14,7 @@ outcome: "Define and measure reliability with SLOs, respond to incidents calmly,
 
 # D14 - Reliability and Incident Response
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D13 - Secrets and Supply-Chain Security]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D13 - Secrets and Supply-Chain Security]]
 
 > [!info] Planned spine
 > Running production well: measuring reliability, responding to incidents calmly and learning from them.

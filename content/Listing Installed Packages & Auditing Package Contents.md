@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Listing Installed Packages & Auditing Package Contents (`rpm`, `dpkg`, `dnf`, `apt`)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > During troubleshooting, security audits, incident response, and exams, you need to answer these questions **in seconds**:

@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Patching: `dnf-automatic`, `unattended-upgrades`, Live Patching
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node
 > [[Install / Remove / Upgrade Packages]] covers running `apt upgrade`/`dnf upgrade` by hand. Patch management is the discipline of deciding **how that happens without a human typing the command** — what gets applied automatically, on what schedule, with what safety rails, and how to patch the kernel itself without rebooting a server that can't afford downtime. This is one of the highest-stakes topics in real sysadmin work: too little automation and security patches sit unapplied for months; too much automation and an untested update takes down production at 3 AM with nobody watching.

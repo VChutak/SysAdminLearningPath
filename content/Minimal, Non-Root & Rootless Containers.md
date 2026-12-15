@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Minimal, Non-Root & Rootless Containers
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > A container is an ordinary Linux process with restrictions ([[Containers]]). How much damage a compromised container can do depends on three things: what is in the image (tools an attacker can use, vulnerable packages), which user the process runs as, and which privileges the kernel still grants it. This note shrinks all three: minimal base images, a non-root user, dropped capabilities, a read-only filesystem, and rootless engines where even "root" in the container is a normal user on the host.

@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # nl
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `nl` ("number lines") prints a file with **line numbers** in front of each line. It is the more configurable sibling of `cat -n`: it can skip blank lines, restrict numbering to lines matching a pattern, change the width, the separator, the format (left, right, zero-padded), and even number a document in logical pages. Sysadmins mostly use it to **refer to a line** ("error at line 42 of the config") and to number the output of other commands. The surprising default: **`nl` does not number blank lines.**

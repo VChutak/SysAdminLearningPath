@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # fail2ban & Brute-Force Defence
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node
 > [[Sudoers & PAM]] covered `pam_faillock` — locking an *account* out after repeated failed local login attempts. fail2ban addresses a related but distinct problem: a remote attacker hammering a *network-facing service* (most commonly SSH) with repeated login attempts from the outside. Rather than locking the account, fail2ban blocks the **source IP** at the firewall level, which is both more effective against this specific threat and avoids a nasty side effect PAM-based lockouts have in this scenario (Section 5).

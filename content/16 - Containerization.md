@@ -10,7 +10,7 @@ outcome: "Run, inspect and build containers with Podman and Docker, and explain 
 
 # 16 - Containerization
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[15 - Troubleshooting]] | **Next:** [[17 - Shell Programming]] / [[Kubernetes Basics|Kubernetes]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[15 - Troubleshooting]] | **Next:** [[17 - Shell Programming]] / [[Kubernetes Basics|Kubernetes]]
 
 > [!info] Core Spine Node
 > Containers are **not** lightweight virtual machines—they are standard Linux processes running on the host kernel, isolated and resource-bounded by native kernel primitives: **Linux Namespaces** (*what a process can see*), **Control Groups (`cgroups`)** (*how much hardware a process can consume*), and **`ulimits`**. Understanding how `containerd`, `runc`, and [[Containers|Docker]] orchestrate these kernel features bridges Linux fundamentals directly into cloud-native DevOps.

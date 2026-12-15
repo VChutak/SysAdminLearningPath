@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # tail
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `tail` prints the **last part** of its input (the last 10 lines by default). For a sysadmin its superpower is **`tail -f`**: *follow* a log file and watch new lines appear live while you restart a service, reproduce a bug, or watch an attack. It is also how you skip a header (`tail -n +2`) and grab the newest entries of a huge log without loading it. On modern systemd machines, **`journalctl -f`** is the equivalent for the journal; `tail -f` remains essential for plain text logs under `/var/log`, application logs, and files not managed by journald.

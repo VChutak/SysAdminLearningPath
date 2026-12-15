@@ -11,7 +11,7 @@ outcome: "Move around any Linux system from the terminal, create, copy and delet
 
 # 01 - Navigation Basics
 
-**Parent:** [[Linux Roadmap]] | **Next:** [[02 - Editing Files]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Next:** [[02 - Editing Files]]
 
 > [!info] Core Spine Node
 > **Navigation Basics** is the starting point of the Linux spine—covering terminal movement, file/directory creation and deletion, and understanding where configuration files, logs, binaries, and runtime state live across the Linux **Filesystem Hierarchy Standard (FHS)**.

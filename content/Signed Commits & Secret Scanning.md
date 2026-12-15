@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Signed Commits & Secret Scanning
 
-**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Two ways a repository gets you into trouble: a commit that claims to be from someone it is not from, and a password or token that ends up in history. Anyone can set `user.name` and `user.email` to anything, so authorship needs a signature. And a secret pushed once is in every clone forever, so it must be caught **before** the commit, again in CI, and rotated when it slips through anyway.

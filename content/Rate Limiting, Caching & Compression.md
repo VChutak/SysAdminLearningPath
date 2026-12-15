@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Rate Limiting, Caching & Compression
 
-**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > A reverse proxy protects and speeds up the applications behind it. Rate limiting keeps one client from using up the backend. Caching answers repeated requests without asking the backend at all, and can keep a site up while the backend is down. Compression makes responses smaller on the wire. Each is a few lines of nginx, and each has a way to go wrong that you should see in the lab first.

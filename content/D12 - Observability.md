@@ -15,7 +15,7 @@ outcome: "Instrument systems with metrics, logs and traces, and write alerts tha
 
 # D12 - Observability
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D11 - A Cloud Provider (AWS)]] | **Next:** [[D13 - Secrets and Supply-Chain Security]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D11 - A Cloud Provider (AWS)]] | **Next:** [[D13 - Secrets and Supply-Chain Security]]
 
 > [!info] Planned spine
 > Metrics, logs, traces and profiles that tell you what a distributed system is doing, and alerts that wake you only when it matters.

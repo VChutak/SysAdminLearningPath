@@ -9,7 +9,7 @@ verified: 2026-12-15
 
 # Subnetting
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > Subnetting is arguably the single topic novices find most intimidating in all of networking — and it's tested directly on LPIC-1 (109.1) and CompTIA-style exams, while the RHCSA and LFCS expect you to pick and configure the right prefix without help, because it comes up constantly in real work: sizing a VLAN, troubleshooting "why can't these two hosts talk to each other," reading a firewall rule, configuring [[DHCP]]'s address pool. The good news: it's pure arithmetic once the mental model clicks, and this note is built to make that click happen, not just hand you a table to memorize.

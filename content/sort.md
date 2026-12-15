@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # sort
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `sort` orders lines. That sounds trivial, but it is one of the workhorses of log analysis: every "top N" report is `sort | uniq -c | sort -rn | head`, `join` needs sorted input, and `uniq` only works on sorted input. The two things that trip up beginners are **how it compares** (text order vs. numeric order: `10` sorts before `9` as text) and **which field it sorts on** (`-k` has subtle rules). A third, hidden factor is the **locale**: the same `sort` command can give different results on different servers. This note covers the options you need, the key (`-k`) syntax, and the locale and performance traps.

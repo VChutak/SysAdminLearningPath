@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Background / Foreground Processes (`&`, `jobs`, `fg`, `bg`, `nohup`, `disown`, `tmux`)
 
-**Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[07 - Process Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > When you type a command, it normally runs in the **foreground**: it owns your terminal, and you wait until it finishes. Your shell's **job control** lets you run commands in the **background** (`&`), pause them (`Ctrl+Z`), and move them back and forth (`bg`, `fg`). That's handy, but background jobs are still tied to your **terminal session**: if your SSH connection drops, the terminal "hangs up", a **`SIGHUP`** signal goes out, and your jobs usually die, sometimes in the middle of a 45-minute migration. This note covers the three levels of "keep it running": **shell job control** (short tasks), **detaching from the session** (`nohup`, `disown`, `setsid`, and the modern **`systemd-run`**), and **terminal multiplexers** (`tmux`, `screen`) for interactive work that must survive a disconnect.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Filesystems (`ext4`, `xfs`, `btrfs`, `tmpfs`, Formatting, Repair & Online Resizing)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > A **filesystem** is the structure that turns a raw block device (a partition, an LVM volume, a disk image) into files and directories: it tracks inodes, free space, directories, and a **journal** for crash safety. Creating one is called **formatting** (`mkfs`). As an admin you choose a filesystem, create it, label it, mount it (see [[Mounts]]), check and repair it, and resize it. The rule to remember: **RHEL's default XFS can grow online but can never shrink; Ubuntu's default ext4 can grow online and shrink offline.** On the RHCSA, *"create, mount, unmount, and use vfat, ext4, and xfs file systems"* is an explicit objective.

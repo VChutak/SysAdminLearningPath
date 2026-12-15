@@ -12,7 +12,7 @@ category: Linux Roadmap
 
 # Process Priorities & Process Forking (`nice`, `renice`, `ionice`, `fork()` & `exec()`)
 
-**Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[07 - Process Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > A server rarely does one thing at a time. A nightly backup, a log compression job, or a database check running next to a busy web server can **starve** the customer-facing service of CPU and disk. Linux gives you tools to say *"this job is less important"*: **`nice`/`renice`** (CPU priority per process), **`ionice`** (disk I/O priority), and, the modern way, **cgroup weights and limits set through systemd** (`CPUWeight=`, `IOWeight=`, `TasksMax=`). The second half of this note explains **how processes are born**: **`fork()` + `exec()`**, Copy-on-Write memory, and why that matters for databases, web server workers, **fork bombs**, and **"Resource temporarily unavailable"** errors.

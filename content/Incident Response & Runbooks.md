@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Incident Response & Runbooks
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > Every other note under [[15 - Troubleshooting]] — [[ICMP]], [[netstat & ss|netstat]], [[ping]], [[Packet Analysis]], [[sar, sysstat & tuned|Sysstat and Tuning]] — is a *tool*. This note is the *process* that decides which tool to reach for, when, and in what order, during an actual production incident at 3am — and, just as importantly, what to do *after* the incident is over so the same failure doesn't recur. This is arguably the single most important practical skill in real sysadmin/devops work, and it's almost entirely absent from certification syllabi, which focus on individual commands rather than the judgment connecting them.

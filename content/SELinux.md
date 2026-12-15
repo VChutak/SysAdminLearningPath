@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > **SELinux** (Security-Enhanced Linux) is a **mandatory access control (MAC)** system in the Linux kernel. Ordinary permissions (`rwx`, owner, group) let a **file's owner** decide who gets access. SELinux adds a second, **system-wide policy** that decides what each *process* may touch, **even if it runs as root and the permissions say yes**. It is on by default on RHEL, Rocky, AlmaLinux, Fedora and Oracle Linux, and it is a large part of the RHCSA exam and of day-to-day RHEL administration.

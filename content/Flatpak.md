@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Flatpak (Remotes, System vs User Installs, RHCSA on RHEL 10)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 on RHEL 10 + CompTIA Linux+)
 > **Flatpak** installs applications together with a shared **runtime** (a bundle of libraries), outside the RPM database, in a sandbox. Red Hat uses it to ship desktop applications on RHEL, and **RHEL 10 made it an RHCSA objective**: *configure access to Flatpak repositories* and *install and remove Flatpak software packages*. The skills mirror what you already do with `dnf`: add a repository (here called a **remote**), list what it offers, install, verify, remove.

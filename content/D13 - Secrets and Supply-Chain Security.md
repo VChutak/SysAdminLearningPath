@@ -14,7 +14,7 @@ outcome: "Keep secrets out of Git, trust only software you can verify, and apply
 
 # D13 - Secrets and Supply-Chain Security
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D12 - Observability]] | **Next:** [[D14 - Reliability and Incident Response]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D12 - Observability]] | **Next:** [[D14 - Reliability and Incident Response]]
 
 > [!info] Planned spine
 > DevOps moves fast, so security has to be built into the pipeline: secrets that never touch Git, software you can trust, least privilege everywhere, and AI tools treated as part of the attack surface.

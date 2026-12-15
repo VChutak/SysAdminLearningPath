@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Environment Variables
 
-**Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[03 - Shell and Other Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **Environment variables** are named text values (`KEY=value`) that every process carries and **passes down to the processes it starts**. They configure shells (`PATH`, `EDITOR`, `LANG`), tools (`HTTP_PROXY`, `AWS_PROFILE`), and modern applications (`DATABASE_URL`, `LOG_LEVEL`, the **12-Factor App** approach). Knowing the difference between shell-only and exported variables, which startup file runs when, how `sudo`/`cron`/`systemd` change the environment, and why variables are a poor place for secrets prevents a whole class of "works for me, fails in production" bugs and credential leaks.

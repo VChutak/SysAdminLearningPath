@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # Compose & Dev Containers
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Real applications are several containers: an app, a database, a cache, perhaps a worker. **Compose** describes them in one file and starts them together, with their network and volumes. **Dev containers** go one step further: the whole development environment (language version, tools, editor extensions) is defined in the repository, so every laptop and CI runner gets the same one. This note builds a two-service stack and a dev container for it, and runs into the usual surprises.

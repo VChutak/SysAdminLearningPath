@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Network Diagnostics & Packet Capture (`ss`, `ping`, `mtr`, `nc`, `tcpdump`, `ethtool`)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+ + Incident Triage)
 > When an application reports *"Connection refused"*, *"Connection timed out"*, or intermittent 502 errors, disciplined SREs never guess. They walk systematically **bottom-up through the OSI layers**: **Physical/Link (`ethtool` / `ip link`) → Network/Routing (`ping` / `mtr`) → Transport/Sockets (`ss` / `nc`) → Wire Packet Capture (`tcpdump`)**. The symptom-driven playbooks that use these tools live in [[Network Troubleshooting]].

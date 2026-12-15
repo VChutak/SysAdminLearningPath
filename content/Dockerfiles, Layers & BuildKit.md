@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Dockerfiles, Layers & BuildKit
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > A Dockerfile (Podman calls it a Containerfile; the format is the same) is a recipe that produces an image as a stack of layers. Writing one that works takes five minutes. Writing one that builds in seconds after a code change, produces a small image, stops cleanly, and does not leak secrets takes knowing how layers and the build cache work. This note builds the same small app badly and well, and measures the difference.

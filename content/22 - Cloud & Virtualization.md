@@ -12,7 +12,7 @@ outcome: "Run Linux on virtual machines and in the cloud: provision instances, u
 
 # 22 - Cloud & Virtualization
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[21 - Backup & Recovery]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[21 - Backup & Recovery]]
 
 > [!info] Core Spine Node
 > Everything so far in this vault assumed a physical or already-provisioned Linux box. In practice, most servers a sysadmin touches today are either a **virtual machine** (on-prem KVM/VMware, or a cloud provider's hypervisor underneath) or managed through a **cloud provider's API** rather than a keyboard at a rack. This spine covers the two things that change once "the server" is no longer a physical box you can walk up to: **virtualization** (how one physical host runs many Linux guests) and **cloud fundamentals** (how AWS/Azure/GCP expose the same Linux sysadmin concepts — storage, networking, identity — through an API and a shared-responsibility model instead of a cable and a login prompt).

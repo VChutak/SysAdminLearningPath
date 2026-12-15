@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Moving Files / Directories
 
-**Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[01 - Navigation Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Moving or renaming data on Linux looks simple (`mv src dst`). Under the hood, though, it behaves completely differently depending on whether the source and destination are on the **same filesystem** or **different filesystems**. Knowing this, plus a few defensive habits, prevents overwritten configs, half-copied files, and "where did my directory go?" moments in production.

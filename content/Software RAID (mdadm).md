@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # Software RAID (`mdadm`)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node
 > **RAID** (Redundant Array of Independent Disks) combines multiple physical disks into one logical unit for redundancy, performance, or both. `mdadm` ("multiple disk admin") is the standard Linux tool for **software RAID** — no special hardware controller required, everything managed by the kernel's own `md` (multiple devices) driver. You meet it on bare-metal servers (mirrored boot disks, data arrays) and in some cloud setups that stripe several volumes together. Cloud VMs usually get redundancy from the provider's block storage instead, so many never use RAID at all.

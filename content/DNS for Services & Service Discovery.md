@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # DNS for Services & Service Discovery
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[DNS & Name Resolution]] covered DNS from one Linux host's point of view: `nsswitch.conf`, `systemd-resolved`, reading `dig`. This note looks at DNS as the **operator of a service**: which records to publish, how TTLs decide how fast a change reaches users, how to plan a migration around them, how the same name can answer differently inside and outside the network, and how services find each other (Kubernetes, Consul, cloud DNS). You run your own authoritative server and caching resolver with `unbound` to watch it happen.

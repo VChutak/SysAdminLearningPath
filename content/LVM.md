@@ -14,7 +14,7 @@ verified: 2026-12-14
 
 # LVM — Logical Volume Manager (`PV` → `VG` → `LV`, Online Resize & Snapshots)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > **LVM (Logical Volume Manager)** puts a flexible layer between your disks and your filesystems. Instead of fixed partitions that are hard to resize, you **pool** disks (or partitions) into a **Volume Group** and cut **Logical Volumes** out of that pool. LVs can be **grown while mounted**, can **span several disks**, can be **moved** between disks, and can be **snapshotted**. RHEL installs onto LVM by default (`/dev/mapper/rhel-root`), and so does Ubuntu Server (`ubuntu-vg/ubuntu-lv`). On the RHCSA, creating, extending, and mounting LVs (often with a **specific extent size or extent count**) is a core storage task that must **survive a reboot**.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Analyzing Disk Performance (`iostat -xz`, `iotop`, `pidstat -d` & Storage Latency Bottlenecks)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node Scope & Production SRE Philosophy
 > When `uptime` shows high load average and `top`/`vmstat` shows elevated **`wa` (`iowait`)** alongside processes stuck in **`D` (uninterruptible sleep)** state, your storage subsystem is bottlenecked. Mastering **`iostat -xz`** to distinguish **IOPS exhaustion**, **throughput saturation**, and **high device latency (`await`)**—and using **`iotop -o`** / **`pidstat -d`** to pinpoint the exact offending process—is essential for database and cloud operations.

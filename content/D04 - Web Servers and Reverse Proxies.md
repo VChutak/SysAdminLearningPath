@@ -15,7 +15,7 @@ outcome: "Configure, secure and debug nginx and its alternatives as reverse prox
 
 # D04 - Web Servers and Reverse Proxies
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D03 - Networking for DevOps]] | **Next:** [[D05 - Containers in Depth]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D03 - Networking for DevOps]] | **Next:** [[D05 - Containers in Depth]]
 
 > [!info] Core Spine Node (DevOps track)
 > Almost every service sits behind nginx, HAProxy, Caddy, Envoy or a cloud load balancer. Configuring, securing and debugging them is daily DevOps work.

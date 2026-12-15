@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # cut
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `cut` extracts **columns** from each line: either **fields** separated by a delimiter (`/etc/passwd` is colon-separated), or fixed **character/byte positions**. It is the simplest way to answer "give me the usernames", "give me the IP address column", or "give me everything after the `=`". It is fast and available everywhere, but it is also *simple*: one single-character delimiter, no reordering, and no idea about quotes or repeated spaces. Knowing when to stop using `cut` and switch to [[awk]] is part of the skill.

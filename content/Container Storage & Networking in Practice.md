@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # Container Storage & Networking in Practice
 
-**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D05 - Containers in Depth]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Containers are disposable; their data and their network exposure are not. This note covers the operational side of running containers on a host: where data lives and how to back it up, how containers find each other, what `-p` really does to the firewall, and the two ways a container host fills its disk. Each point was tested on Docker Engine 29; Podman behaves the same unless noted.

@@ -14,7 +14,7 @@ outcome: "Run Ansible at scale with roles, inventories and tests, and know where
 
 # D08 - Config Management at Scale
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D07 - Infrastructure as Code]] | **Next:** [[D09 - Kubernetes]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D07 - Infrastructure as Code]] | **Next:** [[D09 - Kubernetes]]
 
 > [!info] Planned spine
 > Ansible from the Linux track, grown up: roles, inventories for many environments, testing, and where configuration management still fits next to containers, images and IaC.

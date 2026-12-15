@@ -12,7 +12,7 @@ outcome: "Monitor servers with metrics, logs and alerts, so problems are noticed
 
 # 20 - Monitoring & Observability
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[19 - Automation & Config Management]] | **Next:** [[21 - Backup & Recovery]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[19 - Automation & Config Management]] | **Next:** [[21 - Backup & Recovery]]
 
 > [!info] Core Spine Node
 > Every tool earlier in this vault (`top`, `df`, `journalctl`, `nfsstat`...) answers "what's happening **right now**, on **this one machine**, because I logged in and asked." That stops working the moment you have more than a handful of servers, or want to know about a problem **before** a user reports it. Observability is the discipline of continuously answering three different questions — **what numeric state is the system in** (metrics), **what specific events happened** (logs), and **should a human be woken up right now** (alerting) — automatically, at fleet scale, at any hour.

@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # TLS Automation, ACME & mTLS
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[TLS Certificates]] explained keys, chains, `openssl` and running `certbot` on one server. At DevOps scale the questions change: hundreds of certificates, lifetimes getting shorter every year, services that must prove their identity to **each other**, and an outage every time someone forgets a renewal. This note covers what the ACME protocol does and which challenge to use where, issuing a certificate end to end against a local ACME server, renewing safely, running an internal CA, mutual TLS between services, and monitoring expiry so a certificate never surprises you.

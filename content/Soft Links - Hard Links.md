@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Soft Links / Hard Links (`ln`, Inodes & Zero-Downtime Atomic Swaps)
 
-**Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[04 - Working with Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Symbolic links (**soft links**) are everywhere in modern Linux: `/bin -> usr/bin`, `/etc/localtime`, `/etc/nginx/sites-enabled/` on Ubuntu, `/etc/alternatives/`, shared library versions (`libfoo.so -> libfoo.so.1`), systemd's "enabled" services, and zero-downtime application deployments (`/srv/app/current -> releases/v2.4.1`). **Hard links** are less visible but power space-saving backups and explain how files actually work on disk. Understanding that a **hard link is another name for the same inode** while a **soft link is a small file containing a path** prevents broken links, `Invalid cross-device link` errors, and the classic "deleted the whole release through a symlink" accident.

@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Process Signals & Killing Processes (`kill`, `pkill`, `SIGTERM`, `SIGKILL`, `SIGHUP`)
 
-**Parent:** [[07 - Process Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[07 - Process Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > A **signal** is a short message the kernel (or another process) sends to a process: *"stop"*, *"reload"*, *"pause"*, *"you lost your terminal"*. The command **`kill`** doesn't mean "destroy": it's the tool that **sends a signal**, and the default signal (**SIGTERM**) politely asks the program to shut down. The program can catch it, finish its work (flush buffers, close database transactions, remove its PID file, finish HTTP requests) and exit. **`kill -9` (SIGKILL)** can't be caught: the kernel just removes the process, with **no cleanup**. Reaching for `-9` first is the classic beginner habit that leaves stale lock files, half-written data, and dropped requests. The professional pattern: **SIGTERM → wait → SIGKILL only if needed**, and for services use **`systemctl`**, which does this escalation for you.

@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Boot Sequence & Kernel (`UEFI/BIOS` → `GRUB2` → `vmlinuz` + `initramfs` → `systemd` & `sysctl`)
 
-**Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[12 - Booting Linux]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > Every server that fails to come back after a reboot fails inside one of a handful of **boot stages**. If you can name the stage, you know which tools to reach for: firmware settings, the bootloader ([[GRUB]]), the kernel and its **`initramfs`**, or `systemd` ([[systemd Targets]]). This note walks the whole path in order, then covers the three things you will touch most often on real systems: **reading boot logs**, **rebuilding the initramfs** (`dracut` on RHEL, `update-initramfs` on Ubuntu), and **tuning the running kernel** with **kernel modules** (`modprobe`) and **`sysctl`**. Everything is written for a novice; the deeper material is in the Advanced section.

@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # uniq
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `uniq` collapses **adjacent** duplicate lines, counts them (`-c`), or shows only the duplicated or only the unique ones (`-d`, `-u`). Its most important use is the frequency table `sort | uniq -c | sort -rn`: *which IPs hit us most, which errors repeat, which shells are in use*. The single most important rule: **`uniq` only compares neighbouring lines, so the input must be sorted first.**

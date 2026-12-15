@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Standard Streams, Pipes & `tee` (`stdin` / `stdout` / `stderr` / `pipe` / `tee`)
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every Unix text-processing pipeline rests on three standard file descriptors (**`stdin` (`0`)**, **`stdout` (`1`)**, **`stderr` (`2`)**), in-kernel buffers called **pipes** (`|`), and T-junction splitters (**`tee`**). Understanding **stream buffering (`stdbuf`)**, **`set -o pipefail` exit-status masking**, **`SIGPIPE`**, and **privilege elevation with `sudo tee`** separates fragile one-liners from production-safe automation.

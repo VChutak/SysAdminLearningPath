@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Infrastructure as Code: Terraform Intro
 
-**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[22 - Cloud & Virtualization]]
 
 > [!info] Sub-Node
 > [[cloud-init & Images]] covered configuring a VM once it exists. This note is one layer below that: **how the VM, its network, its storage, and every other piece of infrastructure around it gets created in the first place** — declaratively, version-controlled, and reproducibly, rather than by clicking through a cloud console or running one-off CLI commands by hand. Terraform is the industry-standard tool for this, and it shares the exact same declarative, desired-state philosophy already seen in [[Kubernetes Basics]] — just applied to infrastructure itself rather than to containers running on top of it.

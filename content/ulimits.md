@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Ulimits (Resource Limits)
 
-**Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[16 - Containerization]]
 
 > [!info] Sub-Node
 > **Ulimits** are the per-process ceilings the kernel enforces on a single process and everything it forks: how many files it can have open, how many processes a user can run, how much memory it can lock, whether it's allowed to dump core. They matter directly for containers — a `docker run` container is, under the hood, just a process with its own set of limits (plus cgroup limits on top), so "my app can't open more connections" or "container OOM-killed at a weirdly low number" very often traces back here, not to the application code.

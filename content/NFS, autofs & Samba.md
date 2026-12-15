@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # NFS, autofs & Samba (Network File Sharing)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Local disks are only half of storage. Home directories, shared project folders, media libraries and VM images usually live on **another machine** and are mounted over the network. **NFS** is the native Unix/Linux way, **Samba (SMB/CIFS)** is how Linux talks to **Windows** and macOS, and **autofs** mounts either one **on demand** so a dead server doesn't hang your boot. RHCSA tests NFS client + autofs directly; Linux+ and LPIC-2 cover Samba.
@@ -653,4 +653,3 @@ setsebool -P use_nfs_home_dirs on    nfs_export_all_rw on    samba_enable_home_d
 - **Parent Node:** [[11 - Disks and Filesystems]]
 - **Related (same group):** [[Filesystems]], [[Mounts]], [[LVM]], [[Swap Space|Swap]], [[Adding Disks]], [[Inodes]]
 - **Related:** [[Firewall]], [[SELinux]], [[Users and Groups]], [[File Permissions]], [[Managing Permissions]], [[SSH & Tunneling]], [[VPN & Overlay Networking]], [[Network Troubleshooting]], [[Analyzing Disk Performance]], [[Cron Jobs]], [[Creating New Services]]
-- **Master Index:** [[Linux Roadmap]]

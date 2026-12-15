@@ -11,7 +11,7 @@ outcome: "Manage permissions, ownership, links and archives, and fix the everyda
 
 # 04 - Working with Files
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[03 - Shell and Other Basics]] | **Next:** [[05 - Text Processing|05 - Text Processing]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[03 - Shell and Other Basics]] | **Next:** [[05 - Text Processing|05 - Text Processing]]
 
 > [!info] Core Spine Node
 > Misconfigured file permissions (`Permission denied` on [[SSH & Tunneling|SSH]] keys or web roots), broken symlinks, and bloated log archives are among the most common daily Linux issues. Mastering ownership, octal/symbolic permissions, `tar` compression, and soft vs. hard links is essential for reliable operations.

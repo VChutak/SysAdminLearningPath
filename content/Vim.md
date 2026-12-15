@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Vim (and `vi`)
 
-**Parent:** [[02 - Editing Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[02 - Editing Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **`vi`** is on virtually every Unix and Linux system ever installed: servers, rescue shells, recovery mode, minimal containers. **Vim** (*Vi IMproved*) is its much better descendant and the editor most admins reach for. You don't need to make Vim an IDE. You need to be able to **open a file, find the right place, change it precisely, save, quit, and not break anything**, over a slow SSH connection, on a machine that may only have a stripped-down `vi`. The skill that pays off most is knowing the **safe workflow** around the editor: use `sudoedit`, take a backup, **validate the config before reloading** (`nginx -t`, `sshd -t`, `visudo -c`), and keep a second session open when you edit anything that can lock you out.

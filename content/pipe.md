@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # pipe
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > The pipe `|` connects the **stdout of one command to the stdin of the next**. It is the heart of the Unix approach: instead of one giant program, you chain small tools (`grep`, `sort`, `uniq`, `awk`, `head`…) and each does one thing well. Most sysadmin questions ("which IP hit us most?", "how many failed logins?", "which process uses most memory?") are answered with a **one-line pipeline**. This note covers how pipes really work (concurrent processes, a small kernel buffer, **SIGPIPE**, and exit statuses), the patterns you will write every week, and the traps (pipeline failures that go unnoticed, variables lost in the last stage, `sudo` and pipes).

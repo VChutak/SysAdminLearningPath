@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Kubernetes Basics
 
-**Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[16 - Containerization]]
 
 > [!info] Sub-Node
 > [[cgroups]] and [[ulimits]] explained the kernel primitives a single container runs on, and the containerization parent covers running containers on one host (Podman/Docker). Kubernetes is the layer above all of that: it doesn't replace containers, it **orchestrates many containers across many hosts** — deciding where they run, restarting them when they die, routing traffic to them, and rolling out changes without downtime. This note is the conceptual map a novice needs before touching `kubectl` for real, not a full administration guide (that's a much larger, likely multi-note, topic of its own).

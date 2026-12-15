@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Centralized Logging (`Vector`, `Fluent Bit`, `Promtail` → `Grafana Loki` & `OpenSearch/ELK`)
 
-**Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[14 - Logs Management]]
 
 > [!info] Sub-Node Scope & Modern DevOps Observability Philosophy
 > In auto-scaling cloud fleets, [[Kubernetes Basics|Kubernetes]] clusters, and ephemeral VMs, **individual servers are cattle, not pets**—if a compromised host is wiped by an attacker or an auto-scaled node terminates after an OOM crash, local `/var/log/` files vanish with it. Centralized logging ships structured, enriched logs off every host in real time to a resilient, searchable observability backend (**[[Loki]]** or **[[Elastic Stack]] / OpenSearch**).

@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Virtualization: KVM & libvirt
 
-**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[22 - Cloud & Virtualization]]
 
 > [!info] Sub-Node
 > Several notes in this parent area — [[cloud-init & Images]], [[Terraform Intro|Infrastructure as Code: Terraform Intro]] — already used `virt-install` and referenced KVM/libvirt directly, assuming this foundation. This note fills that gap: what KVM actually is at the kernel level, how libvirt and its tools sit on top of it, and the practical day-to-day commands for creating, managing, and troubleshooting VMs on a Linux host — the foundation everything else in this parent area builds on.

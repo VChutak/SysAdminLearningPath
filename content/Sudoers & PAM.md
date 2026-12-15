@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # Sudoers & PAM
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node
 > [[ulimits]] already mentioned `pam_limits.so` in passing when confirming PAM wiring in `/etc/pam.d/sudo`. This note covers both halves properly: **sudo/sudoers** (who is allowed to run what as whom) and **PAM** (the pluggable framework that actually decides, mechanically, whether any given authentication attempt succeeds — for `sudo` and for essentially every other program that asks "is this really you?" on Linux). These are two of the highest-yield topics for both the RHCSA and Linux+ exams, and two of the most common real-world misconfiguration sources in day-to-day sysadmin work.

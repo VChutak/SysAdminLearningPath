@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Copying and Renaming (`cp`, `rsync`, `install` & Safe Cloning)
 
-**Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[04 - Working with Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Copying files on a server isn't just duplicating bytes. It's about deciding **what to keep**: permissions, ownership, timestamps, symlinks, hard links, ACLs, SELinux labels, sparse regions. It's also about **not overwriting** something by accident and **not leaving half-copied files** behind. Modern admins know when to use plain `cp`, archive copies (`cp -a`), instant copy-on-write clones (`--reflink`), resumable and remote syncs (`rsync -aHAX`), and how to name backup copies so they don't accidentally become **active configuration**.

@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # Ethernet & ARP/RARP
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > [[TCP/IP Stack]] named the **Link layer** as the one layer most sysadmin work never touches directly — this note is exactly that layer, made concrete. Every single IP packet, no matter how carefully [[Subnetting]] and [[IP Routing]] worked out where it should go, still has to physically cross one Ethernet segment at a time, and that requires a completely different kind of address: not an IP address, but a **MAC address** — and a completely different protocol to translate between the two. That protocol is **ARP**, and it's one of the most fundamental, constantly-running, and rarely-noticed processes on any network.

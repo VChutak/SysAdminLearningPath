@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Automation)
 > Quick interactive one-liners are great for exploration, while **production Bash scripts** automate patching, backups, health checks, deployment hooks, and exam tasks reliably without silent failures or destructive side effects. Writing rock-solid scripts means mastering **strict error handling (`set -euo pipefail`)**, **safe quoting**, **parameter expansion & default values**, **exit codes & cleanup `trap` handlers**, **argument parsing (`getopts`)**, and **step-by-step debugging (`bash -n`, `bash -x`)**.

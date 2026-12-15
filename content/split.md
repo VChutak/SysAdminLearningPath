@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # split
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `split` cuts one big file (or stream) into **smaller pieces**: by number of lines, by size, or into N equal parts. Sysadmins use it to break a huge log or database dump into chunks that can be opened, uploaded, emailed, or processed in parallel, and to put a large archive on size-limited media. The pieces are put back together with plain **`cat`**. It is a small tool with one subtle point: the **naming of the output files** (prefix and suffix), because `split` happily overwrites existing files with the same names.

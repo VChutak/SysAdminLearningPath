@@ -11,7 +11,7 @@ outcome: "Edit configuration files confidently with Vim and nano over SSH, inclu
 
 # 02 - Editing Files
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[01 - Navigation Basics]] | **Next:** [[03 - Shell and Other Basics]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[01 - Navigation Basics]] | **Next:** [[03 - Shell and Other Basics]]
 
 > [!info] Core Spine Node
 > Over [[SSH & Tunneling|SSH]], inside minimal [[Containers|Docker]] containers, or during emergency recovery boots, GUI editors do not exist. **Vim** (installed nearly everywhere as `vi`/`vim`) and **Nano** are the two essential terminal editors every Linux and DevOps engineer must navigate effortlessly.

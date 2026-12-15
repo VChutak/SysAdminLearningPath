@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Files, Data Formats & Subprocess in Python
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Most ops code reads a config file, runs some commands, and writes a result somewhere. This note covers the parts of the standard library that do that safely: `pathlib` for paths and files, `json`, `yaml` and `csv` for data, `subprocess` for commands, `logging` for messages, and exceptions for failures. The `diskcheck` tool from [[Python Projects with uv & ruff]] gets a YAML config file and JSON output.

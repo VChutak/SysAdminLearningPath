@@ -9,7 +9,7 @@ category: DevOps Roadmap
 
 # DevOps Roadmap
 
-**Parent:** [[Linux Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[Linux Roadmap]]
 
 > [!info] The second track
 > DevOps builds on everything in the [[Linux Roadmap]]: a DevOps engineer is first a good Linux system administrator. This track is the outline for later. Its spines are planned pages with the topics they will cover and the Linux spines they build on. Each spine shows how ready you are for it, from the Linux notes you have learned.

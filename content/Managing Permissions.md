@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Managing Permissions (User-Level Access Control: `sudoers`, ACLs, Resource Limits & PAM)
 
-**Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[08 - User Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > [[File Permissions]] covers `chmod`/`chown` on individual files, and [[Super User]] covers how `sudo` and root work. This note is about **designing access for people and services**: deciding **who** may do **what**, then implementing it with **groups as roles**, **delegated privileges** (`sudoers`, polkit), **fine-grained file access** (ACLs), **resource limits** (`limits.d`, systemd, disk quotas), and **login policy** (PAM, SSH). The guiding principles are **least privilege**, **roles instead of per-person rules**, and **everything auditable**.

@@ -14,7 +14,7 @@ outcome: "Follow a request from DNS through TLS, load balancers and proxies to t
 
 # D03 - Networking for DevOps
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D02 - Programming for Ops]] | **Next:** [[D04 - Web Servers and Reverse Proxies]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D02 - Programming for Ops]] | **Next:** [[D04 - Web Servers and Reverse Proxies]]
 
 > [!info] Core Spine Node (DevOps track)
 > Distributed systems fail at the network. This spine takes the Linux networking spine up a layer: how requests travel from a user through DNS, load balancers and proxies to a service, and how to debug every hop.

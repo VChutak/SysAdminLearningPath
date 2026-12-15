@@ -14,7 +14,7 @@ verified: 2026-12-14
 
 # System Logging (`rsyslog`, `systemd-journald`, Syslog Facilities/Severities & `logger`)
 
-**Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[14 - Logs Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Understanding how **`systemd-journald`** and **`rsyslog`** cooperate, mastering **syslog facilities and severities (`0`-`7`)**, writing custom `/etc/rsyslog.d/*.conf` routing rules, forwarding logs to a remote collector (TCP/TLS), and injecting test messages with **`logger`** is a classic **RHCSA (EX200)** and **CompTIA Linux+** topic and a daily sysadmin skill.

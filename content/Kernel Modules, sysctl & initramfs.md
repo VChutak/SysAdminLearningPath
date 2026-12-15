@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Kernel Modules, `sysctl` & `initramfs`
 
-**Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[12 - Booting Linux]]
 
 > [!info] Sub-Node
 > [[Boot Sequence & Kernel]] covers the high-level sequence from power-on to a running system. This note zooms into three specific, closely related pieces of that picture that a sysadmin actually manipulates day to day: **kernel modules** (loadable drivers and features), **`sysctl`** (tuning the running kernel's behavior), and **`initramfs`** (the minimal filesystem the kernel needs before it can even reach the real root filesystem). None of them is a separate RHCSA objective, but they sit under several (*modify the system bootloader*, *manage tuning profiles*, persistent storage, firewall and container hosts) and come up constantly in real troubleshooting: a missing driver, a kernel parameter that needs tuning, or a system that won't boot after a storage change.

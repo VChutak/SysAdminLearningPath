@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # Containers (Linux Kernel Internals, OCI Standards, `cgroups v2`, `OverlayFS`, `Docker` & `Podman` Runtime Architecture)
 
-**Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[16 - Containerization]]
 
 > [!info] Sub-Node Scope & Certification Focus (CompTIA Linux+ + Red Hat EX188 + Production Platform Engineering; containers left the RHCSA with RHEL 10, see [[Podman]])
 > **Containers are not lightweight virtual machines.** There is no hypervisor and no guest Linux kernel running inside a container—a container is simply **one or more ordinary Linux processes running directly on the host kernel**, isolated via **Linux Namespaces**, bounded in CPU/RAM/IOPS via **Control Groups (`cgroups v2`)**, layered on disk via **Union Filesystems (`OverlayFS`)**, and restricted by **Seccomp**, **Linux Capabilities**, and **SELinux/AppArmor**. Mastering what happens under the hood turns container debugging from guesswork into standard Linux systems administration.

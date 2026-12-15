@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Authentication Logs (`auth.log`, `secure`, `journalctl` & Login Forensics)
 
-**Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[06 - Server Review]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every time someone (or something) proves who they are on a Linux system, it's logged: [[SSH & Tunneling|SSH]] logins, console logins, `sudo` and `su`, cron jobs opening sessions, failed passwords, locked accounts. Most of these go through **PAM** (Pluggable Authentication Modules; see [[Users and Groups]] and [[Managing Permissions]]), and the messages land in the **systemd journal** and, if **rsyslog** is installed, in a text file: **`/var/log/secure`** on RHEL, **`/var/log/auth.log`** on Ubuntu. Separate **binary login databases** (`wtmp`, `btmp`, `lastlog`) record sessions and failures, and on RHEL **auditd** keeps a tamper-resistant security record. Knowing where to look and how to filter is a daily skill: *"why can't I log in?"*, *"who ran this as root?"*, *"is someone brute-forcing us?"*

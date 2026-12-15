@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # cgroups (Control Groups)
 
-**Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[16 - Containerization]]
 
 > [!info] Sub-Node
 > **cgroups** are the kernel mechanism that groups processes together and applies resource **accounting and hard limits** to the group as a whole — CPU time, memory, number of processes/threads, block I/O. This is the half of "what is a container" that [[ulimits]] doesn't cover: ulimits cap one process's own resource use; cgroups cap and account for an entire tree of processes together, and it's cgroups — not ulimits — that make `docker run --memory=512m` actually work. Every container runtime (Docker, Podman, containerd) and Kubernetes is, underneath, just a thin layer of tooling on top of cgroups plus namespaces.

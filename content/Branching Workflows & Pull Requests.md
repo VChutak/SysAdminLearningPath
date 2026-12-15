@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Branching Workflows & Pull Requests
 
-**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > [[Git for Sysadmins]] covers Git on your own: commit, branch, merge, push. This note is about Git in a team: how changes travel from a branch to `main` through a pull request, why most teams work on short-lived branches off one trunk, and how to keep a shared branch safe without slowing everyone down.

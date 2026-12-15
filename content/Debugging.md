@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Debugging
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every script you write will break: on a different distro, from `cron`, with a filename you didn't expect, or six months later when someone changes a config. Debugging shell scripts is mostly about **making the shell show you what it is doing** (`bash -x`), **catching mistakes before you run** (`bash -n`, **ShellCheck**), **failing loudly** instead of silently continuing (`set -euo pipefail`, `trap`), and **reproducing the real environment** (cron and systemd run your script with almost nothing set). This note gives you a repeatable method and a production-ready script skeleton.

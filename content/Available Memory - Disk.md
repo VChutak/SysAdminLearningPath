@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Available Memory / Disk (`free`, `df`, `du`, Page Cache & OOM Diagnostics)
 
-**Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[06 - Server Review]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > "Are we out of memory?" and "Are we out of disk?" are the two questions you answer most often on a server, and both have classic traps. **Memory:** Linux deliberately fills spare RAM with **cache**, so `free` RAM near zero is **normal**; the number that matters is **`available`**. Real trouble shows up as sustained **swapping** and the **OOM killer**. **Disk:** `df -h` isn't the whole story: you can run out of **inodes** (`df -i`), lose space to **deleted files still held open** (`lsof +L1`) or to files **hidden under a mountpoint**, and the usual suspects (logs, the journal, package caches, old kernels, container images) need regular cleanup. This note gives you a reliable routine for both.

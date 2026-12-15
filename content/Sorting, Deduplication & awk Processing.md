@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Sorting, Deduplication & `awk` Processing (`sort`, `uniq`, `awk`)
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Combining **`sort`**, **`uniq`**, and **`awk`** turns any Linux terminal into an instant streaming analytics engine—capable of aggregating top offending IP addresses from a 10 GB Nginx log, summing memory consumption per user, or filtering malformed CSV/log rows without installing Python or shipping logs to an external database.

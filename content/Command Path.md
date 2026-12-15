@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # Command Path (`$PATH` & Binary Resolution)
 
-**Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[03 - Shell and Other Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every time you run `terraform`, `python3`, or `nginx` without typing a full path like `/usr/bin/nginx`, your shell searches the directories listed in the **`$PATH`** variable, from left to right. Understanding that search order, the shell's lookup cache, how `sudo` replaces your PATH (`secure_path`), and the different PATHs used by `cron` and `systemd` prevents the classic *"works in my terminal, fails in cron/systemd/CI"* production bug.

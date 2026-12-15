@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Time, Hostname & Locale (`chrony`, `timedatectl`, `hostnamectl`, `localectl`)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Three small identity settings cause outsized pain when wrong: the **clock**, the **hostname**, and the **locale**. A clock off by minutes breaks TLS, Kerberos, log correlation and cron. A wrong hostname breaks certificates and cluster membership. A missing locale breaks scripts that parse command output. All three are managed by small **systemd "control" commands** backed by plain config files, which is exactly what RHCSA tests.
@@ -536,4 +536,3 @@ export LC_ALL=C          # put this in scripts that parse command output
 
 - **Parent Node:** [[11 - Disks and Filesystems]]
 - **Related:** [[Cron Jobs]] (clock/TZ affects scheduling), [[Writing Scripts]] (`LC_ALL=C`, portable parsing), [[Firewall]] (UDP 123 for NTP server role), [[Boot Sequence & Kernel]] (machine-id after cloning), [[SSH & Tunneling]], [[Network Troubleshooting]], [[NFS, autofs & Samba]] (Kerberos clock-skew tolerance)
-- **Master Index:** [[Linux Roadmap]]

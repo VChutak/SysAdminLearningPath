@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # unexpand
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `unexpand` is the reverse of [[expand]]: it converts **runs of spaces into TAB characters** wherever they line up with tab stops. You rarely need it, and that is the right instinct: modern practice is *spaces for indentation* (YAML, Python, most style guides). You still meet it for the exceptions: **Makefiles**, Go and kernel-style C code, TSV data, and tools that expect tabs. Its main trap is its **default of converting only leading blanks**, which differs from what many people expect.

@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Debugging a Request Hop by Hop
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > "The site is down" or "the API is slow" is never one problem. A request passes through name resolution, routing, a TCP connection, a TLS handshake, one or more proxies and the application, and fails at exactly one of those steps. This note is the method that ties the D03 spine together: test each hop in order, with the one tool that answers that hop's question, and let `curl`'s exit code and timings tell you where to look. [[Network Diagnostics & Packet Capture]] is the tool reference; this is the procedure.

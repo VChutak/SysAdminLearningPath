@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Nano (GNU `nano`)
 
-**Parent:** [[02 - Editing Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[02 - Editing Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **GNU `nano`** is a modeless, beginner-friendly terminal editor: you just type, and the available commands are printed at the bottom of the screen. On Ubuntu/Debian systems it is the **default editor** that tools such as `crontab -e`, `visudo` and `systemctl edit` fall back to when you haven't chosen one. Even experienced Vim users use Nano for quick edits, when screen-sharing with teammates who don't use modal editors, or when pasting a block of text. It is **not** a replacement for knowing [[Vim]]: on minimal systems and rescue shells you may only have `vi`. The habits that matter most are the same as for any editor: **back up, edit precisely, validate before reloading, test from a second session**.

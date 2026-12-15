@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Worktrees & Repository Layout
 
-**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Two questions about the shape of your Git setup. On your machine: how do you work on several branches at once without stashing and switching all day? (Worktrees, which is also how AI coding agents work in parallel.) Across the organisation: one big repository or many small ones, and how do you share code, large files and huge trees between them?

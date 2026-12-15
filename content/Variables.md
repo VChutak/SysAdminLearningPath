@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Variables
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > A variable is a **named piece of text** the shell remembers. Scripts use variables for paths, hostnames, thresholds, command results, and arguments passed in by the user. The difference between a quick one-liner and a reliable production script is mostly *how carefully variables are handled*: **defaults for missing values, quoting, scope, and failing early** when something required is empty. This note also separates **shell variables** (live in one shell) from **environment variables** (inherited by child programs, see [[Environment Variables]]) and shows the special variables (`$1`, `$?`, `$@`…) every script uses.

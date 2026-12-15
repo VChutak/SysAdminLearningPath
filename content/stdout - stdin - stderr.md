@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # stdout / stdin / stderr
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Every Linux program starts with **three open data streams**: it reads from **standard input (stdin)**, writes results to **standard output (stdout)**, and writes error messages to **standard error (stderr)**. Everything else in this section (`grep`, `sort`, `awk`, pipes, `tee`) works because of this one design: **small programs that read a stream, change it, and write a stream**, which you can connect together. Understanding the three streams, and the *numbers* behind them (file descriptors 0, 1, 2), is what lets you capture output, hide noise, log from cron, and make sense of "why did my redirect not work". The syntax for redirection is summarised in [[Redirects]]; this note explains the model underneath it.

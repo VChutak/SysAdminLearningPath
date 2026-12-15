@@ -12,7 +12,7 @@ outcome: "Back up data and configuration with tools you trust, and prove you can
 
 # 21 - Backup & Recovery
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]]
 
 > [!info] Core Spine Node
 > Every other skill in this vault — LVM, filesystems, permissions, Ansible, monitoring — is worthless the moment a disk dies, a developer runs `rm -rf` in the wrong place, or ransomware hits, **if there's no way back**. Backups are not a tool, they're a **discipline**: the **3-2-1 rule**, a retention policy you actually enforce, and — above everything else — a **tested restore**. This spine covers the classic Unix tools RHCSA/Linux+ expect (`tar`, `rsync`) and the modern deduplicating, encrypted tools (`restic`, `borg`) real teams run today.

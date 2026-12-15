@@ -15,7 +15,7 @@ outcome: "Turn a commit into a tested, built and deployed release automatically,
 
 # D06 - CI-CD
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D05 - Containers in Depth]] | **Next:** [[D07 - Infrastructure as Code]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D05 - Containers in Depth]] | **Next:** [[D07 - Infrastructure as Code]]
 
 > [!info] Planned spine
 > Continuous integration and delivery turn a commit into a tested, deployed release without manual steps. This is the backbone of DevOps.

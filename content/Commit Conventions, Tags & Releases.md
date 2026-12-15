@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Commit Conventions, Tags & Releases
 
-**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D01 - Git and Version Control]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > A release is a commit that someone gave a name. This note covers writing commit messages a machine can read (Conventional Commits), numbering versions so the number says what changed (Semantic Versioning), marking releases with annotated tags, and generating a changelog from history instead of writing it by hand.

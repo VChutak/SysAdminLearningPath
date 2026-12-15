@@ -11,7 +11,7 @@ outcome: "Understand how the shell finds and runs commands, use pipes, redirecti
 
 # 03 - Shell and Other Basics
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[02 - Editing Files]] | **Next:** [[04 - Working with Files]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[02 - Editing Files]] | **Next:** [[04 - Working with Files]]
 
 > [!info] Core Spine Node
 > Before writing full automation scripts ([[17 - Shell Programming]]), you must understand how the interactive Linux shell resolves commands (`$PATH`), stores session state (Environment Variables), documents tools (`man`/`--help`), redirects standard streams (`>`, `>>`, `2>&1`), and escalates privileges safely (`sudo`).

@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Conditionals
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > A conditional lets a script **decide**: does the file exist, is this service running, am I root, did the last command succeed? The surprising thing about the shell is that **`if` does not test a "true/false value": it runs a command and looks at its exit status**. `0` means success (true), anything else means failure (false). Once you see that, everything fits together: `[ ... ]` is just a command, `grep -q` is a perfect test, `&&` and `||` chain on exit status, and `$?` is the number behind it all. Good sysadmin scripts are built from small checks like these. They look before they act (**idempotency**), so that running them twice is safe.

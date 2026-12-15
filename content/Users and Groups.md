@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Users and Groups (`/etc/passwd`, `/etc/shadow`, `/etc/group`, `getent` & `newgrp`)
 
-**Parent:** [[08 - User Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[08 - User Management]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > The Linux kernel has **no idea what usernames or group names are**. Every file, every running process, and every permission check works with **numbers**: the **UID** (user ID) and **GID** (group ID). Names like `alice` or `docker` are translated to numbers in userspace by the **Name Service Switch (NSS)**, configured in `/etc/nsswitch.conf`, which looks them up in local files (`/etc/passwd`, `/etc/group`) or in directory services (LDAP, Active Directory, FreeIPA via **SSSD**). Understanding UIDs and GIDs, **primary vs. supplementary groups**, the special-purpose groups, and how lookups work prevents permission bugs across servers, NFS shares, and containers.

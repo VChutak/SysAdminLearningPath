@@ -14,7 +14,7 @@ outcome: "Build small, non-root, multi-architecture images, ship them by digest 
 
 # D05 - Containers in Depth
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D04 - Web Servers and Reverse Proxies]] | **Next:** [[D06 - CI-CD]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D04 - Web Servers and Reverse Proxies]] | **Next:** [[D06 - CI-CD]]
 
 > [!info] Core Spine Node (DevOps track)
 > The Linux spine explains what a container is; this one is about building, shipping and securing images the way production teams do.

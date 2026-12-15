@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # VPN & Overlay Networking (`WireGuard`, `IPsec`, `VXLAN`, Network Namespaces & Container CNI)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Production Architecture Philosophy
 > Modern cloud and container networking runs on **encrypted Layer-3 tunnels (`WireGuard`, `IPsec`)** and **Layer-2-over-Layer-3 encapsulation overlays (`VXLAN`, `Geneve`)** built into the Linux kernel. Understanding **Linux network namespaces (`ip netns`)**, **`veth` pairs**, **Linux bridges**, **`WireGuard` (`wg0`)** and **`VXLAN`** demystifies corporate site-to-site VPNs, [[Containers|Docker]] bridge networks, and [[Kubernetes Basics|Kubernetes]] CNI plugins (`Calico`, `Cilium`, `Flannel`).

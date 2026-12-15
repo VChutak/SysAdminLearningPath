@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # TLS Termination & Security Headers
 
-**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > The reverse proxy is where TLS usually ends and where the browser-facing security policy is set. A good TLS configuration is short and boring: modern protocols, a standard cipher list, a redirect from HTTP, and HSTS. Security headers then tell browsers what the site may do. This note builds both in nginx, checks them with `curl` and `openssl`, and shows the `add_header` trap that silently removes every security header from part of a site.

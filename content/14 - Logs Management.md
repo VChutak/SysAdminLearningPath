@@ -13,7 +13,6 @@ outcome: "Find, filter and keep logs with journald and rsyslog, rotate them, and
 
 # 14 - Logs Management
 
-**Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!abstract] Spine node
 > Where a Linux host writes what it is doing, how to read it fast, how long it is kept, and how to ship it elsewhere. The sub-nodes are listed below; this page gives the map and the RHCSA tasks.

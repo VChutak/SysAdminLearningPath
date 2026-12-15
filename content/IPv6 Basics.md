@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # IPv6 Basics
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > Everything in [[Subnetting]], [[IP Routing]], and [[DHCP]] was covered in IPv4 terms, since that's still what most day-to-day work actually touches. But IPv6 isn't optional knowledge anymore — it's increasingly the default on cloud providers, mobile networks, and modern Linux distributions, and several concepts already covered in this vault work meaningfully differently under IPv6. This note focuses specifically on **what's different**, rather than re-deriving networking fundamentals already covered elsewhere.

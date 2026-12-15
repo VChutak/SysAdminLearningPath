@@ -12,7 +12,7 @@ verified: 2026-12-15
 
 # netstat (and its modern replacement, `ss`)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > `netstat` is the classic tool for answering "what's listening on this box, and who's connected to what" — but on a modern install it's often **not even there by default**, replaced by the faster, `iproute2`-native `ss`. This note covers both together: the `netstat` syntax you'll still see in twenty years of Stack Overflow answers and legacy scripts, and the `ss` syntax that's the actual day-to-day tool on current RHEL and Ubuntu systems.

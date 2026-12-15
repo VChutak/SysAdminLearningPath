@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Creating New Services (`/etc/systemd/system/*.service`)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > In production, **don't run long-lived programs inside `tmux`, `screen`, or with `nohup`**. They die with reboots, don't restart after crashes, log nowhere sensible, and nobody else knows they exist. A **systemd unit file** turns any program into a proper **service**: started at boot in the right order, **restarted automatically** when it crashes, running as its **own user**, with **logs in the journal**, **resource limits**, and **sandboxing**. Writing good unit files is a core skill for sysadmins and DevOps engineers alike.

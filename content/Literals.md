@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Literals
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > A **literal** is a value written directly in a script: text, a number, a path, a block of configuration. The shell is unusual because **almost everything is text**, and the shell *rewrites* your text (expanding `$VAR`, `*`, `~`, `$(...)`) before a command ever sees it. **Quoting** is how you control that rewriting. Most real-world shell bugs, such as a script that breaks on a file with a space, deletes the wrong thing, or writes a config file with empty values, are quoting bugs. Learn the four quoting forms, here-documents and how numbers work, and your scripts get dramatically safer. This note uses **Bash**, the default shell on RHEL and Ubuntu logins.

@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # File Permissions (`chmod`, `chown`, `umask`, Special Bits & ACLs)
 
-**Parent:** [[04 - Working with Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[04 - Working with Files]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Misconfigured file permissions are behind a massive share of production incidents: `sshd` refusing key authentication (`UNPROTECTED PRIVATE KEY FILE`), Nginx returning `403 Forbidden`, or Docker containers failing to write to mounted host volumes due to UID mismatches. Modern Linux admins master **standard DAC (`rwx`) permissions**, **`umask` defaults**, **special bits (`SUID`/`SGID`/`Sticky`)**, **POSIX ACLs**, and **Linux Capabilities / MAC (`SELinux` & `AppArmor`)**.

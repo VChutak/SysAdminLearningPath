@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # expand
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `expand` converts **TAB characters into spaces**. It sounds trivial, but tabs versus spaces causes real problems in sysadmin work: **YAML forbids tabs** (Ansible playbooks, Kubernetes manifests, cloud-init, Docker Compose), `Makefile`s *require* tabs, columns look different in every terminal, and pasted code arrives with mixed whitespace. `expand` is the safe way to make whitespace predictable. Its opposite is [[unexpand]] (spaces → tabs).

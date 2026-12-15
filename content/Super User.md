@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Super User (`root`, `sudo`, `su` & Least Privilege)
 
-**Parent:** [[03 - Shell and Other Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[03 - Shell and Other Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > The **`root` account (UID 0)** ignores normal file permissions and holds every kernel capability. It can read, change, or delete anything. On RHEL it is still restricted by **SELinux**, and kernel lockdown features can restrict it too. Because root is so powerful, modern administration avoids **working as root** and **logging in as root**. Instead, admins log in as themselves and **elevate only when needed** with **`sudo`**, ideally for specific commands. That way every privileged action is tied to a real person in the logs (`/var/log/secure` on RHEL, `/var/log/auth.log` on Ubuntu). This is the principle of **least privilege**.

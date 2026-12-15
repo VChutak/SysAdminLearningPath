@@ -14,7 +14,6 @@ outcome: "See what is running, why it is slow, and stop or reprioritise processe
 
 # 07 - Process Management
 
-**Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!abstract] Spine node
 > Every running program is a process with a PID, an owner, a state and a priority. This spine covers finding the expensive ones, stopping them safely, changing their priority, and keeping long jobs alive. The sub-nodes are listed below; this page gives the map and the RHCSA tasks.

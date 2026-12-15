@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # `systemd` Targets (Replacing Legacy Runlevels, Boot Targets & Rescue/Emergency Recovery)
 
-**Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[12 - Booting Linux]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > Modern `systemd` replaces the legacy SysVinit numeric **runlevels (`0`-`6`)** with flexible, dependency-driven **`.target` units** (`multi-user.target`, `graphical.target`, `rescue.target`, `emergency.target`). **RHCSA** and **CompTIA Linux+** both test whether you can **set the default boot target**, **switch targets at runtime**, **map runlevels to targets**, **boot into rescue/emergency mode from GRUB**, and **recover a server that drops into emergency mode** because of a bad `/etc/fstab` line (and, on RHEL, **reset a forgotten root password**).

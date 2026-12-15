@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Uptime and Load (`uptime`, `w`, `/proc/loadavg` & PSI)
 
-**Parent:** [[06 - Server Review]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[06 - Server Review]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **`uptime`** is usually the first command an admin runs on a slow or misbehaving server. In one line it tells you how long the system has been running, how many people are logged in, and the **load average**. Load average is one of the most **misunderstood** numbers in Linux. It's **not** a CPU percentage: it counts tasks that are **running or waiting for a CPU**, plus tasks stuck in **uninterruptible sleep (`D` state)**, which usually means waiting for disk or network storage. A high load can therefore mean "CPU is busy", "the disk is slow", or "an NFS server stopped answering". This note teaches you to read load correctly and find **which** resource is the bottleneck with `nproc`, `vmstat`, `top`, and **Pressure Stall Information (PSI)**.

@@ -14,7 +14,7 @@ outcome: "Write tested, maintainable ops tooling in Python (and read Go), includ
 
 # D02 - Programming for Ops
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D01 - Git and Version Control]] | **Next:** [[D03 - Networking for DevOps]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D01 - Git and Version Control]] | **Next:** [[D03 - Networking for DevOps]]
 
 > [!info] Core Spine Node (DevOps track)
 > Shell gets you far, but automation that has to be tested, reused and maintained needs a real language. Python first, because most ops tooling and SDKs speak it; Go after, because most cloud-native tools are written in it.

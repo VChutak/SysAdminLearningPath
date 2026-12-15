@@ -11,7 +11,7 @@ outcome: "Create and manage users, groups and sudo rights following least privil
 
 # 08 - User Management
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[07 - Process Management|07 - Process Management]] | **Next:** [[09 - Service Management (systemd)]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[07 - Process Management|07 - Process Management]] | **Next:** [[09 - Service Management (systemd)]]
 
 > [!info] Core Spine Node
 > Proper **User Management** enforces the **Principle of Least Privilege** on Linux servers—separating human administrators (`sudo` users), automated deployment accounts (`deploy`), and unprivileged system service daemons (`www-data`, `postgres`, `prometheus`) so a compromised web app cannot escalate to `root`.

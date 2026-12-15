@@ -14,7 +14,7 @@ verified: 2026-12-14
 
 # sar, sysstat & tuned
 
-**Parent:** [[20 - Monitoring & Observability]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[20 - Monitoring & Observability]]
 
 > [!info] Sub-Node
 > [[Analyzing Disk Performance]] already covers `iostat`/`iotop`/`pidstat`/`fio` for disk-specific performance work. This note covers two related but distinct things: **`sysstat`**, the package providing `sar` and its siblings — tools for collecting and reviewing *historical* system performance data, not just a live snapshot — and **`tuned`**, RHEL's profile-based system for actually *changing* system behavior to optimize for a specific workload. The first answers "what was happening on this system an hour ago, a day ago, last week?"; the second answers "how do I make this system behave differently going forward?"

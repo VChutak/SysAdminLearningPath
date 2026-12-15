@@ -13,7 +13,7 @@ verified: 2026-12-14
 
 # GRUB2 Bootloader (`grub.cfg`, `grubby`, `update-grub` & Lost `root` Password Recovery)
 
-**Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[12 - Booting Linux]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+)
 > **GRUB2** (GRand Unified Bootloader, version 2) is the program that runs right after the firmware (UEFI or BIOS). It shows the boot menu, loads the **Linux kernel** and the **initramfs** into memory, and passes the **kernel command line** (boot options) to the kernel. As an admin you need to: change kernel options safely (**`grubby`** on RHEL, **`/etc/default/grub` + `update-grub`** on Ubuntu), choose which kernel boots, **edit the boot entry once** at the menu (for rescue and troubleshooting), and **reset a lost root password**. That last skill is a classic RHCSA task: practice it until it's automatic.

@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # AI-Assisted Administration
 
-**Parent:** [[19 - Automation & Config Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[19 - Automation & Config Management]]
 
 > [!info] Sub-Node Scope
 > AI assistants write shell scripts, Ansible tasks, regexes and firewall rules in seconds, explain error messages and summarise long logs. They are also confidently wrong in ways that look exactly like correct answers. This note is about using them well: what they are good and bad at, what you must never paste into them, how to ask, how to check what comes back, and how to keep an AI agent that can run commands from hurting a system. The rule underneath all of it: **you are responsible for every command you run, whoever wrote it.**

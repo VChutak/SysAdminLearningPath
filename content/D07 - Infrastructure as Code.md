@@ -14,7 +14,7 @@ outcome: "Describe infrastructure in Terraform or OpenTofu, review changes as pl
 
 # D07 - Infrastructure as Code
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D06 - CI-CD]] | **Next:** [[D08 - Config Management at Scale]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D06 - CI-CD]] | **Next:** [[D08 - Config Management at Scale]]
 
 > [!info] Planned spine
 > Infrastructure defined in code can be reviewed, versioned and recreated. Terraform and its open-source fork OpenTofu are the common language for it.

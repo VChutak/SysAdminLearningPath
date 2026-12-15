@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Shared Libraries (`ldd`, `ldconfig`, `/etc/ld.so.conf` & `LD_LIBRARY_PATH`)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (LPIC-1 102.3 + Production Ops)
 > Almost every program on a Linux system is **dynamically linked**: the binary holds only its own code and a list of **shared libraries** (`.so` files) it needs. When it starts, the **dynamic linker** (`ld-linux-x86-64.so.2`) finds those libraries and loads them. When that lookup fails you get one of the most common errors after a manual install: `error while loading shared libraries: libfoo.so.1: cannot open shared object file`. This note teaches how the lookup works and how to fix it properly.

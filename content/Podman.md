@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Podman (Rootless Containers, SELinux `:Z`/`:z`, Pods & `systemd` Quadlets)
 
-**Parent:** [[16 - Containerization]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[16 - Containerization]]
 
 > [!info] Sub-Node Scope & Certification Focus (Everyday RHEL Work; RHCSA on RHEL 9, EX188)
 > Red Hat replaced Docker in RHEL 8+ with the **Podman / Buildah / Skopeo** toolchain, and Podman is how containers run on RHEL, Fedora and many Ubuntu hosts today: **rootless containers as a regular user**, **host directories mounted with SELinux `:Z` labels**, **registries configured in `/etc/containers/registries.conf`**, and **containers started at boot by systemd (Quadlets + `loginctl enable-linger`)**.

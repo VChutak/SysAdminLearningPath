@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Creating & Deleting Files / Dirs
 
-**Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[01 - Navigation Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Creating files and directories is easy. **Deleting** them safely on a production server takes discipline. Linux has **no Recycle Bin** on servers: `rm` removes the name immediately, and once nothing references the file any more, its disk space is reused. Good sysadmins create things **repeatably** (`mkdir -p`), use **safe temporary files** (`mktemp`), and delete **defensively** (preview first, quote variables, never guess).

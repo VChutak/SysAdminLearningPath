@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Directory Hierarchy Overview
 
-**Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[01 - Navigation Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Linux follows the **Filesystem Hierarchy Standard (FHS 3.0)**, extended by systemd conventions. Every top-level directory has a job: configuration goes here, logs go there, programs live somewhere else. Once you know the map, you can find configs, logs, running-service files, kernel settings, and container storage on **any** Linux server in seconds, even one you've never seen before.

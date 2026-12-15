@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # Access Logs & Zero-Downtime Reloads
 
-**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D04 - Web Servers and Reverse Proxies]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > The proxy's access log is the best record of what users experienced: every request, its status, how long it took and which backend answered. Written as JSON, it can be queried with `jq` during an incident and shipped to a log system without parsing rules. The second half of the note is about changing a running proxy safely: how a reload keeps connections alive, what happens when the new configuration is broken, and how log rotation fits in.

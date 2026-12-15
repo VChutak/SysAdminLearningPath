@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Auditing with auditd
 
-**Parent:** [[18 - Security Hardening]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[18 - Security Hardening]]
 
 > [!info] Sub-Node
 > [[Sudoers & PAM]] covered *authentication* — who's allowed to log in, and as whom. [[fail2ban & Brute-Force Defence]] covered defending against *external* attack attempts. `auditd` is different from both: it's not about preventing or authenticating anything — it's about creating an **unalterable, detailed record of what actually happened** on a system, at the kernel level, regardless of which user or process did it. This is the tool reached for *after* something has already happened and needs to be understood, proven, or investigated — and it's a genuinely high-yield RHCSA topic specifically.

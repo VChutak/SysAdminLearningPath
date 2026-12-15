@@ -15,7 +15,7 @@ outcome: "Deploy, operate and debug applications on Kubernetes: workloads, netwo
 
 # D09 - Kubernetes
 
-**Parent:** [[DevOps Roadmap]] | **Previous:** [[D08 - Config Management at Scale]] | **Next:** [[D10 - GitOps and Deployment Strategies]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[DevOps Roadmap]] | **Previous:** [[D08 - Config Management at Scale]] | **Next:** [[D10 - GitOps and Deployment Strategies]]
 
 > [!info] Planned spine
 > Kubernetes runs most containerised production workloads, including AI workloads. This spine covers using it, operating it and debugging it.

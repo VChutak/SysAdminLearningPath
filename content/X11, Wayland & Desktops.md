@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # X11, Wayland & Desktops
 
-**Parent:** [[12 - Booting Linux]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[12 - Booting Linux]]
 
 > [!info] Sub-Node Scope
 > Servers usually run without a graphical desktop, but workstations, jump hosts and lab machines have one, and LPIC-1 topic 106 tests how it fits together. This note is an overview: the X11 client/server model and its configuration, Wayland (now the default on RHEL and Ubuntu), display managers and desktop environments, remote graphical access (X forwarding, VNC, RDP, SPICE, XDMCP), and the accessibility features every desktop provides.

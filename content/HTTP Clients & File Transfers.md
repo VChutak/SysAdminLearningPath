@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # HTTP Clients & File Transfers (`curl`, `wget`, `rsync`, `scp` & `sftp`)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production APIs)
 > Every DevOps engineer and Linux sysadmin lives in **`curl`**, **`wget`**, **`rsync`**, and **`scp`/`sftp`**—whether probing Kubernetes readiness endpoints, debugging TLS certificate chains and SNI headers, mirroring gigabytes of application data with delta compression (`rsync`), or transferring artifacts across SSH bastions.

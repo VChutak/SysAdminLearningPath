@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Mounts (`mount`, `umount`, `/etc/fstab`, `findmnt` & Network Shares)
 
-**Parent:** [[11 - Disks and Filesystems]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[11 - Disks and Filesystems]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > Linux has no drive letters (`D:\`, `E:\`). Every filesystem (local partitions, LVM volumes, ISO images, RAM disks, NFS and SMB network shares) is **attached** ("mounted") somewhere in **one directory tree** starting at `/` (see [[Directory Hierarchy Overview]]). You mount by hand with **`mount`**, make it permanent in **`/etc/fstab`**, mount on demand with **autofs** or systemd automounts, and detach with **`umount`**. On the RHCSA, storage work is checked **after a reboot**: a mount that isn't persistent counts for nothing, and a **typo in `/etc/fstab` can stop the system from booting**. Testing every change before rebooting is the core habit.

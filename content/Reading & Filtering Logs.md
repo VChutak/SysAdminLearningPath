@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Reading & Filtering Logs (`tail -F`, `zgrep`, `awk`, `jq` & High-Speed Incident Forensics)
 
-**Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[14 - Logs Management]]
 
 > [!info] Sub-Node Scope & Production SRE Philosophy
 > Production servers generate **gigabytes of raw text and JSON logs per hour**, automatically compressed into `.gz` archives by `logrotate`. Opening a 4 GB log file with `cat` or `vi` will freeze your terminal or exhaust RAM. Modern SREs combine **streaming inspection (`less +F` / `tail -F`)**, **compressed search (`zgrep` / `zcat`)**, **columnar aggregation (`awk` / `sort` / `uniq -c`)**, and **structured JSON querying (`jq`)** to isolate root causes in seconds.

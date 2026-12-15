@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # Package Repositories (`dnf` / `yum`, `apt`, GPG Keys, AppStream & EPEL)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > A **repository** ("repo") is a server or directory full of packages plus an index describing them, signed so your system can trust it. Your package manager (`dnf` on RHEL, `apt` on Ubuntu) downloads software **only** from the repositories it's configured to use. Configuring repositories, including **local or offline BaseOS + AppStream repos** from an ISO or HTTP server, is a **Day-1 RHCSA skill**: without working repos, you can't install anything for the other exam tasks. For **Linux+** and real work you also need Ubuntu's sources (classic `.list` and modern **DEB822 `.sources`**), **per-repo GPG keys** (`signed-by=`), **EPEL**, and **pinning/priorities**.

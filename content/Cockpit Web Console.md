@@ -10,7 +10,7 @@ category: Linux Roadmap
 
 # Cockpit Web Console
 
-**Parent:** [[22 - Cloud & Virtualization]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[22 - Cloud & Virtualization]]
 
 > [!info] Sub-Node
 > Every tool covered so far in this roadmap has been command-line based. Cockpit is the exception worth knowing deliberately: a **web-based administration interface** built into RHEL (and available on Ubuntu/Debian) that exposes many of the same things already learned — services, storage, networking, logs, VMs via [[Virtualization: KVM & libvirt|libvirt]] — through a browser, running directly on the managed server itself with no separate management server required. It's grouped under this parent specifically because its most distinctive, frequently-used capability is a genuinely convenient GUI for exactly the KVM/libvirt VM management already covered.

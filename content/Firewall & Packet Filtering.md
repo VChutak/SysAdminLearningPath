@@ -15,7 +15,7 @@ verified: 2026-12-15
 
 # Firewall & Packet Filtering (`firewalld`, `UFW`, `nftables`, `iptables` & Docker Bypass Trap)
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Security)
 > Every packet entering, traversing, or leaving a Linux host passes through the kernel's **Netfilter** hook framework. On **RHCSA (EX200)**, **`firewalld` (`firewall-cmd`)** is mandatory (including remembering **`--permanent`** + **`--reload`** so rules survive reboot!). On **Ubuntu**, **`UFW`** is standard—while under the hood, modern Linux kernels use **`nftables`** (`nft`) as the unified packet-filtering engine replacing legacy `iptables`.

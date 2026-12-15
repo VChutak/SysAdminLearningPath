@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Install / Remove / Upgrade Packages (`dnf`, `apt`, Version Locking, Rollbacks & Kernel Patching)
 
-**Parent:** [[10 - Package Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[10 - Package Management]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA + CompTIA Linux+)
 > Installing a package is one command. **Keeping a fleet patched without breaking it** takes more: knowing what `apt upgrade` vs. `apt full-upgrade` actually do, **remove vs. purge**, **holding** critical versions (`dnf versionlock` / `apt-mark hold`), **rolling back** a bad update (`dnf history undo`), handling **config-file conflicts** (`.rpmnew`, `.dpkg-dist`), **kernel** updates, and knowing when a **service restart or reboot** is needed. Disciplined patching (test first, snapshot, maintenance window, verify) is what separates calm maintenance nights from outages.

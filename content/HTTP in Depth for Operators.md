@@ -14,7 +14,7 @@ verified: 2026-12-15
 
 # HTTP in Depth for Operators
 
-**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D03 - Networking for DevOps]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Nearly every request in a modern system is HTTP: users to the load balancer, the load balancer to services, services to each other and to cloud APIs. [[HTTP Clients & File Transfers]] taught `curl` as a tool. This note is about the protocol itself, at the level an operator needs: what a request and response contain, which headers decide routing and caching, how HTTP/1.1, HTTP/2 and HTTP/3 differ on the wire, and how to read `curl -v` to see all of it. Every example runs against a local nginx you set up in section 0.

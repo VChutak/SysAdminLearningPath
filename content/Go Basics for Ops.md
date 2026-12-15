@@ -13,7 +13,7 @@ verified: 2026-12-15
 
 # Go Basics for Ops
 
-**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
+**Parent:** [[D02 - Programming for Ops]] | **Track:** [[DevOps Roadmap]]
 
 > [!info] Sub-Node
 > Docker, Kubernetes, Terraform, Prometheus, etcd, Helm, Vault, Caddy and most other cloud-native tools are written in Go. You do not need to become a Go developer to work in DevOps, but you will read Go: to understand an error message, check a default in the source, or review a small internal tool. And when you need to ship one binary that runs anywhere with no runtime installed, Go is the easiest way to do it. This note builds a small parallel port checker, then shows how to find your way around a large Go code base.

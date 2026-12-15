@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Column & Field Manipulation (`cut`, `paste`, `join`, `split`, `tr`, `expand`, `unexpand`)
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > System configuration files (`/etc/passwd`, `/etc/group`, CSV exports, whitespace-padded CLI tables) are structured by delimiters, fixed character columns, or tabs. Knowing when **`cut`** is the fastest single-delimiter extractor—and when its strict single-character delimiter limitation requires **`tr -s ' '`** or **`awk`**—prevents broken field parsing in automation scripts.

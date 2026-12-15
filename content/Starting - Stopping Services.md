@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Starting / Stopping Services (`systemctl` Lifecycle, Graceful Reloads & Masking)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Operating services safely means knowing the difference between **reloading** a service's configuration (`reload`) and **restarting** its processes (`restart`), between controlling what runs **now** (`start`/`stop`) and what runs **at boot** (`enable`/`disable`/`mask`), and **always validating configuration** (`nginx -t`, `sshd -t`, `systemd-analyze verify`) **before** touching a live service. It also covers the bigger switches: **targets** (what "mode" the system boots into) and **rebooting/shutting down** cleanly.

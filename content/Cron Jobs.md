@@ -12,7 +12,7 @@ verified: 2026-12-14
 
 # Cron Jobs (`crontab`, `/etc/cron.d`, `at` & systemd Timers)
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Almost every server runs jobs nobody is watching: backups, log rotation, certificate renewal, report generation, cleanups. Three tools schedule them: **cron** (recurring, universal, 40+ years old), **`at`** (one-off, "run this once later") and **systemd timers** (modern, logged, integrated with services). You must be able to **read** a crontab, **write** one, **debug** a job that "doesn't run", and know **when to pick a timer instead**.
@@ -857,4 +857,3 @@ systemd-run --on-active=30m /path/cmd      # modern "at"
 - **Parent Node:** [[17 - Shell Programming]]
 - **Sibling Sub-Node:** [[Writing Scripts]] (exit codes, `flock`, absolute paths, traps)
 - **Related:** [[Log Rotation|Log Rotation (logrotate)]] (itself run by a timer or `cron.daily`), [[Creating New Services]], [[Starting / Stopping Services]], [[Checking Service Logs]], [[Reading & Filtering Logs]], [[Redirects]], [[Environment Variables]], [[Users and Groups]], [[SELinux]], [[Firewall]], [[Podman]], [[Nano]]
-- **Master Index:** [[Linux Roadmap]]

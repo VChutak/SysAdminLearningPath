@@ -11,7 +11,7 @@ verified: 2026-12-14
 
 # Checking Service Status (`systemctl status`, `show`, `is-active` & Exit Code Forensics)
 
-**Parent:** [[09 - Service Management (systemd)]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[09 - Service Management (systemd)]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > **`systemctl status <service>`** packs a lot into one screen: whether the unit is loaded and enabled, which file and drop-ins define it, whether it's running and since when, its main PID, live memory/CPU/task usage from cgroups, all of its processes, and its most recent log lines. Learning to **read every line**, to use the machine-friendly commands (**`is-active`**, **`is-enabled`**, **`show`**) in scripts, and to **decode failure results and exit codes** turns systemd into your first diagnostic tool. Just remember that **"active" doesn't mean "working"**, so always verify the service actually does its job.

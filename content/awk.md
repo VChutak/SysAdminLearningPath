@@ -9,7 +9,7 @@ verified: 2026-12-14
 
 # awk
 
-**Parent:** [[05 - Text Processing]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[05 - Text Processing]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > `awk` is a **small programming language for text that is organized in columns**. It reads input line by line, splits each line into **fields** (`$1`, `$2`, …), and runs your code on lines that match a condition. Where `grep` finds lines and `cut` slices fixed columns, `awk` can **filter, calculate, reformat, count, and summarize** in one command: sum a column, count by key, print selected fields in a new order, join two files, deduplicate. A handful of idioms cover 90 % of sysadmin use. The traps to know: the **awk on your server may be `gawk` (RHEL) or `mawk` (Ubuntu)**, and they differ in advanced features.

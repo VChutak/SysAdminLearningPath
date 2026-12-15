@@ -11,7 +11,7 @@ category: Linux Roadmap
 
 # Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)
 
-**Parent:** [[17 - Shell Programming]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[17 - Shell Programming]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Production Ops)
 > Git isn't just for developers. The moment you have more than one server, or more than one person touching configuration, "who changed `sshd_config` and why?" becomes a daily question — and `/etc/` has no built-in answer. Putting configs, [[Ansible Basics|Ansible]] playbooks, and scripts under Git gives you **history, blame, safe rollback, and review** for free. This isn't an exam objective by name, but it underlies modern **"infrastructure as code"** / **GitOps** practice, and interviewers expect a sysadmin candidate to be comfortable with it.
@@ -548,4 +548,3 @@ git pull                        # fetch + merge — the fix for a rejected push
 
 - **Parent Node:** [[17 - Shell Programming]]
 - **Related:** [[Ansible Basics]] (playbooks live in Git too), [[Writing Scripts]] (hooks are shell scripts), [[Backups]] (Git history is itself a form of versioned backup for text config), [[SELinux]] (contexts on cloned/served repo files), [[Super User]] (who has push access to a central repo is a privilege decision)
-- **Master Index:** [[Linux Roadmap]]

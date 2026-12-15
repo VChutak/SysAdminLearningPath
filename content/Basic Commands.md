@@ -8,7 +8,7 @@ category: Linux Roadmap
 
 # Basic Commands
 
-**Parent:** [[01 - Navigation Basics]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[01 - Navigation Basics]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
 > Command-line fluency is not about memorizing hundreds of obscure flags—it is about understanding **how the shell parses arguments**, **how paths resolve**, **how symlink boundaries behave**, and **how to inspect system state non-destructively** before making changes on live production servers.
@@ -469,7 +469,3 @@ This is exactly the symlink trap from §1, and it is the most common place it bi
 - **Parent:** [[01 - Navigation Basics]]
 - **Sibling Sub-Nodes:** [[Moving Files / Directories]], [[Creating & Deleting Files / Dirs]], [[Directory Hierarchy Overview]]
 - **Related Spine Notes:** [[03 - Shell and Other Basics]], [[04 - Working with Files]], [[17 - Shell Programming]]
-
-## Sub-pages
-
-- [[OS Machine ID]]

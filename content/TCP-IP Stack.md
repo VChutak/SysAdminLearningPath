@@ -11,7 +11,7 @@ verified: 2026-12-15
 
 # The TCP/IP Stack
 
-**Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[13 - Networking]]
 
 > [!info] Sub-Node
 > Every other networking note in this vault — [[DHCP]], [[ICMP]], [[ping]], [[netstat & ss|netstat]], [[Packet Analysis]], [[Firewall]] — is really a close-up on one layer of this stack. This note is the map that shows where each of those pieces actually sits, so "why does a firewall rule and a DNS problem feel so different to debug" stops being mysterious: they're different layers, with different tools and different failure signatures, and most real troubleshooting is really a process of figuring out *which layer* is actually broken before reaching for a tool.

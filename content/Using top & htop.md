@@ -13,7 +13,7 @@ category: Linux Roadmap
 
 # Using `top` / `htop` (CPU States `us`/`sy`/`wa`/`st`, `VIRT`/`RES`/`SHR` Memory & Live Controls)
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node Scope & Production SRE Philosophy
 > **`top`** (from the `procps-ng` package) is installed on almost every Linux server, including most minimal images, while **`htop`** adds visual CPU/RAM/Swap gauges, a tree view (`F5`) and instant filtering (`F4`). Reading the **`%Cpu(s)` line**, the **load average** and the **`VIRT` vs. `RES` vs. `SHR` columns** correctly prevents two classic mistakes: calling a large virtual-address reservation a "memory leak", and blaming an application for CPU that the hypervisor stole (`st`).

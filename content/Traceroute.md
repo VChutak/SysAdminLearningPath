@@ -9,7 +9,7 @@ verified: 2026-12-15
 
 # Traceroute
 
-**Parent:** [[15 - Troubleshooting]] | **Master Index:** [[Linux Roadmap]]
+**Parent:** [[15 - Troubleshooting]]
 
 > [!info] Sub-Node
 > [[ICMP]] already explained *why* a decrementing TTL causes routers to reply with "Time to live exceeded" — that single mechanism is the entire basis for traceroute. This note is the practical, day-to-day tool built on top of it: reading its output, understanding its quirks and lies, and the modern `mtr` tool that largely replaces it in real troubleshooting.
