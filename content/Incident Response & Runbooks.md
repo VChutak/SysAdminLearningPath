@@ -130,6 +130,17 @@ A real postmortem document typically covers:
 
 ---
 
+> [!lab] Lab `incident-triage`: Handle an incident, then write it up
+> The shop on `http://localhost:8095/` is failing. Find out why, restore it without losing orders, and make sure the cause cannot come back. Then write `/root/incident/postmortem.md` (Summary, Timeline with times, Root cause, Resolution, Action items as `- [ ]`) and `/root/incident/runbook.md` (Symptoms, Immediate Triage, Common Causes, Resolution Steps with the commands, Escalation).
+>
+> ```bash
+> lab setup incident-triage
+> lab shell
+> lab check incident-triage
+> ```
+>
+> - [ ] Lab `incident-triage` passed
+
 ## 8. What You Will Actually Encounter at Work
 
 - **Being on an on-call rotation for the first time**, often with a stack of existing runbooks and little else — the practical skill here is reading and trusting the runbook for a known scenario, while recognizing quickly when the actual symptoms *don't* match any existing runbook and genuine fresh diagnosis (reaching for the tool-matching table in Section 4) is needed instead.

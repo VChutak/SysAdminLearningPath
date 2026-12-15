@@ -153,6 +153,17 @@ This is the standard, expected real-world pattern for production tuning — star
 
 ---
 
+> [!lab] Lab `sar-read`: Read a day of sar history, and turn collection on
+> From yesterday's `sar -u` in `/root/sar-cpu.txt`, write in `/root/answers/sar.txt` the busiest hour (`%user` + `%system`), the hour with the most `%iowait`, and the day's average `%idle`. Then turn sysstat collection on so today's data file appears. Last, write a tuned profile `/etc/tuned/web-tuned/tuned.conf` that includes `throughput-performance` and sets `net.core.somaxconn=4096`. Don't activate it here: a container shares the host's kernel. Activate it on a VM.
+>
+> ```bash
+> lab setup sar-read
+> lab shell
+> lab check sar-read
+> ```
+>
+> - [ ] Lab `sar-read` passed
+
 ## 6. Where This Fits RHCSA / Linux+ / Real Work
 
 > [!warning] Scope check for certification prep

@@ -11,10 +11,10 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       nginx python3 python3-yaml bash-completion jq rsync make tmux \
       tcpdump traceroute mtr-tiny netcat-openbsd iputils-tracepath openssl \
       podman busybox-static shellcheck nftables fail2ban apparmor apparmor-utils auditd \
-      ansible-core cloud-init \
+      ansible-core cloud-init prometheus prometheus-node-exporter prometheus-alertmanager sysstat \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
-    && systemctl disable nginx fail2ban \
+    && systemctl disable nginx fail2ban prometheus prometheus-node-exporter prometheus-alertmanager sysstat \
     && systemctl mask auditd.service apparmor.service \
     && touch /etc/cloud/cloud-init.disabled \
     && printf '[storage]\ndriver = "vfs"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' > /etc/containers/storage.conf \

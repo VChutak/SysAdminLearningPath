@@ -307,6 +307,17 @@ This genuinely passed — `promtool` fed the fake `0 0 0 0 0` series through the
 
 ---
 
+> [!lab] Lab `prom-alert`: Prometheus: scrape, alert, and test the alert
+> Start `prometheus-node-exporter` and Prometheus (both enabled). In `/etc/prometheus/prometheus.yml`, scrape a job `node` at `localhost:9100` and evaluate rules every 15s. Write the alert `NodeDown` (`up{job="node"} == 0` for 30s) in `/etc/prometheus/rules/`, and a `promtool test rules` unit test for it in `/etc/prometheus/rules/node_test.yml`. The check stops the exporter and waits for your alert.
+>
+> ```bash
+> lab setup prom-alert
+> lab shell
+> lab check prom-alert
+> ```
+>
+> - [ ] Lab `prom-alert` passed
+
 ## 6. Alertmanager: Where Firing Alerts Actually Go
 
 Prometheus evaluates rules and knows what's `firing` — but it doesn't send emails, Slack messages, or page anyone itself. That's **Alertmanager**'s job: it receives firing alerts, **deduplicates** and **groups** related ones (so one outage doesn't generate fifty separate notifications), handles **silencing** (temporarily muting a known issue during planned maintenance), and routes to the right **receiver** (email, Slack, PagerDuty, a webhook).
