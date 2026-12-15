@@ -95,6 +95,17 @@ oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
 
 ---
 
+> [!lab] Lab `cis-fix`: Fix the findings of a hardening scan
+> `/root/scan-report.txt` lists six failed rules, the way an OpenSCAP report would. Fix each one by hand, persistently: the check re-runs them like a scanner.
+>
+> ```bash
+> lab setup cis-fix
+> lab shell
+> lab check cis-fix
+> ```
+>
+> - [ ] Lab `cis-fix` passed
+
 ## 5. STIG — The Government/Defense Counterpart to CIS
 
 **STIGs (Security Technical Implementation Guides)**, published by the U.S. Defense Information Systems Agency (DISA), serve a very similar purpose to CIS benchmarks but are mandatory within U.S. government and defense environments specifically, and tend to be stricter and more prescriptive than CIS's own default profiles. OpenSCAP supports STIG profiles the same way it supports CIS — as just another named `--profile` option against the same scanning engine, since both ultimately speak the same underlying SCAP content format.

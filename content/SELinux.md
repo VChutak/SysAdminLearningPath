@@ -312,6 +312,20 @@ semanage port -m -t http_port_t -p tcp 9000    # modify worked
 
 ---
 
+> [!lab] Lab `selinux-web`: Serve a site from /srv on a custom port [VM]
+> nginx is set up to serve `/srv/web` on port 8888 but cannot. Make it work with SELinux enforcing: label the port and the content the persistent way (`semanage`, then `restorecon`), and open the port in the permanent firewall.
+>
+> Needs the full VM: containers have no SELinux of their own.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up rhel   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup selinux-web
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check selinux-web
+> ```
+>
+> - [ ] Lab `selinux-web` passed
+
 ## 8. Troubleshooting: the Method That Passes the Exam
 
 **Symptoms of an SELinux denial:** `Permission denied` or `403 Forbidden` although `ls -l` and ownership are fine; a service that starts fine with `setenforce 0` and fails with `setenforce 1`; a service that cannot bind to its port; an error only on one server of a fleet.

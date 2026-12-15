@@ -180,6 +180,17 @@ Notice the earlier `/etc/pam.d/sudo` example barely has any real logic of its ow
 
 ---
 
+> [!lab] Lab `pam-su-group`: Only one group may use su
+> Use `pam_wheel` in `/etc/pam.d/su` so that only members of the group `suadmins` may use `su`, even with root's password (`labroot` here). Put `suop` in the group; `student` must be refused.
+>
+> ```bash
+> lab setup pam-su-group
+> lab shell
+> lab check pam-su-group
+> ```
+>
+> - [ ] Lab `pam-su-group` passed
+
 ## 11. What You Will Actually Encounter at Work
 
 - **"Sudo suddenly stopped working for everyone."** Almost always a bad hand-edit to `/etc/sudoers` or a file in `/etc/sudoers.d/` that bypassed `visudo` — recovery typically requires booting into rescue/single-user mode to fix the file directly, since `sudo` itself is the thing that's broken.

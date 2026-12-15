@@ -249,6 +249,17 @@ This is the parser telling you plainly that the **securityfs/AppArmor kernel int
 
 ---
 
+> [!lab] Lab `apparmor-profile`: Write and validate an AppArmor profile
+> Write `/etc/apparmor.d/usr.local.bin.reportgen` for the script `/usr/local/bin/reportgen`: the base and bash abstractions, read access to `/srv/reports/`, write access to `/var/lib/reportgen/`, an explicit `deny` for `/etc/shadow`, and a hook for local changes. It must pass `apparmor_parser -Q -T`. Containers cannot enforce it; on a VM with AppArmor, load it too.
+>
+> ```bash
+> lab setup apparmor-profile
+> lab shell
+> lab check apparmor-profile
+> ```
+>
+> - [ ] Lab `apparmor-profile` passed
+
 ## 5. Complain Mode: Learn Before You Block (The Safe Workflow)
 
 This is AppArmor's single most important practical habit, and it's the **same philosophy** as SELinux's permissive mode ([[SELinux]] Section 6) — just applied **per-profile** instead of system-wide.

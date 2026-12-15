@@ -100,6 +100,17 @@ fail2ban-client set sshd unbanip 203.0.113.50   # manually unban a specific IP
 
 ---
 
+> [!lab] Lab `f2b-sshd`: Ban SSH brute-forcers with fail2ban
+> Enable the `sshd` jail without touching `jail.conf`: ban after 3 failures within 10 minutes, for 1 hour. This machine has no iptables, so use the nftables ban action. The check attacks your sshd from `10.60.0.2` and expects that address to be banned and blocked.
+>
+> ```bash
+> lab setup f2b-sshd
+> lab shell
+> lab check f2b-sshd
+> ```
+>
+> - [ ] Lab `f2b-sshd` passed
+
 ## 5. Why Blocking the IP (Not the Account) Is the Right Layer Here
 
 A tempting-sounding alternative is "just lock the account after N failures," which is exactly what `pam_faillock` already does for *local* logins (see [[Sudoers & PAM]]). Applied naively to a public-facing SSH service, this backfires badly:

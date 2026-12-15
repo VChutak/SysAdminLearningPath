@@ -118,6 +118,17 @@ A **CSR (Certificate Signing Request)** is the file sent *to* a CA when requesti
 
 ---
 
+> [!lab] Lab `tls-chain`: Issue a certificate from a CA and serve the full chain
+> A lab CA lives in `/etc/lab-ca/`; only its root is trusted. Create `/etc/ssl/lab/secure.key` (mode 600) and a CSR for `secure.lab` and `www.secure.lab`, sign it with the issuing CA (`int.pem`, `int.key`) for at most 397 days as `/etc/ssl/lab/secure.pem`, and have nginx serve it with the intermediate on port 8443, so `curl https://secure.lab:8443/` works.
+>
+> ```bash
+> lab setup tls-chain
+> lab shell
+> lab check tls-chain
+> ```
+>
+> - [ ] Lab `tls-chain` passed
+
 ## 6. Let's Encrypt and Certbot — How Nearly Everyone Gets Real Certificates Today
 
 Historically, a real CA-signed certificate cost money and required manual renewal. **Let's Encrypt** changed this by offering free, automated, short-lived (90-day) certificates via the **ACME protocol**. On RHEL, `certbot` comes from EPEL; on Ubuntu, from the archive or a snap — and **Certbot** is the most common client implementing that protocol on Linux.

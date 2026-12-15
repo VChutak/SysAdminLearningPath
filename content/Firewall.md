@@ -314,6 +314,17 @@ iptables-translate -t nat -A POSTROUTING -s 192.0.2.0/24 -o eth0 -j MASQUERADE
 
 ---
 
+> [!lab] Lab `nft-host`: A host firewall with nftables
+> Write `/etc/nftables.conf` so that incoming traffic is dropped by default, port 8090 is open to everyone, port 8453 only to the admin network `10.70.1.0/24`, and ssh, ping and replies to this machine's own connections still work. Load it at boot. Two client namespaces, `fw-ok` (10.70.1.2) and `fw-bad` (10.70.2.2), let you test it.
+>
+> ```bash
+> lab setup nft-host
+> lab shell
+> lab check nft-host
+> ```
+>
+> - [ ] Lab `nft-host` passed
+
 ## 6. firewalld (RHEL Family)
 
 ### Concepts

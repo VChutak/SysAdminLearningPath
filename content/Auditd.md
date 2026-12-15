@@ -124,6 +124,17 @@ aureport --failed                       # summary of just the failed events acro
 
 ---
 
+> [!lab] Lab `audit-read`: Who changed it? Read an audit log
+> `/root/audit.log` is a server's raw audit log. With `ausearch -if`, write in `/root/answers/audit.txt` who (the login name) changed `/etc/sudoers`, the command they used, and how many events carry the key `identity`. Then write `/etc/audit/rules.d/50-lab.rules` with watch rules for `/etc/sudoers` (key `sudoers`) and `/etc/passwd` (key `identity`). Containers share the host's audit system, so the lab does not load them.
+>
+> ```bash
+> lab setup audit-read
+> lab shell
+> lab check audit-read
+> ```
+>
+> - [ ] Lab `audit-read` passed
+
 ## 6. Where This Fits RHCSA / Linux+ / Compliance Work
 
 > [!warning] Scope check for certification prep
