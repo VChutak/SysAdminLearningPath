@@ -53,7 +53,7 @@ mkdir -p "lab dir" && touch "lab dir/report 2026.pdf" "lab dir/notes.txt"   # na
 Install the linter you will use all the time, **ShellCheck**:
 
 ```bash
-sudo apt install shellcheck                   # Ubuntu / Debian
+sudo apt install shellcheck                   # Ubuntu
 sudo dnf install ShellCheck                   # RHEL family: package comes from EPEL (name capitalised; check: dnf search shellcheck)
 pip install --user shellcheck-py              # works on any distro (this is the route I tested)
 shellcheck --version

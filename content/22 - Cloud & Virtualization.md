@@ -31,7 +31,7 @@ category: Linux Roadmap
 | **QEMU** | The device emulator KVM relies on for things the CPU can't virtualize directly (disk controllers, NICs, etc.) |
 
 ```bash
-sudo dnf install -y qemu-kvm libvirt virt-install virt-manager     # RHEL/Rocky
+sudo dnf install -y qemu-kvm libvirt virt-install virt-manager     # RHEL
 sudo apt install -y qemu-kvm libvirt-daemon-system virtinst virt-manager   # Ubuntu
 
 virsh list --all                      # every VM libvirt knows about, running or not

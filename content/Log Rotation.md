@@ -73,7 +73,7 @@ ls -l logs/                                       # app.log (new, empty) + app.l
 
 - **`/etc/logrotate.conf`:** Global defaults (`weekly`, `rotate 4`, `create`, `dateext`, `include /etc/logrotate.d`).
 - **`/etc/logrotate.d/<app>`:** Per-service drop-in policies (`nginx`, `rsyslog`, `dnf`, `apt`, and your custom microservices).
-- **State file:** database recording the exact date each log file was last rotated. **RHEL:** `/var/lib/logrotate/logrotate.status`; **Ubuntu/Debian:** `/var/lib/logrotate/status`. (Older systems: `/var/lib/logrotate.status`.)
+- **State file:** database recording the exact date each log file was last rotated. **RHEL:** `/var/lib/logrotate/logrotate.status`; **Ubuntu:** `/var/lib/logrotate/status`. (Older systems: `/var/lib/logrotate.status`.)
 
 **How a run works:** the timer starts `logrotate /etc/logrotate.conf`. It reads the global settings, **includes every file** in `/etc/logrotate.d/`, and for each log pattern checks the state file: *is this log due* (time elapsed or size exceeded)? If yes, it executes the policy; if not, it does nothing. Because it only acts when it runs, **rotation can never be more frequent than the scheduler** (Section 5).
 

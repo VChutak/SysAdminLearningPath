@@ -40,9 +40,9 @@ verified: 2026-12-14
 ## 0. Set Up a Practice Area
 
 ```bash
-# RHEL 10 / Rocky / Alma (installed on Workstation; on minimal servers add it):
+# RHEL 10 (installed on Workstation; on minimal servers add it):
 sudo dnf install -y flatpak
-# Ubuntu / Debian:
+# Ubuntu:
 sudo apt install -y flatpak
 
 flatpak --version

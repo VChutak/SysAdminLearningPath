@@ -103,6 +103,17 @@ npm run build    # site + search index + sitemap
 
 To test editing locally, copy `.env.example` to `.env` and fill it in. Commits will go to the real repository.
 
+## Writing notes: conventions
+
+- **Distribution labels.** When a command or path differs between distributions, label it `# RHEL` or `# Ubuntu` in shell blocks (as a trailing comment or a comment line above), and **RHEL:** / **Ubuntu:** in prose and tables. Add a version only when it matters (`# RHEL 10`, `# Ubuntu 24.04`). "RHEL" covers Rocky and AlmaLinux, "Ubuntu" covers Debian; name those only where they really differ (repository IDs, defaults). Commands without a label work on both.
+- **Verified date.** Add `verified: YYYY-MM-DD` to the frontmatter when you have checked a note's commands and facts against current releases. Note pages show the date, and the dashboard lists notes older than a year and notes never checked.
+- **Standard blocks.** Sub-notes carry a `[!abstract] What you will be able to do after this note` callout, a `[!tip] Certification mapping` table (the exams page reads its rows), a Hands-On Checklist, Self-Check Questions (`> [!question]-`, which become flashcards) and a Quick Cheat Sheet.
+- **Checks.** `npm run check` verifies that every `[[link]]` resolves, that there are no emoji, that complete shell scripts (blocks starting with `#!`) pass `bash -n` and ShellCheck, and that verified dates are valid. The same checks and the build run in GitHub Actions on every push (`.github/workflows/content-checks.yml`).
+
+## Future work
+
+- **Exam focus toggle (RHEL or Ubuntu).** A switch that dims or hides commands for the distribution you are not studying, for example RHEL only while preparing for the RHCSA. The consistent `# RHEL` / `# Ubuntu` and **RHEL:** / **Ubuntu:** labels above are the groundwork: a remark plugin can tag labelled lines, table rows and paragraphs with `data-distro` and the toggle can filter on it. Not built yet; until then both distributions are always shown.
+
 ## Project layout
 
 ```
@@ -143,4 +154,5 @@ src/components/Tutor.astro  the tutor panel
 src/lib/progress-*       local progress store, merge and sync
 src/components/EditTools.astro   the add/edit dialogs
 scripts/pagefind.mjs     builds the search index after `astro build`
+scripts/check-content.mjs  content checks (npm run check, also run in CI)
 ```

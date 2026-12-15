@@ -42,8 +42,8 @@ category: Linux Roadmap
 
 Ansible needs nothing installed on the *targets* beyond Python and SSH — only the **control node** (where you run it) needs Ansible itself. For learning, point Ansible at `localhost`.
 ```bash
-sudo dnf install -y ansible-core          # RHEL / Rocky / Alma
-sudo apt install -y ansible-core          # Ubuntu / Debian
+sudo dnf install -y ansible-core          # RHEL
+sudo apt install -y ansible-core          # Ubuntu
 
 mkdir -p ~/ansiblelab && cd ~/ansiblelab
 cat > inventory.ini <<'EOF'

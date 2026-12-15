@@ -116,7 +116,7 @@ grep '^deploy:' /etc/subuid /etc/subgid
 # deploy:100000:65536
 
 # The kernel sysctl that makes unprivileged user namespaces possible:
-sysctl kernel.unprivileged_userns_clone      # Debian/Ubuntu
+sysctl kernel.unprivileged_userns_clone      # Ubuntu
 sysctl user.max_user_namespaces              # RHEL/Fedora; 0 disables rootless entirely
 
 # RHEL 8+ requires an SELinux boolean for rootless containers to share files with the host:

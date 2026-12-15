@@ -80,8 +80,8 @@ It catches missing `fi`/`done`/`esac`, unbalanced quotes, and bad `case` syntax.
 
 ### 2.2 Linting: **ShellCheck**
 ```bash
-sudo apt install shellcheck                                   # Ubuntu / Debian
-sudo dnf install epel-release && sudo dnf install ShellCheck  # RHEL / Alma / Rocky (EPEL; check: dnf search shellcheck)
+sudo apt install shellcheck                                   # Ubuntu
+sudo dnf install epel-release && sudo dnf install ShellCheck  # RHEL (EPEL; check: dnf search shellcheck)
 shellcheck script.sh
 shellcheck -x -S warning script.sh       # -x follow 'source'd files · -S minimum severity
 shellcheck -s sh script.sh               # check against POSIX sh rules (catches bashisms)

@@ -21,7 +21,7 @@ verified: 2026-12-15
 > - Explain the difference between a **web server** and a **reverse proxy**, and what TLS termination is
 > - Write nginx **server blocks**, **`proxy_pass`** locations with forwarding headers, and an HTTP-to-HTTPS redirect
 > - Configure an **HAProxy** frontend/backend with health checks and choose a balancing algorithm
-> - Make it work on **RHEL**: firewalld services, SELinux booleans, file contexts and ports
+> - Make it work on **RHEL:** firewalld services, SELinux booleans, file contexts and ports
 > - Diagnose **502** and **504** errors and missing client IPs
 
 > [!tip] Certification mapping
@@ -66,7 +66,7 @@ server {
 A **server block** is nginx's term for what Apache calls a virtual host — one configuration unit, matched by `listen` port and `server_name` (the `Host:` header the client sent), letting one nginx instance serve entirely different content for different domains on the same IP address.
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/   # Debian/Ubuntu: enable via symlink
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/   # Ubuntu: enable via symlink
 sudo nginx -t                    # TEST the configuration syntax before reloading -- always do this first
 sudo systemctl reload nginx      # apply config changes WITHOUT dropping existing connections (unlike restart)
 ```

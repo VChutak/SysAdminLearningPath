@@ -41,7 +41,7 @@ verified: 2026-12-14
 ## 0. Set Up a Practice Area
 
 ```bash
-# RHEL / Alma / Rocky (container-tools is the supported module/meta-package):
+# RHEL (container-tools is the supported module/meta-package):
 sudo dnf install -y container-tools           # podman, buildah, skopeo (+ extras)
 # Ubuntu (22.04+ has podman; 24.04 ships a Quadlet-capable version):
 sudo apt install -y podman uidmap slirp4netns passt fuse-overlayfs

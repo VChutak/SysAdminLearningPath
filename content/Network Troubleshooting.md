@@ -148,9 +148,9 @@ openssl s_client -servername api.example.com -connect api.example.com:443 -brief
 openssl s_client -servername api.example.com -connect api.example.com:443 -showcerts </dev/null 2>/dev/null | grep -E 's:|i:|Verify return'
 
 # 4. Add an internal corporate Root CA to the OS trust store:
-#    RHEL / Rocky / AlmaLinux:
+#    RHEL:
 sudo cp internal-root-ca.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust
-#    Ubuntu / Debian:
+#    Ubuntu:
 sudo cp internal-root-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates
 ```
 **How to read the symptoms:**

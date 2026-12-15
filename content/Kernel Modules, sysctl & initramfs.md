@@ -139,18 +139,18 @@ This directly explains a fact from [[LUKS Disk Encryption|LUKS Encryption]] Sect
 
 **Finding and inspecting the current initramfs:**
 ```bash
-ls -la /boot/initramfs-$(uname -r).img         # RHEL-family naming
-ls -la /boot/initrd.img-$(uname -r)             # Debian/Ubuntu naming
-lsinitrd /boot/initramfs-$(uname -r).img        # RHEL-family: list its actual contents without fully extracting it
-lsinitramfs /boot/initrd.img-$(uname -r)        # Debian/Ubuntu equivalent
+ls -la /boot/initramfs-$(uname -r).img         # RHEL naming
+ls -la /boot/initrd.img-$(uname -r)             # Ubuntu naming
+lsinitrd /boot/initramfs-$(uname -r).img        # RHEL: list its actual contents without fully extracting it
+lsinitramfs /boot/initrd.img-$(uname -r)        # Ubuntu equivalent
 ```
 
 **Rebuilding it** — necessary any time something that affects early boot changes: adding a storage driver module, changing `/etc/crypttab`, modifying certain `/etc/fstab` entries, or installing a new kernel:
 ```bash
-sudo dracut -f                                   # RHEL-family: rebuild for the CURRENTLY running kernel
+sudo dracut -f                                   # RHEL: rebuild for the CURRENTLY running kernel
 sudo dracut -f /boot/initramfs-6.12.0-55.el10.x86_64.img 6.12.0-55.el10.x86_64   # rebuild for a SPECIFIC kernel version
-sudo update-initramfs -u                          # Debian/Ubuntu: update for the current kernel
-sudo update-initramfs -u -k all                   # Debian/Ubuntu: update for every installed kernel
+sudo update-initramfs -u                          # Ubuntu: update for the current kernel
+sudo update-initramfs -u -k all                   # Ubuntu: update for every installed kernel
 ```
 
 > [!failure] Forgetting to rebuild initramfs after a relevant config change is a classic boot-breaking mistake

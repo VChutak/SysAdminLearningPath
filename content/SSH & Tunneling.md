@@ -44,7 +44,7 @@ verified: 2026-12-14
 You need **two Linux machines or VMs** (a client and a server) that can reach each other, or one VM plus your own computer. A third VM lets you practise a bastion. Never test `sshd` changes on a remote production host without a **console** or a second open session.
 ```bash
 # On the SERVER (RHEL-family / Ubuntu): is sshd installed, running and listening?
-sudo dnf install -y openssh-server                 # RHEL-family, if missing      |   sudo apt install -y openssh-server   # Ubuntu
+sudo dnf install -y openssh-server                 # RHEL, if missing      |   sudo apt install -y openssh-server   # Ubuntu
 systemctl status sshd 2>/dev/null || systemctl status ssh          # RHEL: sshd.service   Ubuntu: ssh.service (alias sshd)
 sudo ss -tlnp | grep ':22'                         # listening on port 22?
 sudo firewall-cmd --list-services | grep ssh       # RHEL firewalld  |   sudo ufw status      # Ubuntu
@@ -144,7 +144,7 @@ sudo sshd -t && echo "syntax OK"
 sudo sshd -T | grep -Ei "permitrootlogin|passwordauthentication|kbdinteractiveauthentication|allowgroups|port "
 
 # 2. Apply. Keep your existing SSH session OPEN and test a NEW connection from a second terminal:
-sudo systemctl reload sshd          # RHEL-family     |     sudo systemctl reload ssh      # Ubuntu (ssh.service)
+sudo systemctl reload sshd          # RHEL     |     sudo systemctl reload ssh      # Ubuntu (ssh.service)
 ssh -o PreferredAuthentications=publickey deploy@SERVER      # second terminal: still works?
 ```
 - `reload` re-reads the configuration without dropping existing sessions; `restart` also keeps established sessions (they are separate processes) but is not needed for most changes.
@@ -340,7 +340,7 @@ pkill -f 'ssh -f -N .* -L 5433'                                              # s
 **Diagnosis workflow:**
 ```bash
 ssh -vvv deploy@HOST                       # client side: which keys are offered, accepted or rejected, which step fails
-sudo journalctl -u sshd -e --no-pager      # RHEL-family   (Ubuntu: -u ssh)
+sudo journalctl -u sshd -e --no-pager      # RHEL   (Ubuntu: -u ssh)
 sudo tail -f /var/log/secure               # RHEL     |    sudo tail -f /var/log/auth.log     # Ubuntu
 sudo /usr/sbin/sshd -d -p 2200             # run a debug sshd on a spare port, then:  ssh -p 2200 ...   (server-side view)
 ```

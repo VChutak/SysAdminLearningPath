@@ -98,7 +98,7 @@ mkdir -p ~/lab-boot && cd ~/lab-boot      # a scratch directory for saved output
 | 6 Target | Starts services | Boots, but a service is down | `systemctl --failed`, `journalctl -u` ([[Checking Service Status]]) |
 
 > [!note] Does systemd also run inside the initramfs?
-> On **RHEL**, yes: dracut's initramfs contains a small systemd that does the early work and then switches root. On **Ubuntu/Debian**, `initramfs-tools` uses a **shell script** `/init` and a BusyBox shell. The end result is the same, but the emergency shell you land in looks different (Section 5.4).
+> On **RHEL**, yes: dracut's initramfs contains a small systemd that does the early work and then switches root. On **Ubuntu**, `initramfs-tools` uses a **shell script** `/init` and a BusyBox shell. The end result is the same, but the emergency shell you land in looks different (Section 5.4).
 
 ---
 
@@ -147,14 +147,14 @@ cat /proc/version     # compiler and build information
 
 ### Keep an older kernel, and clean up the rest
 ```bash
-# RHEL / Alma / Rocky
+# RHEL
 sudo dnf list --installed 'kernel*'                  # what is installed
 sudo grubby --default-kernel                         # which kernel boots by default
 sudo grubby --info=ALL | grep -E '^(index|kernel|args)'
 grep installonly_limit /etc/dnf/dnf.conf             # normally 3: DNF keeps this many kernels
 sudo dnf install kernel                              # a new kernel is installed alongside the old one, never replacing it
 
-# Ubuntu / Debian
+# Ubuntu
 dpkg -l 'linux-image-*' | grep ^ii                   # what is installed
 sudo apt autoremove --purge                          # remove old kernels no longer needed
 ls /boot                                             # a small /boot that fills up blocks kernel updates

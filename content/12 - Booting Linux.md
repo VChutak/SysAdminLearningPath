@@ -57,8 +57,8 @@ cat /etc/default/grub
 # GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200n8 net.ifnames=0"
 
 # Regenerate grub.cfg safely after editing /etc/default/grub:
-sudo update-grub                                      # Ubuntu / Debian
-sudo grub2-mkconfig -o /boot/grub2/grub.cfg           # RHEL / Rocky / AlmaLinux (menu settings such as GRUB_TIMEOUT)
+sudo update-grub                                      # Ubuntu
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg           # RHEL (menu settings such as GRUB_TIMEOUT)
 
 # RHEL 9/10: kernel arguments live in per-kernel BLS entries, so change them with grubby:
 sudo grubby --update-kernel=ALL --args="console=ttyS0,115200n8"

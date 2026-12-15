@@ -187,7 +187,7 @@ snap refresh --list                                      # what WOULD be updated
 This is the short version. Flatpak is an RHCSA objective on RHEL 10, so it has its own note with remotes, system vs user installs and exam tasks: [[Flatpak]].
 
 ```bash
-sudo dnf install -y flatpak            # RHEL-family   |   sudo apt install -y flatpak   # Ubuntu/Debian
+sudo dnf install -y flatpak            # RHEL   |   sudo apt install -y flatpak   # Ubuntu
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo     # add the Flathub remote (third party)
 flatpak install flathub org.mozilla.firefox        # install (asks system vs user installation)
 flatpak list ; flatpak run org.mozilla.firefox     # list / start

@@ -42,8 +42,8 @@ verified: 2026-12-14
 
 ```bash
 # Tools (sysstat = iostat, pidstat, sar;  fio = benchmark;  iotop = per-process I/O)
-sudo dnf install -y sysstat iotop fio          # RHEL / Alma / Rocky   (fio, iotop may need AppStream/EPEL depending on release)
-sudo apt install -y sysstat iotop fio          # Ubuntu / Debian
+sudo dnf install -y sysstat iotop fio          # RHEL   (fio, iotop may need AppStream/EPEL depending on release)
+sudo apt install -y sysstat iotop fio          # Ubuntu
 
 # A scratch directory on the filesystem you want to test (NOT a system-critical one):
 mkdir -p ~/iolab && cd ~/iolab

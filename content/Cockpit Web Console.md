@@ -56,7 +56,7 @@ The **Virtual Machines** panel in Cockpit is genuinely one of its most practical
 ```bash
 # Cockpit's VM management requires this package specifically
 dnf install cockpit-machines    # RHEL
-apt install cockpit-machines    # Ubuntu/Debian
+apt install cockpit-machines    # Ubuntu
 ```
 A VM created through Cockpit's UI is fully visible to and manageable via `virsh` afterward, and vice versa — both are simply different clients talking to the same underlying libvirt daemon, exactly the same "one source of truth, multiple interfaces to it" relationship already seen between `virt-install` and libvirt's own stored XML configuration.
 

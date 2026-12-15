@@ -233,7 +233,7 @@ last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c
 
 ## 11. gawk vs. mawk vs. BusyBox: Which `awk` Do You Have?
 
-| | **RHEL / Alma / Rocky** | **Ubuntu / Debian** |
+| | **RHEL** | **Ubuntu** |
 | :--- | :--- | :--- |
 | `/usr/bin/awk` is | **gawk** (GNU awk) | **mawk** (fast, minimal) by default on Ubuntu/Debian; `gawk` is installable |
 | Install the other | `dnf install gawk` | `sudo apt install gawk` (then `awk` may still be mawk: use `gawk` explicitly, or `update-alternatives --config awk`) |

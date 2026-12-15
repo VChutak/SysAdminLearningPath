@@ -394,9 +394,9 @@ The tools are *the* answer to "I need production tracing without the `strace` ov
 The install is one command per distro:
 
 ```bash
-# RHEL/Rocky 9:
+# RHEL 9:
 sudo dnf install bcc-tools bpftrace
-# Debian/Ubuntu:
+# Ubuntu:
 sudo apt install bpfcc-tools bpftrace
 ```
 

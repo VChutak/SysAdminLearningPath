@@ -137,7 +137,7 @@ systemd.unit=rescue.target
 4. Press **`Ctrl+x`** (or `F10`) to boot **once** with the changed line. The change is **not saved**.
 5. At `Give root password for maintenance (or press Control-D to continue)` enter the **root password**.
 
-**Ubuntu / Debian:** the menu is hidden by default: hold **`Shift`** (BIOS) or press **`Esc`** (UEFI) right after the firmware screen. Choose **Advanced options for Ubuntu → ... (recovery mode)** for a menu with `root` (root shell), `fsck`, `network` and so on, or edit the entry with `e` and append `systemd.unit=rescue.target` (or `emergency.target`) to the `linux` line, exactly as above.
+**Ubuntu:** the menu is hidden by default: hold **`Shift`** (BIOS) or press **`Esc`** (UEFI) right after the firmware screen. Choose **Advanced options for Ubuntu → ... (recovery mode)** for a menu with `root` (root shell), `fsck`, `network` and so on, or edit the entry with `e` and append `systemd.unit=rescue.target` (or `emergency.target`) to the `linux` line, exactly as above.
 
 Other useful kernel-line options (all one-time, not saved): `systemd.unit=multi-user.target` (skip the graphical login), `single` or `1` (older alias for rescue), `systemd.debug-shell` (an extra root shell on `tty9`: useful but a security risk), `systemd.log_level=debug`, `rd.break` (RHEL initramfs shell, Section 4), `init=/bin/bash` (last resort: bypass systemd entirely; run `mount -o remount,rw /` first; reboot with `exec /sbin/init` or `reboot -f`), `nomodeset` (graphics problems), `enforcing=0` / `selinux=0` (diagnose SELinux problems; **temporary**).
 

@@ -45,8 +45,8 @@ verified: 2026-12-14
 - For the WireGuard lab you can use **two namespaces on one machine** (no second computer needed, Section 2.5), or two small VMs.
 ```bash
 # Tools
-sudo dnf install -y iproute wireguard-tools tcpdump nftables       # RHEL-family (wireguard-tools from EPEL on some releases)
-sudo apt update && sudo apt install -y iproute2 wireguard tcpdump nftables      # Ubuntu / Debian
+sudo dnf install -y iproute wireguard-tools tcpdump nftables       # RHEL (wireguard-tools from EPEL on some releases)
+sudo apt update && sudo apt install -y iproute2 wireguard tcpdump nftables      # Ubuntu
 ip -V ; wg --version ; uname -r                                    # kernel 5.6+ includes WireGuard
 sudo modprobe wireguard && lsmod | grep wireguard                  # is the kernel module available?
 ```
@@ -269,7 +269,7 @@ netbird status
 
 IPsec has two phases: **IKE** (UDP **500**, and UDP **4500** for NAT traversal) authenticates the peers and negotiates keys; **ESP** (IP protocol 50, or UDP 4500 when NAT-T is used) carries the encrypted traffic. A site-to-site tunnel joins two **subnets** through two gateways.
 ```bash
-# RHEL-family (Libreswan)
+# RHEL (Libreswan)
 sudo dnf install -y libreswan && sudo systemctl enable --now ipsec
 sudo ipsec status ; sudo ipsec trafficstatus          # is the tunnel up? bytes passing?
 sudo journalctl -u ipsec -n 50

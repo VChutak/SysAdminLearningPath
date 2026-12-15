@@ -35,7 +35,7 @@ verified: 2026-12-14
 Any server with SSH exposed to the internet will, within minutes of going online, start receiving automated login attempts — not from a targeted human attacker, but from botnets continuously scanning the entire internet for any reachable SSH port and trying common usernames (`root`, `admin`, `ubuntu`) and password lists. This isn't a hypothetical; it's one of the most universally observed phenomena in real-world sysadmin work — checking `/var/log/auth.log` or `/var/log/secure` on literally any internet-facing server reveals this traffic almost immediately.
 
 ```bash
-grep "Failed password" /var/log/auth.log | tail -20     # Ubuntu/Debian with rsyslog
+grep "Failed password" /var/log/auth.log | tail -20     # Ubuntu with rsyslog
 grep "Failed password" /var/log/secure | tail -20       # RHEL family
 journalctl -u ssh -u sshd --since today | grep "Failed password"   # any systemd system
 ```
@@ -86,7 +86,7 @@ backend = %(sshd_backend)s
 
 > [!note] Install and backend by distribution
 > - **RHEL 9/10**: fail2ban is in EPEL (on RHEL: enable the CodeReady Builder repo, then `dnf install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm`; on Rocky/Alma: `dnf install epel-release`), then `dnf install fail2ban fail2ban-firewalld`. The `fail2ban-firewalld` package drops `/etc/fail2ban/jail.d/00-firewalld.conf`, which sets firewalld as the ban action.
-> - **Ubuntu/Debian**: `apt install fail2ban`. Where there is no `auth.log`, set `backend = systemd` in the `[sshd]` jail so fail2ban reads the journal instead of a file that doesn't exist (a missing log file stops the jail from starting).
+> - **Ubuntu:** `apt install fail2ban`. Where there is no `auth.log`, set `backend = systemd` in the `[sshd]` jail so fail2ban reads the journal instead of a file that doesn't exist (a missing log file stops the jail from starting).
 - `maxretry = 5`, `findtime = 10m`: if 5 failed attempts are seen from the same IP within a 10-minute window, it's banned.
 - `bantime = 1h`: the ban lasts one hour, after which the IP is automatically unbanned and can try again — deliberately not permanent by default, since banning indefinitely can lock out a legitimate user who simply mistyped a password a few times, or punish an entire shared NAT'd network (an office, a university) for one bad actor behind the same public IP.
 - `[sshd]` enables the pre-built jail specifically for SSH — fail2ban ships with ready-made filters for SSH and many other common services (nginx auth, Postfix, WordPress login pages) out of the box; enabling a jail is usually this short, since the actual regex pattern already exists in `filter.d/sshd.conf`.

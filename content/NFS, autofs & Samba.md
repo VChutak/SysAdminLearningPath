@@ -49,7 +49,7 @@ sudo modprobe nfs 2>&1 | head -2
 rpm -q nfs-utils 2>/dev/null || dpkg -l nfs-common 2>/dev/null | tail -1
 
 # 0.2 Install (pick your family)
-sudo dnf install -y nfs-utils autofs samba samba-client cifs-utils         # RHEL / Rocky / Alma
+sudo dnf install -y nfs-utils autofs samba samba-client cifs-utils         # RHEL
 sudo apt install -y nfs-kernel-server nfs-common autofs samba smbclient cifs-utils   # Ubuntu
 
 # 0.3 A directory to share

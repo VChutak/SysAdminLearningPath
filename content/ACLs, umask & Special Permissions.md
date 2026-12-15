@@ -42,8 +42,8 @@ verified: 2026-12-14
 
 ```bash
 # 0.1 Tools (usually already present; install if missing)
-sudo dnf install -y acl        # RHEL / Rocky / Alma
-sudo apt install -y acl        # Ubuntu / Debian
+sudo dnf install -y acl        # RHEL
+sudo apt install -y acl        # Ubuntu
 
 # 0.2 Confirm the filesystem supports ACLs (ext4/XFS do, by default, on modern kernels)
 mount | grep " / "

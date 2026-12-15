@@ -81,7 +81,7 @@ The `%wheel` line uses a `%` prefix to mean **a group**, not a user — `%wheel 
 
 ```bash
 usermod -aG wheel alice        # RHEL/Fedora: add alice to the group sudoers already trusts
-usermod -aG sudo alice         # Ubuntu/Debian: same idea, different group name
+usermod -aG sudo alice         # Ubuntu: same idea, different group name
 ```
 
 > [!tip] Least privilege in practice: `bob`'s line

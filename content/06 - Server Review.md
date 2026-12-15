@@ -38,8 +38,8 @@ Audit SSH logins, failed password attempts, and `sudo` privilege escalations acr
 
 | Distribution Family | Auth Log Location / `journalctl` Command |
 | :--- | :--- |
-| **Ubuntu/Debian** | `/var/log/auth.log` or `sudo journalctl -u ssh -n 50` |
-| **RHEL/Rocky/Alma** | `/var/log/secure` or `sudo journalctl -u sshd -n 50` |
+| **Ubuntu** | `/var/log/auth.log` or `sudo journalctl -u ssh -n 50` |
+| **RHEL** | `/var/log/secure` or `sudo journalctl -u sshd -n 50` |
 
 ```bash
 # Inspect recent failed SSH login attempts (Debian/Ubuntu)

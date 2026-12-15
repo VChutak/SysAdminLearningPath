@@ -40,9 +40,9 @@ category: Linux Roadmap
 
 Install the tools (names differ between families):
 ```bash
-# RHEL / Rocky / Alma
+# RHEL
 sudo dnf install -y iproute iputils nmap-ncat tcpdump mtr bind-utils ethtool
-# Ubuntu / Debian
+# Ubuntu
 sudo apt update && sudo apt install -y iproute2 iputils-ping netcat-openbsd tcpdump mtr-tiny dnsutils ethtool
 ```
 Create something to look at: a tiny local web server and a closed port, so you can see "open" vs "refused" without touching production:

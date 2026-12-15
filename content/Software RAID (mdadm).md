@@ -104,10 +104,10 @@ And it layers with the other storage topics in this vault exactly as you'd expec
 RAID metadata is normally stored directly on each member disk, so the kernel can usually **auto-assemble** an array at boot just by scanning disks — but an explicit configuration file is still the reliable, standard practice:
 
 ```bash
-sudo mdadm --detail --scan >> /etc/mdadm/mdadm.conf     # Debian/Ubuntu path
-sudo mdadm --detail --scan >> /etc/mdadm.conf            # RHEL-family path
-sudo update-initramfs -u                                  # Debian/Ubuntu: the initramfs needs to know about the array too
-sudo dracut -f                                             # RHEL-family equivalent
+sudo mdadm --detail --scan >> /etc/mdadm/mdadm.conf     # Ubuntu path
+sudo mdadm --detail --scan >> /etc/mdadm.conf            # RHEL path
+sudo update-initramfs -u                                  # Ubuntu: the initramfs needs to know about the array too
+sudo dracut -f                                             # RHEL equivalent
 ```
 This writes the array's UUID and member disks into the config file, which the boot process consults to reliably reassemble the exact same array by UUID rather than hoping disk device names (`/dev/sdb`, `/dev/sdc`) land in the same order every boot — device naming order is **not guaranteed** to be stable across reboots, which is exactly why UUID-based assembly matters here just as much as it does for [[Mounts]]' `/etc/fstab` entries.
 

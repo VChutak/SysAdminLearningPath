@@ -46,8 +46,8 @@ You can learn cron as a normal user. Your crontab is private and harmless.
 mkdir -p ~/cronlab && cd ~/cronlab
 
 # 1. Is cron running? (service is "cron" on Ubuntu, "crond" on RHEL)
-systemctl status cron  2>/dev/null | head -3     # Ubuntu / Debian
-systemctl status crond 2>/dev/null | head -3     # RHEL / Rocky / Alma
+systemctl status cron  2>/dev/null | head -3     # Ubuntu
+systemctl status crond 2>/dev/null | head -3     # RHEL
 
 # 2. Install a first job: write the time every minute
 ( crontab -l 2>/dev/null; echo '* * * * * date >> $HOME/cronlab/tick.log' ) | crontab -
@@ -207,7 +207,7 @@ Rules I tested on Ubuntu 24.04 (cron 3.0pl1) by dropping four files in `/etc/cro
 | `nouser` (no user field) | **did not run** | the first word after the time was parsed as the user |
 
 > [!failure] "My /etc/cron.d job never runs"
-> On **Debian/Ubuntu**, file names containing a **dot** are skipped silently. Name it `backup-db`, not `backup.sh`. Files must be owned by root and **not writable by group/others** (mode `0644`), or cron logs a complaint and ignores them. The missing-user-field mistake is the other classic. (RHEL's `cronie` skips editor backup files such as `*~` and `*.rpmsave` rather than anything with a dot, but keep clean names on both families to stay portable. I could only test the Ubuntu behaviour.)
+> On **Ubuntu**, file names containing a **dot** are skipped silently. Name it `backup-db`, not `backup.sh`. Files must be owned by root and **not writable by group/others** (mode `0644`), or cron logs a complaint and ignores them. The missing-user-field mistake is the other classic. (RHEL's `cronie` skips editor backup files such as `*~` and `*.rpmsave` rather than anything with a dot, but keep clean names on both families to stay portable. I could only test the Ubuntu behaviour.)
 
 ### 3.3 `cron.hourly/daily/weekly/monthly` (drop-in scripts)
 
@@ -224,7 +224,7 @@ Output on my test box:
 `run-parts` runs only files that are **executable** and whose names match a strict pattern (letters, digits, `_`, `-`). A script called `cleanup.sh` is **silently skipped** on Debian/Ubuntu. Use `cleanup`.
 
 > [!note] When do the "daily" jobs actually run?
-> - **Ubuntu/Debian:** `/etc/crontab` triggers them at **06:25** (daily), 06:47 (weekly), 06:52 (monthly), but each line is guarded with `test -x /usr/sbin/anacron ||`, so if `anacron` is installed it runs them instead. Check `cat /etc/crontab`.
+> - **Ubuntu:** `/etc/crontab` triggers them at **06:25** (daily), 06:47 (weekly), 06:52 (monthly), but each line is guarded with `test -x /usr/sbin/anacron ||`, so if `anacron` is installed it runs them instead. Check `cat /etc/crontab`.
 > - **RHEL 9 and 10:** `cronie-anacron` runs them through `/etc/anacrontab` (daily jobs start between 03:00 and 22:00 depending on the `START_HOURS_RANGE` and `RANDOM_DELAY`). Hourly jobs are in `/etc/cron.d/0hourly`.
 > - Many modern packages have moved their jobs to **systemd timers** instead. See Section 8.
 

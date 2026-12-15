@@ -46,7 +46,7 @@ dhclient -v eth0               # request a lease on eth0, verbosely
 > [!warning] `dhclient` is legacy
 > ISC ended maintenance of ISC DHCP (client `dhclient` and server `dhcpd`) in 2022. On current systems the DHCP client is built into the network manager:
 > - **RHEL 9/10**: NetworkManager's internal client. RHEL 10 no longer ships `dhcp-client` or the ISC `dhcp-server`; the DHCP server is **Kea** (`kea` package, `/etc/kea/kea-dhcp4.conf`).
-> - **Ubuntu**: `systemd-networkd` (servers) or NetworkManager (desktops). Recent Ubuntu releases are dropping `isc-dhcp-client` from default installs.
+> - **Ubuntu:** `systemd-networkd` (servers) or NetworkManager (desktops). Recent Ubuntu releases are dropping `isc-dhcp-client` from default installs.
 >
 > To renew a lease on RHEL use `nmcli connection up NAME` (or `nmcli device reapply DEV`) and read the lease with `nmcli -f DHCP4 device show DEV`. `dhclient` is still handy for a lab capture like the one below.
 

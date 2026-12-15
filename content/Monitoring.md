@@ -43,8 +43,8 @@ category: Linux Roadmap
 ## 0. Set Up a Practice Area
 
 ```bash
-sudo dnf install -y golang-github-prometheus-node-exporter prometheus2    # RHEL/Rocky (via EPEL)
-sudo apt install -y prometheus-node-exporter prometheus prometheus-alertmanager  # Ubuntu/Debian
+sudo dnf install -y golang-github-prometheus-node-exporter prometheus2    # RHEL (via EPEL)
+sudo apt install -y prometheus-node-exporter prometheus prometheus-alertmanager  # Ubuntu
 
 mkdir -p ~/monlab && cd ~/monlab
 ```

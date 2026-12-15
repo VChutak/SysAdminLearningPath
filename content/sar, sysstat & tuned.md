@@ -58,7 +58,7 @@ systemctl cat sysstat-collect.timer      # OnCalendar=*:00/10  -> sa1 every 10 m
 systemctl cat sysstat-summary.timer      # OnCalendar=00:07:00 -> sa2 daily summary
 sudo systemctl enable --now sysstat      # RHEL: enables collection and both timers
 ```
-- **Ubuntu/Debian:** collection is **off** after install (`ENABLED="false"` in `/etc/default/sysstat`); set it to `true` (or `dpkg-reconfigure sysstat`), then enable `sysstat`. Data goes to `/var/log/sysstat/` instead of `/var/log/sa/`.
+- **Ubuntu:** collection is **off** after install (`ENABLED="false"` in `/etc/default/sysstat`); set it to `true` (or `dpkg-reconfigure sysstat`), then enable `sysstat`. Data goes to `/var/log/sysstat/` instead of `/var/log/sa/`.
 - **`sa1`** runs every 10 minutes and appends a snapshot of current activity to that day's binary data file, stored under `/var/log/sa/saDD` (where `DD` is the day of the month).
 - **`sa2`** runs once daily, generating a human-readable summary report from that day's accumulated binary data.
 

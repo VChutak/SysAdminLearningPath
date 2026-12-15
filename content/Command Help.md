@@ -388,8 +388,8 @@ Do these on **both** VMs.
 - [ ] `info coreutils` (install `info` on RHEL if needed): navigate to `ls invocation`, then quit
 - [ ] `ls /usr/share/doc/` and find a package with example configs
 - [ ] `rpm -qd openssh-server` (RHEL) / `dpkg -L openssh-server | grep doc` (Ubuntu)
-- [ ] **RHEL**: install `selinux-policy-doc`, run `mandb`, then `man httpd_selinux`; find the label for web content
-- [ ] **RHEL**: open `man nmcli-examples` and `man semanage-fcontext`, then jump to EXAMPLES
+- [ ] **RHEL:** install `selinux-policy-doc`, run `mandb`, then `man httpd_selinux`; find the label for web content
+- [ ] **RHEL:** open `man nmcli-examples` and `man semanage-fcontext`, then jump to EXAMPLES
 - [ ] **Containers**: run `podman run --rm -it ubuntu bash` (or docker) and try `man ls`, then check `/etc/dpkg/dpkg.cfg.d/excludes`. On RHEL, `podman run --rm -it registry.access.redhat.com/ubi9/ubi bash` and `grep nodocs /etc/dnf/dnf.conf`
 
 **Exam drill**

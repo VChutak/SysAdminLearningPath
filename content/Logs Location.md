@@ -11,7 +11,7 @@ category: Linux Roadmap
 **Parent:** [[14 - Logs Management]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!info] Sub-Node Scope & Certification Focus (RHCSA EX200 + CompTIA Linux+ + Incident Forensics)
-> During a 3 a.m. outage or a timed **RHCSA / Linux+** task, knowing **where each part of the system writes its logs**, on **RHEL/Alma/Rocky** vs. **Ubuntu**, saves critical minutes. Modern Linux logs in several places at once:
+> During a 3 a.m. outage or a timed **RHCSA / Linux+** task, knowing **where each part of the system writes its logs**, on **RHEL** vs. **Ubuntu**, saves critical minutes. Modern Linux logs in several places at once:
 > - the **systemd journal** (binary; `/run/log/journal` or `/var/log/journal`)
 > - **text files under `/var/log/`** (written by **rsyslog**, or by applications directly)
 > - the **audit log** (`/var/log/audit/audit.log`: SELinux denials, security events)

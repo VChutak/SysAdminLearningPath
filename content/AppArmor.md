@@ -39,7 +39,7 @@ verified: 2026-12-14
 ## 0. Set Up a Practice Area
 
 ```bash
-sudo apt install -y apparmor apparmor-utils apparmor-profiles      # Ubuntu/Debian — usually already installed
+sudo apt install -y apparmor apparmor-utils apparmor-profiles      # Ubuntu — usually already installed
 sudo systemctl status apparmor
 cat /sys/module/apparmor/parameters/enabled      # Y if the running kernel has it compiled in and active
 sudo aa-status

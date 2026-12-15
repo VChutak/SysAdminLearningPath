@@ -44,8 +44,8 @@ verified: 2026-12-14
 nano --version | head -n 1                      # which version? features differ a lot (Section 5)
 which nano || command -v nano                   # is it even installed?
 
-sudo apt install -y nano                        # Ubuntu / Debian
-sudo dnf install -y nano                        # RHEL / Alma / Rocky (normally already present)
+sudo apt install -y nano                        # Ubuntu
+sudo dnf install -y nano                        # RHEL (normally already present)
 
 mkdir -p ~/lab-nano && cd ~/lab-nano
 cp /etc/ssh/sshd_config ./sshd_config.practice  # practice on COPIES, never on live configs
@@ -235,10 +235,10 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 | :--- | :--- | :--- |
 | CentOS 7 | 2.3.x | Hard-wraps long lines **by default** (use `-w`); fewer features |
 | Ubuntu 18.04 / Debian 10 | 2.9 / 3.2 | Same hard-wrap default; older syntax and keys |
-| **RHEL / Alma / Rocky 8** | **2.9.x** | Hard-wrap default (use `-w`); **no** `M-3` comment toggle |
+| **RHEL 8** | **2.9.x** | Hard-wrap default (use `-w`); **no** `M-3` comment toggle |
 | Ubuntu 20.04 | 4.8 | No default hard-wrap; undo/redo; `-S` is soft-wrap |
 | Debian 11 | 5.4 | Newer keys; comment toggle available |
-| **RHEL / Alma / Rocky 9** | **5.6.x** | Modern behavior |
+| **RHEL 9** | **5.6.x** | Modern behavior |
 | **Ubuntu 22.04 / 24.04, Debian 12** | **6.2 / 7.2 / 7.2** | Current: bracketed paste, `^/` for goto, minibar option |
 
 *Rule of thumb:* **2.x** = assume hard-wrap, use `-w`; **4.x+** = no hard-wrap by default. In nanorc, old versions used `set nowrap`; newer ones use `set breaklonglines` to **enable** wrapping (off by default). Features I mention as "newer" (comment toggle `M-3`, bracketed paste, `^/`, `^T Execute`) may be missing on older systems: check `^G` help.

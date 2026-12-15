@@ -42,8 +42,8 @@ category: Linux Roadmap
 ## 0. Set Up a Practice Area
 
 ```bash
-sudo dnf install -y git        # RHEL / Rocky / Alma
-sudo apt install -y git        # Ubuntu / Debian
+sudo dnf install -y git        # RHEL
+sudo apt install -y git        # Ubuntu
 
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"

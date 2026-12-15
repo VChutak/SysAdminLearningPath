@@ -52,8 +52,8 @@ rpm -q chrony 2>/dev/null || dpkg -l chrony 2>/dev/null | tail -1
 systemctl status chronyd 2>/dev/null || systemctl status chrony 2>/dev/null
 
 # 0.3 Install if missing
-sudo dnf install -y chrony            # RHEL / Rocky / Alma
-sudo apt install -y chrony            # Ubuntu / Debian
+sudo dnf install -y chrony            # RHEL
+sudo apt install -y chrony            # Ubuntu
 ```
 
 > [!note] What I tested and what I could not
@@ -138,7 +138,7 @@ timedatectl set-local-rtc 1        # RTC stores local time (only for Windows dua
 ```bash
 # Change the time zone WITHOUT timedatectl (what it does under the hood; fine in a container with no systemd)
 sudo ln -sf /usr/share/zoneinfo/Europe/Chisinau /etc/localtime
-echo 'Europe/Chisinau' | sudo tee /etc/timezone       # Debian/Ubuntu compatibility
+echo 'Europe/Chisinau' | sudo tee /etc/timezone       # Ubuntu compatibility
 ```
 
 ### The `TZ` environment variable (tested, including a sharp edge)
@@ -306,11 +306,11 @@ Minimal fresh containers often ship with **no locale generated** except `C`/`POS
 ### 6.1 Generating and setting a locale
 
 ```bash
-# Ubuntu/Debian
+# Ubuntu
 sudo locale-gen en_US.UTF-8
 sudo update-locale LANG=en_US.UTF-8          # writes /etc/default/locale
 
-# RHEL/Rocky/Alma
+# RHEL
 sudo dnf install glibc-langpack-en
 sudo localectl set-locale LANG=en_US.UTF-8   # writes /etc/locale.conf
 ```
@@ -524,8 +524,8 @@ hostname -f                                   # FQDN (needs /etc/hosts or DNS en
 
 # ---- locale ----
 locale                       locale -a
-sudo locale-gen en_US.UTF-8                   # Ubuntu/Debian
-sudo update-locale LANG=en_US.UTF-8           # Ubuntu/Debian -> /etc/default/locale
+sudo locale-gen en_US.UTF-8                   # Ubuntu
+sudo update-locale LANG=en_US.UTF-8           # Ubuntu -> /etc/default/locale
 sudo localectl set-locale LANG=en_US.UTF-8    # RHEL -> /etc/locale.conf
 export LC_ALL=C          # put this in scripts that parse command output
 ```

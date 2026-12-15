@@ -456,7 +456,7 @@ Do these in `~/lab/create` on **both** VMs unless noted.
 **sudo and system files**
 - [ ] Try `sudo echo test > /etc/lab-test.conf` and read the error. Then do it correctly with `sudo tee`, and remove the file afterwards
 - [ ] Use `sudo install -m 0600 -o root -g root /dev/null /etc/lab-secret.env`, fill it with `sudo tee`, verify it is `0600`, then remove it
-- [ ] **RHEL**: create a file directly in `/var/www/html` (install `httpd`) and check its label with `ls -Z`. It's correct without `restorecon`
+- [ ] **RHEL:** create a file directly in `/var/www/html` (install `httpd`) and check its label with `ls -Z`. It's correct without `restorecon`
 
 **Temporary files**
 - [ ] Write a tiny script that uses `mktemp -d` with `trap 'rm -rf -- "$TMP_DIR"' EXIT`, prints the path, and exits. Confirm the directory is gone afterwards

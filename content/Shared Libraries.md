@@ -95,7 +95,7 @@ readelf -d /bin/ls | grep NEEDED
 | Distro | 64-bit libraries | Notes |
 | :--- | :--- | :--- |
 | **RHEL 9/10 and derivatives** | `/usr/lib64` | `/usr/lib` holds 32-bit and architecture-independent files |
-| **Ubuntu / Debian** | `/usr/lib/x86_64-linux-gnu` | "Multiarch" layout: one directory per architecture |
+| **Ubuntu** | `/usr/lib/x86_64-linux-gnu` | "Multiarch" layout: one directory per architecture |
 | **Both** | `/lib` → `usr/lib`, `/lib64` → `usr/lib64` | Symlinks ("merged `/usr`"); old paths still work |
 | **Locally built software** | `/usr/local/lib` (or `/opt/<app>/lib`) | See the RHEL trap below |
 

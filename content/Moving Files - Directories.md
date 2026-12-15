@@ -251,7 +251,7 @@ for f in *.jpeg; do [ -e "$f" ] || continue; mv -v -- "$f" "${f%.jpeg}.jpg"; don
 
 ### Method 2: The `rename` command (different on each distro!)
 
-| | **Ubuntu / Debian** | **RHEL / Alma / Rocky** |
+| | **Ubuntu** | **RHEL** |
 | :--- | :--- | :--- |
 | Implementation | Perl `rename` (aka `file-rename`) | `util-linux` rename |
 | Installed by default? | No: `sudo apt install rename` | Yes |
@@ -409,7 +409,7 @@ Do these in `~/lab/move` on **both** VMs.
 
 **Production patterns**
 - [ ] Do the atomic config swap from section 7 on a test file (or nginx if installed)
-- [ ] **RHEL**: create `~/index.html`, `sudo mv` it to `/var/www/html/` (install `httpd` first), compare `ls -Z` before and after `sudo restorecon -v`. Then repeat using `sudo cp` and see that the label is correct immediately
+- [ ] **RHEL:** create `~/index.html`, `sudo mv` it to `/var/www/html/` (install `httpd` first), compare `ls -Z` before and after `sudo restorecon -v`. Then repeat using `sudo cp` and see that the label is correct immediately
 
 ---
 

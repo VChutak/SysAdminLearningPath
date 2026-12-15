@@ -156,7 +156,7 @@ The `<key-file>` field in `crypttab` deserves attention — it's the difference 
 
 ```bash
 sudo systemctl daemon-reload                    # after editing crypttab/fstab
-sudo cryptdisks_start myvolume                  # Debian/Ubuntu: manually trigger a crypttab-defined unlock
+sudo cryptdisks_start myvolume                  # Ubuntu: manually trigger a crypttab-defined unlock
 sudo systemctl start systemd-cryptsetup@myvolume.service   # the systemd unit crypttab actually generates
 ```
 

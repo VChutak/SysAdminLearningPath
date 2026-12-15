@@ -358,7 +358,7 @@ In real operations prefer **drop-in files** (`/etc/ssh/sshd_config.d/10-hardenin
 ### 7.5 Which "vi" do I have? (the most common surprise)
 | You run `vi` and get… | What it is | Limits | Fix |
 | :--- | :--- | :--- | :--- |
-| **RHEL**: `vim-minimal` | A small Vim build, reads `/etc/virc`; usually the `vi` binary even if you only typed `vi` | No syntax colors, fewer features. `sudo vi` often uses this even if your login shell has `alias vi=vim` (that alias comes from `vim-enhanced`) | `sudo dnf install vim-enhanced`; use `vim` or `sudoedit` |
+| **RHEL:** `vim-minimal` | A small Vim build, reads `/etc/virc`; usually the `vi` binary even if you only typed `vi` | No syntax colors, fewer features. `sudo vi` often uses this even if your login shell has `alias vi=vim` (that alias comes from `vim-enhanced`) | `sudo dnf install vim-enhanced`; use `vim` or `sudoedit` |
 | **Ubuntu/Debian minimal, many containers**: `vim.tiny` | Tiny feature set and runs in **vi-compatible mode** | **Arrow keys in Insert mode print `A B C D`**, no syntax, no Visual mode, one-level undo | `sudo apt install vim`; or inside tiny: `:set nocompatible` and use `h j k l` |
 | **Alpine, BusyBox**: BusyBox `vi` | A small POSIX-ish clone | No `:set paste`, no undo tree (a single `u`), no `Ctrl+v` block mode, limited regex | Install `vim` (`apk add vim`) or edit outside the container and copy in |
 | **Neovim** (`nvim`) | Modern fork: same keys and ex commands | `~/.config/nvim/init.vim` or `init.lua`; no `:set paste`; `:w !sudo tee` doesn't work | Just learn Vim; the muscle memory transfers |
