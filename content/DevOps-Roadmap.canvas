@@ -17,7 +17,7 @@
    "x": -20,
    "y": 0,
    "width": 1400,
-   "height": 530
+   "height": 600
   },
   {
    "id": "d01",
@@ -64,7 +64,7 @@
    "type": "group",
    "label": "2 \u00b7 Build and ship",
    "x": -20,
-   "y": 610,
+   "y": 680,
    "width": 720,
    "height": 160
   },
@@ -73,7 +73,7 @@
    "type": "text",
    "text": "[[D05 - Containers in Depth|D05 \u00b7 Containers in Depth]]",
    "x": 20,
-   "y": 660,
+   "y": 730,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -83,7 +83,7 @@
    "type": "text",
    "text": "[[D06 - CI-CD|D06 \u00b7 CI-CD]]",
    "x": 360,
-   "y": 660,
+   "y": 730,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -93,7 +93,7 @@
    "type": "group",
    "label": "3 \u00b7 Infrastructure",
    "x": -20,
-   "y": 850,
+   "y": 920,
    "width": 1060,
    "height": 160
   },
@@ -102,7 +102,7 @@
    "type": "text",
    "text": "[[D07 - Infrastructure as Code|D07 \u00b7 Infrastructure as Code]]",
    "x": 20,
-   "y": 900,
+   "y": 970,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -112,7 +112,7 @@
    "type": "text",
    "text": "[[D08 - Config Management at Scale|D08 \u00b7 Config Management at Scale]]",
    "x": 360,
-   "y": 900,
+   "y": 970,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -122,7 +122,7 @@
    "type": "text",
    "text": "[[D11 - A Cloud Provider (AWS)|D11 \u00b7 A Cloud Provider (AWS)]]",
    "x": 700,
-   "y": 900,
+   "y": 970,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -132,7 +132,7 @@
    "type": "group",
    "label": "4 \u00b7 Run at scale",
    "x": -20,
-   "y": 1090,
+   "y": 1160,
    "width": 720,
    "height": 160
   },
@@ -141,7 +141,7 @@
    "type": "text",
    "text": "[[D09 - Kubernetes|D09 \u00b7 Kubernetes]]",
    "x": 20,
-   "y": 1140,
+   "y": 1210,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -151,7 +151,7 @@
    "type": "text",
    "text": "[[D10 - GitOps and Deployment Strategies|D10 \u00b7 GitOps and Deployment Strategies]]",
    "x": 360,
-   "y": 1140,
+   "y": 1210,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -161,7 +161,7 @@
    "type": "group",
    "label": "5 \u00b7 Operate",
    "x": -20,
-   "y": 1330,
+   "y": 1400,
    "width": 1060,
    "height": 160
   },
@@ -170,7 +170,7 @@
    "type": "text",
    "text": "[[D12 - Observability|D12 \u00b7 Observability]]",
    "x": 20,
-   "y": 1380,
+   "y": 1450,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -180,7 +180,7 @@
    "type": "text",
    "text": "[[D13 - Secrets and Supply-Chain Security|D13 \u00b7 Secrets and Supply-Chain Security]]",
    "x": 360,
-   "y": 1380,
+   "y": 1450,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -190,7 +190,7 @@
    "type": "text",
    "text": "[[D14 - Reliability and Incident Response|D14 \u00b7 Reliability and Incident Response]]",
    "x": 700,
-   "y": 1380,
+   "y": 1450,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -241,6 +241,66 @@
    "text": "[[Worktrees & Repository Layout]]",
    "x": 40,
    "y": 426,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-1",
+   "type": "text",
+   "text": "[[Python Projects with uv & ruff]]",
+   "x": 380,
+   "y": 130,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-2",
+   "type": "text",
+   "text": "[[Files, Data Formats & Subprocess in Python]]",
+   "x": 380,
+   "y": 204,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-3",
+   "type": "text",
+   "text": "[[REST APIs & CLI Tools in Python]]",
+   "x": 380,
+   "y": 278,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-4",
+   "type": "text",
+   "text": "[[Testing Python with pytest & Type Hints]]",
+   "x": 380,
+   "y": 352,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-5",
+   "type": "text",
+   "text": "[[Calling an LLM API from a Script]]",
+   "x": 380,
+   "y": 426,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d02-6",
+   "type": "text",
+   "text": "[[Go Basics for Ops]]",
+   "x": 380,
+   "y": 500,
    "width": 280,
    "height": 60,
    "color": "4"
@@ -329,6 +389,48 @@
    "fromNode": "d01-4",
    "fromSide": "bottom",
    "toNode": "d01-5",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-d02-1",
+   "fromNode": "d02",
+   "fromSide": "bottom",
+   "toNode": "d02-1",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-1-d02-2",
+   "fromNode": "d02-1",
+   "fromSide": "bottom",
+   "toNode": "d02-2",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-2-d02-3",
+   "fromNode": "d02-2",
+   "fromSide": "bottom",
+   "toNode": "d02-3",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-3-d02-4",
+   "fromNode": "d02-3",
+   "fromSide": "bottom",
+   "toNode": "d02-4",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-4-d02-5",
+   "fromNode": "d02-4",
+   "fromSide": "bottom",
+   "toNode": "d02-5",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d02-5-d02-6",
+   "fromNode": "d02-5",
+   "fromSide": "bottom",
+   "toNode": "d02-6",
    "toSide": "top"
   }
  ]
