@@ -1,5 +1,8 @@
 ---
-// Command cheat sheet: generated at build time from every shell block in the notes.
+// Commands: the cheat sheet and the command explainer on one page.
+// Type a word to filter every command example in the notes. Paste a full
+// command to also get a breakdown of each stage and option, with the notes that
+// use them; the tutor (when unlocked) explains it only when asked.
 import Base from '../layouts/Base.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
 import { getCommands } from '../lib/commands.mjs';
@@ -7,19 +10,30 @@ import { getCommands } from '../lib/commands.mjs';
 const site = getSite();
 const { commands } = getCommands();
 const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
+const examples = [
+  'find / -xdev -type f -size +100M -exec ls -lh {} + 2>/dev/null',
+  'ps -eo pid,user,%mem,rss,comm --sort=-rss | head -n 11',
+  'tar -czvf /backup/etc-$(date +%F).tar.gz -C / etc',
+  "awk -F: '$3 >= 1000 && $7 !~ /nologin/ {print $1}' /etc/passwd",
+  'rsync -aHAX --delete --dry-run /srv/data/ backup01:/srv/data/',
+  'journalctl -u nginx --since "1 hour ago" -p err --no-pager',
+];
 ---
 
-<Base title="Command cheat sheet" description="Every command used in the notes, with examples and where each one is explained." wide>
+<Base title="Commands" description="Every command used in the notes, with examples, and a breakdown of any command you paste." wide>
   <div class="page-head">
-    <h1>Command cheat sheet</h1>
+    <h1>Commands</h1>
     <p class="muted">{commands.length} commands · {total} examples, collected automatically from the notes' shell blocks.</p>
   </div>
 
   <div class="cmd-controls">
-    <div class="field compact grow">
-      <input type="search" id="q" placeholder=" " autocomplete="off" />
-      <label for="q">Filter commands</label>
-      <p class="field-hint">A command, option or any text, e.g. <code>grep -r</code></p>
+    <div class="cmd-box">
+      <form class="drill-form xp-form" id="xp-form" autocomplete="off">
+        <span class="drill-prompt" aria-hidden="true">$</span>
+        <input type="search" id="q" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Filter commands, or paste a command to break it down" placeholder="filter, or paste a command" />
+        <button type="submit" class="btn-filled xp-go">Explain</button>
+      </form>
+      <p class="field-hint">Type a command or any text to filter. Paste a full command, such as <code>tar -czf a.tgz /etc</code>, to break it down.</p>
     </div>
     <div class="field compact">
       <select id="spine">
@@ -30,34 +44,155 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
     </div>
   </div>
 
-  <nav class="az" id="az" aria-label="Jump to letter"></nav>
   <div class="cmd-top" id="top"></div>
+  <div class="cmd-top xp-examples" id="tries">
+    <span class="muted">Try:</span>
+    {examples.map((e) => <button type="button" class="chip xp-ex" data-explain={e}><code>{e.length > 40 ? e.slice(0, 38) + '…' : e}</code></button>)}
+  </div>
+
+  <section class="xp-out" id="xp-out" hidden aria-label="Breakdown">
+    <div class="xp-col">
+      <h2 class="wk-h">Breakdown</h2>
+      <div id="xp-notes"></div>
+    </div>
+    <div class="xp-col">
+      <h2 class="wk-h">Explained</h2>
+      <div class="tmsg assistant xp-answer" id="xp-answer"></div>
+    </div>
+  </section>
+
+  <nav class="az" id="az" aria-label="Jump to letter"></nav>
   <div id="list"><p class="muted">Loading…</p></div>
 
   <script>
+    import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
+    import '../lib/auth-ui';
     import { addCopyButton } from '../lib/study-ui';
+    import { isOption, type CommandsData } from '../lib/drill-items';
 
-    type Item = [string, string, number, string, string];
-    type Cmd = { name: string; items: Item[] };
-    type Data = { commands: Cmd[]; notes: { t: string; u: string; s: number }[]; spines: string[] };
-    const $ = (id: string) => document.getElementById(id)!;
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    let data: Data;
-    const q = $('q') as HTMLInputElement;
-    const spineSel = $('spine') as HTMLSelectElement;
-    q.value = new URLSearchParams(location.search).get('q') || '';
+    type Item = CommandsData['commands'][number]['items'][number];
+    type Stage = { name: string; opts: string[] };
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    let data: CommandsData;
+    const q = $<HTMLInputElement>('q');
+    const spineSel = $<HTMLSelectElement>('spine');
+    let busy: AbortController | null = null;
+    let explained = ''; // the command the tutor answer on screen belongs to
+    let typing: ReturnType<typeof setTimeout> | undefined; // pending filter update while typing
 
-    function render() {
-      const term = q.value.trim().toLowerCase();
+    /** Command words of each stage of a pipeline or list: "sudo find ... | xargs rm" -> find, xargs, rm. */
+    function stages(cmd: string): Stage[] {
+      const out: Stage[] = [];
+      for (const part of cmd.split(/\|\|?|&&|;|\$\(|`/)) {
+        const w = part.trim().split(/\s+/).filter(Boolean);
+        let i = 0;
+        while (w[i] && (/^(sudo|doas|time|nohup|env|exec|command|xargs)$/.test(w[i]) || /^[A-Za-z_]\w*=/.test(w[i]) || (i > 0 && w[i].startsWith('-') && /^(sudo|env|xargs)$/.test(w[i - 1])))) {
+          if (w[i] === 'xargs') out.push({ name: 'xargs', opts: [] });
+          i++;
+          while (w[i]?.startsWith('-')) i++;
+        }
+        if (!w[i] || !/^[A-Za-z0-9._+-]+$/.test(w[i])) continue;
+        const name = w[i].replace(/^.*\//, '');
+        out.push({ name, opts: splitOpts(name, w.slice(i + 1).filter(isOption).map((o) => o.replace(/=.*$/, ''))) });
+      }
+      return out;
+    }
+
+    /** Commands whose single-dash options are words (find -xdev), so -abc is not a bundle. */
+    const WORD_OPTS = new Set(['find', 'ip', 'java', 'gcc', 'openssl', 'xorriso', 'genisoimage', 'mkisofs', 'qemu-img', 'qemu-system-x86_64', 'tc', 'bridge']);
+    /** Split bundled short options, -czvf -> -c -z -v -f, where that is how the command reads them. */
+    const splitOpts = (name: string, opts: string[]) =>
+      WORD_OPTS.has(name) ? opts : opts.flatMap((o) => (/^-[A-Za-z]{2,}$/.test(o) ? [...o.slice(1)].map((c) => '-' + c) : [o]));
+
+    /** A full command (options, a path, a pipe...) rather than a word to filter by. */
+    const looksLikeCommand = (s: string) => /\s/.test(s.trim()) && (/(^|\s)--?[A-Za-z]/.test(s) || /[|;&<>/$`=*]/.test(s));
+
+    /** Note examples that use an option, or the same letter inside a bundle like -xvf. */
+    const usesOpt = (it: Item, o: string) =>
+      it[0].split(/\s+/).map((t) => t.replace(/=.*$/, '')).some((t) => t === o || (/^-[A-Za-z]$/.test(o) && /^-[A-Za-z]{2,}$/.test(t) && t.includes(o[1])));
+
+    // ---- breakdown --------------------------------------------------------------
+    function breakdown(cmd: string, parts: Stage[]) {
+      $('xp-notes').innerHTML = parts.length
+        ? parts
+            .map((p) => {
+              const c = data.commands.find((x) => x.name === p.name);
+              if (!c) return `<div class="xp-cmd"><h3><code>${esc(p.name)}</code></h3><p class="muted">Not used in your notes yet.</p></div>`;
+              const noteIdx = [...new Set(c.items.map((it) => it[2]))];
+              const notes = noteIdx.slice(0, 6).map((i) => `<a class="rb-tag" href="${data.notes[i].u}">${esc(data.notes[i].t)}</a>`).join(' ');
+              const shown = new Set<Item>();
+              // best examples for an option: its description names it, then it is used on its own, then inside a bundle
+              const rank = (it: Item, o: string) => {
+                const named = new RegExp(`(^|[^\\w-])${o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(it[1]);
+                return (named ? 2 : 0) + (it[0].split(/\s+/).some((t) => t.replace(/=.*$/, '') === o) ? 1 : 0);
+              };
+              const opts = [...new Set(p.opts)]
+                .map((o) => {
+                  const ex = c.items
+                    .filter((it) => it[1] && usesOpt(it, o) && !shown.has(it))
+                    .map((it, i) => [it, rank(it, o), i] as const)
+                    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
+                    .slice(0, 2)
+                    .map(([it]) => it);
+                  ex.forEach((it) => shown.add(it));
+                  return `<li><code>${esc(o)}</code> ${ex.length ? ex.map((it) => `<a href="${data.notes[it[2]].u}${it[3] ? '#' + it[3] : ''}" title="${esc(it[0])}">${esc(it[1])}</a>`).join('; ') : '<span class="muted">not in your notes</span>'}</li>`;
+                })
+                .join('');
+              return `<div class="xp-cmd"><h3><code>${esc(p.name)}</code> <span class="muted">${c.items.length} example${c.items.length === 1 ? '' : 's'} in ${noteIdx.length} note${noteIdx.length === 1 ? '' : 's'}</span></h3>
+                ${opts ? `<ul class="xp-opts">${opts}</ul>` : ''}<p class="xp-in-notes">${notes}</p>
+                <a class="btn-text xp-sheet" href="#cmd-${esc(p.name)}" data-jump="${esc(p.name)}">All ${esc(p.name)} examples</a></div>`;
+            })
+            .join('')
+        : '<p class="muted">No command found to look up.</p>';
+      if (explained !== cmd) {
+        busy?.abort();
+        $('xp-answer').innerHTML = hasKey()
+          ? '<p class="needs-tutor xp-ask-row"><span>The tutor explains every part, what can go wrong and how to try it safely.</span><button type="button" class="btn-tonal" data-xp-ask>Explain with the tutor</button></p>'
+          : '<p class="needs-tutor"><span>The explanation comes from the tutor, which works once you unlock the site. Where your notes use this command is shown alongside.</span><button type="button" class="btn-tonal" data-unlock="The command explainer uses the tutor.">Unlock</button></p>';
+      }
+    }
+
+    async function askTutor(cmd: string) {
+      if (!hasKey()) return;
+      explained = cmd;
+      $('xp-answer').innerHTML = '<p class="muted">Explaining…</p>';
+      busy?.abort();
+      const ctl = (busy = new AbortController());
+      try {
+        await streamAsk({ task: 'command', messages: [{ role: 'user', content: cmd.slice(0, 2000) }] }, (t) => ($('xp-answer').innerHTML = renderMd(t)), ctl.signal);
+        $('xp-answer').querySelectorAll<HTMLElement>('pre').forEach((p) => addCopyButton(p));
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') $('xp-answer').innerHTML = `<p class="tmsg-error">${esc(e?.message || 'Network error.')}</p>`;
+      }
+    }
+
+    // ---- list -------------------------------------------------------------------
+    /** force: break the input down even if it is a single word (the Explain button). */
+    function render(force = false) {
+      const raw = q.value.trim().replace(/^\s*[$#]\s+/, '');
+      const term = raw.toLowerCase();
       const sp = spineSel.value === '' ? -1 : Number(spineSel.value);
+      const parts = raw && (force || looksLikeCommand(raw)) ? stages(raw) : null;
+
+      $('xp-out').hidden = !parts;
+      $('tries').hidden = !!raw;
+      $('top').hidden = !!raw || sp >= 0;
+      if (parts) breakdown(raw, parts);
+
+      // in a breakdown, the list holds the commands of the pipeline, examples using the typed options first
+      const want = parts && new Map(parts.map((p) => [p.name, p.opts]));
       const [head, ...rest] = term.split(/\s+/);
       const out: string[] = [];
       const letters = new Set<string>();
-      let shown = 0;
       for (const c of data.commands) {
         let items = c.items;
         if (sp >= 0) items = items.filter((it) => data.notes[it[2]].s === sp);
-        if (term) {
+        if (want) {
+          if (!want.has(c.name)) continue;
+          const opts = want.get(c.name)!;
+          const score = (it: Item) => opts.filter((o) => usesOpt(it, o)).length;
+          items = [...items].sort((a, b) => score(b) - score(a));
+        } else if (term) {
           const nameHit = c.name.includes(head);
           items = items.filter((it) => {
             const hay = (it[0] + ' ' + it[1]).toLowerCase();
@@ -65,11 +200,10 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
           });
         }
         if (!items.length) continue;
-        shown++;
         const L = c.name[0].toUpperCase();
         const first = !letters.has(L);
         letters.add(L);
-        const open = !!term || data.commands.length < 30;
+        const open = !!term;
         out.push(
           `<details class="cmd" id="cmd-${esc(c.name)}" ${first ? `data-letter="${L}"` : ''} ${open ? 'open' : ''}>
             <summary><code>${esc(c.name)}</code><span class="muted">${items.length} example${items.length === 1 ? '' : 's'}</span></summary>
@@ -78,19 +212,72 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
               .map((it) => {
                 const n = data.notes[it[2]];
                 const href = n.u + (it[3] ? '#' + it[3] : '');
-                return `<li><pre class="cmd-code"><code>${esc(it[0])}</code></pre>${it[1] ? `<p class="cmd-desc">${esc(it[1])}</p>` : ''}<a class="cmd-src" href="${href}">${esc(n.t)}${it[4] ? ' › ' + esc(it[4]) : ''}</a></li>`;
+                return `<li><pre class="cmd-code"><code>${esc(it[0])}</code></pre>${it[1] ? `<p class="cmd-desc">${esc(it[1])}</p>` : ''}<p class="cmd-meta"><a class="cmd-src" href="${href}">${esc(n.t)}${it[4] ? ' › ' + esc(it[4]) : ''}</a><button type="button" class="btn-text cmd-explain" data-explain="${esc(it[0])}">Explain</button></p></li>`;
               })
               .join('')}</ul>
           </details>`,
         );
       }
-      $('list').innerHTML = out.join('') || '<p class="muted">No matching commands.</p>';
+      $('list').innerHTML = out.join('') || (parts ? '' : '<p class="muted">No matching commands.</p>');
       $('az').innerHTML = [...letters].map((l) => `<a href="#" data-l="${l}">${l}</a>`).join('');
-      $('top').hidden = !!term || sp >= 0;
+      $('az').hidden = letters.size < 2;
       document.querySelectorAll<HTMLElement>('#list details[open] pre').forEach((p) => addCopyButton(p));
-      return shown;
     }
 
+    function setUrl(key: 'q' | 'c' | '', v = '') {
+      history.replaceState(null, '', key && v ? `?${key}=${encodeURIComponent(v)}` : location.pathname);
+    }
+
+    /** Break a command down and, if unlocked, have the tutor explain it. */
+    function explain(cmd: string) {
+      cmd = cmd.trim().replace(/^\s*[$#]\s+/, '');
+      if (!cmd) return void q.focus();
+      clearTimeout(typing);
+      q.value = cmd;
+      setUrl('c', cmd);
+      render(true);
+      askTutor(cmd);
+      $('xp-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ---- events -----------------------------------------------------------------
+    $('xp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      explain(q.value);
+    });
+    q.addEventListener('input', () => {
+      clearTimeout(typing);
+      typing = setTimeout(() => {
+        render();
+        setUrl('q', q.value.trim());
+      }, 150);
+    });
+    spineSel.addEventListener('change', () => render($('xp-out').hidden === false));
+    document.addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      const ex = el.closest<HTMLElement>('[data-explain]');
+      if (ex) return explain(ex.dataset.explain!);
+      if (el.closest('[data-xp-ask]')) return void askTutor(q.value.trim());
+      const cmd = el.closest<HTMLElement>('[data-cmd]');
+      if (cmd) {
+        e.preventDefault();
+        q.value = cmd.dataset.cmd!;
+        setUrl('q', q.value);
+        return render();
+      }
+      const jump = el.closest<HTMLElement>('[data-jump]');
+      if (jump) {
+        e.preventDefault();
+        const d = document.getElementById('cmd-' + jump.dataset.jump) as HTMLDetailsElement | null;
+        if (d) (d.open = true), d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const l = el.closest<HTMLElement>('#az [data-l]');
+      if (l) {
+        e.preventDefault();
+        document.querySelector(`[data-letter="${l.dataset.l}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
     $('list').addEventListener(
       'toggle',
       (e) => {
@@ -99,36 +286,24 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
       },
       true,
     );
-    $('az').addEventListener('click', (e) => {
-      const a = (e.target as HTMLElement).closest('[data-l]') as HTMLElement | null;
-      if (!a) return;
-      e.preventDefault();
-      document.querySelector(`[data-letter="${a.dataset.l}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // unlocked while a breakdown is shown: offer the tutor right away
+    addEventListener('unlocked', () => {
+      if (!$('xp-out').hidden) (explained = ''), render(true);
     });
-    $('top').addEventListener('click', (e) => {
-      const a = (e.target as HTMLElement).closest('[data-cmd]') as HTMLElement | null;
-      if (!a) return;
-      e.preventDefault();
-      q.value = a.dataset.cmd!;
-      render();
-    });
-    let t: any;
-    q.addEventListener('input', () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        render();
-        history.replaceState(null, '', q.value ? `?q=${encodeURIComponent(q.value)}` : location.pathname);
-      }, 150);
-    });
-    spineSel.addEventListener('change', render);
 
     fetch('/data/commands.json')
       .then((r) => r.json())
-      .then((d: Data) => {
+      .then((d: CommandsData) => {
         data = d;
         const top = [...d.commands].sort((a, b) => b.items.length - a.items.length).slice(0, 24);
         $('top').innerHTML = '<span class="muted">Most used:</span> ' + top.map((c) => `<a href="#" class="chip" data-cmd="${esc(c.name)}">${esc(c.name)}</a>`).join('');
-        render();
+        const p = new URLSearchParams(location.search);
+        if (p.get('c')) explain(p.get('c')!);
+        else {
+          q.value = p.get('q') || '';
+          render();
+          if (!q.value) q.focus({ preventScroll: true });
+        }
       });
   </script>
 </Base>

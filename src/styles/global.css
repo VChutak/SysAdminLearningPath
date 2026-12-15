@@ -629,7 +629,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* command cheat sheet */
 .cmd-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 12px; }
-@media (max-width: 600px) { .cmd-controls .field { flex: 1 1 100%; } }
+@media (max-width: 600px) { .cmd-controls .field, .cmd-controls .cmd-box { flex: 1 1 100%; } }
 .az { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; position: sticky; top: var(--top); z-index: 5; background: var(--md-surface); padding: 6px 0; }
 .az a { min-width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--shape-s); color: var(--md-on-surface-variant); font-weight: 500; font-size: 0.85rem; }
 .az a:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); text-decoration: none; }
@@ -646,6 +646,14 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .cmd-code { margin: 0; background: var(--code-bg); border: 1px solid var(--md-outline-variant); border-radius: var(--shape-s); padding: 8px 44px 8px 12px; overflow-x: auto; font-size: 0.85rem; }
 .cmd-desc { margin: 4px 2px 0; font-size: 0.875rem; color: var(--md-on-surface); }
 .cmd-src { font-size: 0.8rem; color: var(--md-on-surface-variant); margin-left: 2px; }
+.cmd-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 2px 0 0; }
+.cmd-explain { height: 28px; padding: 0 10px; font-size: 0.8rem; }
+.cmd-box { flex: 1 1 420px; min-width: 0; }
+.cmd-box .xp-form { margin-top: 0; max-width: none; }
+.cmd-box input[type='search']::-webkit-search-cancel-button { filter: grayscale(1); }
+.cmd-controls .field.compact select { height: 56px; }
+#xp-out { margin: 0 0 20px; scroll-margin-top: calc(var(--top) + 12px); }
+.az[hidden], .cmd-top[hidden] { display: none; }
 
 /* ---------- tutor panel ---------- */
 .tutor {
@@ -1188,7 +1196,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .needs-tutor { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; padding: 10px 14px; border-radius: var(--shape-m, 12px); background: var(--md-surface-high, var(--md-surface-highest)); color: var(--md-on-surface-variant); font-size: 0.92rem; }
 .needs-tutor .icon { color: var(--md-primary); flex: none; }
 .needs-tutor span { flex: 1; min-width: 12rem; }
-.can-edit .needs-tutor { display: none; }
+.can-edit .needs-tutor:not(.xp-ask-row) { display: none; }
 
 /* ---------- sync status chip ---------- */
 .sync-status.sync-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.82rem; white-space: nowrap; }

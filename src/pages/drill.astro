@@ -326,7 +326,7 @@ const site = getSite();
       const needsSudo = x.kind === 'cmd' && /^\s*sudo\s/.test(x.code) && !/^\s*sudo\s/.test(input.value) && input.value.trim();
       $('d-note-txt').innerHTML = x.kind === 'fill'
         ? ''
-        : (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/explain/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Break this command down</a>`;
+        : (needsSudo ? 'Note: this one needs root (sudo), which the check ignores. ' : '') + `<a href="/commands/?c=${encodeURIComponent(x.code)}" target="_blank" rel="noopener">Break this command down</a>`;
       $('ask-row').hidden = true;
       $('d-result').hidden = false;
       showGrades((hints > 0 || giveUp) ? 2 : 4);

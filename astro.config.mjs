@@ -13,7 +13,7 @@ export default defineConfig({
   site,
   trailingSlash: 'ignore',
   adapter: vercel(),
-  integrations: [sitemap({ filter: (page) => !/\/(api|search|404)(\/|$)/.test(new URL(page).pathname) })],
+  integrations: [sitemap({ filter: (page) => !/\/(api|search|explain|404)(\/|$)/.test(new URL(page).pathname) })],
   markdown: {
     processor: unified({ remarkPlugins: [remarkVault], smartypants: false }),
     shikiConfig: {
