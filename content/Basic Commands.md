@@ -51,6 +51,8 @@ echo "$SUDO_UID"  # Their numeric UID — what you want for chown after a sudo-c
 
 The practical rule: **`whoami` tells you who you *are*; `$SUDO_USER` tells you who *invoked* you.** A file created by `sudo vim /etc/foo` is owned by `root`, not by you—`$SUDO_UID`/`$SUDO_GID` are how you hand it back. In a script run from cron or a systemd unit, `logname` is empty and `$SUDO_USER` is unset; any code that assumes a human is present will misbehave there.
 
+→ [[tracking original vs. current user]]
+
 ### Host Identity: Beyond `uname`
 `uname -nrm` is the portable check. Two richer ones are worth knowing because they answer questions `uname` cannot:
 
@@ -89,6 +91,8 @@ set | head                            # all shell variables and functions
 ```
 
 `PATH` is the one that bites most often: `export PATH=/opt/bin:$PATH` in an interactive shell affects that shell and its children, but not your next SSH login, and not systemd services (which get their own environment from the unit file). Persisting a `PATH` change means `~/.bashrc` or `~/.profile` for your user, `/etc/profile.d/*.sh` for all logins, and `Environment=`/`EnvironmentFile=` in a systemd unit for services.
+
+![](https://www.youtube.com/watch?v=h36Xc38SDHg)
 
 ---
 
