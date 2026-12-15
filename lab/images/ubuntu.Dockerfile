@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       nginx python3 python3-yaml bash-completion jq rsync make tmux \
       tcpdump traceroute mtr-tiny netcat-openbsd iputils-tracepath openssl \
       podman busybox-static shellcheck nftables fail2ban apparmor apparmor-utils auditd \
-      ansible-core cloud-init prometheus prometheus-node-exporter prometheus-alertmanager sysstat \
+      ansible-core cloud-init prometheus prometheus-node-exporter prometheus-alertmanager sysstat restic \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && systemctl disable nginx fail2ban prometheus prometheus-node-exporter prometheus-alertmanager sysstat \

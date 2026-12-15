@@ -104,6 +104,17 @@ Real organizations vary in how far they take this: some perform a full, genuine 
 
 ---
 
+> [!lab] Lab `dr-restore`: The server is gone: rebuild it from its backups
+> `notes01` is dead. Bring its notes service back on this machine (port 8096) from the nightly archives in `/backups/notes01`. Check the archives first: not every copy is good. The service, its data and its owner must come back as they were. Then write `/root/dr/notes01-plan.md` with the sections Tier, RPO, RTO, Declaring a disaster, Recovery steps and Lessons learned, and give the restore point you actually reached.
+>
+> ```bash
+> lab setup dr-restore
+> lab shell
+> lab check dr-restore
+> ```
+>
+> - [ ] Lab `dr-restore` passed
+
 ## 8. What You Will Actually Encounter at Work
 
 - **Being asked "what's our RTO/RPO for this system" and not having a confident answer.** This is a genuinely common, revealing moment — it usually means the actual backup/DR architecture was built based on technical convenience or habit rather than an explicitly stated business requirement, and it's a strong, concrete prompt to go get that requirement properly defined rather than guessing or assuming the existing setup already happens to satisfy it.
