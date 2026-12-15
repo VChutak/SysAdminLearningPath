@@ -118,6 +118,20 @@ UUID=<array-uuid>   /mnt/raid   ext4   defaults   0   2
 
 ---
 
+> [!lab] Lab `raid-mirror`: Mirror two disks with RAID 1 [VM]
+> Build `/dev/md0` as a RAID 1 mirror of the two spare disks, put ext4 on it, mount it on `/mnt/raid` by UUID at boot, and save the array in `mdadm.conf` so it assembles at boot.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup raid-mirror
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check raid-mirror
+> ```
+>
+> - [ ] Lab `raid-mirror` passed
+
 ## 6. Simulating and Recovering From a Disk Failure
 
 This is the scenario the entire point of RAID exists for, and practicing it safely (on a test array, never production) is the single most valuable hands-on exercise for this topic:

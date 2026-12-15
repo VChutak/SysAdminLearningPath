@@ -207,6 +207,20 @@ swapon --show
 
 ---
 
+> [!lab] Lab `swap-add`: Add swap that survives a reboot [VM]
+> Add a 512 MiB swap file `/swapfile` with safe permissions, turn it on, and make it permanent.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup swap-add
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check swap-add
+> ```
+>
+> - [ ] Lab `swap-add` passed
+
 ## 5. Priorities, Extending, and Removing Swap
 
 ### 5.1 Priorities

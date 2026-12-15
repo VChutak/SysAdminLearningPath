@@ -143,6 +143,20 @@ df -hT /var/lib/pgsql
 
 ---
 
+> [!lab] Lab `lvm-create`: Build storage with LVM [VM]
+> Use both spare disks as physical volumes in a volume group `vgdata`. Create a 2 GiB logical volume `lvweb` with ext4, mounted on `/srv/web` at boot.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup lvm-create
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check lvm-create
+> ```
+>
+> - [ ] Lab `lvm-create` passed
+
 ## 3. Expanding LVM Storage Online (RHCSA Must-Know)
 
 Growing is done **while mounted**, for both XFS and ext4.
@@ -193,6 +207,20 @@ sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
 > The Ubuntu Server installer often creates `ubuntu-lv` with only part of the VG (e.g. 100 GiB or about half the disk) and leaves the rest **free** in `ubuntu-vg`. A "full" Ubuntu server with a large disk usually just needs `lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`. Check `vgs` before ordering more storage.
 
 ---
+
+> [!lab] Lab `lvm-extend`: Grow a full filesystem without unmounting it [VM]
+> `/srv/app` (XFS on `vgapp/lvapp`) is almost full. Grow the volume and the filesystem to at least 1.5 GiB while it stays mounted and the data stays in place.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup lvm-extend
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check lvm-extend
+> ```
+>
+> - [ ] Lab `lvm-extend` passed
 
 ## 4. Shrinking a Logical Volume (ext4 Only — Never XFS)
 

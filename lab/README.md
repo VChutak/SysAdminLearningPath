@@ -61,7 +61,10 @@ Paste the BREAKFIX line on the Break-fix page to record your time and hints.
     VAGRANT_EXPERIMENTAL=disks vagrant up
     LAB_BACKEND=vagrant ./lab break fstab-emergency
 
-Each VM has two empty 5 GB disks for partitioning and LVM practice.
+Each VM has two empty 5 GB disks for partitioning and LVM practice. The
+storage labs find them by size and wipe them at every `lab setup`, so each
+attempt starts from blank disks. If your provider gives other sizes, list the
+disks to use, one per line, in `/etc/lab-disks` inside the VM.
 `vagrant destroy -f && vagrant up` is the VM version of `lab reset`.
 
 ## Housekeeping

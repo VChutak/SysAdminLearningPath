@@ -25,6 +25,34 @@ file_mode() { stat -c %a "$1"; }
 owner_of() { stat -c %U:%G "$1"; }
 is_distro() { grep -qi "^ID=.*$1" /etc/os-release || grep -qi "^ID_LIKE=.*$1" /etc/os-release; }
 
+# lab_disks -> the two spare 5 GB disks of a Vagrant VM, one per line (whole
+# disks, not the one holding /). To choose others, list them in /etc/lab-disks
+# inside the machine, one per line.
+lab_disks() {
+  if [ -s /etc/lab-disks ]; then grep -v '^#' /etc/lab-disks | grep .; return; fi
+  local root; root=$(lsblk -npso NAME "$(findmnt -nvo SOURCE /)" 2>/dev/null | tail -1)
+  lsblk -dbnpo NAME,TYPE,SIZE | awk -v r="$root" '$2=="disk" && $1!=r && $3>=4e9 && $3<=6e9 {print $1}' | head -2
+}
+# lab_wipe_disks: undo earlier storage labs on the spare disks so setup starts clean
+lab_wipe_disks() {
+  local d
+  for d in $(lab_disks); do
+    lsblk -lnpo NAME,MOUNTPOINT "$d" | awk '$2!=""{print $2}' | sort -r | while read -r m; do umount -l "$m"; done
+    lsblk -lnpo NAME,TYPE "$d" | awk '$2=="crypt"{print $1}' | while read -r c; do cryptsetup close "$c"; done
+    lsblk -lnpo NAME "$d" | while read -r n; do swapoff "$n" 2>/dev/null; done
+  done
+  local disks parts md vg; mapfile -t disks < <(lab_disks); [ ${#disks[@]} -gt 0 ] || { echo "No spare 5 GB disks found. Start the VM with VAGRANT_EXPERIMENTAL=disks vagrant up, or list the disks to use in /etc/lab-disks." >&2; exit 1; }
+  for md in $(lsblk -lnpo NAME,TYPE "${disks[@]}" | awk '$2 ~ /^raid/{print $1}' | sort -u); do mdadm --stop "$md"; done
+  mapfile -t parts < <(lsblk -lnpo NAME "${disks[@]}")
+  for vg in $(pvs --noheadings -o vg_name "${parts[@]}" 2>/dev/null | sort -u); do vgremove -fy "$vg"; done
+  for d in $(lab_disks); do
+    lsblk -lnpo NAME "$d" | tac | while read -r n; do mdadm --zero-superblock "$n" 2>/dev/null; wipefs -aq "$n"; done
+  done
+  udevadm settle 2>/dev/null; true
+}
+# lab_fstab_clean pattern: drop fstab/crypttab lines an earlier run of a lab added
+lab_fstab_clean() { sed -i "\\|$1|d" /etc/fstab; [ -f /etc/crypttab ] && sed -i "\\|$1|d" /etc/crypttab; systemctl daemon-reload; true; }
+
 lab_main() {
   local action=$1 id=$2
   case $action in

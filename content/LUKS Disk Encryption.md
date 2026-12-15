@@ -162,6 +162,20 @@ sudo systemctl start systemd-cryptsetup@myvolume.service   # the systemd unit cr
 
 ---
 
+> [!lab] Lab `luks-volume`: Encrypt a disk with LUKS [VM]
+> Encrypt the second spare disk with LUKS, open it as `secret`, put ext4 on it and mount it on `/secret`. Set up `/etc/crypttab` (by UUID) and `/etc/fstab` so it opens and mounts at boot, asking for the passphrase.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup luks-volume
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check luks-volume
+> ```
+>
+> - [ ] Lab `luks-volume` passed
+
 ## 7. Full-Disk Encryption During Installation
 
 Most RHEL and Ubuntu installers offer an "Encrypt my disk" option during OS installation — this is LUKS under the hood, applied to the root filesystem (and usually `/boot` stays unencrypted, or on some setups a separate small `/boot` partition is required, since the bootloader needs to read kernel/initrd files before any passphrase has been entered).

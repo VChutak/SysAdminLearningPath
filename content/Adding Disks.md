@@ -252,6 +252,20 @@ echo 'UUID=<uuid>  none  swap  defaults  0 0' | sudo tee -a /etc/fstab        # 
 
 ---
 
+> [!lab] Lab `disk-partition`: Partition a new disk and mount it by UUID [VM]
+> On the first spare disk, create a GPT partition of 1 GiB, format it XFS, and mount it on `/data` at boot by its UUID. `lab setup` prints nothing about the disk; find it yourself with `lsblk`.
+>
+> Needs the full VM: this lab partitions real disks, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup disk-partition
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check disk-partition
+> ```
+>
+> - [ ] Lab `disk-partition` passed
+
 ## 6. Persistent Device Naming: Why `/dev/sdb` Is Not a Contract
 
 The kernel device names `sda`, `vdb`, and `nvme1n1` are discovery-order artifacts. They are created dynamically, can change across reboots, after a cable swap, after adding a disk, or during hot-plug, and an `/etc/fstab` or script that hardcodes `/dev/sdb` can silently point at a different device on the next boot. `udev` maintains stable symlinks under `/dev/disk/` to solve this, but the symlink families have different reliability characteristics.

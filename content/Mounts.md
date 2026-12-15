@@ -208,6 +208,17 @@ On RHEL, `/tmp` on tmpfs can also be enabled with `sudo systemctl enable --now t
 
 ---
 
+> [!lab] Lab `tmpfs-scratch`: A RAM-backed scratch area with safe options
+> Mount a 64M tmpfs on `/scratch` where programs cannot be run and setuid bits are ignored, and make it permanent.
+>
+> ```bash
+> lab setup tmpfs-scratch
+> lab shell
+> lab check tmpfs-scratch
+> ```
+>
+> - [ ] Lab `tmpfs-scratch` passed
+
 ## 5. When fstab Breaks the Boot: Recovery
 
 A wrong UUID, a missing device without `nofail`, a typo in the type, or a missing mountpoint can make systemd give up and drop into **emergency mode**:

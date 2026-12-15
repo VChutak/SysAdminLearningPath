@@ -145,6 +145,17 @@ findmnt -no SOURCE,FSTYPE /              # what / is
 
 ---
 
+> [!lab] Lab `fs-image-mount`: Format and mount a disk image
+> `/srv/images/backup.img` is an empty 256M image file. Give it an ext4 filesystem labelled `BACKUP`, mount it on `/backup`, and make the mount permanent in `/etc/fstab` (an image file needs the `loop` option).
+>
+> ```bash
+> lab setup fs-image-mount
+> lab shell
+> lab check fs-image-mount
+> ```
+>
+> - [ ] Lab `fs-image-mount` passed
+
 ## 5. Checking and Repairing (`fsck`, `e2fsck`, `xfs_repair`)
 
 > [!danger] Never repair a mounted read-write filesystem
