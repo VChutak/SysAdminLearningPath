@@ -3,13 +3,18 @@
 setup() {
   mkdir -p /root/answers /var/log/shop; rm -f /root/answers/window.txt
   python3 - > /var/log/shop/app.log <<'P'
-import random, datetime as d
-t=d.datetime(2026,12,1,9,0,0)
-for _ in range(6000):
-    t+=d.timedelta(seconds=random.randint(1,4))
-    lvl=random.choices(["INFO","WARN","ERROR"],[85,10,5])[0]
-    user=random.choice(["anna","bob","chen","dana","eli"])
-    print(f"{t:%Y-%m-%d %H:%M:%S} {lvl} user={user} action={random.choice(['login','pay','cart','logout'])}")
+import random, datetime as d, collections
+while True:  # regenerate until one user clearly has the most ERROR lines
+    t=d.datetime(2026,12,1,9,0,0); lines=[]; errs=collections.Counter()
+    for _ in range(6000):
+        t+=d.timedelta(seconds=random.randint(1,4))
+        lvl=random.choices(["INFO","WARN","ERROR"],[85,10,5])[0]
+        user=random.choice(["anna","bob","chen","dana","eli"])
+        if lvl=="ERROR": errs[user]+=1
+        lines.append(f"{t:%Y-%m-%d %H:%M:%S} {lvl} user={user} action={random.choice(['login','pay','cart','logout'])}")
+    top=errs.most_common(2)
+    if top[0][1] > top[1][1]: break
+print("\n".join(lines))
 P
 }
 check() {
