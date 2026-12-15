@@ -21,6 +21,14 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Virtualization: KVM & libvirt]]: Several notes in this parent area — cloud-init & Images, Infrastructure as Code: Terraform Intro — already used virt-install and referenced
+1. [[Cloud Basics]]: KVM & libvirt covered virtualization on a single host you directly manage
+1. [[Cockpit Web Console]]: Every tool covered so far in this roadmap has been command-line based
+
 ## 1. Virtualization: One Physical Host, Many Linux Guests
 
 | Concept | What it means |
@@ -102,5 +110,5 @@ Almost every official cloud Linux image ships with **cloud-init** pre-installed 
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[21 - Backup & Recovery]]
-- **Children:** *(none written yet — see Section 4)*
+- **Children:** [[Virtualization: KVM & libvirt]], [[Cloud Basics]], [[Cockpit Web Console]]
 - **Related Notes:** [[16 - Containerization]], [[LVM]], [[Firewall]], [[SSH & Tunneling]], [[Users and Groups]], [[Ansible Basics]], [[Backups]], [[Network Troubleshooting]]

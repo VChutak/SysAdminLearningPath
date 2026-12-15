@@ -17,6 +17,18 @@ verified: 2026-12-15
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Package Repositories]]: Explain what a repository is, and how signing (GPG) protects you
+1. [[Listing Installed Packages & Auditing Package Contents]]: List and search installed packages, and print clean inventories for reports and scripts
+1. [[Install / Remove / Upgrade Packages]]: Install packages from repos **and** from local `.rpm`/`.deb` files, including groups and specific versions
+1. [[Snap, Flatpak & AppImage]]: Explain **why** universal packages exist and how they differ from `.deb`/`.rpm`
+1. [[Patch Management]]: Install / Remove / Upgrade Packages covers running apt upgrade/dnf upgrade by hand
+1. [[Shared Libraries]]: Explain **static vs dynamic** linking and what a **soname** is
+1. [[Flatpak]]: Explain **remotes**, **refs**, **apps** and **runtimes**, and how they differ from RPM repositories and packages
+
 ## 1. Cross-Distro Package Manager Cheat Sheet (`apt` vs. `dnf`)
 
 | Operation | Ubuntu/Debian (`apt` / `dpkg`) | RHEL/Rocky/Alma (`dnf` / `rpm`) |

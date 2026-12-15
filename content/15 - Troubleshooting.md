@@ -16,6 +16,20 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[ICMP]]: Explain what ICMP is for, and why it carries no application data
+1. [[ping]]: Read `ping` output, especially **`mdev`** and loss, and draw the right conclusion
+1. [[Traceroute]]: Explain how increasing **TTL** values reveal each hop
+1. [[netstat & ss]]: List **listening** sockets with their processes (`ss -tulpn`) and read the columns
+1. [[Packet Analysis]]: Capture traffic with **`tcpdump`** and read TCP flags (`[S]`, `[S.]`, `[.]`, `[P.]`, `[F.]`, `[R]`) to follow a handshake
+1. [[Network Troubleshooting]]: Start from the **error message** and choose the right runbook
+1. [[Network Diagnostics & Packet Capture]]: Pick the right tool for each layer and read its output
+1. [[Using top & htop]]: Read the **header of `top`** line by line: uptime, load average, task states, CPU buckets, memory and swap
+1. [[Diagnosing System Issues]]: Run the 60-second triage in order and say what each command rules in or out
+
 ## 1. Layer-by-Layer Network Troubleshooting Workflow
 
 Test connectivity methodically from **Layer 3 (IP/ICMP) → Path Routing → Layer 4 (TCP/UDP Sockets) → Layer 7 (Packet Capture)**:

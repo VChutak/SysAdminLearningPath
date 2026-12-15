@@ -16,6 +16,16 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[ulimits]]: Ulimits are the per-process ceilings the kernel enforces on a single process and everything it forks: how many files it can have open, how many
+1. [[cgroups]]: cgroups are the kernel mechanism that groups processes together and applies resource accounting and hard limits to the group as a whole — CPU time,
+1. [[Containers]]: Containers are not lightweight virtual machines
+1. [[Podman]]: Explain what a container is (and isn't) and why Podman is **daemonless** and **rootless**
+1. [[Kubernetes Basics]]: cgroups and ulimits explained the kernel primitives a single container runs on, and the containerization parent covers running containers on one
+
 ## 1. The Three Linux Kernel Pillars Behind Every Container
 
 ```

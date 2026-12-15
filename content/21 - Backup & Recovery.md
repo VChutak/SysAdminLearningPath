@@ -18,6 +18,14 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Backups]]: Explain the **3-2-1 backup rule** and why "a copy on the same server" is not a backup
+1. [[Snapshots & Restore Testing]]: RAID (mdadm) already made the point that RAID protects against disk failure, not against deleting the wrong file or a bad application update
+1. [[Disaster Recovery]]: Snapshots & Restore Testing introduced RTO/RPO briefly and focused on the mechanics of one restore
+
 ## 1. The Discipline Before the Tools
 
 | Rule | Meaning |
@@ -74,8 +82,24 @@ restic forget --keep-daily 7 --keep-weekly 4 --dry-run
 
 ---
 
+## Capstone task
+
+> [!example] Scenario
+> Back up `/etc` and a home directory every night, keep 7 daily copies, and prove that you can restore one file and the whole set.
+
+Use a test VM and a second disk or directory as the backup target.
+
+- [ ] Write down what you back up, where it goes, how many copies you keep, and how you would restore it
+- [ ] Create a restic repository on the target and run a first backup of `/etc` and `/home/<user>`
+- [ ] Schedule a nightly backup with a systemd timer, followed by `restic forget --keep-daily 7 --prune`
+- [ ] Delete one file, restore just that file from the latest snapshot, and compare it with `sha256sum`
+- [ ] Restore the whole snapshot to `/tmp/restore-test` and compare it with the original using `diff -r`
+- [ ] Run `restic check --read-data` and record how long it took
+
+Done when both restores match the original. A backup counts only after a restore from it has been tested.
+
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[20 - Monitoring & Observability]] | **Next:** [[22 - Cloud & Virtualization]]
-- **Children:** [[Backups]]
+- **Children:** [[Backups]], [[Snapshots & Restore Testing]], [[Disaster Recovery]]
 - **Related Notes:** [[LVM]], [[Archiving and Compressing]], [[ACLs, umask & Special Permissions]], [[Cron Jobs]], [[NFS, autofs & Samba]], [[19 - Automation & Config Management]]

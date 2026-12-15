@@ -31,6 +31,25 @@ verified: 2026-12-14
 | What is allowed in and out? | [[Firewall & Packet Filtering]], [[Firewall]] |
 | Tunnels, overlays, web front ends | [[VPN & Overlay Networking]], [[Web Servers & Reverse Proxy]] |
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[TCP/IP Stack]]: Map the **OSI** and **TCP/IP** models and place real protocols and tools on each layer
+1. [[Subnetting]]: Explain the **network/host split** that a mask or CIDR prefix describes
+1. [[Ethernet & ARP/RARP]]: Tell **IP addresses** from **MAC addresses** and explain why each exists
+1. [[DHCP]]: Explain the **DORA** exchange and why the client broadcasts from `0.0.0.0`
+1. [[IP Routing]]: Read the routing table and explain **connected**, **static** and **default** routes
+1. [[DNS & Name Resolution]]: | Exam | What's tested |
+1. [[SSH & Tunneling]]: Create and deploy **Ed25519 keys**, and fix the **permission and SELinux problems** that silently break key login
+1. [[Network Configuration]]: Tell **runtime** changes (`ip`) from **persistent** configuration (`nmcli`, Netplan, networkd files)
+1. [[VPN & Overlay Networking]]: Explain what a **VPN** and an **overlay** are, and pick between **WireGuard, IPsec and OpenVPN**
+1. [[Time, Hostname & Locale]]: Check and set the time, time zone, and whether the hardware clock uses UTC or local time, with **`timedatectl`**
+1. [[Web Servers & Reverse Proxy]]: Explain the difference between a **web server** and a **reverse proxy**, and what TLS termination is
+1. [[IPv6 Basics]]: Read and **compress** IPv6 addresses and recognise the special ranges (`::1`, `fe80::/10`, `fc00::/7`, `2000::/3`)
+1. [[Firewall & Packet Filtering]]: Open services and ports in firewalld with `--permanent` + `--reload`, and explain runtime vs permanent
+1. [[HTTP Clients & File Transfers]]: Debug a failing HTTPS request with `curl -v` and say whether DNS, TCP, TLS or HTTP failed
+
 ## Runtime versus persistent
 
 `ip addr`, `ip route` and `resolvectl dns` change the running kernel only and are gone after a reboot. Persistent settings live in a NetworkManager profile (`nmcli`, RHEL and Fedora), Netplan YAML (Ubuntu server) or `systemd-networkd` files. Exams and production both judge the state after a reboot.
@@ -55,3 +74,19 @@ verified: 2026-12-14
 > ssh-keygen -t ed25519; ssh-copy-id user@server2
 > ```
 > Check everything after a reboot: `ip -br a`, `ip r`, `ip -6 r`, `cat /etc/resolv.conf`, `hostnamectl`, `chronyc sources`, `systemctl is-enabled httpd`.
+
+## Capstone task
+
+> [!example] Scenario
+> A new server needs a static address, a second DNS server and a hostname, and the change must survive a reboot. Then a web port must be reachable from the network.
+
+Use a test VM with a console you can reach if the network breaks.
+
+- [ ] Record the current state: `ip -br addr`, `ip route`, `resolvectl status` or `/etc/resolv.conf`, `hostnamectl`
+- [ ] **RHEL:** set a static IPv4 address, gateway and two DNS servers with `nmcli con mod`, then `nmcli con up`. **Ubuntu:** do the same in a Netplan file and run `netplan try`
+- [ ] Set the hostname with `hostnamectl set-hostname` and add it to `/etc/hosts`
+- [ ] Add a second IPv4 address to the same interface, persistently
+- [ ] Start a test web server (`python3 -m http.server 8080`) and open port 8080/tcp in firewalld or ufw, permanently
+- [ ] From another host, check the port with `curl` and `ss -tlnp`; then reboot and check everything again
+
+Done when the address, DNS, hostname and open port are all still correct after a reboot. If the network does not come back, follow [[Restore Networking After a Reboot]].

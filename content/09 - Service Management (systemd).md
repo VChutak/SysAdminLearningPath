@@ -25,6 +25,17 @@ verified: 2026-12-15
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Creating New Services]]: Explain what a unit file is, where unit files live, and which one wins
+1. [[Checking Service Logs]]: Read the logs of any service quickly (`journalctl -u`, `-f`, `-e`, `-n`)
+1. [[MTA Basics]]: Name the parts of mail delivery: **MUA, MSA, MTA, MDA** and where mailboxes live
+1. [[Starting / Stopping Services]]: Start, stop, restart, and reload services, and choose the right one
+1. [[Checking Service Status]]: Read every line of `systemctl status` output and know what it tells you
+1. [[CUPS Printing]]: Explain what **`cupsd`**, a **queue**, a **filter** and **IPP Everywhere** (driverless printing) are
+
 ## 1. Starting, Stopping & Checking Service Status (`systemctl`)
 
 ```bash

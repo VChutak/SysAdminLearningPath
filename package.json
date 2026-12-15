@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",
-    "check": "node scripts/check-content.mjs"
+    "check": "node scripts/check-content.mjs",
+    "spine-lists": "node scripts/spine-lists.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

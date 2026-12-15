@@ -18,6 +18,14 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Monitoring]]: Explain the difference between **monitoring**, **logging**, and **alerting**, and why you need all three
+1. [[sar, sysstat & tuned]]: | Exam | What's tested |
+1. [[Incident Response & Runbooks]]: Every other note under 15 - Troubleshooting — ICMP, netstat, ping, Packet Analysis, Sysstat and Tuning — is a tool
+
 ## 1. Three Different Questions, Three Different Tools
 
 | | Answers | Tool |
@@ -77,8 +85,24 @@ curl -G http://localhost:9090/api/v1/query --data-urlencode 'query=up'
 
 ---
 
+## Capstone task
+
+> [!example] Scenario
+> You are asked to alert when any server's root file system is more than 90 % full for 5 minutes.
+
+Use one or two test VMs.
+
+- [ ] Install `node_exporter` on each VM and check that `curl localhost:9100/metrics` shows `node_filesystem_avail_bytes`
+- [ ] Install Prometheus, scrape both VMs, and check that `up` is 1 for both targets
+- [ ] Write a PromQL query for the percent used on `/` (from `node_filesystem_avail_bytes` and `node_filesystem_size_bytes`)
+- [ ] Turn it into an alert rule with `for: 5m`, validate with `promtool check rules`, and reload Prometheus
+- [ ] Fill the disk on purpose with `fallocate -l` until it passes 90 %, and watch the alert go from `pending` to `firing`
+- [ ] Delete the file and watch the alert clear
+
+Done when you have seen the alert fire and clear, and can explain why the `for:` duration stops it from firing on a short spike.
+
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[19 - Automation & Config Management]] | **Next:** [[21 - Backup & Recovery]]
-- **Children:** [[Monitoring]]
+- **Children:** [[Monitoring]], [[sar, sysstat & tuned]], [[Incident Response & Runbooks]]
 - **Related Notes:** [[System Logging|System Logging (rsyslog & journald)]], [[Reading & Filtering Logs]], [[Uptime and Load]], [[Available Memory / Disk]], [[Firewall]], [[Ansible Basics]], [[Cron Jobs]]

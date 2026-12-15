@@ -23,6 +23,16 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[GRUB]]: Explain GRUB's role in the boot process, and how RHEL (BLS entries) differs from Ubuntu
+1. [[Boot Sequence & Kernel]]: Describe the boot path (firmware → bootloader → kernel → initramfs → systemd → target) and say **what breaks at each stage**
+1. [[systemd Targets]]: Explain what a **target** is (a named synchronisation point that groups units) and how it differs from a runlevel
+1. [[Kernel Modules, sysctl & initramfs]]: Boot Sequence & Kernel covers the high-level sequence from power-on to a running system
+1. [[X11, Wayland & Desktops]]: Explain the X11 model, `DISPLAY`, and why the X *server* runs on the machine with the screen
+
 ## 1. The 6-Stage Linux Boot Sequence
 
 ```

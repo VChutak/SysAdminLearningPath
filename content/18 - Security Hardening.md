@@ -17,6 +17,19 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Firewall]]: Explain **netfilter**, chains, rules, policies, and why the order of rules matters
+1. [[SELinux]]: Explain what SELinux protects against and why `chmod 777` does not fix an SELinux denial
+1. [[AppArmor]]: Explain what AppArmor actually confines, and how it differs from classic Unix permissions **and** from SELinux
+1. [[Sudoers & PAM]]: | Exam | What's tested |
+1. [[fail2ban & Brute-Force Defence]]: | Exam | What's tested |
+1. [[Auditd]]: | Exam | What's tested |
+1. [[TLS Certificates]]: | Exam | What's tested |
+1. [[CIS Baselines & OpenSCAP]]: | Exam | What's tested |
+
 ## 1. Mandatory Access Control (MAC): Beyond `rwx`
 
 Classic permissions have one blind spot: **root bypasses almost everything**. MAC systems close that gap — even a root-owned, compromised process is confined to only what its **policy** explicitly allows.
@@ -102,5 +115,5 @@ sudo ufw allow from 192.0.2.0/24 to any port 22 proto tcp
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]]
-- **Children:** [[SELinux]], [[AppArmor]], [[Firewall]], [[Sudoers & PAM]], [[Auditd]], [[fail2ban & Brute-Force Defence]], [[TLS Certificates]], [[CIS Baselines & OpenSCAP]]
+- **Children:** [[Firewall]], [[SELinux]], [[AppArmor]], [[Sudoers & PAM]], [[fail2ban & Brute-Force Defence]], [[Auditd]], [[TLS Certificates]], [[CIS Baselines & OpenSCAP]]
 - **Related Notes:** [[04 - Working with Files]], [[08 - User Management]], [[Cron Jobs]], [[NFS, autofs & Samba]]

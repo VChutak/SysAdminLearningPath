@@ -18,6 +18,16 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Git for Sysadmins]]: Explain **why** `/etc` (or any config directory) belongs in version control
+1. [[Ansible Basics]]: Explain **why** configuration management exists and what "idempotent" really means (with proof, not just a definition)
+1. [[AI-Assisted Administration]]: Say which admin tasks AI tools help with and where they typically fail
+1. [[cloud-init & Images]]: 22 - Cloud & Virtualization covers KVM/libvirt and cloud fundamentals broadly
+1. [[Terraform Intro]]: cloud-init & Images covered configuring a VM once it exists
+
 ## 1. Git: Version Control for Infrastructure
 
 Configs, playbooks, and scripts belong in Git for the same reason application code does: **history, blame, safe rollback, and review**. `/etc` has no built-in answer to "who changed this, and why?" — Git does.
@@ -91,5 +101,5 @@ A playbook change goes through the same diff/review/commit discipline as applica
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[18 - Security Hardening]] | **Next:** [[20 - Monitoring & Observability]]
-- **Children:** [[Git for Sysadmins]], [[Ansible Basics]], [[Monitoring]], [[AI-Assisted Administration]]
+- **Children:** [[Git for Sysadmins]], [[Ansible Basics]], [[AI-Assisted Administration]], [[cloud-init & Images]], [[Terraform Intro]]
 - **Related Notes:** [[17 - Shell Programming]], [[Cron Jobs]], [[Backups]], [[Firewall]], [[SELinux]], [[AppArmor]]

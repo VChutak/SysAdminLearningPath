@@ -16,6 +16,15 @@ category: Linux Roadmap
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Uptime and Load]]: Read `uptime`, `w`, `/proc/uptime`, and `/proc/loadavg` correctly
+1. [[Authentication Logs]]: Find authentication events on RHEL and Ubuntu, with or without rsyslog
+1. [[Services Running]]: Produce a service inventory: failed, running, enabled, disabled, masked, timers, sockets
+1. [[Available Memory / Disk]]: Read `free -h` and `/proc/meminfo` correctly: used, free, buff/cache, shared, **available**, swap
+
 ## 1. Uptime and Load Averages (`uptime`, `w`, `who`)
 
 ```bash

@@ -27,6 +27,16 @@ verified: 2026-12-14
 | Why is `/var` full, and how long are logs kept? | [[Log Rotation]] |
 | How do I collect logs from many hosts? | [[Centralized Logging]] |
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Logs Location]]: Name the right log file for any common subsystem on **RHEL and Ubuntu**
+1. [[System Logging]]: Explain **who collects what**: kernel, services and applications → `journald` → `rsyslog` → files / remote servers
+1. [[Reading & Filtering Logs]]: Follow logs **live** and navigate huge files without loading them (`tail -F`, `less`)
+1. [[Log Rotation]]: Explain **what rotation is** (rename → new file → signal → compress → delete old) and why open file descriptors make it tricky
+1. [[Centralized Logging]]: In auto-scaling cloud fleets, Kubernetes clusters, and ephemeral VMs, individual servers are cattle, not pets—if a compromised host is wiped by an
+
 ## Two systems, side by side
 
 - **systemd-journald** collects everything (kernel, services, `logger`) in a binary, indexed journal read with `journalctl`. On RHEL 8, 9 and 10 it is **volatile by default**: it lives in `/run/log/journal` and is lost at reboot until `/var/log/journal` exists.
@@ -53,3 +63,19 @@ verified: 2026-12-14
 > logger -p local3.warning "exam test"
 > journalctl -t "$USER" -n 5; tail -n 3 /var/log/messages
 > ```
+
+## Capstone task
+
+> [!example] Scenario
+> An auditor asks you to keep system logs across reboots, rotate an application log weekly, and show every error from one service since yesterday.
+
+Use a test VM.
+
+- [ ] Make the journal persistent (`Storage=persistent`, or create `/var/log/journal`), restart `systemd-journald`, reboot, and check that `journalctl --list-boots` shows more than one boot
+- [ ] Show only errors and worse from `sshd` (RHEL) or `ssh` (Ubuntu) since yesterday: `journalctl -u <unit> -p err --since yesterday`
+- [ ] Send a test message with `logger -p local0.warning "capstone test"` and find it in the journal and in the rsyslog file
+- [ ] Add an rsyslog rule that writes `local0.*` to `/var/log/capstone.log`, check it with `rsyslogd -N1`, and restart rsyslog
+- [ ] Write a logrotate rule for `/var/log/capstone.log`: weekly, 4 rotations, compressed; test it with `logrotate -d`, then force one rotation with `logrotate -f`
+- [ ] Cap the journal at 200 MB with `SystemMaxUse=` and check the usage with `journalctl --disk-usage`
+
+Done when all four checks still pass after a reboot: persistent journal, rsyslog file, rotated copies, journal size limit.

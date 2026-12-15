@@ -26,6 +26,22 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Inodes]]: Explain inodes, directory entries, and link counts, and how they relate to hard and soft links
+1. [[Filesystems]]: Explain what a filesystem and a journal are, and pick between XFS, ext4, Btrfs, vfat, and tmpfs
+1. [[Mounts]]: See what's mounted where, with which options (`findmnt`, `df -hT`, `lsblk -f`)
+1. [[LVM]]: Explain PVs, VGs, LVs, and **physical extents (PEs)**
+1. [[Swap Space]]: Explain what swap is, why it's useful even on servers with lots of RAM, and its limits
+1. [[Adding Disks]]: Identify the **right** new disk with `lsblk` before touching anything, and rescan buses when a disk doesn't show up
+1. [[Analyzing Disk Performance]]: Tell whether the **disk** is really the problem (load, `wa`, D-state, PSI) before you dig into it
+1. [[NFS, autofs & Samba]]: Explain **NFS vs SMB** and pick the right one
+1. [[Software RAID (mdadm)]]: RAID (Redundant Array of Independent Disks) combines multiple physical disks into one logical unit for redundancy, performance, or both
+1. [[LUKS Disk Encryption]]: LUKS (Linux Unified Key Setup) is the standard way Linux encrypts block devices at rest — a partition, a whole disk, an LVM logical volume
+1. [[Inodes (Links & Deleted Files)]]: Explain what an inode stores, and what it does not (the name)
+
 ## 1. Block Devices, Partitions & Filesystems (`lsblk`, `ext4`, `xfs`)
 
 ```bash

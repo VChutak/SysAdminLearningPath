@@ -17,6 +17,14 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Create / Delete / Update Users]]: Create human users and system/service accounts with the right home, shell, UID, and groups
+1. [[Users and Groups]]: Read `/etc/passwd`, `/etc/shadow`, `/etc/group`, and `/etc/gshadow` field by field
+1. [[Managing Permissions]]: Turn a set of job roles into **groups** and map each to the right permissions
+
 ## 1. Core Identity Files (`/etc/passwd`, `/etc/shadow`, `/etc/group`)
 
 Linux tracks users by numeric **UID** (`0` = `root`, `1–999` = system/service accounts, `1000+` = regular human users) and groups by **GID**:

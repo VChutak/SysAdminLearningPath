@@ -17,6 +17,13 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Vim]]: **Open, edit, save, and quit** in Vim (including the famous "how do I exit?"), and understand the modes
+1. [[Nano]]: Open, edit, **save (`^O`) and exit (`^X`)** confidently, and read Nano's `^` / `M-` shortcut bar
+
 ## 1. Vim (Modal Power Editor)
 
 Vim separates **navigating/manipulating text** from **typing text** via modes—making config edits fast once muscle memory clicks:
@@ -78,6 +85,22 @@ export VISUAL=vim
 - [ ] Configure `export EDITOR=vim` in `~/.bashrc` and test `crontab -e` or `git commit`
 
 ---
+
+## Capstone task
+
+> [!example] Scenario
+> A service config has to be fixed on a server that only has `vi` and `nano`, over SSH, with no copy-paste from your workstation.
+
+Work on a test VM. Copy `/etc/ssh/sshd_config` to `~/sshd_config.lab` and edit only the copy.
+
+- [ ] In Vim, jump to the `Port` line with `/Port`, change it to `2222`, and save with `:wq`
+- [ ] Comment out lines 10 to 20 in one command (`:10,20s/^/#/`) and undo it with `u`
+- [ ] Replace every `yes` with `no` on the `PermitRootLogin` and `PasswordAuthentication` lines only, confirming each one (`:%s/.../.../gc`)
+- [ ] Open the same file in `nano`, find `Port` with Ctrl+W, and exit without saving
+- [ ] Set `EDITOR=vim` in `~/.bashrc`, open a new shell, and check that `crontab -e` and `sudoedit` use it
+- [ ] Recover a file after killing Vim mid-edit (`kill -9` from another terminal, then `vim -r`)
+
+Done when you can do all six without looking at a cheat sheet, in under 10 minutes.
 
 ## Connections
 - **Parent:** [[Linux Roadmap]]

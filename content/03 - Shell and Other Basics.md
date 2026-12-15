@@ -17,6 +17,16 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Command Path]]: Explain what `$PATH` is and how the shell uses it to find programs
+1. [[Environment Variables]]: Create, read, change, export, and remove variables correctly
+1. [[Command Help]]: Pick the fastest help source for any situation (`help`, `--help`, `man`, `info`, `/usr/share/doc`)
+1. [[Redirects]]: Explain stdin, stdout, stderr, and why errors are kept separate
+1. [[Super User]]: Explain what root is, and why you shouldn't use it all the time
+
 ## 1. Command Path (`$PATH`) & Command Resolution
 
 When you type `nginx` or `kubectl`, the shell searches directories listed in the `$PATH` environment variable **from left to right** and executes the first matching binary:

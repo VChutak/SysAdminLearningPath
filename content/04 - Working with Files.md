@@ -17,6 +17,16 @@ verified: 2026-12-14
 
 ---
 
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[File Permissions]]: Misconfigured file permissions are behind a massive share of production incidents: sshd refusing key authentication (UNPROTECTED PRIVATE KEY FILE),
+1. [[Copying and Renaming]]: Copy files and directories with `cp`, and know exactly what plain `cp`, `cp -p`, and `cp -a` keep or lose
+1. [[Soft Links / Hard Links]]: Explain **inodes**, and why a file can have several names
+1. [[Archiving and Compressing]]: Explain archiving vs
+1. [[ACLs, umask & Special Permissions]]: Add, view, modify and remove a **POSIX ACL** entry with `setfacl`/`getfacl`
+
 ## 1. File Permissions & Ownership (`chmod`, `chown`, `umask`)
 
 Running `ls -l` reveals a 10-character mode string (`-rwxr-x---`):

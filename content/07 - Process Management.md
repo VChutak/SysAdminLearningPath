@@ -45,3 +45,28 @@ verified: 2026-12-14
 > tuned-adm recommend ; tuned-adm profile "$(tuned-adm recommend)" ; tuned-adm active
 > ```
 > Only root may lower niceness (raise priority). The `ps`, `renice`, `pkill` and `top -o` forms were run on a test system; `tuned-adm` is covered in [[sar, sysstat & tuned]].
+
+## Sub-notes in reading order
+
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Listing / Finding Processes]]: Read `ps aux` and `ps -ef` output, and build your own sorted views with `ps -eo … --sort`
+1. [[Background / Foreground Processes]]: Run, suspend, resume, and list jobs (`&`, `Ctrl+Z`, `jobs`, `bg`, `fg`, `kill %N`, `wait`)
+1. [[Process Signals & Killing Processes]]: Name the common signals by **name and number**, and say what each does and whether it can be caught
+1. [[Process Priorities & Process Forking]]: Explain **nice values** (`-20`…`19`), who may change them, and how to read `NI`/`PR` in `ps` and `top`
+
+## Capstone task
+
+> [!example] Scenario
+> A server is slow. Something is using all the CPU, a backup job must keep running at low priority, and one runaway process ignores a normal stop.
+
+On a test VM, start the load yourself: `sha256sum /dev/zero &` twice, and `sleep 600 &` as the stand-in for a backup.
+
+- [ ] Find the top CPU users with `ps -eo pid,ppid,ni,%cpu,cmd --sort=-%cpu | head` and in `top`, then compare the two
+- [ ] Lower the priority of one `sha256sum` to nice 19 with `renice`, and check the `NI` column changed
+- [ ] Start a new job at nice 10 with `nice -n 10`, as a normal user; then try `renice -n -5` on it and explain the error
+- [ ] Stop the other `sha256sum` with SIGTERM; then start one that traps TERM (`bash -c 'trap "" TERM; sha256sum /dev/zero'`) and stop it with SIGKILL
+- [ ] Move a job to the background with Ctrl+Z and `bg`, list it with `jobs`, bring it back with `fg`
+- [ ] Find the process holding a deleted log file open with `lsof +L1`, and the one listening on port 22 with `ss -tlnp`
+
+Done when no load is left (`uptime` load average falling) and you can say which signal you used for each process and why.
