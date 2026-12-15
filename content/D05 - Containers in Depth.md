@@ -4,21 +4,22 @@ parent: "[[DevOps Roadmap]]"
 order: 105
 status: core-concept
 track: devops
-planned: true
 requires:
   - "[[16 - Containerization]]"
-tags: [devops, roadmap, planned]
+tags: [devops, roadmap]
 category: DevOps Roadmap
+verified: 2026-12-15
 ---
 
 # D05 - Containers in Depth
 
 **Parent:** [[DevOps Roadmap]] | **Previous:** [[D04 - Web Servers and Reverse Proxies]] | **Next:** [[D06 - CI-CD]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
 
-> [!info] Planned spine
+> [!info] Core Spine Node (DevOps track)
 > The Linux spine explains what a container is; this one is about building, shipping and securing images the way production teams do.
->
-> No notes yet. This page is the outline to fill in once the Linux prerequisites below are learned.
+
+> [!abstract] Spine node
+> Six notes, each tested on Docker Engine 29 with BuildKit, Podman 4.9 (rootless), a local registry, Syft, Trivy and cosign. Build images well, make them small and unprivileged, ship them through registries by digest and for several CPU types, prove what is inside and who built them, then run them as stacks with their data and network exposure under control.
 
 ## Before you start
 
@@ -36,15 +37,16 @@ Already in your notes (each of these links back here under *Where this leads*):
 - [[File Permissions]]
 - [[Super User]]
 
-## What this spine will cover
+## What this spine covers
 
-- Good Dockerfiles: layers, caching, multi-stage builds with BuildKit
-- Minimal and distroless base images, running as non-root, rootless Podman
-- Multi-architecture images (amd64 and arm64)
-- Registries, tags vs digests, pinning by digest
-- SBOMs, image scanning and signing
-- Compose for local stacks, dev containers for reproducible development environments
-- Container networking and volumes in practice
+| Topic | Where |
+| :--- | :--- |
+| Good Dockerfiles: layers, caching, multi-stage builds, BuildKit mounts, PID 1 and signals | [[Dockerfiles, Layers & BuildKit]] |
+| Minimal and distroless base images, non-root, capabilities, rootless Podman | [[Minimal, Non-Root & Rootless Containers]] |
+| Registries, tags vs digests, multi-architecture images, `skopeo` | [[Registries, Digests & Multi-Arch Images]] |
+| SBOMs, vulnerability scanning, signing and attestations | [[SBOMs, Scanning & Signing Images]] |
+| Compose for local stacks, dev containers | [[Compose & Dev Containers]] |
+| Volumes, backups, networks, published ports and the firewall, disk and logs | [[Container Storage & Networking in Practice]] |
 
 ## Using AI here
 
@@ -65,6 +67,28 @@ Keep it safe:
 - Docker Certified Associate (topics still useful)
 - Part of CKA/CKAD
 
-## Topics
+## Sub-notes in reading order
 
-Add the topic notes of this spine here as you write them (they become its sub-pages).
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[Dockerfiles, Layers & BuildKit]]: Explain layers and the build cache, and order instructions so dependency installs stay cached
+1. [[Minimal, Non-Root & Rootless Containers]]: Choose between full, slim, Alpine, distroless and scratch base images
+1. [[Registries, Digests & Multi-Arch Images]]: Run a local registry, push to it and read its API
+1. [[SBOMs, Scanning & Signing Images]]: Generate an SBOM in SPDX or CycloneDX format and know what it is used for
+1. [[Compose & Dev Containers]]: Write a `compose.yaml` with services, a named volume, health checks and start-up order
+1. [[Container Storage & Networking in Practice]]: Choose between named volumes, bind mounts and tmpfs, and back up and restore a volume
+
+## Capstone task
+
+> [!example] Scenario
+> Take a small web service (yours, or the Python app from these notes) from "it runs on my laptop" to an image a security team would accept, running as a two-service stack.
+
+- [ ] A multi-stage Dockerfile with dependency caching, a `.dockerignore`, a non-root numeric `USER`, exec-form `CMD`, and a clean `docker build --check`
+- [ ] The container stops in under a second on `docker stop`
+- [ ] Runs with `--read-only`, `--cap-drop ALL` and `no-new-privileges`
+- [ ] Built for `linux/amd64` and `linux/arm64`, pushed to a local registry, referenced by digest
+- [ ] An SBOM, a Trivy scan with no fixable HIGH or CRITICAL findings (or each one documented), and a cosign signature that verifies
+- [ ] A `compose.yaml` with a database or cache on an internal network, health checks, a named volume, and the app published on `127.0.0.1` only
+- [ ] A tested volume backup and restore, and log limits in `daemon.json`
+
+Done when someone else can clone the repository, run `docker compose up -d --wait`, and verify the image's signature with your public key.

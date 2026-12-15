@@ -66,7 +66,7 @@
    "x": -20,
    "y": 680,
    "width": 720,
-   "height": 160
+   "height": 660
   },
   {
    "id": "d05",
@@ -93,7 +93,7 @@
    "type": "group",
    "label": "3 \u00b7 Infrastructure",
    "x": -20,
-   "y": 920,
+   "y": 1420,
    "width": 1060,
    "height": 160
   },
@@ -102,7 +102,7 @@
    "type": "text",
    "text": "[[D07 - Infrastructure as Code|D07 \u00b7 Infrastructure as Code]]",
    "x": 20,
-   "y": 970,
+   "y": 1470,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -112,7 +112,7 @@
    "type": "text",
    "text": "[[D08 - Config Management at Scale|D08 \u00b7 Config Management at Scale]]",
    "x": 360,
-   "y": 970,
+   "y": 1470,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -122,7 +122,7 @@
    "type": "text",
    "text": "[[D11 - A Cloud Provider (AWS)|D11 \u00b7 A Cloud Provider (AWS)]]",
    "x": 700,
-   "y": 970,
+   "y": 1470,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -132,7 +132,7 @@
    "type": "group",
    "label": "4 \u00b7 Run at scale",
    "x": -20,
-   "y": 1160,
+   "y": 1660,
    "width": 720,
    "height": 160
   },
@@ -141,7 +141,7 @@
    "type": "text",
    "text": "[[D09 - Kubernetes|D09 \u00b7 Kubernetes]]",
    "x": 20,
-   "y": 1210,
+   "y": 1710,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -151,7 +151,7 @@
    "type": "text",
    "text": "[[D10 - GitOps and Deployment Strategies|D10 \u00b7 GitOps and Deployment Strategies]]",
    "x": 360,
-   "y": 1210,
+   "y": 1710,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -161,7 +161,7 @@
    "type": "group",
    "label": "5 \u00b7 Operate",
    "x": -20,
-   "y": 1400,
+   "y": 1900,
    "width": 1060,
    "height": 160
   },
@@ -170,7 +170,7 @@
    "type": "text",
    "text": "[[D12 - Observability|D12 \u00b7 Observability]]",
    "x": 20,
-   "y": 1450,
+   "y": 1950,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -180,7 +180,7 @@
    "type": "text",
    "text": "[[D13 - Secrets and Supply-Chain Security|D13 \u00b7 Secrets and Supply-Chain Security]]",
    "x": 360,
-   "y": 1450,
+   "y": 1950,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -190,7 +190,7 @@
    "type": "text",
    "text": "[[D14 - Reliability and Incident Response|D14 \u00b7 Reliability and Incident Response]]",
    "x": 700,
-   "y": 1450,
+   "y": 1950,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -414,6 +414,66 @@
    "width": 280,
    "height": 60,
    "color": "4"
+  },
+  {
+   "id": "d05-1",
+   "type": "text",
+   "text": "[[Dockerfiles, Layers & BuildKit]]",
+   "x": 40,
+   "y": 884,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d05-2",
+   "type": "text",
+   "text": "[[Minimal, Non-Root & Rootless Containers]]",
+   "x": 40,
+   "y": 958,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d05-3",
+   "type": "text",
+   "text": "[[Registries, Digests & Multi-Arch Images]]",
+   "x": 40,
+   "y": 1032,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d05-4",
+   "type": "text",
+   "text": "[[SBOMs, Scanning & Signing Images]]",
+   "x": 40,
+   "y": 1106,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d05-5",
+   "type": "text",
+   "text": "[[Compose & Dev Containers]]",
+   "x": 40,
+   "y": 1180,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d05-6",
+   "type": "text",
+   "text": "[[Container Storage & Networking in Practice]]",
+   "x": 40,
+   "y": 1254,
+   "width": 280,
+   "height": 60,
+   "color": "4"
   }
  ],
  "edges": [
@@ -618,6 +678,48 @@
    "fromNode": "d04-4",
    "fromSide": "bottom",
    "toNode": "d04-5",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-d05-1",
+   "fromNode": "d05",
+   "fromSide": "bottom",
+   "toNode": "d05-1",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-1-d05-2",
+   "fromNode": "d05-1",
+   "fromSide": "bottom",
+   "toNode": "d05-2",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-2-d05-3",
+   "fromNode": "d05-2",
+   "fromSide": "bottom",
+   "toNode": "d05-3",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-3-d05-4",
+   "fromNode": "d05-3",
+   "fromSide": "bottom",
+   "toNode": "d05-4",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-4-d05-5",
+   "fromNode": "d05-4",
+   "fromSide": "bottom",
+   "toNode": "d05-5",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d05-5-d05-6",
+   "fromNode": "d05-5",
+   "fromSide": "bottom",
+   "toNode": "d05-6",
    "toSide": "top"
   }
  ]
