@@ -533,7 +533,7 @@ This table is why "it works when I SSH in and type it, but not with `ssh host 'c
 | Variable | Searched for |
 | :--- | :--- |
 | `MANPATH` | Man pages (usually auto-derived from PATH by `manpath`) |
-| `LD_LIBRARY_PATH` | Shared libraries at runtime. Avoid it in production; use `/etc/ld.so.conf.d/` + `ldconfig`. It's **ignored for setuid programs** for security |
+| `LD_LIBRARY_PATH` | Shared libraries at runtime. Avoid it in production; use `/etc/ld.so.conf.d/` + `ldconfig` (see [[Shared Libraries]]). It's **ignored for setuid programs** for security |
 | `PYTHONPATH` | Python modules |
 | `CDPATH` | `cd` targets (see [[Basic Commands]]) |
 | `XDG_DATA_DIRS` | `.desktop` files, icons, shared data |

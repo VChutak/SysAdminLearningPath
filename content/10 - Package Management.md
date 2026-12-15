@@ -102,7 +102,8 @@ Full coverage, with a local practice repository: [[Flatpak]].
 
 1. **Pin Exact Package Versions in Production & IaC:** Avoid unpinned `apt upgrade` runs inside automated CI/CD or [[Ansible Basics|Ansible]] playbooks (`apt install nginx=1.26.2-1~noble`), and use `apt-mark hold <pkg>` (or `dnf versionlock`) on critical kernels/databases to prevent unintended major upgrades.
 2. **Clean Package Caches in [[Containers|Docker]] Builds:** Always wipe `/var/lib/apt/lists/*` (`rm -rf /var/lib/apt/lists/*`) or run `dnf clean all` in the **same `RUN` layer** where packages are installed so cached metadata doesn't bloat container image sizes.
-3. **Internal Mirroring:** In air-gapped or large enterprise fleets, proxy public apt/yum repositories through [[Artifactory]] or [[Nexus]] for reproducible builds and immunity to upstream outages.
+3. **Libraries Installed Outside the Package Manager:** Software unpacked into `/opt` or built into `/usr/local` often fails with `error while loading shared libraries`. Register its library directory in `/etc/ld.so.conf.d/` and run `ldconfig` instead of exporting `LD_LIBRARY_PATH` globally (see [[Shared Libraries]]).
+4. **Internal Mirroring:** In air-gapped or large enterprise fleets, proxy public apt/yum repositories through [[Artifactory]] or [[Nexus]] for reproducible builds and immunity to upstream outages.
 
 ---
 
@@ -117,4 +118,4 @@ Full coverage, with a local practice repository: [[Flatpak]].
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
-- **Related Notes:** [[Flatpak]], [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]
+- **Related Notes:** [[Shared Libraries]], [[Flatpak]], [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]

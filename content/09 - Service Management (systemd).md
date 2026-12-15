@@ -122,7 +122,15 @@ sudo systemctl status orders-api
 
 ---
 
-## 4. Hands-On Checklist
+## 4. Classic System Services: Mail and Printing
+
+Two older services still appear on real systems and in LPIC-1 (108.3 and 108.4):
+- **[[MTA Basics]]**: a local mail transfer agent (Postfix) so that `cron`, RAID and disk-health warnings sent to `root` actually reach someone; `/etc/aliases`, `newaliases`, `~/.forward`, `mailq`
+- **[[CUPS Printing]]**: the print scheduler `cupsd`, queues and jobs with `lpadmin`, `lpstat`, `lp`/`lpr`, `cancel`/`lprm`, and why `cups-browsed` should be off on servers
+
+---
+
+## 5. Hands-On Checklist
 - [ ] Inspect `systemctl status sshd` (or `ssh`), `systemctl list-dependencies nginx`, and `systemctl --failed`
 - [ ] Query service logs using `journalctl -u <service> --since "1 hour ago" -p warning`
 - [ ] Write a custom `/etc/systemd/system/myapp.service` unit running as a dedicated non-root user with `Restart=always`, run `systemctl daemon-reload`, and test auto-recovery by killing its PID (`sudo kill -9 <PID>`)
@@ -132,4 +140,4 @@ sudo systemctl status orders-api
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]]
-- **Related Notes:** [[06 - Server Review]], [[08 - User Management]], [[12 - Booting Linux]], [[16 - Containerization]]
+- **Related Notes:** [[06 - Server Review]], [[08 - User Management]], [[12 - Booting Linux]], [[16 - Containerization]], [[MTA Basics]], [[CUPS Printing]]

@@ -104,7 +104,7 @@
 			"type": "group",
 			"x": 460,
 			"y": 2610,
-			"width": 658,
+			"width": 966,
 			"height": 248,
 			"label": "Services (systemd)"
 		},
@@ -1316,7 +1316,7 @@
 		{
 			"id": "n-snap",
 			"type": "text",
-			"text": "[[Snap, Flatpak & AppImage|Snap, Flatpak & ApoImage]]",
+			"text": "[[Snap, Flatpak & AppImage|Snap, Flatpak & AppImage]]",
 			"x": 1106,
 			"y": 3074,
 			"width": 290,
@@ -1832,6 +1832,36 @@
 			"width": 290,
 			"height": 72,
 			"color": "2"
+		},
+		{
+			"id": "sm-mta",
+			"type": "text",
+			"text": "[[MTA Basics]]",
+			"x": 1106,
+			"y": 2666,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "sm-cups",
+			"type": "text",
+			"text": "[[CUPS Printing]]",
+			"x": 1106,
+			"y": 2756,
+			"width": 290,
+			"height": 72,
+			"color": "6"
+		},
+		{
+			"id": "pkg-shlib",
+			"type": "text",
+			"text": "[[Shared Libraries]]",
+			"x": 798,
+			"y": 3164,
+			"width": 290,
+			"height": 72,
+			"color": "6"
 		}
 	],
 	"edges": [
