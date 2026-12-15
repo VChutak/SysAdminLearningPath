@@ -364,6 +364,56 @@
    "width": 280,
    "height": 60,
    "color": "4"
+  },
+  {
+   "id": "d04-1",
+   "type": "text",
+   "text": "[[nginx Configuration in Depth]]",
+   "x": 1060,
+   "y": 204,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d04-2",
+   "type": "text",
+   "text": "[[TLS Termination & Security Headers]]",
+   "x": 1060,
+   "y": 278,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d04-3",
+   "type": "text",
+   "text": "[[Rate Limiting, Caching & Compression]]",
+   "x": 1060,
+   "y": 352,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d04-4",
+   "type": "text",
+   "text": "[[Caddy, HAProxy & Envoy]]",
+   "x": 1060,
+   "y": 426,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d04-5",
+   "type": "text",
+   "text": "[[Access Logs & Zero-Downtime Reloads]]",
+   "x": 1060,
+   "y": 500,
+   "width": 280,
+   "height": 60,
+   "color": "4"
   }
  ],
  "edges": [
@@ -533,6 +583,41 @@
    "fromNode": "d03-5",
    "fromSide": "bottom",
    "toNode": "d03-6",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d04-d04-1",
+   "fromNode": "d04",
+   "fromSide": "bottom",
+   "toNode": "d04-1",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d04-1-d04-2",
+   "fromNode": "d04-1",
+   "fromSide": "bottom",
+   "toNode": "d04-2",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d04-2-d04-3",
+   "fromNode": "d04-2",
+   "fromSide": "bottom",
+   "toNode": "d04-3",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d04-3-d04-4",
+   "fromNode": "d04-3",
+   "fromSide": "bottom",
+   "toNode": "d04-4",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d04-4-d04-5",
+   "fromNode": "d04-4",
+   "fromSide": "bottom",
+   "toNode": "d04-5",
    "toSide": "top"
   }
  ]

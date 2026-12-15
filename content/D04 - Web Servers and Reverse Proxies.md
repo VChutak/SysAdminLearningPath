@@ -4,22 +4,23 @@ parent: "[[DevOps Roadmap]]"
 order: 104
 status: core-concept
 track: devops
-planned: true
 requires:
   - "[[09 - Service Management (systemd)]]"
   - "[[13 - Networking]]"
-tags: [devops, roadmap, planned]
+tags: [devops, roadmap]
 category: DevOps Roadmap
+verified: 2026-12-15
 ---
 
 # D04 - Web Servers and Reverse Proxies
 
 **Parent:** [[DevOps Roadmap]] | **Previous:** [[D03 - Networking for DevOps]] | **Next:** [[D05 - Containers in Depth]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
 
-> [!info] Planned spine
+> [!info] Core Spine Node (DevOps track)
 > Almost every service sits behind nginx, HAProxy, Caddy, Envoy or a cloud load balancer. Configuring, securing and debugging them is daily DevOps work.
->
-> No notes yet. This page is the outline to fill in once the Linux prerequisites below are learned.
+
+> [!abstract] Spine node
+> Five notes, all tested in a lab with two small backends behind nginx 1.24, Caddy, HAProxy 2.8 and Envoy. Start with nginx configuration, then secure it with TLS and headers, protect and speed it up, compare the other proxies, and finish with logs and safe reloads.
 
 ## Before you start
 
@@ -37,15 +38,15 @@ Already in your notes (each of these links back here under *Where this leads*):
 - [[Reading & Filtering Logs]]
 - [[Log Rotation]]
 
-## What this spine will cover
+## What this spine covers
 
-- nginx: server blocks, locations, `proxy_pass`, upstreams
-- Caddy: automatic HTTPS with almost no configuration
-- HAProxy and Envoy basics: frontends, backends, health checks
-- TLS termination, HTTP to HTTPS redirects, HSTS
-- Rate limiting, caching and compression
-- Structured (JSON) access logs and reading them during an incident
-- Zero-downtime reloads
+| Topic | Where |
+| :--- | :--- |
+| nginx: server blocks, locations, `proxy_pass`, upstreams, timeouts, retries | [[nginx Configuration in Depth]] |
+| TLS termination, HTTP to HTTPS redirects, HSTS, security headers | [[TLS Termination & Security Headers]] |
+| Rate limiting, caching and compression | [[Rate Limiting, Caching & Compression]] |
+| Caddy automatic HTTPS; HAProxy and Envoy frontends, backends, health checks | [[Caddy, HAProxy & Envoy]] |
+| Structured (JSON) access logs, incident queries, zero-downtime reloads | [[Access Logs & Zero-Downtime Reloads]] |
 
 ## Using AI here
 
@@ -64,6 +65,27 @@ Keep it safe:
 
 - No dedicated exam
 
-## Topics
+## Sub-notes in reading order
 
-Add the topic notes of this spine here as you write them (they become its sub-pages).
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[nginx Configuration in Depth]]: Read the structure of an nginx configuration: contexts, `include`, inheritance
+1. [[TLS Termination & Security Headers]]: Decide where TLS terminates (edge, proxy, application) and whether to re-encrypt to the backend
+1. [[Rate Limiting, Caching & Compression]]: Limit requests per client with `limit_req` and connections with `limit_conn`, and choose `burst` and `nodelay`
+1. [[Caddy, HAProxy & Envoy]]: Write a Caddyfile that proxies to two backends with health checks and automatic HTTPS
+1. [[Access Logs & Zero-Downtime Reloads]]: Define a JSON `log_format` with the upstream timing fields
+
+## Capstone task
+
+> [!example] Scenario
+> A small shop runs two copies of its application on one server. Put a production-ready reverse proxy in front of them.
+
+- [ ] Two backends behind an nginx upstream with keepalive, sensible timeouts and passive health checks
+- [ ] A `default_server` that drops requests for unknown host names
+- [ ] HTTPS with the Mozilla intermediate profile, an HTTP redirect, HSTS (short `max-age`) and security headers on every path, error pages included
+- [ ] A rate limit on `/api/` returning 429, and a short cache with stale serving on a public page
+- [ ] A JSON access log with upstream fields, covered by logrotate
+- [ ] The same routing rebuilt in Caddy or HAProxy, with notes on what was easier or harder
+- [ ] Proof: 500 requests during five reloads with zero errors, and one backend stopped with the site still answering
+
+Done when you can stop a backend, break the config and rotate the logs without a single failed request, and show each from the JSON log.
