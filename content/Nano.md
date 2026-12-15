@@ -227,6 +227,17 @@ diff -u /etc/ssh/sshd_config.bak.* /etc/ssh/sshd_config                     # 4.
 
 ---
 
+> [!lab] Lab `nano-sshd-dropin`: A safe sshd change with a drop-in file
+> With Nano, create `/etc/ssh/sshd_config.d/10-lab.conf` so that sshd refuses password logins and allows 3 authentication attempts, without touching the main `sshd_config`. Validate with `sshd -t`, and confirm the effective values with `sshd -T`.
+>
+> ```bash
+> lab setup nano-sshd-dropin
+> lab shell
+> lab check nano-sshd-dropin
+> ```
+>
+> - [ ] Lab `nano-sshd-dropin` passed
+
 ## 5. Versions: Why Nano Behaves Differently on Different Servers
 
 Nano changed a lot over the years. **Check `nano --version` on any unfamiliar server** before you trust a shortcut.
@@ -255,6 +266,33 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 - **Passwords and keys:** Nano does not write swap files, but **`-B` backups (`file~`)**, emergency `.save` files, and your terminal scrollback can all retain secrets. Delete them afterwards.
 
 ---
+
+> [!lab] Lab `nano-paste`: Paste a script without wrecking its indentation
+> Copy the script below from this page and paste it into `nano /root/practice/diskwarn.py` on the lab machine. Depending on the Nano version and your settings, auto-indent can add extra spaces to every pasted line: check the result, fix it, and run it with `python3 /root/practice/diskwarn.py`.
+>
+> ```python
+> import shutil
+>
+> for mount in ["/", "/var", "/home"]:
+>     try:
+>         usage = shutil.disk_usage(mount)
+>     except FileNotFoundError:
+>         continue
+>     pct = usage.used * 100 // usage.total
+>     if pct >= 0:
+>         if pct >= 90:
+>             print(f"{mount} {pct}% WARNING")
+>         else:
+>             print(f"{mount} {pct}%")
+> ```
+>
+> ```bash
+> lab setup nano-paste
+> lab shell
+> lab check nano-paste
+> ```
+>
+> - [ ] Lab `nano-paste` passed
 
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 

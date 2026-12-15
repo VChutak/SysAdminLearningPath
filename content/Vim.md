@@ -121,6 +121,17 @@ The **`!`** after a command means "force / don't ask" (`:w!`, `:q!`, `:e!`).
 
 ---
 
+> [!lab] Lab `vim-first-edit`: Fix a file in Vim
+> Open `/root/practice/motd.txt` in Vim. Fix the three typos (Welcom, servr, Mantenance), delete the line `THIS LINE MUST GO`, add a last line `Be kind to the servers.`, then save and quit.
+>
+> ```bash
+> lab setup vim-first-edit
+> lab shell
+> lab check vim-first-edit
+> ```
+>
+> - [ ] Lab `vim-first-edit` passed
+
 ## 2. Production Sysadmin Cheat Sheet (Motions, Operators, Text Objects)
 
 Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text Object]`**. Learn a few operators and a few motions, and you get dozens of commands for free:
@@ -172,6 +183,17 @@ Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text
 
 ---
 
+> [!lab] Lab `vim-operators`: Operators and text objects
+> In `/root/practice/app.conf`: change the name to `orders-prod` (try `ci"`), delete the whole `[legacy]` section with its nine options in one command, change `debug` to `warning`, and move the `workers` line above `listen` (`dd` then `P`). Use counts and text objects, not the arrow keys.
+>
+> ```bash
+> lab setup vim-operators
+> lab shell
+> lab check vim-operators
+> ```
+>
+> - [ ] Lab `vim-operators` passed
+
 ## 3. Visual Mode and Comment/Uncomment
 
 - **`v`** selects characters, **`V`** whole lines, **`Ctrl+v`** a rectangular **block**. Then apply an operator: `d`, `y`, `>`, `c`, `:s/…`.
@@ -194,6 +216,17 @@ Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text
 ```
 
 ---
+
+> [!lab] Lab `vim-comment-block`: Comment out one block, uncomment another
+> In `/root/practice/site.conf`, comment out the six `/old` location lines with `#` at the start of each line, and uncomment the four `/new` ones. Do each block in one go (visual block `Ctrl-v`, or a range substitute), not line by line.
+>
+> ```bash
+> lab setup vim-comment-block
+> lab shell
+> lab check vim-comment-block
+> ```
+>
+> - [ ] Lab `vim-comment-block` passed
 
 ## 4. Search, Replace & Global Commands
 
@@ -240,6 +273,17 @@ Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text
 ```
 
 ---
+
+> [!lab] Lab `vim-substitute`: Replace and delete across a long file
+> `/root/practice/pools.conf` has 280 lines. Change `db-old` to `db-new` on the `upstream` lines only (the comments must keep saying db-old), and delete every line that starts with `#debug`. Two commands are enough: a `:g` with a substitute, and a `:g` with `d`.
+>
+> ```bash
+> lab setup vim-substitute
+> lab shell
+> lab check vim-substitute
+> ```
+>
+> - [ ] Lab `vim-substitute` passed
 
 ## 5. Windows, Buffers, and Comparing Files
 
@@ -311,6 +355,17 @@ autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 - **Where it lives:** `~/.vimrc` per user (and **`/root/.vimrc`** for root: `sudo vim` may or may not read yours; `sudoedit` always uses **your** config). System-wide: `/etc/vimrc` (RHEL), `/etc/vim/vimrc` (Ubuntu). **The `vi` mode of vim-minimal reads `/etc/virc`.**
 
 ---
+
+> [!lab] Lab `vim-yaml`: Repair a YAML file mangled by a paste
+> `/root/practice/compose.yaml` was pasted with auto-indent on, and a tab sneaked in. Fix it in Vim so it parses: `web` has `image: nginx:1.27` and a `ports` list with `"8080:80"`; `db` has `image: postgres:17` and `environment` with `POSTGRES_DB: shop`. `:set list` shows tabs; `:retab` and `>`/`<` help.
+>
+> ```bash
+> lab setup vim-yaml
+> lab shell
+> lab check vim-yaml
+> ```
+>
+> - [ ] Lab `vim-yaml` passed
 
 ## 7. Real-World Sysadmin Power Tricks You Will Use at Work
 

@@ -1,6 +1,7 @@
 # Helpers available to every lab and break-fix script. The lab command sends
 # this file, then the script, then a call to lab_main, to the machine's bash.
 # Runs as root inside the lab machine. Not meant to be run on its own.
+umask 022   # container exec sessions start with 0000
 LAB_STATE=/var/lib/lab
 mkdir -p "$LAB_STATE"
 LAB_FAILED=()
