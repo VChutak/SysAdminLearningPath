@@ -98,6 +98,17 @@ This directly reuses [[Ethernet & ARP/RARP|Ethernet and ARP]] and [[IP Routing]]
 
 ---
 
+> [!lab] Lab `kvm-libvirt`: Run VMs with KVM and libvirt: disks, snapshots, stopping
+> The lab machine runs libvirt with QEMU in software mode (`--virt-type qemu`), so no KVM is needed. Create a 10 GiB thin qcow2 disk `/var/lib/libvirt/images/web01.qcow2`. Import it as VM `web01` with `virt-install` (256 MiB, 1 vCPU, `--osinfo generic`, no network, no graphics), and make it autostart. The disk has no OS, which is enough for this lab. Take a snapshot `clean`, attach a new disk `web01-data.qcow2`, then revert to `clean`. Last, get rid of `stuck01` for good, disk included: it ignores `virsh shutdown`. Tip: while a VM runs, `qemu-img info` needs `-U`.
+>
+> ```bash
+> lab setup kvm-libvirt
+> lab shell
+> lab check kvm-libvirt
+> ```
+>
+> - [ ] Lab `kvm-libvirt` passed
+
 ## 6. What You Will Actually Encounter at Work
 
 - **"Virtualization doesn't work / `virt-install` fails immediately."** The first, most common real check is confirming hardware virtualization extensions are actually enabled — both in the CPU itself (Section 1's `vmx`/`svm` check) and, commonly overlooked, in the **BIOS/UEFI firmware setting**, where VT-x/AMD-V can be present on the CPU but still disabled by default in firmware on many systems.
