@@ -269,6 +269,17 @@ sudo fuser -v 8080/tcp                     # processes using a port
 
 ---
 
+> [!lab] Lab `ps-inspect`: Everything about one process
+> A `queue-worker` process is running. Find out about it from `ps`, `pgrep` and `/proc/<pid>/` (or `lsof -p`), and write `/root/answers/process.txt` with `pid=`, `user=` (who it runs as), `cwd=` (its working directory) and `lock=` (the full path of the `.lock` file it holds open).
+>
+> ```bash
+> lab setup ps-inspect
+> lab shell
+> lab check ps-inspect
+> ```
+>
+> - [ ] Lab `ps-inspect` passed
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |

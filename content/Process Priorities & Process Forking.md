@@ -152,6 +152,17 @@ sudo chrt -f -p 50 PID         # SCHED_FIFO real-time: DANGEROUS, can lock up a 
 
 ---
 
+> [!lab] Lab `nice-renice`: Lower the priority of a running job
+> `batch-render` (user render) is hogging a CPU. Lower its priority to nice 15 without restarting it. Then make `nightly-backup.service` always run at Nice=10, with a drop-in.
+>
+> ```bash
+> lab setup nice-renice
+> lab shell
+> lab check nice-renice
+> ```
+>
+> - [ ] Lab `nice-renice` passed
+
 ## 3. The Modern Way: systemd & cgroups v2 Resource Control
 
 `nice` works **per process**. A web server with 50 worker processes at nice 0 competes against a single-process service at nice 0 as 50 vs. 1, if they're scheduled together. Modern systemd puts each **service in its own cgroup**, and the kernel first shares CPU **between cgroups by weight**, and only then between processes **inside** a cgroup. So a service's weight counts once, whatever its number of children, and `nice` only matters among processes of the **same** service.
@@ -289,6 +300,17 @@ systemctl show -p DefaultTasksMax                             # the default for 
 | `cgroup: fork rejected by pids controller in /system.slice/…` (kernel log) | A service hit its `TasksMax`/`pids.max` |
 
 ---
+
+> [!lab] Lab `cgroup-limits`: Cap a service's CPU, memory and open files
+> Limit `report-builder.service` to 20% of one CPU, 256M of memory and 8192 open files, in a drop-in (`systemctl edit`). Restart it and confirm in `/proc/<pid>/limits` that the running process got the new open-files limit.
+>
+> ```bash
+> lab setup cgroup-limits
+> lab shell
+> lab check cgroup-limits
+> ```
+>
+> - [ ] Lab `cgroup-limits` passed
 
 ## 7. What You Will Stumble Upon at Work
 

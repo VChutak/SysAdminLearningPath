@@ -201,6 +201,17 @@ Not every program reloads on SIGHUP: **some just terminate** (the default action
 
 ---
 
+> [!lab] Lab `signal-reload`: Reload a config without a restart
+> The `configd` service rereads `/etc/configd.conf` when it gets SIGHUP. Change `level=info` to `level=debug` and make the running daemon load it without restarting it (same PID). `systemctl kill -s HUP` or `kill -HUP`.
+>
+> ```bash
+> lab setup signal-reload
+> lab shell
+> lab check signal-reload
+> ```
+>
+> - [ ] Lab `signal-reload` passed
+
 ## 4. When a Process Won't Die
 
 Work through the possibilities in order:
@@ -223,6 +234,17 @@ Work through the possibilities in order:
 > Killing **`sshd`'s main process**, a **database** (use its own shutdown), **PID 1**, a **backup mid-run**, or a **kernel thread** (`[kworker]`: can't be killed anyway) can cause outages or data loss. Identify first: `ps -o pid,ppid,user,etime,unit,cmd -p PID`, `systemctl status PID` ([[Listing / Finding Processes]]). On **databases**, always use the proper stop (`systemctl stop postgresql`, `pg_ctl stop -m fast`), because `kill -9` forces crash recovery at the next start (and on bad luck, corruption).
 
 ---
+
+> [!lab] Lab `signal-stubborn`: A process that ignores SIGTERM
+> `stuck-exporter` ignores SIGTERM. Stop it the right way: TERM first, check, then KILL. Leave `stuck-exporter-v2` running: a careless `pkill -f stuck-exporter` takes both.
+>
+> ```bash
+> lab setup signal-stubborn
+> lab shell
+> lab check signal-stubborn
+> ```
+>
+> - [ ] Lab `signal-stubborn` passed
 
 ## 5. How systemd, Docker & Kubernetes Stop Things
 

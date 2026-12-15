@@ -200,6 +200,17 @@ sudo systemd-run --pty --wait CMD                      # attached to your termin
 
 ---
 
+> [!lab] Lab `bg-survive`: Start a job that survives logging out
+> Start `/root/practice/longjob.sh` from `lab shell` so that it keeps running after you exit that shell (`nohup ... &`, `disown`, or `setsid`). Exit the shell, then run the check from your own computer: the job must still be writing its heartbeat.
+>
+> ```bash
+> lab setup bg-survive
+> lab shell
+> lab check bg-survive
+> ```
+>
+> - [ ] Lab `bg-survive` passed
+
 ## 4. Terminal Multiplexers (`tmux` vs. Legacy `screen`)
 
 For **interactive** long-running work (OS upgrades, a database restore you need to watch, an incident with several panes), work **inside tmux**: the session runs on the **server**, so if your SSH drops, everything keeps running and you reattach later, exactly where you left off.
@@ -246,6 +257,17 @@ tmux kill-session -t upgrade # end it
 - **Nested sessions:** if you SSH from inside tmux into a server and start tmux there, the inner one needs `Ctrl+b Ctrl+b` (or a different prefix). Usually it's simpler to run tmux in only one place.
 
 ---
+
+> [!lab] Lab `tmux-session`: A tmux session for maintenance work
+> Create a tmux session named `maint` with two windows. Name the second one `logs` and run `journalctl -f` in it. Then detach (`Ctrl-b d`) and run the check: the session must still be there, with nobody attached.
+>
+> ```bash
+> lab setup tmux-session
+> lab shell
+> lab check tmux-session
+> ```
+>
+> - [ ] Lab `tmux-session` passed
 
 ## 5. What You Will Stumble Upon at Work (Real-World Traps)
 

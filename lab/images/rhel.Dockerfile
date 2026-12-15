@@ -9,7 +9,7 @@ RUN sed -i '/^tsflags=nodocs/d' /etc/dnf/dnf.conf \
       systemd openssh-server sudo cronie rsyslog logrotate \
       vim-enhanced nano less man-db file tree curl ca-certificates bind-utils iproute iputils \
       procps-ng psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz git \
-      nginx python3 python3-pyyaml bash-completion jq rsync make passwd findutils which hostname \
+      nginx python3 python3-pyyaml bash-completion jq rsync make tmux passwd findutils which hostname \
     && dnf clean all \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && echo "umask 022" > /etc/profile.d/00-umask.sh \
