@@ -173,6 +173,17 @@ s="Hello"; echo "${s^^} ${s,,} ${s^}"      # HELLO hello Hello    (case, Bash 4+
 
 ---
 
+> [!lab] Lab `var-expand`: Take a path apart with parameter expansion
+> Write `/usr/local/bin/pathparts PATH` that prints four lines: the directory, the file name, the name without its last extension, and the extension (an empty line if none). Use only `${...}`: no `basename`, `dirname`, `cut`, `sed` or `awk`. With no argument it must fail with a message on stderr. The check tries paths you have not seen.
+>
+> ```bash
+> lab setup var-expand
+> lab shell
+> lab check var-expand
+> ```
+>
+> - [ ] Lab `var-expand` passed
+
 ## 5. Command Substitution and Reading Input
 
 ```bash

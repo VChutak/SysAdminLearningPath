@@ -212,6 +212,17 @@ Prefer checking for the **tool or feature** you need (`command -v dnf`) over the
 
 ---
 
+> [!lab] Lab `case-svc`: A service helper with case and exit codes
+> Write `/usr/local/bin/svcctl ACTION UNIT` with a `case` for `start`, `stop`, `restart` and `status`. `status` prints `UNIT is running` (exit 0) or `UNIT is stopped` (exit 3). A unit that does not exist exits 4; an unknown action or missing arguments print usage on stderr and exit 2. The check uses `labdummy.service`.
+>
+> ```bash
+> lab setup case-svc
+> lab shell
+> lab check case-svc
+> ```
+>
+> - [ ] Lab `case-svc` passed
+
 ## 5. Sysadmin Patterns: Check First, Then Act (Idempotency)
 
 An **idempotent** script can be run twice with the same result and no errors. Do that with a check before every change.

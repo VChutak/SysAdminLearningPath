@@ -177,6 +177,17 @@ done < hosts.txt
 
 ---
 
+> [!lab] Lab `loop-users`: Create users from a CSV file
+> Write `/usr/local/bin/mkusers FILE` that reads a CSV like `/root/people.csv` (`user,full name,group`, with a header) and creates each user with the full name as the comment and the group as a supplementary group, creating the group if needed. Running it twice must be safe. Watch the last line of the file.
+>
+> ```bash
+> lab setup loop-users
+> lab shell
+> lab check loop-users
+> ```
+>
+> - [ ] Lab `loop-users` passed
+
 ## 4. Real Sysadmin Loops
 
 ### Check a list of hosts or services

@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       procps kmod psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz-utils git \
       nginx python3 python3-yaml bash-completion jq rsync make tmux \
       tcpdump traceroute mtr-tiny netcat-openbsd iputils-tracepath openssl \
-      podman busybox-static \
+      podman busybox-static shellcheck \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && systemctl disable nginx \

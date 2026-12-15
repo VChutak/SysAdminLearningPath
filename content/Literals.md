@@ -210,6 +210,17 @@ sudo tee -a /etc/hosts >/dev/null <<< "10.0.1.50 db01"
 
 ---
 
+> [!lab] Lab `quote-conf`: Write a file with exactly the right quoting
+> Create `/etc/lab-literals/app.conf` with exactly five lines: `host=` and this machine's real hostname; `path_literal=$PATH` with the dollar sign kept; `greeting=It's "quoted"`; `columns=a`, a real tab, then `b`; and `total=` with the sum of `08` and `09` worked out by the shell.
+>
+> ```bash
+> lab setup quote-conf
+> lab shell
+> lab check quote-conf
+> ```
+>
+> - [ ] Lab `quote-conf` passed
+
 ## 6. Things That Look Like Literals but Are Not
 
 | Written | What happens | Example |

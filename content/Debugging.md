@@ -215,6 +215,17 @@ false | true; echo "${PIPESTATUS[@]}"          # 1 0
 
 ---
 
+> [!lab] Lab `debug-script`: Fix a broken script
+> `/usr/local/bin/archive-reports` should copy the CSV files from `/srv/reports/Q3 data/` to `/srv/archive/<today>/` and compress them. It fails in several ways, one after another. Use `bash -n`, `bash -x`, the error messages and `shellcheck` to fix it in place until it runs and shellcheck is silent.
+>
+> ```bash
+> lab setup debug-script
+> lab shell
+> lab check debug-script
+> ```
+>
+> - [ ] Lab `debug-script` passed
+
 ## 6. "It Works in My Terminal but Not in cron / systemd / sudo"
 
 Your interactive shell has a rich environment: your `PATH`, `~/.bashrc` aliases, a terminal, an SSH agent, your locale, your current directory. **Automation has almost none of that.**

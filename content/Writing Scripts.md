@@ -401,6 +401,17 @@ shift $((OPTIND - 1))                  # what is left in "$@" are the operands (
 
 ---
 
+> [!lab] Lab `getopts-backup`: A backup script with options
+> Write `/usr/local/bin/backup-dir -s SOURCE -d DEST [-n]` with `getopts`. It creates `DEST/<source name>-YYYY-MM-DD.tar.gz` holding the source directory, and `-n` only says what it would do. Missing options or an unknown one print usage on stderr and exit 2; a source that is not a directory exits 1.
+>
+> ```bash
+> lab setup getopts-backup
+> lab shell
+> lab check getopts-backup
+> ```
+>
+> - [ ] Lab `getopts-backup` passed
+
 ## 9. Cleanup with `trap` & Temporary Files
 
 A `trap` runs a command when the script receives a signal or exits. The usual job is deleting temporary files, even when the script fails.
