@@ -175,6 +175,17 @@ sudo loginctl terminate-session 42  # kick a session (or: sudo pkill -KILL -u al
 
 ---
 
+> [!lab] Lab `auth-bruteforce`: Read a brute-force attack in the auth log
+> Setup writes a burst of SSH log lines to the journal (`journalctl -t sshd`). Write `/root/answers/attack.txt` with three lines: `ip=` the address with the most failed logins, `failures=` how many it had, and `user=` the account that address then got into. That last one is the line that matters at work.
+>
+> ```bash
+> lab setup auth-bruteforce
+> lab shell
+> lab check auth-bruteforce
+> ```
+>
+> - [ ] Lab `auth-bruteforce` passed
+
 ## 4. Auditing `sudo` Escalations & Account Lockouts (`faillock`)
 
 ### 4.1 sudo and su
@@ -234,6 +245,17 @@ sudo authselect enable-feature with-faillock
 - Other reasons a user "can't log in" that aren't faillock: an expired password or account (`sudo chage -l alice`), a locked password (`passwd -S alice` shows `L`/`LK`), shell `/sbin/nologin`, `AllowUsers`/`AllowGroups`/`DenyUsers` in sshd, wrong permissions on `~/.ssh` (sshd logs `Authentication refused: bad ownership or modes`), SELinux labels on `~/.ssh` after a manual copy (`restorecon -Rv ~/.ssh`), and `pam_access`/sssd access rules (see [[Users and Groups]], [[SSH & Tunneling|SSH]]).
 
 ---
+
+> [!lab] Lab `auth-sudo-audit`: Who did what with sudo?
+> Several admins used sudo today (`journalctl -t sudo`). Write `/root/answers/sudo.txt` with `shadow=` the user who read `/etc/shadow` through sudo, and `badpass=` the user who got 3 incorrect password attempts.
+>
+> ```bash
+> lab setup auth-sudo-audit
+> lab shell
+> lab check auth-sudo-audit
+> ```
+>
+> - [ ] Lab `auth-sudo-audit` passed
 
 ## 5. auditd: The Security Audit Trail (RHEL)
 

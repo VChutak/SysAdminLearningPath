@@ -124,6 +124,16 @@ journalctl -u myapp | grep -i oom
 
 ---
 
+> [!lab] Lab `mem-read`: How much memory is really free?
+> Write `/root/answers/memory.txt` with `available_mib=` the memory available for new programs in MiB, `swap_mib=` the total swap in MiB, and `cached_is_free=yes` or `no`: can most of buff/cache be given back to programs when they need it?
+>
+> ```bash
+> lab shell
+> lab check mem-read
+> ```
+>
+> - [ ] Lab `mem-read` passed
+
 ## 2. Auditing Disk Space & Inodes (`df -hT`, `df -i`, `du`, `ncdu`)
 
 ### Step 1: check **both** space and inodes
@@ -169,6 +179,17 @@ sudo ncdu -x /                                                          # intera
 
 ---
 
+> [!lab] Lab `disk-full-find`: Find what filled the disk
+> `/srv/data` is almost full. Find the directory that grew (`du -sh /srv/data/* | sort -h`), and inside it delete only the `.bak` files older than 30 days (`find -mtime +30`). Keep the newest backup and everything else. Get usage below 50%.
+>
+> ```bash
+> lab setup disk-full-find
+> lab shell
+> lab check disk-full-find
+> ```
+>
+> - [ ] Lab `disk-full-find` passed
+
 ## 3. Solving the Classic `df` vs. `du` Mismatch
 
 If `df -h /` says **98% full**, but `sudo du -xhd1 /` adds up to much less, these are the usual causes:
@@ -205,6 +226,17 @@ sudo umount /mnt/rootview
 - Your `du` crossed into or missed other filesystems: use `-x` and compare the same filesystem.
 
 ---
+
+> [!lab] Lab `disk-inodes`: Disk full with space to spare
+> An app reports "No space left on device", yet `df -h` shows free space. Find the filesystem that ran out of inodes (`df -i`), write `mount=` with its mount point to `/root/answers/inodes.txt`, and delete the session files older than 7 days in it, keeping the recent ones.
+>
+> ```bash
+> lab setup disk-inodes
+> lab shell
+> lab check disk-inodes
+> ```
+>
+> - [ ] Lab `disk-inodes` passed
 
 ## 4. RHEL vs. Ubuntu Quick Reference (for this topic)
 

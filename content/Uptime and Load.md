@@ -173,6 +173,17 @@ cat /proc/pressure/cpu /proc/pressure/io /proc/pressure/memory
 
 ---
 
+> [!lab] Lab `load-culprit`: What is causing the load?
+> After setup the load average climbs. Find the process burning the CPU (`uptime`, `top`, `ps --sort=-pcpu`), then the systemd service it belongs to (`ps -o unit=`, `systemctl status <pid>`). Write the service name to `/root/answers/culprit.txt`, stop it and disable it. The other services stay up.
+>
+> ```bash
+> lab setup load-culprit
+> lab shell
+> lab check load-culprit
+> ```
+>
+> - [ ] Lab `load-culprit` passed
+
 ## 3. Sessions, Boot History, and Reboot Needs (`w`, `who`, `last`)
 
 ```bash

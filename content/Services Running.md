@@ -194,6 +194,17 @@ Also cloud security groups / network ACLs, and the load balancer's health check.
 
 ---
 
+> [!lab] Lab `services-listeners`: Which service is listening where?
+> Three services listen on random ports. Find the one listening on all interfaces (`ss -tlnp`), work out which systemd unit runs it, then stop, disable and mask it. Also write `report_api_port=` with the port of the `report-api` service to `/root/answers/ports.txt`.
+>
+> ```bash
+> lab setup services-listeners
+> lab shell
+> lab check services-listeners
+> ```
+>
+> - [ ] Lab `services-listeners` passed
+
 ## 3. Mapping Processes to Services (Process Trees & cgroups)
 
 ```bash
@@ -239,6 +250,17 @@ top                                           # header: "... 3 zombie"
 If a parent dies first, its children are **orphans**: they're re-parented to PID 1 (or a subreaper) and keep running. That's how daemons traditionally detach ("double fork"). Under systemd, the cgroup still ties them to their service.
 
 ---
+
+> [!lab] Lab `services-zombies`: Find the parent of the zombies
+> Zombie processes keep appearing (`ps -eo pid,ppid,stat,cmd | grep Z`). You cannot kill a zombie: find its parent, then the systemd unit of that parent. Write `unit=` and `ppid=` to `/root/answers/zombies.txt`, then stop the unit and confirm the zombies are gone.
+>
+> ```bash
+> lab setup services-zombies
+> lab shell
+> lab check services-zombies
+> ```
+>
+> - [ ] Lab `services-zombies` passed
 
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
