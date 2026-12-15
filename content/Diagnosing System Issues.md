@@ -17,6 +17,22 @@ category: Linux Roadmap
 >
 > The senior-SRE layer is **understanding that the triage sequence is a search strategy, not a checklist to run by rote**. The ten commands are ordered so that each one either *confirms a hypothesis* or *eliminates a hypothesis*, and the point of running them in order is to reach a diagnosis in under a minute without disturbing the system state. The two failure modes of an undisciplined responder are **jumping to a tool** ("it's always the database") and **trusting a single metric** (`%util` at 100% on an NVMe array is not the same as a saturated HDD). The two failure modes of a *disciplined* responder are **skipping the "what changed" question** (the answer is often "nothing on this host — something upstream deployed") and **killing the process before capturing evidence** (`strace -p` for 10 seconds before `kill -9`, always). This note is about the search strategy, the modern observability signals (PSI, `perf`, eBPF) that extend the classic toolkit, and the failure signatures you will actually meet in a fleet.
 
+> [!abstract] What you will be able to do after this note
+> - Run the 60-second triage in order and say what each command rules in or out
+> - Apply the USE method (utilization, saturation, errors) to CPU, memory, disk and network
+> - Read PSI (`/proc/pressure/*`) and tell `some` from `full`
+> - Use `strace` to find the missing file, refused connection or failed `exec`, and know its overhead
+> - Pick between `strace`, `perf`, `perf trace` and `bpftrace`/bcc-tools
+> - Recognise the common failure signatures: read-only remount, clock drift, SELinux AVC, FD and inode exhaustion, conntrack full, start-limit-hit
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not a named objective. Supports *diagnose and correct SELinux policy violations*, *identify CPU/memory intensive processes*, *locate and interpret system log files and journals* and *interrupt the boot process / troubleshoot* |
+> | **CompTIA Linux+ (XK0-006)** | **5.2** Hardware, storage and OS issues; **5.5** Performance issues; **5.1** Monitoring. Topics: `vmstat`, `iostat`, `mpstat`, `sar`, `strace`, `dmesg`, OOM, read-only filesystem, inode exhaustion, time sync |
+> | **LPIC-1 (v5.0)** | Not tested: system-wide performance analysis is LPIC-2 (topic 200, Capacity Planning). `dmesg` and `journalctl` appear in **101.2** and **108.2** |
+> | **LFCS** | Essential Commands: Monitor and troubleshoot system performance and services; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
+
 ---
 
 ## 1. The 60-Second First-Responder Triage Sequence
@@ -79,7 +95,7 @@ A skilled responder runs all ten because the *first minute* is the cheapest minu
 ### The "What Changed?" Question Is Step Zero
 Before the ten commands, ask: **what changed in the last hour?** The question is not in the list because it cannot be a command, but it is the highest-value question in the triage:
 
-- **On this host:** `last -ai | head` (recent logins), `journalctl --since "1 hour ago" -p err`, `ls -lt /etc | head` (recent config changes), `systemctl list-units --state=failed --since=-1h` (recent failures).
+- **On this host:** `last -ai | head` (recent logins), `journalctl --since "1 hour ago" -p err`, `ls -lt /etc | head` (recent config changes), `systemctl list-units --state=failed` (failed units; `systemctl` has no time filter, so pair it with `journalctl -p err --since "1 hour ago"`).
 - **In the fleet:** the deploy log, the cloud provider's status page, the load balancer's metrics, the DNS resolver's status.
 - **In the change management system:** any ticket open for the last 2 hours, on any related host.
 
@@ -94,7 +110,7 @@ For every resource (**CPU, Memory, Disk, Network**), systematically measure **Ut
 | Subsystem | **Utilization** *(How busy?)* | **Saturation** *(Queue / Waiting?)* | **Errors** *(Failures?)* |
 | :--- | :--- | :--- | :--- |
 | **CPU** | `mpstat -P ALL 1` (`100% - %idle`) | `vmstat 1` (`r > nproc`), `/proc/pressure/cpu` | `dmesg -T` (MCE hardware/thermal throttle) |
-| **Memory** | `free -h` (`available`), `ps --sort=-rss` | `vmstat 1` (`si`/`so > 0`), `/proc/pressure/memory` | `dmesg -T | grep -i oom` (OOM Killer) |
+| **Memory** | `free -h` (`available`), `ps --sort=-rss` | `vmstat 1` (`si`/`so > 0`), `/proc/pressure/memory` | `dmesg -T \| grep -i oom` (OOM Killer) |
 | **Storage I/O** | `iostat -xz 1` (`%util`, `r/s + w/s`) | `iostat -xz 1` (`aqu-sz`, `r_await`/`w_await`), `/proc/pressure/io` | `dmesg -T` (`I/O error`, `remounting read-only`) |
 | **Network** | `sar -n DEV 1` (`rxkB/s`, `txkB/s` vs link speed) | `ss -s` (`SYN-RECV`), `netstat -s` / `nstat` retransmits | `ip -s link` (`RX/TX dropped`, `errors`) |
 
@@ -278,7 +294,7 @@ The last pattern is the most important for the "the process is hung" ticket: **i
 ### The Overhead, Precisely
 The scope's warning says "heavy latency overhead" — the actual mechanism is:
 
-- Each syscall the traced process makes is executed twice by the kernel: once normally, and once to notify the tracer via `ptrace`.
+- Each syscall the traced process makes is stopped twice (on entry and on exit), and at each stop the kernel switches to the tracer via `ptrace`. The syscall itself runs only once.
 - The tracer (the `strace` process) then reads the syscall details from the kernel, formats them, and prints them.
 - The traced process is **stopped** at each syscall boundary, in the kernel, waiting for the tracer to resume it.
 
@@ -322,7 +338,7 @@ sudo perf record -F 99 -g -p <pid> -- sleep 30
 sudo perf script | stackcollapse-perf.pl | flamegraph.pl > /tmp/flame.svg
 ```
 
-The `-F 99` is the sampling frequency (99 Hz — the number that is slightly prime is chosen so it does not align with common timers and produce biased samples). `-g` records call stacks. The output is the *distribution* of CPU time across functions, which is the answer to "the process is at 100% CPU and I do not know why."
+The `-F 99` is the sampling frequency (99 Hz rather than 100 Hz, so the samples do not run in lockstep with periodic 100 Hz timers and over-sample whatever those timers trigger). `-g` records call stacks. The output is the *distribution* of CPU time across functions, which is the answer to "the process is at 100% CPU and I do not know why."
 
 `perf` is the correct tool for the "the application is slow" case, and `strace` is the correct tool for the "the application is failing" case. They are complementary, not competing.
 
@@ -347,8 +363,9 @@ sudo bpftrace -e 'tracepoint:syscalls:sys_enter_* { @[comm] = count(); }'
 # Which files are being opened by a specific process, with the command line:
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat /pid == 18492/ { printf("%s %s\n", comm, str(args->filename)); }'
 
-# Which syscall is the slowest for a specific process (latency histogram):
-sudo bpftrace -e 'tracepoint:syscalls:sys_exit_* /pid == 18492/ { @[probefunc] = hist(nsecs - @start[tid]); }'
+# Syscall latency histogram for a specific process (record the start time on entry, measure on exit):
+sudo bpftrace -e 'tracepoint:raw_syscalls:sys_enter /pid == 18492/ { @start[tid] = nsecs; }
+  tracepoint:raw_syscalls:sys_exit /@start[tid]/ { @ns = hist(nsecs - @start[tid]); delete(@start[tid]); }'
 
 # Every process exec with args and user (the "what is running" question):
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_execve { printf("%s -> %s\n", comm, str(args->filename)); }'
@@ -382,7 +399,7 @@ sudo dnf install bcc-tools bpftrace
 sudo apt install bpfcc-tools bpftrace
 ```
 
-The kernel side requires `CONFIG_BPF` and `CONFIG_BPF_SYSCALL` (present on all mainstream kernels since 4.x) and typically `CAP_BPF` or root. On a hardened host, `kernel.unprivileged_bpf_disabled=1` (the default) blocks non-root eBPF, which is why the tools are run as `sudo`.
+The kernel side requires `CONFIG_BPF` and `CONFIG_BPF_SYSCALL` (present on all mainstream kernels since 4.x) and typically `CAP_BPF` or root. `kernel.unprivileged_bpf_disabled` is set to 1 or 2 on most distributions, which blocks non-root eBPF, which is why the tools are run as `sudo`.
 
 ### `strace` vs. `perf` vs. `bpftrace`: a Decision Rule
 The three tools overlap but answer different questions:
@@ -407,7 +424,7 @@ The senior habit is to reach for `strace` *first* (it is installed everywhere, i
   - Always check `getenforce` and **`sudo ausearch -m AVC,USER_AVC -ts recent`** (or `sealert -a /var/log/audit/audit.log`) whenever a RHEL service fails to bind a non-standard port or read files moved from `/root` or `/tmp`!
 
 ### The Read-Only Remount, in Detail
-The remount is the *result*, not the cause. The kernel's behavior on a filesystem error (`errors=remount-ro` is the default for ext4 and XFS) is: on a write failure or a metadata inconsistency that the filesystem cannot resolve, remount the filesystem read-only to prevent further damage. The cause is one of:
+The remount is the *result*, not the cause. On ext4 mounted with `errors=remount-ro` (Ubuntu's installer puts it in `/etc/fstab` for `/`), a write failure or a metadata inconsistency the filesystem cannot resolve makes the kernel remount it read-only to prevent further damage. XFS has no `errors=` option: it **shuts the filesystem down** instead (`Filesystem has been shut down due to log error` / `Corruption of in-memory data detected`), and every access then returns `Input/output error` until it is unmounted and repaired. The cause is one of:
 
 - **The backing storage returned an I/O error** — a failing disk, a SAN path failover that took too long, an EBS volume that hit its IOPS/throughput limit and returned errors, a network filesystem that lost its connection.
 - **The filesystem's metadata is corrupt** — a bug, a hardware fault that corrupted a sector, a previous crash that left the journal incomplete.
@@ -502,9 +519,9 @@ The three common causes and their fixes:
 | :--- | :--- | :--- |
 | **Wrong label** on a file the service needs | `avc: denied { read } for ... tcontext=user_home_t` | `restorecon -v <path>` (restores the default label) or `chcon -t <correct_type> <path>` (manual) |
 | **Non-standard port** the service binds | `avc: denied { name_bind } for ... port=8080` | `semanage port -a -t http_port_t -p tcp 8080` (adds the port to the type) |
-| **Boolean** the service needs | `avc: denied ... bool httpd_can_network_connect=0` | `setsebool -P httpd_can_network_connect on` |
+| **Boolean** the service needs | `avc: denied { name_connect }` for `httpd_t`; `audit2why` names the boolean `httpd_can_network_connect` | `setsebool -P httpd_can_network_connect on` |
 
-The **wrong label** case is the most common, and the most confusing, because it happens to files that were copied or moved from a directory with a different context. `cp -a` preserves the context (usually correct); `cp` without `-a` gets the default context for the *destination* (often wrong); `mv` preserves the context (which may be the wrong one for the new location). The fix is always `restorecon` on the destination, which sets the label from the `semanage fcontext` policy for that path.
+The **wrong label** case is the most common, and the most confusing, because it happens to files that were copied or moved from a directory with a different context. `cp` without `-a` creates a new file, which gets the default context for the *destination* (usually correct); `cp -a` and `mv` keep the *source* context, which is wrong when the file came from `/root` (`admin_home_t`), a home directory (`user_home_t`) or `/tmp` (`user_tmp_t`). The fix is always `restorecon` on the destination, which sets the label from the `semanage fcontext` policy for that path.
 
 The `permissive` mode is the diagnostic tool: `setenforce 0` switches to permissive (denials are logged but not enforced), which confirms the diagnosis without changing the policy. **Never leave a production host in permissive mode** — the correct flow is `setenforce 0` → diagnose → fix the policy → `setenforce 1` → verify.
 
@@ -532,7 +549,7 @@ The three patterns above are the ones in the scope; the following are the ones y
 **TIME_WAIT accumulation.**
 - **Symptom:** `ss -s` shows a huge `time-wait` count (tens of thousands), the application has plenty of file descriptors, but new connections are slow or refused.
 - **Cause:** `TIME_WAIT` is the normal TCP state after a connection closes (2×MSL, typically 60 seconds), and it holds a socket on the local port. With many short-lived connections, the local ports in the ephemeral range (`net.ipv4.ip_local_port_range`, usually 32768–60999) are exhausted, and new connections cannot get a port.
-- **Fix:** `net.ipv4.tcp_tw_reuse=1` (allows reuse of TIME_WAIT sockets for *outbound* connections, safe on modern kernels), connection pooling in the application, or a wider ephemeral port range. **Never use `tcp_tw_recycle`** — it is removed in Linux 4.12 and was dangerous behind NAT.
+- **Fix:** `net.ipv4.tcp_tw_reuse=1` (allows reuse of TIME_WAIT sockets for *outbound* connections; the default `2` allows it only on loopback), connection pooling in the application, or a wider ephemeral port range. **Never use `tcp_tw_recycle`** — it is removed in Linux 4.12 and was dangerous behind NAT.
 
 **Deleted files held open.**
 - **Symptom:** `df` shows the filesystem full, `du` shows plenty of free space, `lsof +L1` shows the culprit.
@@ -588,13 +605,13 @@ The point of naming the stack is that the 60-second triage is the *manual fallba
 4. **`strace -p` that hangs.** When `strace -p <pid>` attaches but produces no output, the process is in `D`-state (uninterruptible sleep), and `strace` cannot interrupt it to trace the syscall it is blocked in. The diagnosis is not `strace` — it is `cat /proc/<pid>/stack` (the kernel stack, showing where it is waiting), `cat /proc/<pid>/wchan` (the wait channel), and `iostat`/`bpftrace biolatency` (what the disk is doing). The `D`-state is the *symptom* of the storage layer, and `strace` is the wrong tool for it.
 5. **`strace` on a container PID.** On a host with containers, `strace -p <pid>` may fail with `ptrace: Operation not permitted` even as root, because the container's process is in a different user namespace or the container runtime has disabled `ptrace` via seccomp (the default Docker profile blocks `ptrace`). The fix is to run `strace` *inside* the container (`docker exec -it <container> strace ...`), or to use `nsenter` to enter the container's namespaces first, or to use `bpftrace` from the host (which uses tracepoints, not `ptrace`, and is not blocked by the container's seccomp).
 6. **`dmesg -T` timestamps that are wrong.** `dmesg -T` converts the kernel's monotonic timestamps to wall-clock using the *current* time, not the time the message was logged. On a host whose clock jumped during boot (a VM with no RTC), `dmesg -T` shows timestamps that are hours off. The kernel's own timestamp (without `-T`) is monotonic and correct; the wall-clock is the interpretation. For forensics, `journalctl -k -b -1` (which uses journald's receive-time, not a conversion) is the more reliable form.
-7. **The "nothing is using CPU" that is using CPU in a container.** `top` on the host shows the host's CPU usage; a container that is doing heavy work inside its own cgroup shows up as the container's process in `top`, but a host that has been configured to *hide* container processes (`top -H` with `hidepid=2`, or a `ps` that respects the cgroup namespace) may not show them. The fix is `docker stats` / `podman stats` / `crictl stats` for the container view, and `systemd-cgtop` for the cgroup view — both of which aggregate by cgroup, not by process, and show the container's aggregate usage.
+7. **The "nothing is using CPU" that is using CPU in a container.** `top` on the host shows the host's CPU usage; a container that is doing heavy work inside its own cgroup shows up as the container's process in `top`, but a non-root user on a host with `/proc` mounted `hidepid=2` sees only their own processes, and a `top` run *inside* a container sees only that container's PID namespace. The fix is `docker stats` / `podman stats` / `crictl stats` for the container view, and `systemd-cgtop` for the cgroup view — both of which aggregate by cgroup, not by process, and show the container's aggregate usage.
 8. **The OOM kill that dmesg does not show.** The kernel OOM killer logs `Out of memory: Killed process ...` in `dmesg` — but only for *host-level* OOM kills. A container killed by its own `MemoryMax=` (a cgroup-scoped OOM) does **not** produce a host `dmesg` line; the evidence is in `memory.events` (`oom_kill 1`) in the container's cgroup, and in the container's exit code `137`. The `dmesg` check is necessary but not sufficient; the `memory.events` check is the authoritative one (see [[Containers]] §1).
 9. **`ss -s` showing zero connections while the app is "broken."** The `ss` command shows the *kernel's* socket state, which is the local view. A load balancer that is returning 503s because all its backends are unhealthy, while the backends have zero connections and look "fine," is a classic — the problem is the health check, not the traffic. `ss` is the local view; the load balancer's view (the backend health checks) and the DNS view (the resolution of the service name) are the missing pieces.
 10. **The `systemctl --failed` that is empty because the service is not a systemd unit.** On a container, the application runs as PID 1, not as a systemd unit. On a host where the application was started by a shell script, an Ansible task, or a `screen`/`tmux` session, there is no systemd unit to be failed. The `ps -ef | grep <app>` and `ss -tulpn` (which process is listening on the port) are the fallbacks. The systemd view is authoritative *only* for services that systemd is actually managing.
 11. **The `pidstat` output that does not add up.** `pidstat` shows per-process CPU, but on a host with many short-lived processes (a CGI worker, a fork-per-request model), the `pidstat` sample may miss the processes entirely — they were born and died between two samples. The fix is `execsnoop` (`bcc-tools`) or `bpftrace`'s `tracepoint:syscalls:sys_enter_execve`, which catch every `exec`, not just the ones alive at sample time. This is the "where did all the CPU go? `top` shows nothing" answer.
 12. **The `iostat` device that does not exist.** `iostat` shows block devices, not filesystems. A network filesystem (NFS, CIFS), a FUSE mount (`s3fs`, `sshfs`), and a container's overlay are not block devices, and `iostat` does not see their I/O. The "the disk is slow but `iostat` is idle" case is usually a network filesystem, and the tool is `mount | grep nfs`, the `nfsstat` family, and `strace` on the process doing the I/O (the network syscalls, not the block syscalls).
-13. **The `sar` history that is empty.** `sar` is a historical tool — it samples continuously via `sadc` (a cron job at `/etc/cron.d/sysstat` on RHEL, a systemd timer on newer versions) and writes to `/var/log/sa/` (or `/var/log/sysstat/`). On a fresh host, the first sample may be hours after boot, and `sar -f /var/log/sa/sa<today>` has nothing for the incident window. The fix is to ensure `sysstat` is installed and its collection is enabled *before* the incident, and to know the sample interval (`SADC_OPTIONS` in `/etc/sysconfig/sysstat` or `/etc/default/sysstat`).
+13. **The `sar` history that is empty.** `sar` is a historical tool — it samples continuously via `sadc` (the `sysstat-collect.timer` systemd timer on RHEL 8+ and current Ubuntu; older releases used `/etc/cron.d/sysstat`) and writes to `/var/log/sa/` (RHEL) or `/var/log/sysstat/` (Ubuntu, where collection stays off until `ENABLED="true"` in `/etc/default/sysstat`). On a fresh host, the first sample may be hours after boot, and `sar -f /var/log/sa/sa<today>` has nothing for the incident window. The fix is to ensure `sysstat` is installed and its collection is enabled *before* the incident, and to know the sample interval (`SADC_OPTIONS` in `/etc/sysconfig/sysstat` or `/etc/default/sysstat`).
 14. **The load average that is high because of a D-state process the kernel will not let you kill.** A process in `D`-state is not killable — `kill -9` is queued and delivered only when the process returns to user space, which it will not do until the kernel operation completes. The `SIGKILL` appears to do nothing. The only fix is to fix the underlying I/O (the storage layer the process is waiting on), or to reboot the host. This is why "reboot to fix" is sometimes the correct answer — not because it is elegant, but because a D-state process cannot be recovered any other way.
 15. **The `ssh` session that is slow but the network is fine.** The `ssh` handshake is fast, the login succeeds, but every command runs slowly. The diagnosis: the `ssh` connection's latency is fine, but the *server* is slow to respond, which is the same as the server being slow for any other client. The `ss -i` on the sshd socket shows the RTT and the `cwnd`; a large RTT with a small `cwnd` is a network problem (rare for `ssh`), a small RTT with a slow response is a server problem. The server problem is then the 60-second triage. The `ssh` client's `-v` and the `ssh -o ConnectTimeout=5` are the client-side diagnostics; the server-side is everything in §1.
 16. **The "it is always the database" that is not the database.** The 60-second triage is the discipline that prevents this. The responder who sees a slow web request and immediately checks the database misses the CPU saturation on the web host, the full disk on the logging volume, the `TIME_WAIT` on the load balancer, or the DNS timeout on the service discovery. The triage runs *first*, and the database is checked *because the triage pointed there*, not because "it is always the database."
@@ -628,6 +645,59 @@ The point of naming the stack is that the 60-second triage is the *manual fallba
 - [ ] Use `ss -tlnp` to identify which process is listening on a port; explain the `State` column and what `LISTEN` vs. `ESTAB` means for the "the service is up but I cannot connect" case
 - [ ] Trace the 60-second triage on a container host: use `docker stats` / `podman stats` and `systemd-cgtop` to see the per-container view, and compare to the host's `top`/`vmstat`
 - [ ] Explain the "what changed" question and list the three places you would check first on a fleet (deploy log, cloud status, change management) — then explain why a tool cannot replace it
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. Load average is 20 on a 4-core host and `%idle` is 80. What is going on?
+> Load average counts tasks in uninterruptible sleep (D state, usually waiting on I/O) as well as runnable ones. The host is waiting on disk, not short of CPU. Check `vmstat` `b`, `iostat -xz` `await` and `aqu-sz`.
+
+> [!question]- 2. What does USE stand for, and which tool shows memory saturation?
+> Utilization, Saturation, Errors. Memory saturation shows as swapping (`vmstat` `si`/`so` > 0) and as `/proc/pressure/memory`.
+
+> [!question]- 3. In PSI, what is the difference between `some` and `full`?
+> `some` is the share of time at least one task was stalled on the resource; `full` is the share of time all non-idle tasks were stalled at once, so no useful work happened.
+
+> [!question]- 4. A service says it cannot read its config. Which `strace` command finds the path?
+> `strace -f -e trace=file -p <pid> 2>&1 \| grep -E 'ENOENT\|EACCES'` (or run the binary under `strace`). The failing `openat` line shows the path and the errno.
+
+> [!question]- 5. Why is `strace` risky on a busy production process?
+> It uses `ptrace`, which stops the process on entry and exit of every syscall. A process doing thousands of syscalls per second slows down by an order of magnitude. `perf trace` or bcc-tools avoid this.
+
+> [!question]- 6. `df -h` shows free space but creating a file fails with `No space left on device`. What do you check?
+> `df -i`: the filesystem has run out of inodes. On ext4 the inode count is fixed at `mkfs` time.
+
+> [!question]- 7. `df` says 100% but `du` adds up to far less. Name two causes.
+> A deleted file still held open by a process (`lsof +L1`), and the ext4 reserved blocks (5% for root). Snapshots and mounts hidden under another mount are other causes.
+
+> [!question]- 8. A RHEL service gets `Permission denied` on a file you just moved from `/root`. `chmod 644` did not help. Why, and what fixes it?
+> `mv` kept the `admin_home_t` SELinux label, so the MAC policy denies access regardless of the mode bits. `restorecon -v <path>` sets the correct label; confirm with `ausearch -m AVC -ts recent`.
+
+> [!question]- 9. A unit shows `Result: start-limit-hit`. What do you do?
+> Read `journalctl -u <unit>` for the real failure, fix it, then `systemctl reset-failed <unit>` and start it again.
+
+> [!question]- 10. Why can't `kill -9` remove a process in D state?
+> The signal is only acted on when the task returns from the kernel, and it is blocked waiting on I/O. Fix the storage or network filesystem it waits on, or reboot.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Load and run queue | `uptime`; `vmstat 1 5` |
+| Per-CPU, per-disk, per-process | `mpstat -P ALL 1`; `iostat -xz 1`; `pidstat 1` |
+| Kernel errors | `dmesg -T -l err,crit,alert,emerg`; `journalctl -k -p err -b` |
+| Pressure stall info | `cat /proc/pressure/{cpu,memory,io}` |
+| Failed units and recent errors | `systemctl --failed`; `journalctl -p err --since "1 hour ago"` |
+| Missing file or refused connection | `strace -f -e trace=file,network -p <pid>` |
+| Syscall summary | `timeout 10 strace -c -p <pid>` |
+| Low-overhead tracing | `perf trace -p <pid>`; `execsnoop`; `opensnoop`; `biolatency` |
+| Inodes and deleted open files | `df -i`; `lsof +L1` |
+| FD limit of a process | `cat /proc/<pid>/limits`; `ls /proc/<pid>/fd \| wc -l` |
+| SELinux denials | `ausearch -m AVC,USER_AVC -ts recent`; `restorecon -v <path>` |
+| Time sync | `timedatectl status`; `chronyc tracking` |
 
 ---
 

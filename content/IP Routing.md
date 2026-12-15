@@ -13,6 +13,21 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > [[Subnetting]] established *where the boundaries are* between networks. **Routing** is the next question: once a packet needs to leave its own subnet, how does the kernel decide where to actually send it? Every Linux host — not just dedicated routers — makes this decision for every single outbound packet, and `ip route` is the tool for reading and controlling exactly how.
 
+> [!abstract] What you will be able to do after this note
+> - Read the routing table and explain **connected**, **static** and **default** routes
+> - Apply **longest prefix match** and **metrics** to predict which route wins, and check with **`ip route get`**
+> - Add and remove routes at run time, then make them **persistent** with `nmcli` (RHEL) or Netplan (Ubuntu)
+> - Know the `local`/`main` tables and `ip rule`, and what policy routing is for
+> - Diagnose the classic failures: wrong interface, missing route, `ip_forward` off, routes lost after reboot
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Configure IPv4 and IPv6 addresses: the default gateway (`ipv4.gateway`) and extra routes (`+ipv4.routes`) in a NetworkManager profile that survive a reboot |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: routing table, default gateway, static routes, `ip route` |
+> | **LPIC-1 (v5.0)** | **109.2** Persistent network configuration; **109.3** Basic network troubleshooting. Topics: default route, `ip route`, the legacy `route` command |
+> | **LFCS** | Networking: Configure static routing; Networking: Monitor and troubleshoot networking |
+
 ---
 
 ## 1. The Routing Table: What It Actually Is
@@ -20,7 +35,7 @@ category: Linux Roadmap
 ```bash
 ip route show
 ```
-Tested on this sandbox:
+Tested on a lab host:
 ```
 default via 192.0.2.1 dev eth0
 192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.2
@@ -63,7 +78,7 @@ ip route del 203.0.113.0/24
 Tested and confirmed: the route disappeared from `ip route show` immediately after deletion — no reboot, no service restart, changes to the routing table take effect instantly.
 
 > [!warning] Routes added with `ip route` are NOT persistent
-> Tested behavior (standard across all Linux distributions): a route added via `ip route add` vanishes on reboot — `ip` modifies the kernel's live routing table directly, it doesn't touch any configuration file. For a route that needs to survive a reboot, it has to go into the distribution's actual network configuration (Netplan YAML on Ubuntu, a NetworkManager connection profile, or a `systemd-networkd` `.network` file's `[Route]` section) — see [[Network Configuration]] for the persistent-configuration side of this.
+> A route added via `ip route add` vanishes on reboot (and also when NetworkManager or networkd re-applies the interface's configuration) — `ip` modifies the kernel's live routing table directly, it doesn't touch any configuration file. For a route that needs to survive a reboot, it has to go into the distribution's actual network configuration (Netplan YAML on Ubuntu, a NetworkManager connection profile, or a `systemd-networkd` `.network` file's `[Route]` section) — see [[Network Configuration]] for the persistent-configuration side of this.
 
 Persistent forms:
 
@@ -133,7 +148,12 @@ Full **policy routing** (different routing behavior for different source address
 - **"The server can reach some hosts but not others, seemingly at random."** Almost always a missing or wrong-via static route for a specific destination — `ip route get <the specific failing address>` immediately shows whether it's even attempting the path you'd expect, before touching firewalls or DNS at all.
 - **A host with two network interfaces sending traffic out the "wrong" one.** Check route metrics (Section 4) first — the lower-metric route always wins when both are candidates, and this is far more often the actual cause than anything exotic.
 - **A route added by hand during an incident "disappearing" after the next maintenance reboot.** Exactly Section 3's persistence warning — the fix during an outage is fine as a temporary `ip route add`, but it must be written into the persistent network configuration afterward or it silently reverts.
-- **A server meant to act as a router/NAT gateway not forwarding any traffic at all.** Check `net.ipv4.ip_forward` — tested here, this host has it set to `0` (disabled), which is correct for an ordinary server but is **the single most common reason** a box deliberately set up to route or NAT traffic between two networks doesn't work: the kernel refuses to forward packets between interfaces at all until this is explicitly set to `1`.
+- **A server meant to act as a router/NAT gateway not forwarding any traffic at all.** Check `sysctl net.ipv4.ip_forward`. It is `0` (disabled) on an ordinary server install, which is correct for a server, but it's **the single most common reason** a box deliberately set up to route or NAT traffic between two networks doesn't work: the kernel refuses to forward packets between interfaces until it is `1`. Make it persistent with a drop-in, not by editing `/etc/sysctl.conf`:
+  ```bash
+  echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/90-ip-forward.conf
+  sudo sysctl --system            # apply all sysctl.d files now
+  ```
+  (Container engines such as Docker and Podman, and firewalld's masquerading, switch forwarding on for you.)
 - **VPN or container networking "losing" routes unexpectedly.** Many VPN clients and container runtimes manipulate the routing table programmatically on connect/start — `ip route show` before and after bringing one up is the fastest way to see exactly what it changed, rather than guessing.
 
 ---
@@ -144,7 +164,7 @@ Full **policy routing** (different routing behavior for different source address
 - **Policy routing with `ip rule` and custom tables**: beyond the default three tables, custom numbered tables plus `ip rule add from <source> table <N>` let different traffic (by source address, firewall mark, or interface) follow entirely different routes — used for things like "traffic from this specific subnet must always exit via this specific uplink," independent of what the main table would otherwise choose.
 - **`traceroute`/`mtr`** (covered from the ICMP side in [[ICMP]] Section 2): shows the *actual path across the network*, hop by hop — complementary to `ip route`, which only shows this **one host's own** next-hop decision, not the full multi-router path a packet actually takes once it leaves.
 - **BGP, OSPF and dynamic routing protocols**: everything in this note is **static** routing — manually configured entries. Real ISP and large-enterprise networks mostly use dynamic routing protocols (routers automatically exchanging reachability information and adjusting routes as the network changes) — a large enough topic to be its own specialization, but worth knowing by name, since "why did the route change on its own" on a managed network device almost always traces back to one of these.
-- **`ip route flush cache`**: the kernel caches recent routing decisions for performance (visible as the `cache` line in every `ip route get` output tested above) — occasionally useful to clear manually when troubleshooting a route change that doesn't seem to be taking effect as expected, though modern kernels invalidate this cache automatically far more reliably than older ones did.
+- **`ip route flush cache`**: you will see this in old guides. The IPv4 routing cache was removed from the kernel in version 3.6 (2012), so on any current system the command has nothing to flush; route changes take effect immediately. (IPv6 still keeps per-destination exceptions such as learned path MTUs, and `ip -6 route flush cache` clears those.)
 
 ---
 
@@ -155,6 +175,56 @@ Full **policy routing** (different routing behavior for different source address
 - [ ] Add two routes to the same destination with different metrics and confirm which one the kernel actually picks
 - [ ] Check `ip rule show` and `ip route show table local` on a real host and identify at least one entry you didn't expect
 - [ ] Check and explain the current value of `net.ipv4.ip_forward` on a host and when it should ever be changed from the default
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. What does the default route do?
+> It matches every destination (`0.0.0.0/0`) and is used only when no more specific route matches.
+
+> [!question]- 2. Two routes match a destination: a /16 and a /24. Which wins?
+> The /24, by longest prefix match.
+
+> [!question]- 3. Two routes to the same prefix exist. Which one wins?
+> The one with the lower metric.
+
+> [!question]- 4. Which command tells you exactly which route, interface and source address the kernel would use?
+> `ip route get DESTINATION`.
+
+> [!question]- 5. Why does a route added with `ip route add` disappear?
+> It only changes the running kernel table; it isn't written to any configuration, so a reboot or reconnect removes it.
+
+> [!question]- 6. How do you add a persistent static route on RHEL?
+> `nmcli connection modify NAME +ipv4.routes "NET/PREFIX GATEWAY"` then `nmcli connection up NAME`.
+
+> [!question]- 7. Where do persistent routes go on Ubuntu Server?
+> Under the interface's `routes:` list in a Netplan file in `/etc/netplan/`, applied with `netplan try` or `netplan apply`.
+
+> [!question]- 8. A Linux box set up as a router forwards nothing. What do you check first?
+> `sysctl net.ipv4.ip_forward`; it must be 1, made persistent in `/etc/sysctl.d/`.
+
+> [!question]- 9. Why doesn't `ip route show` list the host's own addresses?
+> They live in the `local` table, consulted first by `ip rule`; see `ip route show table local`.
+
+> [!question]- 10. What is the difference between `ip route` and `traceroute`?
+> `ip route` shows this host's next-hop decision; `traceroute` shows the whole path across routers.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Show routes | `ip route show` · `ip -6 route show` |
+| Which route for one destination | `ip route get 8.8.8.8` |
+| Add / delete a route (temporary) | `ip route add NET/24 via GW` · `ip route del NET/24` |
+| Default gateway (temporary) | `ip route replace default via GW` |
+| Persistent route (RHEL) | `nmcli con mod NAME +ipv4.routes "NET/24 GW" && nmcli con up NAME` |
+| Persistent gateway (RHEL) | `nmcli con mod NAME ipv4.gateway GW` |
+| Persistent route (Ubuntu) | Netplan `routes: [{to: NET/24, via: GW}]`, then `netplan try` |
+| Policy rules and tables | `ip rule show` · `ip route show table local` |
+| Forwarding on, persistently | `echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/90-ip-forward.conf && sysctl --system` |
 
 ---
 

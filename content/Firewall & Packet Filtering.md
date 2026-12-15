@@ -21,6 +21,25 @@ category: Linux Roadmap
 >
 > The senior-sysadmin layer is **understanding that a Linux firewall is not one thing, it is four things stacked**, and the failures that matter happen at the seams. There is the **kernel's Netfilter hook framework** (the five hooks: `PREROUTING`, `INPUT`, `FORWARD`, `OUTPUT`, `POSTROUTING`, and the rules attached to each in a fixed priority order). There is the **connection tracking table** (`nf_conntrack`), which is what makes the firewall *stateful* — the `ESTABLISHED,RELATED` rule that lets return traffic through is a conntrack lookup, not a per-packet comparison. There is the **userspace rule engine** — `nftables` on every modern kernel, with `iptables` as a compatibility CLI that translates to nft on the fly. And there is the **admin frontend** — `firewalld`, `ufw`, or `nft` directly — each of which is a *view* of the engine, and none of which is the whole truth. The two most common incidents in this area are not "a rule was wrong" but "the admin was looking at the wrong view": a `docker run -p` that bypassed `ufw` because Docker inserts its own rules *after* `ufw`'s; a `firewall-cmd --add-port` that seemed to work but was not `--permanent` and vanished on reboot; a `nft list ruleset` that showed a `DOCKER-USER` chain the admin did not know existed. **Every troubleshooting session that starts with a `curl` timeout is a question about which of the four layers is dropping the packet — and the answer is almost never the one the admin is looking at.** The rest of this note is about the four layers, the traps at their seams, and the tools that let you see the whole stack at once.
 
+> [!abstract] What you will be able to do after this note
+> - Open services and ports in firewalld with `--permanent` + `--reload`, and explain runtime vs permanent
+> - Use zones, sources and rich rules to restrict a port to one subnet
+> - Set up UFW on Ubuntu without locking yourself out of SSH
+> - Read `nft list ruleset` and know why `iptables -L` can look empty on a firewalled host
+> - Explain why a Docker-published port bypasses UFW and how `DOCKER-USER` or a `127.0.0.1` bind fixes it
+> - Triage an unreachable port layer by layer: app bind, host firewall, cloud security group, conntrack
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | *Configure firewall settings using `firewall-cmd`/`firewalld`* and *restrict network access using `firewall-cmd`/firewall*: zones, services, ports, rich rules, permanent vs runtime. SELinux port labels go with it |
+> | **CompTIA Linux+ (XK0-006)** | **3.2** Firewalls; **5.3** Networking issues. Topics: `firewalld`, `ufw`, `nftables`, `iptables`, zones, stateful rules, NAT and port forwarding |
+> | **LPIC-1 (v5.0)** | Not tested: packet filtering is LPIC-2 (topic 212.1, Configuring a router) |
+> | **LFCS** | Networking: Configure packet filtering, port redirection, and NAT |
+
+> [!warning] Exam tip
+> The RHCSA grader reboots your system. Every firewall change must be `--permanent` and active after `--reload`; check both `firewall-cmd --list-all` and `firewall-cmd --permanent --list-all`.
+
 ---
 
 ## 1. The Linux Kernel Netfilter Stack (`nftables` vs. `iptables` vs. Frontends)
@@ -37,7 +56,7 @@ category: Linux Roadmap
   │  USERSPACE PACKET FILTER ENGINE                                     │
   │   • nftables (`nft`)          ──► Modern Unified Engine (IPv4+IPv6) │
   │   • iptables-nft              ──► Legacy CLI translated to nftables │
-  │   • iptables-legacy           ──► The old kernel xtables (removed)  │
+  │   • iptables-legacy           ──► Old xtables (not in RHEL 9+)     │
   └──────────────────────────────────┬──────────────────────────────────┘
                                      ▼
   ┌─────────────────────────────────────────────────────────────────────┐
@@ -54,7 +73,7 @@ The diagram shows the five hooks, but the priority order and the packets that fl
 
 | Hook | Triggered when | Chains that attach | Typical use |
 | :--- | :--- | :--- | :--- |
-| **`PREROUTING`** | The packet arrives on any interface, before routing | `raw`, `mangle`, `nat`, `filter` (all types) | DNAT (port forwarding), early drops, connection tracking |
+| **`PREROUTING`** | The packet arrives on any interface, before routing | `raw`, `mangle`, `nat` (nftables also allows `filter`-type chains here) | DNAT (port forwarding), early drops, connection tracking |
 | **`INPUT`** | The packet is addressed to the local host | `mangle`, `filter`, `nat` (rare) | Local service protection (this is what `ufw` and `firewalld`'s `public` zone filter) |
 | **`FORWARD`** | The packet is addressed elsewhere and the host routes it | `mangle`, `filter` | Routers, containers, VPNs, K8s node forwarding |
 | **`OUTPUT`** | The local host sends a packet | `raw`, `mangle`, `nat`, `filter` | Egress filtering, connection marking |
@@ -66,7 +85,7 @@ The **`FORWARD` hook** is the one that catches everyone with Docker. A packet th
 The hooks are the entry points; the **tables** are what the rules are organized into, and each table exists at only some hooks:
 
 - **`filter`** — the accept/drop/reject table. This is where 95% of firewall rules live. It exists at `INPUT`, `FORWARD`, `OUTPUT`.
-- **`nat`** — the address/port rewrite table. `DNAT` (destination NAT) is at `PREROUTING`; `SNAT`/`MASQUERADE` (source NAT) is at `POSTROUTING`. It exists at `PREROUTING`, `INPUT`, `OUTPUT`, `POSTROUTING` (the `INPUT`/`OUTPUT` entries are for DNATing local traffic — rare but real).
+- **`nat`** — the address/port rewrite table. `DNAT` (destination NAT) is at `PREROUTING`; `SNAT`/`MASQUERADE` (source NAT) is at `POSTROUTING`. It exists at `PREROUTING`, `INPUT`, `OUTPUT`, `POSTROUTING` (`OUTPUT` NAT DNATs locally generated traffic; `INPUT` NAT does SNAT on traffic to the host; both are rare but real).
 - **`mangle`** — header modification (TTL, TOS, mark, TCP options). Rarely used in application firewalls; heavily used by networking equipment and some K8s setups. Exists at all five hooks.
 - **`raw`** — the "before connection tracking" table. Used to set `NOTRACK` on connections you do not want in conntrack (e.g., a high-throughput DNS server, a VXLAN tunnel). Exists at `PREROUTING`, `OUTPUT`.
 - **`security`** — the SELinux/MAC label check table. Used by SELinux for packet labeling (`secmark`). Exists at `INPUT`, `FORWARD`, `OUTPUT`.
@@ -74,9 +93,9 @@ The hooks are the entry points; the **tables** are what the rules are organized 
 The priority order at each hook (when multiple tables are attached to the same hook) is `raw` → `mangle` → `nat` → `filter` → `security`. A packet that `raw` accepts still gets `mangle`'d, `nat`'d, `filter`ed, and `security`-checked; a packet that `raw` `DROP`s is gone. This ordering is why `raw` is the "before anything" table and `filter` is the "the actual firewall" table.
 
 ### `nftables` vs. `iptables`: the Kernel Reality
-On a modern kernel (3.13+ for nftables, 5.x for the full `nft` tool), **both `nft` and `iptables` operate on the same kernel subsystem** — the `nf_tables` framework. There is no separate "iptables kernel" anymore; `iptables-nft` is a userspace compatibility layer that translates the iptables syntax into native nft rules at load time. The two consequences:
+On distributions that ship `iptables-nft` as the default `iptables` (RHEL 8+, Debian 10+, Ubuntu 20.10+), **both `nft` and `iptables` operate on the same kernel subsystem** — the `nf_tables` framework (in the kernel since 3.13). `iptables-nft` is a userspace compatibility layer that translates the iptables syntax into native nft rules at load time. The two consequences:
 
-- **`iptables -L` and `nft list ruleset` show the *same* rules** (with different syntax), because they are views of the same kernel state. `iptables-nft-save` and `nft list ruleset` are the same data in two forms.
+- **`nft list ruleset` shows everything; `iptables -L` shows only the tables that were created through `iptables-nft`.** Rules added with `iptables` appear in both (with different syntax). Native nft tables do **not** appear in `iptables -L` at all — including `firewalld`'s own `table inet firewalld` on RHEL 8+. So on a RHEL host `iptables -L` can look empty while firewalld is filtering everything.
 - **`iptables-legacy`** is a different userspace tool that talks to the *old* kernel `ip_tables`/`ip6_tables` subsystems (still present for compatibility on some distros, but deprecated). A host where `iptables -V` shows `iptables v1.8.x (legacy)` is on the old subsystem; one that shows `iptables v1.8.x (nf_tables)` is on the compatibility layer over nft. The `update-alternatives --config iptables` (Debian/Ubuntu) switches between them, and a `iptables` that shows empty rules while `nft list ruleset` shows hundreds is usually the "legacy vs. nft" mismatch — the admin is looking at the wrong one.
 
 The **`iptables-nft`** translation is real but not perfect: it maps iptables tables to nft tables (`filter` → `filter`, `nat` → `nat`, etc.), chains to chains, and rules to rules, but some iptables-specific extensions and options do not have a direct nft equivalent, and the compatibility layer has to emulate them. A rule that works in `iptables-legacy` may error under `iptables-nft` with `Extension ... not supported`, and the fix is to use the `nft` syntax directly.
@@ -142,9 +161,9 @@ sudo firewall-cmd --permanent --zone=public \
 # 4. Or assign an entire internal subnet to the 'trusted' zone:
 sudo firewall-cmd --permanent --zone=trusted --add-source=10.240.0.0/16
 
-# 5. Port forwarding (DNAT) — forward external port 80 to internal app port 8080 (requires masquerade!):
-sudo firewall-cmd --permanent --add-masquerade
+# 5. Port forwarding (DNAT) — redirect port 80 to a local app on port 8080 (no toaddr = same host, no masquerade needed):
 sudo firewall-cmd --permanent --add-forward-port=port=80:proto=tcp:toport=8080
+#    Forwarding to ANOTHER host needs toaddr= and usually --add-masquerade (see below)
 
 # 6. CRITICAL: Reload runtime firewall from --permanent XML and verify!
 sudo firewall-cmd --reload
@@ -195,7 +214,7 @@ diff <(firewall-cmd --list-all) <(firewall-cmd --permanent --list-all)
 | :--- | :--- | :--- | :--- |
 | **`drop`** | `DROP` | Silent drop of everything except established | The "known-bad" zone for a subnet you want to block entirely |
 | **`block`** | `REJECT` | Reject (with ICMP unreachable) everything except established | Slightly more polite than `drop` for a "deny" zone |
-| **`public`** | `default` (usually `DROP` for incoming, with explicit allows) | **The default zone** — everything not matching a more specific rule | The internet-facing interface on a server |
+| **`public`** | `default` (unmatched incoming is rejected with ICMP `host-prohibited`; ICMP itself is allowed) | **The default zone** — everything not matching a more specific rule | The internet-facing interface on a server |
 | **`external`** | Masquerade, with explicit allows | For NAT gateways — masquerades outgoing, filters incoming | A gateway that does NAT for an internal network |
 | **`internal`** | `default`, with more permissive defaults | Same filtering as `public` but a different default set | Internal network interface on a gateway |
 | **`dmz`** | `default`, with even more explicit allows | For DMZ hosts that should only see specific services | A public web server separated from the rest |
@@ -262,12 +281,13 @@ sudo firewall-cmd --permanent --zone=public --add-rich-rule='
   reject
 '
 
-# Allow ICMP echo-request (ping) from a specific source, block the rest:
+# Block ping for everyone (zone-wide), then allow echo-request from one subnet (rich rules are checked first):
+sudo firewall-cmd --permanent --zone=public --add-icmp-block=echo-request
 sudo firewall-cmd --permanent --zone=public --add-rich-rule='
   rule family="ipv4"
   source address="10.0.0.0/8"
-  icmp-block-inversion
-  icmp-block name="echo-request"
+  icmp-type name="echo-request"
+  accept
 '
 ```
 
@@ -297,15 +317,15 @@ sudo firewall-cmd --permanent --zone=public --add-masquerade
 sudo firewall-cmd --reload
 ```
 
-The `--add-masquerade` is the SNAT that makes the return path work: the forwarded packet arrives at `10.0.50.10:8080` with the **client's** source IP, and the reply goes back to the client directly (asymmetric routing, broken by any firewall on the way). Masquerade rewrites the source to the gateway's IP, so the reply comes back to the gateway, which reverses the DNAT and forwards it to the client. Without masquerade, the forward works for the first packet and fails for the reply.
+The `--add-masquerade` is the SNAT that makes the return path work: the forwarded packet arrives at `10.0.50.10:8080` with the **client's** source IP, and if the internal host's default gateway is *not* this firewall, the reply goes back to the client directly (asymmetric routing, which the client drops because the reply comes from the wrong address). Masquerade rewrites the source to the gateway's IP, so the reply comes back to the gateway, which reverses the DNAT and forwards it to the client. Without masquerade, the forward works for the first packet and fails for the reply. If the firewall already *is* the internal host's default gateway, masquerade is not needed, because replies come back through it anyway.
 
-The `--add-forward-port` form is the *external* forwarding (the gateway forwards a port it received to an internal host). The `--add-port-forward` (or `firewall-cmd --add-forward-port` without `--zone`) is the *local* form (the host forwards a port it received to another port on the same host). The two are different, and the `firewall-cmd` man page is not always clear about which is which — `--zone=X --add-forward-port=...` is the external one.
+There is one option, `--add-forward-port`, with two forms: **with `toaddr=`** it forwards to another host (needs IP forwarding, which firewalld turns on with masquerade, plus usually masquerade itself); **without `toaddr=`** it is a local redirect to another port on the same host, and needs neither.
 
 ### Panic Mode and Lockdown Mode
 Two `firewalld` features worth knowing for incident response:
 
-- **`firewall-cmd --panic-on`** — drops **all** packets, immediately, regardless of zone. The "I am being attacked and I need to stop everything now" button. Re-enable with `firewall-cmd --panic-off`. It is not persistent (it is a runtime-only state, and a `--reload` or reboot clears it), which is the right behavior for an emergency toggle.
-- **`firewall-cmd --lockdown-on`** — restricts the *admin* commands to a whitelist in `/etc/firewalld/lockdown-whitelist.xml`. The "I am running a shared host and I do not want the application team to be able to open the database port" control. The whitelist is by command (`<command name="--add-service"/>`), and it is enforced at the `firewall-cmd` level, not the kernel level — a `nft` command or a direct `iptables` still bypasses it.
+- **`firewall-cmd --panic-on`** — drops **all** packets, immediately, regardless of zone. The "I am being attacked and I need to stop everything now" button. Re-enable with `firewall-cmd --panic-off`. It is not saved in the permanent configuration, so a reboot clears it, which is the right behavior for an emergency toggle. **Over SSH it also cuts your own session**, so only use it from a console.
+- **`firewall-cmd --lockdown-on`** — restricts which *programs and users* may change firewalld over D-Bus to those listed in `/etc/firewalld/lockdown-whitelist.xml` (by command line, SELinux context, user name or UID). The "I do not want other applications on this host to open ports" control. It is enforced by firewalld, not the kernel — a `nft` command or a direct `iptables` still bypasses it.
 
 Both are temporary, and both are in the "for the duration of the incident" category, not the "for the life of the host" category.
 
@@ -335,12 +355,12 @@ sudo firewall-cmd --permanent --zone=public --add-rich-rule='
 
 # Or turn on firewalld's own logging (drops become syslog entries):
 sudo firewall-cmd --set-log-denied=all     # log all denied packets
-sudo firewall-cmd --set-log-denied=unicast # the default; log only unicast denied
-sudo firewall-cmd --set-log-denied=off     # disable
+sudo firewall-cmd --set-log-denied=unicast # log only unicast denied
+sudo firewall-cmd --set-log-denied=off     # the default
 
-# Where the log goes:
-sudo journalctl -u firewalld --since "5 minutes ago"
-sudo journalctl -k | grep -i 'FIREWALL-DROP'
+# Packet logs come from the kernel, not the firewalld unit:
+sudo journalctl -k --since "5 minutes ago" | grep -E 'FIREWALL-DROP|_REJECT|_DROP'
+# log-denied lines carry prefixes like "filter_IN_public_REJECT: "
 ```
 
 `--set-log-denied=all` is the diagnostic to turn on *during* an incident ("which rule is dropping this traffic") and turn off after; leaving it on fills the journal and slows the host under attack.
@@ -428,18 +448,19 @@ sudo ufw app info "Nginx Full"
 The advantage is the same as `firewalld`'s services: a named rule that is easier to read in `ufw status` and that a package can install/remove. The `ufw app update <name>` and `ufw app default <policy>` are the maintenance commands, and the `ufw app update --add-new <name>` allows new profiles to be applied automatically on package install.
 
 ### Rate Limiting (`ufw limit`), and What It Actually Does
-`ufw limit <port>` is a rate limit, not a "block the IP forever" control. The mechanism: `ufw` inserts a rule that accepts up to **6 connections from the same source IP within 30 seconds**, and logs/drops the rest. The `iptables`/`nft` translation is a `hashlimit` match (in iptables) or an `meter`/`limit` in nft:
+`ufw limit <port>` is a rate limit, not a "block the IP forever" control. The mechanism: `ufw` uses the iptables **`recent`** match to remember each source address, and a 6th new connection from the same source within **30 seconds** is logged (`[UFW LIMIT BLOCK]`) and **rejected**:
 
 ```bash
 sudo ufw limit 22/tcp
-# The resulting rule, visible in `iptables -L ufw-user-input -n -v`:
-# ... tcp dpt:22 limit: avg 6/min burst 1 ...
+# The resulting rules, visible in `iptables -nL ufw-user-input`:
+# ... tcp dpt:22 ctstate NEW recent: SET name: DEFAULT side: source
+# ... tcp dpt:22 ctstate NEW recent: UPDATE seconds: 30 hit_count: 6 ... -> ufw-user-limit (LOG + REJECT)
 ```
 
 The important caveats:
 
 - **6 connections per 30 seconds** is the default. That is `1 connection every 5 seconds`, which is fine for an interactive SSH user and too restrictive for a legitimate script that opens 10 connections in a burst. The `--limit` value is not configurable through `ufw` (it is a built-in rate); for a different rate, use `iptables`/`nft` directly.
-- **It limits *connections*, not *packets*.** A brute-force that tries 5 passwords per connection is not rate-limited; a brute-force that opens a new connection per attempt is. The SSH daemon's own `MaxAuthTries` (default 6) is the packet-level control; `ufw limit` is the connection-level one.
+- **It limits *connections*, not *packets*.** A brute-force that tries 5 passwords per connection is not rate-limited; a brute-force that opens a new connection per attempt is. The SSH daemon's own `MaxAuthTries` (default 6) limits password attempts *per connection*; `ufw limit` limits *connections per source*.
 - **It does not block the IP.** After the limit is hit, the source is throttled, not banned. For a permanent ban, the tool is `fail2ban`, not `ufw limit`.
 
 The `ufw limit` is the right "cheap and cheerful" control for a small server. For a fleet, `fail2ban` (which can drive `ufw` rules via `action = ufw`) or a WAF/CDN is the correct scale.
@@ -472,7 +493,7 @@ sudo ufw status numbered    # verify
 The `ufw delete allow 22/tcp` (delete by rule spec) is the safer form for scripts, because it does not depend on the current number. `ufw --dry-run delete 3` prints what would be deleted without doing it — the `--dry-run` flag is available on all `ufw` mutating commands.
 
 ### `ufw` Logging
-`ufw`'s logging is off by default. The levels:
+`ufw`'s logging is `low` by default (`LOGLEVEL=low` in `/etc/ufw/ufw.conf`). The levels:
 
 ```bash
 sudo ufw logging on          # low (default level)
@@ -483,16 +504,16 @@ sudo ufw logging full
 sudo ufw logging off
 ```
 
-The levels control what is logged and the verbosity. `low` logs only blocked packets (not every allowed one), which is the useful level for most servers; `high` logs all packets, which is for the "I need to see everything" case and will fill the disk on a busy host.
+The levels control what is logged and the verbosity. `low` logs blocked packets that hit the default policy plus packets matching rules with logging, rate-limited; `medium` adds invalid and new allowed connections; `high` logs all packets (rate-limited); `full` is `high` without the rate limit and will fill the disk on a busy host.
 
-The log destination: `/var/log/ufw.log` on older `ufw`, and `journalctl -u ufw` (or the kernel log, depending on the version) on newer ones. The log line has the `UFW BLOCK` / `UFW ALLOW` prefix and the packet's fields, which is what you grep for:
+The log lines come from the kernel, so they are in `journalctl -k`; on Ubuntu, rsyslog also copies them to `/var/log/ufw.log`. The log line has the `UFW BLOCK` / `UFW ALLOW` prefix and the packet's fields, which is what you grep for:
 
 ```bash
 sudo journalctl -k | grep 'UFW BLOCK'
 sudo grep 'UFW BLOCK' /var/log/ufw.log
 ```
 
-The `ufw` log line includes the rule number that matched (or `--` if it was the default policy), which is the fastest answer to "which rule is dropping this."
+The log line does **not** name the rule that matched; it gives `SRC=`, `DST=`, `PROTO=`, `DPT=` and the interface, which you then compare with `ufw status numbered`.
 
 ### `ufw` and the Docker/Container Bypass
 `ufw` filters the `INPUT` chain. Containers on a Docker host are reached via the `FORWARD` chain (see §1 and §5.1), which `ufw`'s default rules do **not** filter for the container's published ports. The full explanation and the fix are in §5.1; the summary is that `ufw` alone does **not** protect a Docker-published port, and the admin has to either bind to `127.0.0.1` or add rules to `DOCKER-USER`.
@@ -524,12 +545,12 @@ The `nft` command's subcommands, and when each is the right one:
 | `nft list table <family> <table>` | One table | "Show me the Docker rules" |
 | `nft list chain <family> <table> <chain>` | One chain | "Show me the INPUT chain" |
 | `nft list ruleset -a` | The ruleset with rule handles (`# handle N`) | "Which rule do I delete?" — the handle is what `nft delete rule` wants |
-| `nft list ruleset -s` | The ruleset with counters (packets and bytes per rule) | "Which rule is matching this traffic?" — the counter tells you |
+| `nft list ruleset` (rules with `counter`) | Packet and byte counts per rule (`-s`/`--stateless` would *hide* them) | "Which rule is matching this traffic?" — the counter tells you |
 | `nft list ruleset -n` | The ruleset with numeric addresses (no DNS/port lookup) | "Fast output, no reverse lookups" — the `-n` flag is the "do not resolve" flag |
 | `nft monitor trace` | Live trace of packets through the ruleset (in a separate terminal) | "Why is this specific packet being dropped?" — the trace + `nft -j` trace of a specific packet |
 | `nft -j list ruleset` | The ruleset in JSON | Scripting; the `nft --json` output is stable and machine-readable |
 
-The `-a` (handles) and `-s` (counters) are the two flags that turn the ruleset from "a wall of text" into "an answer." The counter on each rule shows the packet and byte counts that matched — a rule with a counter of 0 is a rule that is not matching anything (wrong rule, wrong chain, or the traffic is not reaching it). The handle is the stable identifier for `nft delete rule <family> <table> <chain> handle <N>` and `nft insert rule`/`nft add rule` with an explicit position.
+The `-a` flag (handles) and the `counter` statement are the two things that turn the ruleset from "a wall of text" into "an answer." The counter on each rule shows the packet and byte counts that matched — a rule with a counter of 0 is a rule that is not matching anything (wrong rule, wrong chain, or the traffic is not reaching it). The handle is the stable identifier for `nft delete rule <family> <table> <chain> handle <N>` and `nft insert rule`/`nft add rule` with an explicit position.
 
 ### The `iptables` Compatibility Commands
 `iptables -nvL` (no DNS lookups, verbose, list) is the classic view. The flags and why each matters:
@@ -576,17 +597,20 @@ The syntax components:
 - **`{ 80, 443 }`** — an anonymous set. The named form is `nft add set inet my_filter services { type inet_service\; }` then `nft add element inet my_filter services { 80, 443 }`, and `tcp dport @services accept` (the `@` is the set reference). Named sets are the nftables replacement for `ipset`, and they are how a blocklist of thousands of IPs is efficient.
 - **`ct state established,related`** — the conntrack match. The `ct` keyword is the connection tracking module, and the states are `new`, `established`, `related`, `invalid`, `untracked`. The `established,related accept` is the stateful rule that lets return traffic through; without it, every reply packet would be dropped and no connection would complete.
 
-The **priority order** at a hook when multiple chains are attached: `nft` runs them in priority order, and a `drop` in one chain does not prevent a later chain from running (which is why Docker's rules in the `FORWARD` hook can accept traffic that `ufw`'s rules in the `INPUT` hook would have dropped — the two chains are at different hooks and different priorities, and the traffic goes through `FORWARD`, not `INPUT`).
+The **priority order** at a hook when multiple chains are attached: `nft` runs them in priority order. A `drop` anywhere is final, but an `accept` only ends *that* base chain; a later chain at the same hook can still drop the packet. That is why a packet has to be accepted by every table (firewalld's, Docker's, yours) to get through. This is also why Docker's rules in the `FORWARD` hook can accept traffic that `ufw`'s rules in the `INPUT` hook would have dropped — the two chains are at different hooks and different priorities, and the traffic goes through `FORWARD`, not `INPUT`).
 
 ### Tracing a Specific Packet with `nft`
-The `nft monitor trace` command (with a `meta nftrace set 1` rule or a `-j` trace) shows the exact path of a packet through the ruleset — which chains it entered, which rules matched, and which verdict each produced:
+The `nft monitor trace` command (with a `meta nftrace set 1` rule) shows the exact path of a packet through the ruleset — which chains it entered, which rules matched, and which verdict each produced:
 
 ```bash
 # Terminal 1: start the trace listener:
 sudo nft monitor trace
 
-# Terminal 2: add a trace rule for the traffic you want to follow (e.g., a specific source IP and destination port):
-sudo nft add rule inet filter input ip saddr 203.0.113.42 tcp dport 8080 meta nftrace set 1
+# Terminal 2: a separate table whose chain runs before everything else (priority -350) marks the packets to follow:
+sudo nft add table inet trace
+sudo nft add chain inet trace pre '{ type filter hook prerouting priority -350; }'
+sudo nft add rule inet trace pre ip saddr 203.0.113.42 tcp dport 8080 meta nftrace set 1
+# Clean up afterwards: sudo nft delete table inet trace
 
 # Terminal 1 now shows the packet's path through every matching rule.
 ```
@@ -594,7 +618,7 @@ sudo nft add rule inet filter input ip saddr 203.0.113.42 tcp dport 8080 meta nf
 The trace output is the definitive "why is this packet being dropped" — it is the `strace` of the firewall, and it is the tool for the packet that the rules say should be allowed and is not.
 
 ### `nft` and `iptables` Coexistence (the "Two Views" Bug)
-On a host where some tools use `iptables` and some use `nft`, the two views are the same data — but only if both are on the same kernel subsystem. The check:
+On a host where some tools use `iptables` and some use `nft`, there are two ways to see an incomplete picture: native nft tables never show in `iptables -L`, and rules loaded by `iptables-legacy` never show in `nft list ruleset`. The check:
 
 ```bash
 # Which implementation is the iptables binary?
@@ -605,11 +629,12 @@ iptables -V
 # Which alternative is selected (Debian/Ubuntu)?
 update-alternatives --display iptables
 
-# Does `iptables -L` match `nft list ruleset`?
-# If iptables -L shows a few rules and nft list ruleset shows hundreds (Docker, firewalld), the two are on different subsystems.
+# Which tables exist, and who made them?
+sudo nft list tables          # e.g. inet firewalld, ip filter, ip nat (the last two from iptables-nft)
+sudo iptables-legacy -L -n 2>/dev/null   # anything here is invisible to nft
 ```
 
-A host where `iptables -L` is empty and `docker run -p` works fine is a host where the Docker rules are in the nft subsystem and the `iptables` binary is on the legacy subsystem — the admin is looking at the wrong tool. The fix is `update-alternatives --set iptables /usr/sbin/iptables-nft` (or the distro's equivalent), which makes `iptables` and `nft` see the same rules.
+A host where `iptables -L` is empty but traffic is clearly filtered is usually running firewalld or a hand-written nft ruleset in native tables: look with `nft list ruleset`. The opposite case, rules in `iptables-legacy` that `nft` cannot see, comes from mixing a legacy binary with nft-based tools; on Debian/Ubuntu `update-alternatives --set iptables /usr/sbin/iptables-nft` makes every tool use the same backend. Running both backends at once is unsupported: a packet then has to pass both rule sets.
 
 ---
 
@@ -639,10 +664,10 @@ The fix in `ufw` is the `DOCKER-USER` chain, which is Docker's documented "user 
 # that drops traffic that is not from the allowed sources:
 
 # As an iptables rule (via ufw's after.rules or a direct iptables call):
-sudo iptables -I DOCKER-USER -i eth0 ! -s 10.0.10.0/24 -p tcp --dport 5432 -j DROP
-
-# Or, the modern form, as a native nft rule in the DOCKER-USER chain:
-sudo nft insert rule ip filter DOCKER-USER iifname "eth0" ip saddr != 10.0.10.0/24 tcp dport 5432 drop
+sudo iptables -I DOCKER-USER -i eth0 ! -s 10.0.10.0/24 -p tcp -m conntrack --ctorigdstport 5432 -j DROP
+# --ctorigdstport matches the port the client asked for; by the time the packet reaches
+# DOCKER-USER it has been DNATed, so --dport would see the *container* port.
+# Keep using iptables for DOCKER-USER: editing iptables-nft tables with nft is unsupported.
 ```
 
 The **`127.0.0.1` bind** fix is the simpler and more reliable one for a host where the container is only accessed by a local reverse proxy (nginx, Caddy, Traefik on the host):
@@ -656,7 +681,7 @@ docker run -p 127.0.0.1:5432:5432 postgres
 
 The **`firewalld` version of the same bug** is less severe because `firewalld` on RHEL manages the `FORWARD` chain by default (via the `--add-forward` and the default `FORWARD` policy), but Docker on RHEL has the same "Docker inserts its own `FORWARD` rules" behavior, and the fix is the same `DOCKER-USER` chain or the `127.0.0.1` bind.
 
-The **`podman`** case is different: `podman` uses `podman` networks (`podman0`, the CNI or netavark plugins), and the published-port rules go through the same `FORWARD` path. `podman`'s default `iptables` backend has the same bypass, and the fix is the same. The `podman` `--network=host` mode bypasses the firewall entirely (the container's process is on the host's network namespace), which is even worse for a "publish a port" use case and is why it is not the default.
+The **`podman`** case depends on how it runs. **Rootful** Podman publishes ports with netavark DNAT rules (iptables, or native nftables on RHEL 10), so the same `FORWARD` path and the same bypass apply; on firewalld hosts netavark also adds its networks to firewalld's `trusted` zone. **Rootless** Podman (an ordinary user) publishes ports through a userspace forwarder (`pasta` or `slirp4netns`) listening on the host, so those connections arrive on `INPUT` and the host firewall does apply. The `podman` `--network=host` mode bypasses the firewall entirely (the container's process is on the host's network namespace), which is even worse for a "publish a port" use case and is why it is not the default.
 
 ### 2. Cloud Security Groups vs. Host OS Firewalls (Defense-in-Depth)
 - On AWS/GCP/Azure, external **Security Groups / VPC Firewalls** filter packets *before* they reach the VM's virtual NIC. If `ss -tulpn` confirms your app is listening on `0.0.0.0:8080` and `firewalld`/`UFW` permits `8080/tcp`, yet external `curl` times out, check the cloud **Security Group** and **Network ACL**!
@@ -694,7 +719,7 @@ cat /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established  # 432000 (5 da
 cat /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_time_wait    # 120
 cat /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_close_wait   # 60
 cat /proc/sys/net/netfilter/nf_conntrack_udp_timeout             # 30
-cat /proc/sys/net/netfilter/nf_conntrack_udp_timeout_stream      # 180
+cat /proc/sys/net/netfilter/nf_conntrack_udp_timeout_stream      # 120 (180 on older kernels)
 
 # The full table:
 cat /proc/net/nf_conntrack | head -20
@@ -713,7 +738,7 @@ net.netfilter.nf_conntrack_max = 262144
 sudo sysctl --system
 ```
 
-The **value** should be sized to the workload: a rule of thumb is `nf_conntrack_max = nf_conntrack_buckets * 4` (the buckets are the hash table size, which is `nf_conntrack_max / 4` at boot and is not changed by the sysctl alone). The modern `nf_conntrack_buckets` can be set at module load (or `/etc/modprobe.d/nf_conntrack.conf`), and it wants to be a prime number for hash distribution. On a Kubernetes node, the number of tracked connections is roughly `(number of pods) × (average connections per pod) × (retry factor)`, which is why the default `65536` is too low for any nontrivial cluster.
+The **value** should be sized to the workload. The default is computed from RAM at boot. Raise the hash table too, so lookups stay short: `nf_conntrack_buckets` is writable as a sysctl on current kernels, or set at module load with `options nf_conntrack hashsize=<n>` in `/etc/modprobe.d/`. Each entry costs roughly 300 bytes of kernel memory, so 1 million entries is about 300 MB. On a Kubernetes node, the number of tracked connections is roughly `(number of pods) × (average connections per pod) × (retry factor)`, which is why the RAM-based default is often too low for a busy cluster.
 
 The **`nf_conntrack_tcp_timeout_established`** default of 5 days is the other lever: a long timeout means an idle connection stays in the table for days, which inflates the count. On a load balancer with many short-lived connections, the timeout is not the issue (the connections close quickly); on a host with many long-lived idle connections, lowering it (to 1 day, or the application's keepalive timeout) is the correct tune.
 
@@ -750,7 +775,7 @@ ct state established,related accept
 
 Without it, no connection can complete — the SYN goes out (OUTPUT), the SYN-ACK comes back (INPUT), and it is dropped because it is a "new" connection from the firewall's point of view. The `established,related` rule is what makes the SYN-ACK acceptable, because the conntrack entry for the original SYN marks the reverse traffic as `established`.
 
-The **order** of this rule relative to the other rules is what makes it efficient: the `established,related` match is cheap (a conntrack lookup, no packet inspection), so it should be **first** — every packet that matches it skips the rest of the chain. The `ufw` and `firewalld` defaults put it first for this reason. A custom `nft` ruleset that puts it last is functionally correct and measurably slower, because every accepted connection walks the whole chain before hitting the match.
+The **order** of this rule relative to the other rules is what makes it efficient: the `established,related` match is cheap (a conntrack lookup, no packet inspection), so it should be **first** — every packet that matches it skips the rest of the chain. The `ufw` and `firewalld` defaults put it first for this reason. A custom ruleset that puts it last is slower, and it is wrong if an earlier rule drops (for example a source blocklist): established replies then get dropped too, because every accepted connection walks the whole chain before hitting the match.
 
 The **`invalid`** state is the one to drop explicitly:
 
@@ -758,7 +783,7 @@ The **`invalid`** state is the one to drop explicitly:
 ct state invalid drop
 ```
 
-An `invalid` packet is one the conntrack module could not classify — a malformed packet, a TCP state violation, a packet for a connection that was already closed. The `invalid` traffic is the traffic an attacker sends to probe a firewall, and dropping it explicitly (and logging it) is the correct posture. The `ufw` and `firewalld` defaults include the `invalid` drop; a hand-rolled `nft` ruleset often forgets it, and the `nft list ruleset -s` shows the `invalid` packets being accepted by the default policy.
+An `invalid` packet is one the conntrack module could not classify — a malformed packet, a TCP state violation, a packet for a connection that was already closed. The `invalid` traffic is the traffic an attacker sends to probe a firewall, and dropping it explicitly (and logging it) is the correct posture. The `ufw` and `firewalld` defaults include the `invalid` drop; a hand-rolled `nft` ruleset often forgets it, and the counters in `nft list ruleset` show the `invalid` packets being accepted by the default policy.
 
 ### 6. Loopback, and the Rule That Breaks Local Services
 Every stateful firewall needs to allow the loopback interface:
@@ -769,15 +794,15 @@ iif lo accept
 
 Without it, a service on the host cannot reach another service on the host via `127.0.0.1` or `localhost`. The failure is subtle: a host where `curl http://localhost:8080` fails but `curl http://<public-ip>:8080` works, or a health check that runs on `127.0.0.1` fails while the service is "up." The `ufw` and `firewalld` defaults allow `lo`; a custom `nft` ruleset that does not have the `iif lo accept` rule drops local traffic, and the symptom looks like "the app is broken" rather than "the firewall is dropping localhost."
 
-The **`oif lo accept`** (loopback output) is not usually needed — the loopback is the same interface for input and output, and `iif lo accept` covers both directions.
+An **`oif lo accept`** rule is only needed if the `output` chain policy is `drop`. Local traffic leaves through the output hook and comes back in through the input hook, so `iif lo accept` covers the input side.
 
 ### 7. The `firewall-cmd --reload` That Drops Connections
 `firewall-cmd --reload` rebuilds the runtime rules from the permanent XML. It does **not** flush the conntrack table, so existing connections continue. `firewall-cmd --complete-reload` **does** flush conntrack, which drops every established connection — including the SSH session that ran the command. The `--complete-reload` is the "I need the rules to apply to existing connections too" form (after a NAT change, after a zone change), and it is the one that disconnects you if you run it over SSH without a console fallback.
 
 The **`ufw reload`** has a similar caveat: it re-reads `/etc/ufw/*.rules`, and the `ufw reload` in the middle of a session is usually safe (the session is `ESTABLISHED`), but a rule that removes the SSH allow while the session is active will drop the next packet from the same source. The `ufw --dry-run reload` prints what would be applied.
 
-### 8. The `firewalld` `panic-on` That Survives a Service Restart
-`firewall-cmd --panic-on` is a runtime-only state, and it is **not** saved to the permanent config, so a reboot clears it. But `systemctl restart firewalld` **also** clears it (the service restart re-reads the runtime config, and the panic state is a runtime variable that is not persisted across the restart in the same way). The "I turned on panic mode during an attack and now the service restart cleared it" is the runtime-vs-permanent split again, at the panic level. The `firewall-cmd --query-panic` shows the current state; the `--panic-off` is the explicit clear.
+### 8. Panic Mode Is Runtime-Only
+`firewall-cmd --panic-on` is **not** saved to the permanent config, so a reboot (or a firewalld restart) clears it. The "I turned on panic mode during an attack and then a restart quietly turned it off" is the runtime-vs-permanent split again, at the panic level. The `firewall-cmd --query-panic` shows the current state; the `--panic-off` is the explicit clear.
 
 ### 9. The `iptables` Rule That Was Added With the Wrong `-A` vs. `-I`
 `iptables -A` appends a rule to the end of the chain (where the `DROP` rules usually are); `iptables -I` inserts at the top (where the `ACCEPT` rules usually belong). A rule added with `-A` is often shadowed by an earlier `DROP`, and the symptom is "I added the accept rule and the traffic is still dropped." The `iptables -nvL --line-numbers` shows the order; the `-I` form (`iptables -I INPUT 1 ...`) puts the rule at the top where it will actually be evaluated.
@@ -790,21 +815,21 @@ A rule added to the `public` zone is not applied to a traffic that matches a `tr
 ### 11. `fail2ban` and the Firewall Interaction
 `fail2ban` is not a firewall — it is a log-parsing daemon that *drives* the firewall (`iptables`, `nftables`, `firewalld`, `ufw`) based on log patterns. The interaction traps:
 
-- **`fail2ban` with `firewalld`** uses `firewall-cmd --direct` to add its bans (as `direct` rules), which are visible in `firewall-cmd --direct --get-all-rules` but **not** in `firewall-cmd --list-all` (the direct rules are a separate rule set). The "I added the ban to firewalld and the IP is still getting through" is often "fail2ban is using `direct`, and the direct rule is being shadowed by an earlier accept." The `iptables -L` (or `nft list ruleset`) shows the actual rule order.
+- **`fail2ban` with `firewalld`** (the `fail2ban-firewalld` package on RHEL) bans through firewalld: older actions used `--direct` rules, current ones use rich rules or an ipset. Direct rules and ipset members do **not** show in `firewall-cmd --list-all`; check `fail2ban-client status <jail>`, `firewall-cmd --direct --get-all-rules`, `firewall-cmd --list-rich-rules` or `nft list ruleset`.
 - **`fail2ban` with `ufw`** uses `ufw insert 1 deny from <ip>` (or the equivalent `action = ufw`), which is visible in `ufw status numbered` at the top of the list. The interaction is cleaner than the `firewalld`/`direct` one.
 - **The ban duration** (`bantime`) and the detection (`maxretry` within `findtime`) are the two parameters that matter. The default `bantime` is 10 minutes, which is too short for a determined attacker and too long for a legitimate user who mistyped a password; the correct `bantime` is a policy decision (hours for a public SSH port, minutes for an internal one).
 
 The **`fail2ban-client status <jail>`** shows the current bans; the `fail2ban-client set <jail> unbanip <ip>` is the manual unban; the `fail2ban-client set <jail> banip <ip>` is the manual ban.
 
 ### 12. The Kernel's `rp_filter` and Asymmetric Routing
-The **reverse path filter** (`net.ipv4.conf.all.rp_filter`, default `1` on most distros) drops a packet if the interface it arrived on is not the interface the kernel would use to send a reply back to the source. This is a security feature (it blocks IP spoofing), and it breaks any asymmetric routing setup — a host with two paths (a VPN plus a direct route, a multi-homed gateway, a Kubernetes node with `--vxlan`).
+The **reverse path filter** (`net.ipv4.conf.*.rp_filter`: `1` strict on RHEL, `2` loose on Ubuntu via systemd's `50-default.conf`) drops a packet if the interface it arrived on is not the interface the kernel would use to send a reply back to the source. This is a security feature (it blocks IP spoofing), and it breaks any asymmetric routing setup — a host with two paths (a VPN plus a direct route, a multi-homed gateway, a Kubernetes node with `--vxlan`).
 
 The failure mode is a silent drop of traffic that "should" work, with the packet appearing in `tcpdump` on the incoming interface and the reply never being sent. The `sysctl net.ipv4.conf.all.rp_filter` shows the current setting; the `net.ipv4.conf.<interface>.rp_filter` shows the per-interface one (which can override the `all` one). The fix is to set `rp_filter = 2` (loose mode — accept if any route to the source exists, not just the one via the incoming interface) on the asymmetric host, or to make the routing symmetric.
 
 This is a firewall-adjacent gotcha rather than a firewall one, but it is the same class of "the packet is being dropped by the kernel" bug, and the `rp_filter` is often the answer to "the SYN arrives and the SYN-ACK does not leave" when the firewall rules look correct.
 
 ### 13. Firewall and `systemd-resolved` / DNS Interaction
-A firewall that drops outbound DNS (UDP 53) breaks name resolution, and the failure mode is `Temporary failure in name resolution` from every `getaddrinfo` — which looks like a DNS bug, not a firewall bug (see [[DNS & Name Resolution]] §2). The `dig` to a public resolver (`dig @8.8.8.8 example.com`) that works while `getent hosts example.com` fails is the "the resolver is blocked" signal, because `dig` sends UDP 53 directly and the local resolver (systemd-resolved) goes through the same path but with a different source interface. The `ufw`/`firewalld` rules need to allow outbound UDP 53 (and TCP 53 for large responses, and TCP 853 for DoT if configured), or the resolver configuration needs to point at an allowed server.
+A firewall that drops outbound DNS (UDP 53) breaks name resolution, and the failure mode is `Temporary failure in name resolution` from every `getaddrinfo` — which looks like a DNS bug, not a firewall bug (see [[DNS & Name Resolution]] §2). Test both paths: if `dig @<upstream-server> example.com` also times out, outbound port 53 is blocked; if it works while `getent hosts example.com` fails, the problem is the local resolver setup (`resolvectl status`, `/etc/resolv.conf`), not the firewall. The `ufw`/`firewalld` rules need to allow outbound UDP 53 (and TCP 53 for large responses, and TCP 853 for DoT if configured), or the resolver configuration needs to point at an allowed server.
 
 The **`systemd-resolved` + `ufw`** interaction: `systemd-resolved` listens on `127.0.0.53:53`, which is the loopback, which is allowed by `ufw`'s loopback rule. The upstream queries go out from `systemd-resolved` (the host's interface) to the configured servers, which is the outbound path. The `ufw status` and `resolvectl status` together are the diagnostic.
 
@@ -844,6 +869,7 @@ nc -vz <host-ip> 8080
 The **`Connection refused` vs. `Connection timed out`** distinction is the single most useful piece of information in a firewall triage:
 
 - **`Connection refused`** — the packet reached the host, reached the kernel, and the kernel sent a `RST` back. This means the firewall **allowed** the packet (or the rule is `reject` with an ICMP unreachable, which is a different message), and the app is not listening on that port. The problem is the app, not the firewall.
+- **`No route to host`** (with a working route) — an ICMP `host-prohibited` reject. On RHEL this is the signature of **firewalld's default zone target**: the host is up and firewalld rejected the port.
 - **`Connection timed out`** — the packet was dropped somewhere: the firewall, the cloud SG, the network, the host is down. The `tcpdump` on the host is the next step — if the SYN arrives and no reply leaves, the firewall (or `rp_filter`) is dropping it; if the SYN does not arrive, the upstream layer is dropping it.
 
 ### `nmap` — the External Scan
@@ -906,17 +932,17 @@ Each step eliminates a layer, and the layer that is dropping is the one to fix.
 
 4. **The `conntrack: table full, dropping packet` that only appears under load.** Covered in §5.3: `nf_conntrack_count` reaches `nf_conntrack_max` and the kernel drops new connections, while the existing ones continue. The "the service is up but new users cannot connect" symptom is this, and the fix is raising `nf_conntrack_max` (and lowering the timeouts, on a load balancer).
 
-5. **The `iptables -L` that shows nothing on a Docker host.** Covered in §4: the `iptables` binary is on the legacy subsystem, and the Docker rules are in the `nft` subsystem. The `iptables -V` shows `(legacy)` vs. `(nf_tables)`; the `nft list ruleset` shows the actual rules; the `update-alternatives --set iptables /usr/sbin/iptables-nft` makes the two agree.
+5. **The `iptables -L` that shows nothing while traffic is filtered.** Covered in §4: firewalld (and any hand-written nft ruleset) uses native nft tables that `iptables -L` cannot see. `nft list ruleset` shows the actual rules; `iptables -V` shows `(legacy)` vs. `(nf_tables)` if you suspect a mixed backend.
 
 6. **The IPv6 side of a host that "is firewalled."** Covered in §5.4: `ufw` with `IPV6=no`, or a rule added with an explicit `-4`, leaves the IPv6 path unfiltered. The `ip -6 addr` and `curl -6` checks confirm it; the `IPV6=yes` + `ufw reload` (or the `firewalld`/`nft` equivalent) fixes it.
 
 7. **The `firewall-cmd --complete-reload` that dropped the SSH session.** `--reload` keeps conntrack; `--complete-reload` flushes it and drops every established connection, including the one that ran the command. The fix is to use `--reload` unless the conntrack flush is the point (a NAT change), and to have a console fallback when `--complete-reload` is necessary.
 
-8. **The `ESTABLISHED,RELATED` rule that is missing from a hand-rolled `nft` ruleset.** The SYN goes out, the SYN-ACK comes back, the return is dropped because it is a "new" connection. The `nft list ruleset -s` shows the return packets hitting the `drop` counter; the fix is the `ct state established,related accept` at the top of the chain.
+8. **The `ESTABLISHED,RELATED` rule that is missing from a hand-rolled `nft` ruleset.** The SYN goes out, the SYN-ACK comes back, the return is dropped because it is a "new" connection. The rule counters in `nft list ruleset` show the return packets hitting the `drop` counter; the fix is the `ct state established,related accept` at the top of the chain.
 
 9. **The loopback that is blocked by a custom `nft` ruleset.** `curl http://localhost:8080` fails while `curl http://<public-ip>:8080` works, or a health check on `127.0.0.1` fails. The `iif lo accept` rule is missing, and the fix is to add it.
 
-10. **The `fail2ban` ban that does not appear in `firewall-cmd --list-all`.** `fail2ban` with the `firewalld` action uses `firewall-cmd --direct`, which is a separate rule set that `--list-all` does not show. The `firewall-cmd --direct --get-all-rules` and `nft list ruleset | grep fail2ban` show the actual rules; the `iptables -L` (on a legacy host) shows a `f2b-<jail>` chain.
+10. **The `fail2ban` ban that does not appear in `firewall-cmd --list-all`.** Depending on the action, `fail2ban` bans through `--direct` rules or an ipset, neither of which `--list-all` shows. The `firewall-cmd --direct --get-all-rules` and `nft list ruleset | grep fail2ban` show the actual rules; the `iptables -L` (on a legacy host) shows a `f2b-<jail>` chain.
 
 11. **The `iptables -A` rule that is shadowed by an earlier `DROP`.** `iptables -A` appends, and the chain's earlier rules (especially the `-j DROP` at the bottom of a `filter` chain) are evaluated first if they match. The `iptables -nvL --line-numbers` shows the order; the `-I` form (insert at top) is the fix. The `-v` (counters) is the proof: the shadowed rule has a counter of 0.
 
@@ -936,7 +962,7 @@ Each step eliminates a layer, and the layer that is dropping is the one to fix.
 
 19. **The `ufw status` that shows rules but the interface is not on the `ufw`-managed list.** `ufw` has an `interface` list (`ufw allow in on eth1` vs. the global rule). A rule on `eth0` does not apply to traffic on `eth1` (a second NIC, a VPN interface, a container bridge). The `ufw status verbose` shows the interface qualifier; the `ufw allow in on <iface> to any port <port>` is the per-interface rule.
 
-20. **The `iptables -F` that flushed the firewall and everything else with it.** `iptables -F` flushes all rules in the `filter` table, which removes the `ESTABLISHED,RELATED` rule, the loopback rule, and every allow — the host becomes unreachable (and if you are SSH'd into it, you lose the session). The `iptables -P INPUT ACCEPT` (set the default policy to accept before flushing) is the safe order, but the whole operation is unnecessary with `ufw`/`firewalld` — the `ufw reset`/`firewall-cmd --runtime-to-permanent` is the right tool, not a raw `iptables -F`.
+20. **The `iptables -F` that flushed the firewall and everything else with it.** `iptables -F` flushes all rules in the `filter` table but **not** the chain policies. With an `INPUT` policy of `DROP`, the `ESTABLISHED,RELATED` rule, the loopback rule and every allow are gone and you lose your SSH session; with `ACCEPT`, the host is suddenly wide open. On a `ufw`/`firewalld` host the raw flush is the wrong tool anyway: use `ufw reload` / `firewall-cmd --reload` to restore the managed rules, and on RHEL remember `iptables -F` does not touch firewalld's own nft table at all.
 
 21. **The `firewall-cmd --add-service` that "added the wrong port" because the service XML changed.** A `firewalld` service XML in `/etc/firewalld/services/` (admin directory) shadows `/usr/lib/firewalld/services/`. If the admin created a custom `ssh.xml` that declares port 2222 instead of 22, `--add-service=ssh` opens 2222, not 22. The `firewall-cmd --info-service=ssh` shows the ports; the `ls -l /etc/firewalld/services/ssh.xml` is the "there is a shadow" check.
 
@@ -952,7 +978,7 @@ Each step eliminates a layer, and the layer that is dropping is the one to fix.
 - [ ] Practice adding services, ports, and a source-IP rich rule in `firewalld` (`--permanent` + `--reload`), verifying with `firewall-cmd --list-all`
 - [ ] Configure `UFW` on an Ubuntu host (`allow OpenSSH`, subnet-scoped port rule, `ufw status numbered`, `ufw delete <num>`)
 - [ ] Run `sudo nft list ruleset` and `sudo iptables -t nat -nvL` on a host running Docker or a firewall to trace `INPUT`, `FORWARD`, and `PREROUTING` chains
-- [ ] On a RHEL/Rocky VM: `firewall-cmd --add-port=8080/tcp` (runtime only), `curl` from another host (works), `firewall-cmd --reload`, `curl` again (fails) — explain the runtime-vs-permanent split, then `firewall-cmd --permanent --add-port=8080/tcp --reload` and confirm it works after the reload
+- [ ] On a RHEL/Rocky VM: `firewall-cmd --add-port=8080/tcp` (runtime only), `curl` from another host (works), `firewall-cmd --reload`, `curl` again (fails) — explain the runtime-vs-permanent split, then `firewall-cmd --permanent --add-port=8080/tcp && firewall-cmd --reload` and confirm it works after the reload
 - [ ] On a RHEL/Rocky VM: `firewall-cmd --add-port=9090/tcp` (runtime), verify with `firewall-cmd --list-all` (shows 9090), `firewall-cmd --runtime-to-permanent`, `firewall-cmd --reload`, `firewall-cmd --permanent --list-all` (shows 9090) — the "test then commit" workflow
 - [ ] On a RHEL/Rocky VM: `firewall-cmd --get-active-zones`, `--get-default-zone`, `--get-zone-of-interface=<iface>`; move an interface to `trusted` (`--change-interface`), verify `--list-all --zone=trusted` accepts everything, and move it back
 - [ ] On a RHEL/Rocky VM: create a rich rule that allows a specific source subnet to port 5432 only, `--permanent --add-rich-rule`, `--reload`, `--list-rich-rules`, and verify from two sources (in-subnet and out-of-subnet) that only the in-subnet source can connect
@@ -963,23 +989,76 @@ Each step eliminates a layer, and the layer that is dropping is the one to fix.
 - [ ] On a Docker host with `ufw` `deny incoming`: `docker run -d -p 5432:5432 postgres`, then `nc -vz <host-ip> 5432` from another host — confirm it **connects** even though `ufw status` shows no allow for 5432; then `docker run -d -p 127.0.0.1:5433:5432 postgres` and confirm 5433 is **not** reachable from outside; explain the `FORWARD` vs. `INPUT` mechanism
 - [ ] On a Docker host: `iptables -I DOCKER-USER -i <iface> -p tcp --dport 5432 -j DROP`, verify 5432 is now blocked, then `iptables -D DOCKER-USER -i <iface> -p tcp --dport 5432 -j DROP` and confirm it works again; explain why the `DOCKER-USER` chain (and not the `INPUT` chain) is where the rule belongs
 - [ ] Run `nft list tables` and identify every subsystem with rules (Docker, firewalld/ufw, kube-proxy, CNI, the user); run `nft list table <family> <table>` for one of them
-- [ ] Run `nft list ruleset -s` and identify a rule with a counter of 0 (shadowed or unreachable); run `nft list ruleset -a` and identify the handle of the rule you would delete
+- [ ] Add `counter` to a few rules, run `nft list ruleset` and identify a rule with a counter of 0 (shadowed or unreachable); run `nft list ruleset -a` and identify the handle of the rule you would delete
 - [ ] On a host with a specific traffic pattern, run `nft monitor trace` in one terminal and `nft add rule ... meta nftrace set 1` in another; identify the chain the packet enters first, the rules it matches, and the verdict at each step
 - [ ] Create a minimal `nft` ruleset in a custom table (`inet my_test`) with a `filter` chain at `input` priority 0 policy `drop`, allow `tcp dport { 22, 80, 443 }` and `ct state established,related`, `iif lo`; verify it works and does not break `firewalld`/`ufw` (the two coexist at different priorities)
 - [ ] Add a `notrack` rule in the `raw` table for a high-volume UDP service; verify with `conntrack -E` that the connections no longer appear in the conntrack table
 - [ ] Reproduce `conntrack: table full`: `sysctl -w net.netfilter.nf_conntrack_max=100`, open more than 100 connections (e.g., `for i in $(seq 1 150); do nc -z <host> <port> & done; wait`), and observe the `dmesg` line; `sysctl -w net.netfilter.nf_conntrack_max=262144` and confirm the new connections succeed
 - [ ] Set `sysctl net.ipv4.conf.all.rp_filter=1` and a rule that accepts traffic on a VPN interface but routes the reply via the default route; observe the reply being dropped, `sysctl net.ipv4.conf.all.rp_filter=2`, and confirm the reply goes out — explain the reverse path filter
-- [ ] Run `iptables -L` on a Docker host where `docker run -p` works fine, and `nft list ruleset`; if `iptables -L` is empty, explain the legacy-vs-nft split and the `update-alternatives --set iptables /usr/sbin/iptables-nft` fix
+- [ ] On a RHEL host with firewalld, compare `iptables -nL` with `nft list ruleset`; explain why firewalld's `inet firewalld` table is invisible to `iptables`
 - [ ] On a host with a global IPv6 address and `ufw` on IPv4 only: `curl -6 telnet://[<ipv6>]:<port>` from another host (connects), `curl telnet://<ipv4>:<port>` (times out or refused); fix with `IPV6=yes` in `/etc/default/ufw` and `ufw reload`
 - [ ] On a host with `fail2ban` and `firewalld`: trigger a ban (`fail2ban-client set <jail> banip <ip>`), `firewall-cmd --direct --get-all-rules` (shows the ban), `firewall-cmd --list-all` (does not show it), `nft list ruleset | grep <ip>` (shows it); explain why `--list-all` is the wrong place to look
 - [ ] On a host with `fail2ban` and `ufw`: trigger a ban, `ufw status numbered` (shows the deny rule at the top), `iptables -L ufw-user-input -n -v` (shows the counter on the ban rule)
-- [ ] `firewall-cmd --set-log-denied=all`, then `curl` a blocked port, then `journalctl -u firewalld --since "1 minute ago"` and `journalctl -k | grep 'FIREWALL-DROP'` — confirm the drop is logged and identify the rule
+- [ ] `firewall-cmd --set-log-denied=all`, then `curl` a blocked port, then `journalctl -k --since "1 minute ago" | grep -E '_REJECT|_DROP'` — confirm the drop is logged with a zone prefix such as `filter_IN_public_REJECT`
 - [ ] On a host with `iptables`, `iptables -A INPUT -p tcp --dport 8443 -j ACCEPT` (append, shadowed by the default drop), `nc` (fails), `iptables -nvL --line-numbers` (shows the accept after the drop, counter 0), then `iptables -I INPUT 1 -p tcp --dport 8443 -j ACCEPT` (insert at top), `nc` (works), `iptables -D INPUT -p tcp --dport 8443 -j ACCEPT` (clean up)
 - [ ] `iptables -F` on a scratch VM (with `iptables -P INPUT ACCEPT` first to avoid losing the session) and observe that the `ESTABLISHED,RELATED`, loopback, and every allow are gone; explain why `ufw reset` / `firewall-cmd --runtime-to-permanent` is the safer tool
 - [ ] `firewall-cmd --permanent --new-service=myapp`, `--add-port=8080/tcp` on the service, `--add-service=myapp`, `--reload`, `--info-service=myapp` — the custom service workflow, and note that `/etc/firewalld/services/myapp.xml` shadows any same-named file in `/usr/lib`
 - [ ] Add a rule with `nft add rule` and confirm it is gone after reboot; then `nft list ruleset > /etc/nftables.conf`, `systemctl enable --now nftables`, reboot, and confirm the rule survives — the persistence workflow
 - [ ] On a Kubernetes node, `nft list tables` and identify the `kube-proxy` and CNI tables; `nft list chain ip nat KUBE-SERVICES` (or the kube-proxy chain names on the host) — the "the firewall is not just my rules" view
 - [ ] Run `ss -tulpn`, `nc -vz <host-ip> <port>` from another host, `nmap -Pn -p <port> <host-ip>` from outside, and `tcpdump -i any -nn port <port>` on the host for a blocked port; identify which tool shows "the SYN arrived" (tcpdump), "the SYN-ACK did not leave" (tcpdump), "the port is filtered" (nmap), and "the port is refused" (nc) — the full triage chain from §6
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. You ran `firewall-cmd --permanent --add-service=http` but the port is still closed. Why?
+> `--permanent` writes only the saved configuration. It is not active until `firewall-cmd --reload`.
+
+> [!question]- 2. You opened a port without `--permanent` and it works. How do you keep it without retyping?
+> `firewall-cmd --runtime-to-permanent` copies the current runtime configuration to the permanent one.
+
+> [!question]- 3. How do you allow PostgreSQL (5432/tcp) only from 10.0.50.0/24 with firewalld?
+> A rich rule: `firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.50.0/24" port port="5432" protocol="tcp" accept'`, then `--reload`.
+
+> [!question]- 4. Which command shows which zone an interface or source is in?
+> `firewall-cmd --get-active-zones` (or `--get-zone-of-interface=<iface>`).
+
+> [!question]- 5. What must you do before `ufw enable` on a remote server?
+> `ufw allow OpenSSH` (or `22/tcp`), otherwise new SSH connections are dropped once the firewall is on.
+
+> [!question]- 6. `docker run -p 5432:5432` is reachable from the internet although UFW denies incoming. Why?
+> Docker DNATs the port in PREROUTING, so the packet goes through the FORWARD hook, not INPUT where UFW filters. Bind to `127.0.0.1:` or filter in the `DOCKER-USER` chain.
+
+> [!question]- 7. On RHEL, `iptables -nL` shows nothing, yet ports are blocked. Where are the rules?
+> In firewalld's native nftables table (`table inet firewalld`), which `iptables` cannot see. Use `nft list ruleset`.
+
+> [!question]- 8. `nc` says `Connection refused`, another time `Connection timed out`. What does each tell you?
+> Refused: the packet reached the host and nothing listens on the port (or a TCP reset rule). Timed out: something dropped it (host firewall, cloud security group, network). `No route to host` from an up host is usually firewalld rejecting it.
+
+> [!question]- 9. What does `ufw limit 22/tcp` actually do?
+> It rejects a source that opens 6 or more new connections within 30 seconds (iptables `recent` match). It is a throttle, not a permanent ban.
+
+> [!question]- 10. New connections fail under load and `dmesg` says `nf_conntrack: table full`. What is the fix?
+> Raise `net.netfilter.nf_conntrack_max` (and the hash size) in `/etc/sysctl.d/`, or reduce the tracked connections (shorter timeouts, `notrack` for stateless high-volume traffic).
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Status and active rules | `firewall-cmd --state`; `firewall-cmd --list-all` |
+| Open a service permanently | `firewall-cmd --permanent --add-service=https && firewall-cmd --reload` |
+| Open a port permanently | `firewall-cmd --permanent --add-port=8080/tcp && firewall-cmd --reload` |
+| Save tested runtime rules | `firewall-cmd --runtime-to-permanent` |
+| Zones | `firewall-cmd --get-active-zones`; `--zone=trusted --add-source=10.0.0.0/8` |
+| Rich rule for one subnet | `firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.50.0/24" port port="5432" protocol="tcp" accept'` |
+| Log denied packets | `firewall-cmd --set-log-denied=all`; `journalctl -k` |
+| UFW basics | `ufw allow OpenSSH`; `ufw enable`; `ufw status numbered`; `ufw delete <n>` |
+| UFW subnet rule | `ufw allow from 10.0.10.0/24 to any port 5432 proto tcp` |
+| Whole kernel ruleset | `nft list ruleset`; `nft -a list ruleset` (handles) |
+| Persist an nft ruleset | `nft list ruleset > /etc/sysconfig/nftables.conf` (RHEL) or `/etc/nftables.conf` (Ubuntu); `systemctl enable --now nftables` |
+| Conntrack usage | `sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max` |
 
 ---
 

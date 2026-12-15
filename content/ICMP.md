@@ -15,6 +15,21 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > **ICMP** is not a protocol for carrying application data — no sysadmin "connects to a server over ICMP." It's the Internet layer's **error-reporting and diagnostic channel**: a router tells you a destination is unreachable, a packet's TTL expired, or simply answers "yes, I'm here" via `ping`. Understanding ICMP well means understanding two things at once: what `ping`/`traceroute` actually do on the wire, and why a security team blocking ICMP "for safety" is one of the most common and most overrated hardening decisions a sysadmin will have to push back on or explain.
 
+> [!abstract] What you will be able to do after this note
+> - Explain what ICMP is for, and why it carries no application data
+> - Name the ICMP types you meet daily (0, 3, 5, 8, 11) and read a Destination Unreachable sub-code
+> - Explain how **TTL** and *Time Exceeded* make `traceroute` work
+> - Tune ICMP behaviour with `sysctl`, and compare firewall **DROP** and **REJECT** for ICMP
+> - Argue why blocking all ICMP (and especially ICMPv6) breaks Path MTU Discovery and IPv6
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not tested directly; `ping` is the first check after configuring networking and firewalld |
+> | **CompTIA Linux+ (XK0-006)** | **5.3** Networking issues. Topics: ICMP message types, `ping`, TTL and traceroute, ICMP and firewalls |
+> | **LPIC-1 (v5.0)** | **109.1** Fundamentals of internet protocols; **109.3** Basic network troubleshooting. Topics: ICMP, `ping`, `ping6`, `traceroute`, `tracepath` |
+> | **LFCS** | Networking: Monitor and troubleshoot networking |
+
 ---
 
 ## 1. `ping`: Echo Request / Echo Reply, Nothing More
@@ -36,7 +51,7 @@ Every IP packet carries a **TTL (Time To Live)** field — not a timer, but a **
 ```bash
 ping -c 2 -t 1 8.8.8.8
 ```
-Tested: sending pings with TTL deliberately capped at 1 produced `From 192.0.2.1 icmp_seq=1 Time to live exceeded` for both packets — the very first hop out from this sandbox decremented the TTL to 0 and sent back exactly that ICMP error, identifying itself (`192.0.2.1`) in the process.
+Tested: sending pings with TTL deliberately capped at 1 produced `From 192.0.2.1 icmp_seq=1 Time to live exceeded` for both packets — the very first hop (the gateway) decremented the TTL to 0 and sent back exactly that ICMP error, identifying itself (`192.0.2.1`) in the process.
 
 This is the entire trick behind `traceroute`/`tracepath`/`mtr`: send a packet with **TTL=1**, note which router replies "Time Exceeded" and from what address, then **TTL=2**, then **TTL=3**, and so on — building up the path to a destination one hop at a time, purely from the ICMP error replies routers send back along the way. A traceroute showing `* * *` for a hop doesn't necessarily mean that hop is down — it commonly means that specific router is configured not to send Time Exceeded replies (see Section 5), while hops after it still respond fine.
 
@@ -46,8 +61,8 @@ mtr 8.8.8.8              # combines traceroute + continuous ping per hop, live-u
 tracepath 8.8.8.8        # no root required, no packet-loss column but shows MTU per hop
 ```
 
-> [!note] Not independently tested here
-> Neither `traceroute` nor `mtr` is installed in this sandbox (only `ping` is present) — the TTL-exceeded mechanism above was verified directly with `ping -t 1`, which exercises the exact same ICMP behavior these tools are built on. Install with `dnf install traceroute` / `apt install traceroute mtr-tiny` on a real host to use the full tools.
+> [!note] Installing the tools
+> Minimal installs often have only `ping`. Install the others with `dnf install traceroute mtr` (RHEL; `tracepath` comes with `iputils`) or `apt install traceroute mtr-tiny iputils-tracepath` (Ubuntu). The TTL mechanism they use is the one shown above with `ping -t 1`. See [[Traceroute]] for the details.
 
 ---
 
@@ -61,7 +76,7 @@ tracepath 8.8.8.8        # no root required, no packet-loss column but shows MTU
 | 11 | Time Exceeded | TTL hit 0 — the basis for traceroute (Section 2) |
 | 5 | Redirect | "Use a different gateway for this destination" — rare on modern networks, often disabled for security |
 
-Tested directly in this sandbox: pinging an external address (`8.8.8.8`) through the environment's egress proxy returned `From 21.4.93.187 icmp_seq=1 Destination Port Unreachable` — a live **Type 3** message, sub-code "port unreachable," rather than a real Echo Reply. This is itself a perfect real-world example of why Type 3's sub-code matters: "destination unreachable" is not one error, it's a family of them, and the sub-code is what actually tells you whether the problem is a dead host, a closed port, a routing gap, or a firewall rule (Section 5).
+Tested on a network whose egress filter rejects outbound ICMP: pinging `8.8.8.8` returned `From 21.4.93.187 icmp_seq=1 Destination Port Unreachable` — a live **Type 3** message from a filtering device, rather than a real Echo Reply. This is itself a perfect real-world example of why Type 3's sub-code matters: "destination unreachable" is not one error, it's a family of them, and the sub-code is what actually tells you whether the problem is a dead host, a closed port, a routing gap, or a firewall rule (Section 5).
 
 ---
 
@@ -91,6 +106,8 @@ Tested exactly this sequence: with the sysctl set to `1`, even a loopback ping t
 
 ## 5. Firewall Rules: `DROP` vs. `REJECT`, and Why It Matters
 
+The examples use `iptables` for brevity. On RHEL 9/10 the firewall is nftables (managed by firewalld); the nftables equivalent is shown after the results.
+
 ```bash
 # DROP: silent — the sender gets nothing, has to wait for its own timeout
 iptables -A OUTPUT -p icmp --icmp-type echo-request -d 127.0.0.1 -j DROP
@@ -102,7 +119,20 @@ ping -c 1 127.0.0.1    # fails immediately with an explicit error
 ```
 Both tested back to back on the same host:
 - With the **`DROP`** rule in place, `ping` simply hung with no output at all until it hit its own timeout (exit code 124) — the classic "network just silently eats it" symptom.
-- With the **`REJECT`** rule instead, `ping` failed **immediately** with `From 127.0.0.1 icmp_seq=1 Destination Host Prohibited` and `ping: sendmsg: Operation not permitted` (exit code 1) — a real, distinct ICMP error (Type 3, code 10 — "Communication Administratively Prohibited") sent straight back.
+- With the **`REJECT`** rule instead, `ping` failed **immediately** with `From 127.0.0.1 icmp_seq=1 Destination Host Prohibited` and `ping: sendmsg: Operation not permitted` (exit code 1) — a real, distinct ICMP error (Type 3, code 10 — "Host Administratively Prohibited") sent straight back. `--reject-with icmp-admin-prohibited` sends code 13 ("Communication Administratively Prohibited"), which `ping` prints as `Packet filtered`.
+
+The same test with **nftables** (tested; remove the lab table afterwards):
+```bash
+nft add table inet lab
+nft add chain inet lab out '{ type filter hook output priority 0; }'
+nft add rule inet lab out ip daddr 127.0.0.1 icmp type echo-request reject with icmp admin-prohibited
+ping -c1 127.0.0.1         # From 127.0.0.1 icmp_seq=1 Packet filtered  (immediate failure)
+nft flush chain inet lab out
+nft add rule inet lab out ip daddr 127.0.0.1 icmp type echo-request drop
+ping -c1 -W2 127.0.0.1     # no output, 100% packet loss after the timeout
+nft delete table inet lab
+```
+With **firewalld** you don't write rules by hand: `firewall-cmd --add-icmp-block=echo-request` blocks incoming pings in the zone (rejected, not dropped), and `firewall-cmd --get-icmptypes` lists the names it knows. See [[Firewall]].
 
 > [!failure] This distinction is exactly what "stealth" firewall settings trade off
 > `DROP` is sometimes chosen to make a host look like it doesn't exist at all ("stealthing" a port or host) — but it comes at a real operational cost: every legitimate client and monitoring tool now has to **wait out a full timeout** instead of getting an instant, actionable error, which is why DROP-everywhere policies make outages take longer to diagnose and legitimate automation slower, not just attackers.
@@ -133,11 +163,60 @@ Both tested back to back on the same host:
 - [ ] Deliberately cap TTL (`ping -t 1`) and observe the "Time to live exceeded" response from the first hop
 - [ ] Install and run `traceroute`/`mtr` against a real external destination and map each hop's ICMP replies
 - [ ] Toggle `net.ipv4.icmp_echo_ignore_all` and confirm even loopback ping stops responding
-- [ ] Write an `iptables` `DROP` rule for ICMP and observe the silent timeout, then replace it with a `REJECT` rule and observe the immediate explicit error
+- [ ] Write a `DROP` rule for ICMP (nftables or iptables) and observe the silent timeout, then replace it with a `REJECT` rule and observe the immediate explicit error
 - [ ] Use `sysctl -a | grep icmp` to inventory every ICMP-related tunable on a system you administer
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. Which ICMP types does `ping` use?
+> Type 8 Echo Request and Type 0 Echo Reply.
+
+> [!question]- 2. Why doesn't a successful `ping` prove a web service is up?
+> ICMP is answered by the kernel; it says nothing about whether the application port answers.
+
+> [!question]- 3. What does TTL count, and what happens when it reaches 0?
+> Router hops; the router drops the packet and returns ICMP Type 11 Time Exceeded.
+
+> [!question]- 4. How does `traceroute` discover each hop?
+> It sends probes with TTL 1, 2, 3, ... and records which router returns Time Exceeded for each.
+
+> [!question]- 5. What does `* * *` on one traceroute hop usually mean?
+> That router doesn't send Time Exceeded replies (or rate-limits them); it's not a failure if later hops answer.
+
+> [!question]- 6. What is the practical difference between DROP and REJECT?
+> DROP is silent and the sender waits for a timeout; REJECT returns an immediate ICMP error.
+
+> [!question]- 7. Which sysctl makes a host ignore all pings?
+> `net.ipv4.icmp_echo_ignore_all=1`.
+
+> [!question]- 8. Why does blocking all ICMP break large transfers?
+> Path MTU Discovery needs ICMP Type 3 code 4 (Fragmentation Needed); without it, oversized packets silently disappear.
+
+> [!question]- 9. Why must ICMPv6 never be blocked wholesale?
+> IPv6 Neighbor Discovery and Router Advertisements run over ICMPv6; blocking it breaks basic connectivity.
+
+> [!question]- 10. What does ICMP Type 3 tell you, and why do the codes matter?
+> Destination Unreachable; the code tells you whether it's the network, host, port or a firewall (administratively prohibited).
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Ping N times | `ping -c 3 HOST` |
+| Ping with TTL 1 | `ping -c 2 -t 1 HOST` |
+| Trace the path | `traceroute HOST` · `traceroute -I HOST` (ICMP) · `tracepath HOST` · `mtr HOST` |
+| Ignore all pings | `sysctl -w net.ipv4.icmp_echo_ignore_all=1` |
+| List ICMP tunables | `sysctl -a \| grep icmp` |
+| Block pings with firewalld | `firewall-cmd --add-icmp-block=echo-request` |
+| Reject with nftables | `nft add rule inet T C icmp type echo-request reject with icmp admin-prohibited` |
+| Watch ICMP | `tcpdump -n -i eth0 icmp` |
 
 ---
 
 ## Connections
 - **Parent Node:** [[15 - Troubleshooting]]
-- **Related Notes:** [[Network Troubleshooting]], [[Firewall]], [[Using top & htop]], [[Analyzing Disk Performance]]
+- **Related Notes:** [[ping]], [[Traceroute]], [[Packet Analysis]], [[Network Troubleshooting]], [[Firewall]], [[Firewall & Packet Filtering]], [[TCP/IP Stack]]

@@ -16,6 +16,21 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > A **web server** serves content directly (static files, or handing requests to an application). A **reverse proxy** sits in front of one or more backend servers, accepting client requests on their behalf and forwarding them onward — the client never talks to the backend directly at all. **nginx** is the most common tool used for both roles simultaneously; **HAProxy** is a dedicated reverse proxy/load balancer, rarely used to serve content directly. Nearly every production web architecture beyond "one server, one app" involves at least one of these.
 
+> [!abstract] What you will be able to do after this note
+> - Explain the difference between a **web server** and a **reverse proxy**, and what TLS termination is
+> - Write nginx **server blocks**, **`proxy_pass`** locations with forwarding headers, and an HTTP-to-HTTPS redirect
+> - Configure an **HAProxy** frontend/backend with health checks and choose a balancing algorithm
+> - Make it work on **RHEL**: firewalld services, SELinux booleans, file contexts and ports
+> - Diagnose **502** and **504** errors and missing client IPs
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not a web server objective as such, but SELinux tasks use web servers: `semanage fcontext`/`restorecon` for content, `semanage port` for a non-standard port, booleans, plus firewalld services |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: web servers, reverse proxies and load balancers |
+> | **LPIC-1 (v5.0)** | Not tested: web servers and proxies are LPIC-2 (topic 208) |
+> | **LFCS** | Networking: Implement reverse proxies and load balancers |
+
 ---
 
 ## 1. Web Server vs. Reverse Proxy: Two Different Jobs
@@ -151,9 +166,37 @@ In practice, it's extremely common to see **both** in the same architecture: HAP
 
 ---
 
-## 5. What You Will Stumble Upon at Work
+## 5. RHEL Specifics: SELinux and firewalld
 
-- **"502 Bad Gateway" from nginx.** Means nginx itself is working fine, but the backend it's trying to `proxy_pass` to is unreachable, refusing connections, or crashed — check the backend application's own status and logs, not nginx's config, as the first step.
+On RHEL, nginx, Apache `httpd` and HAProxy run confined by SELinux. A configuration that works on Ubuntu can fail on RHEL with no error in your config, only a denial in the audit log. These are also classic RHCSA tasks (with `httpd`, the RHEL default web server):
+
+```bash
+# RHEL: install, start, open the firewall
+sudo dnf install -y nginx            # or: httpd
+sudo systemctl enable --now nginx
+sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo firewall-cmd --reload
+
+# 1. Proxy to a backend gives 502, and the error log says "(13: Permission denied) while connecting to upstream"
+sudo setsebool -P httpd_can_network_connect on     # allow web servers/proxies to open outgoing connections
+
+# 2. Serve content from a non-default directory (default is /var/www or /usr/share/nginx/html)
+sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"
+sudo restorecon -Rv /srv/www
+
+# 3. Listen on a non-standard port (e.g. 8888)
+sudo semanage port -a -t http_port_t -p tcp 8888
+sudo firewall-cmd --permanent --add-port=8888/tcp && sudo firewall-cmd --reload
+
+# Find the reason when something is denied
+sudo ausearch -m AVC -ts recent
+```
+On Ubuntu, AppArmor doesn't confine nginx by default, and the firewall (`ufw`) is usually inactive: `sudo ufw allow 'Nginx Full'` when it is enabled. See [[SELinux]] and [[Firewall]].
+
+---
+
+## 6. What You Will Stumble Upon at Work
+
+- **"502 Bad Gateway" from nginx.** Means nginx itself is working fine, but the backend it's trying to `proxy_pass` to is unreachable, refusing connections, or crashed — check the backend application's own status and logs, not nginx's config, as the first step. Then read `/var/log/nginx/error.log`: on RHEL, `Permission denied while connecting to upstream` is SELinux (Section 5), not the backend.
 - **"504 Gateway Timeout."** The backend is reachable but took too long to respond — check `proxy_read_timeout` (nginx) or the backend application's own performance, not a network problem between the proxy and client.
 - **The backend application logging every single client request as coming from the same IP address.** Exactly Section 2's `X-Forwarded-For` issue — the backend needs to be configured to trust and read that header from its proxy, rather than using the raw TCP connection's source address.
 - **A load balancer sending traffic to a server everyone knows is down.** Check whether health checks are actually configured and passing (`check` in HAProxy, or an nginx `upstream` block's own health-check module) — a load balancer with no health checking has no way to know a backend has failed short of the request itself failing.
@@ -161,7 +204,7 @@ In practice, it's extremely common to see **both** in the same architecture: HAP
 
 ---
 
-## 6. Advanced / Troubleshooting
+## 7. Advanced / Troubleshooting
 
 - **nginx `upstream` blocks**: group multiple backend addresses under a named pool (`upstream backend { server 10.0.0.1; server 10.0.0.2; }`) that a `proxy_pass http://backend;` directive can then reference — nginx's own equivalent of HAProxy's `backend` section, including basic load balancing and health-check directives (`max_fails`, `fail_timeout`).
 - **WebSocket proxying**: requires explicit `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";` in nginx — without these, a WebSocket connection's upgrade handshake fails silently, a frequently-hit gotcha when proxying real-time applications.
@@ -181,6 +224,56 @@ In practice, it's extremely common to see **both** in the same architecture: HAP
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What is the difference between a web server and a reverse proxy?
+> A web server answers requests itself; a reverse proxy forwards them to backends and relays the answers.
+
+> [!question]- 2. What must you always run before reloading nginx?
+> `nginx -t`, to test the configuration.
+
+> [!question]- 3. Why set `X-Forwarded-For` in a proxy?
+> So the backend learns the real client IP instead of seeing every request from the proxy.
+
+> [!question]- 4. What does a 502 from nginx mean? A 504?
+> 502: the backend couldn't be reached or failed. 504: the backend was reached but answered too slowly.
+
+> [!question]- 5. On RHEL, nginx returns 502 and the error log says `Permission denied while connecting to upstream`. Fix?
+> `setsebool -P httpd_can_network_connect on`.
+
+> [!question]- 6. How do you serve web content from `/srv/www` on RHEL?
+> `semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"` then `restorecon -Rv /srv/www`.
+
+> [!question]- 7. How do you let a web server listen on port 8888 on RHEL?
+> `semanage port -a -t http_port_t -p tcp 8888` and open the port in firewalld.
+
+> [!question]- 8. What does `check` do on an HAProxy `server` line?
+> Enables health checks, so failed backends are taken out of rotation automatically.
+
+> [!question]- 9. When is `leastconn` better than `roundrobin`?
+> When connections have very different lengths (websockets, long downloads, slow queries).
+
+> [!question]- 10. What is TLS termination, and why do it at the proxy?
+> The proxy handles HTTPS and talks plain HTTP to backends, so certificates are managed in one place.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Test and reload nginx | `nginx -t && systemctl reload nginx` |
+| Enable a site (Ubuntu) | `ln -s /etc/nginx/sites-available/SITE /etc/nginx/sites-enabled/` |
+| Site config (RHEL) | `/etc/nginx/conf.d/SITE.conf` |
+| Logs | `/var/log/nginx/access.log` · `/var/log/nginx/error.log` |
+| Check HAProxy config | `haproxy -c -f /etc/haproxy/haproxy.cfg` |
+| Open the firewall | `firewall-cmd --permanent --add-service=http --add-service=https` · `ufw allow 'Nginx Full'` |
+| SELinux: allow proxying | `setsebool -P httpd_can_network_connect on` |
+| SELinux: content dir / port | `semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"` · `semanage port -a -t http_port_t -p tcp 8888` |
+| Test from the client side | `curl -I http://HOST` · `curl -vk https://HOST` |
+
+---
+
 ## Connections
 - **Parent Node:** [[13 - Networking]]
-- **Related Notes:** [[Firewall]], [[Network Configuration]], [[TCP/IP Stack]], [[Monitoring]], [[Packet Analysis]]
+- **Related Notes:** [[Firewall]], [[SELinux]], [[TLS Certificates]], [[HTTP Clients & File Transfers]], [[Network Configuration]], [[TCP/IP Stack]], [[Monitoring]], [[Packet Analysis]]

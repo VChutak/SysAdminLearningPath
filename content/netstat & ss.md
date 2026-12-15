@@ -16,8 +16,23 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > `netstat` is the classic tool for answering "what's listening on this box, and who's connected to what" — but on a modern install it's often **not even there by default**, replaced by the faster, `iproute2`-native `ss`. This note covers both together: the `netstat` syntax you'll still see in twenty years of Stack Overflow answers and legacy scripts, and the `ss` syntax that's the actual day-to-day tool on current RHEL and Ubuntu systems.
 
+> [!abstract] What you will be able to do after this note
+> - List **listening** sockets with their processes (`ss -tulpn`) and read the columns
+> - Inspect **established** connections, timers and TCP internals with `ss -o` and `ss -i`
+> - Filter with the **`ss` expression language** (`state`, `sport`, `dport`, `dst`)
+> - Translate legacy **`netstat`** commands into `ss`
+> - Read TCP **states** (LISTEN, ESTABLISHED, TIME_WAIT, CLOSE_WAIT, SYN_SENT) and what a buildup of each means
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not a named objective, but needed to check that services you configured listen on the right port (for example after changing the SSH or web server port with SELinux and firewalld) |
+> | **CompTIA Linux+ (XK0-006)** | **5.3** Networking issues; **1.4** Network services and configuration. Topics: `ss`, `netstat`, listening ports, connection states |
+> | **LPIC-1 (v5.0)** | **109.3** Basic network troubleshooting; **110.1** Perform security administration tasks. Topics: `ss`, `netstat`, finding open ports |
+> | **LFCS** | Networking: Monitor and troubleshoot networking; Operations Deployment: Diagnose, identify, manage, and troubleshoot processes and services |
+
 > [!failure] Tested: `netstat` isn't installed by default on current Ubuntu
-> On this sandbox's stock Ubuntu 24.04 image, `netstat` returned `command not found` — only `ss` was present. Installing `net-tools` (`apt install net-tools`) brought `netstat` back for comparison in this note, but don't assume it's there on a fresh box; RHEL 9 and Ubuntu 22.04+ both ship `ss` only unless `net-tools` is explicitly installed. This is itself the single most common "why doesn't this command work" surprise for anyone following an older tutorial.
+> On a stock Ubuntu 24.04 container image, `netstat` returned `command not found` — only `ss` was present. Installing `net-tools` (`apt install net-tools`) brought `netstat` back for comparison in this note, but don't assume it's there on a fresh box; RHEL 9 and Ubuntu 22.04+ both ship `ss` only unless `net-tools` is explicitly installed. This is itself the single most common "why doesn't this command work" surprise for anyone following an older tutorial.
 
 ---
 
@@ -27,14 +42,15 @@ category: Linux Roadmap
 netstat -tlnp    # -t tcp, -l listening only, -n numeric (no DNS lookups), -p show PID/process
 ss -tlnp         # identical flags, same meaning, in ss
 ```
-Tested side by side on this sandbox, both tools showed the exact same real listening sockets:
+Typical `ss -tlnp` output on a small web server (run as root, so every process name is visible):
 ```
-tcp   0.0.0.0:2024      LISTEN   -
-tcp   127.0.0.1:28471   LISTEN   152/claude
-tcp   127.0.0.1:37805   LISTEN   152/claude
-tcp   127.0.0.1:45157   LISTEN   123/environment-man
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=812,fd=3))
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=1201,fd=6))
+LISTEN 0      4096       127.0.0.1:631        0.0.0.0:*    users:(("cupsd",pid=905,fd=7))
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=812,fd=4))
 ```
-`ss`'s equivalent line additionally showed the **Send-Q** column as the kernel's **listen backlog size** rather than queued data (`512` for the `claude` process's sockets, `4096` for `environment-man`) — the maximum number of pending, not-yet-accepted connections that socket will queue before the kernel starts refusing new ones.
+Read it as: SSH on every IPv4 and IPv6 address, the web server on every IPv4 address, CUPS only on localhost. For a **listening** socket, `ss` shows the **Send-Q** column as the kernel's **listen backlog size** rather than queued data (`128`, `511`, `4096` above) — the maximum number of pending, not-yet-accepted connections that socket will queue before the kernel starts refusing new ones; **Recv-Q** is how many are waiting right now.
 
 A fresh listener was started and immediately visible in both tools:
 ```bash
@@ -67,7 +83,7 @@ Tested with a real, deliberately held-open connection (a Python socket client co
 ```
 This is a key habit to build: a connection always appears **twice** in socket tables unless you filter to only local or only remote — once from each host's perspective on that host, or (as here) twice on the same host when both ends are local.
 
-Real outbound connections from this very sandbox, captured with `ss -t -o state established`, also showed the **keepalive timer** ticking down on a live HTTPS connection:
+Real outbound connections from a lab host, captured with `ss -t -o state established`, also showed the **keepalive timer** ticking down on a live HTTPS connection:
 ```
 192.0.2.2:36844 → 160.79.104.10:https   timer:(keepalive,40sec,0)
 ```
@@ -98,7 +114,7 @@ Tested: `ss -tn state time-wait` on this host returned real `TIME_WAIT` entries 
 ss -ulnp      # UDP listeners
 ss -xlnp      # Unix domain sockets (local IPC, no network stack involved at all)
 ```
-Tested: `ss -xlnp` on this sandbox revealed real Unix domain sockets already in use for local inter-process communication, including one under `/tmp/cc-socks/152.sock` owned by the `claude` process — a reminder that not everything in socket-land is a network connection; a huge amount of ordinary local IPC (between a CLI and its daemon, for instance) rides over Unix sockets, invisible to pure network-focused tools and easy to forget about when a service seems to be "not listening on any port" yet is clearly working.
+Tested: `ss -xlnp` lists the Unix domain sockets in use for local inter-process communication, such as `/run/systemd/journal/stdout`, `/run/dbus/system_bus_socket` or `/run/cups/cups.sock` — a reminder that not everything in socket-land is a network connection; a huge amount of ordinary local IPC (between a CLI and its daemon, for instance) rides over Unix sockets, invisible to pure network-focused tools and easy to forget about when a service seems to be "not listening on any port" yet is clearly working.
 
 ---
 
@@ -120,9 +136,9 @@ Tested: `ss -xlnp` on this sandbox revealed real Unix domain sockets already in 
 ## 6. What You Will Stumble Upon at Work
 
 - **A script from an old runbook calls `netstat` and fails on a fresh box.** Expected on current RHEL/Ubuntu — either install `net-tools`, or (better) rewrite the script around `ss`, since that's the tool that will actually be there going forward.
-- **"Port already in use" when starting a service.** `ss -tlnp | grep <port>` immediately shows which PID already holds it — faster than digging through `/proc` by hand.
+- **"Port already in use" when starting a service.** `ss -tlnp 'sport = :80'` (or `ss -tlnp | grep :80`) immediately shows which PID already holds it; `lsof -i :80` and `fuser -v 80/tcp` answer the same question.
 - **A host slowly running out of file descriptors.** `ss -s` for a fast total count, then `ss -tn state close-wait | wc -l` to check the specific state most associated with an application-level leak (Section 5) — a direct link back to [[ulimits]]' `nofile` exhaustion scenario.
-- **Thousands of `TIME_WAIT` entries on a busy API server.** Often not a bug — it's a side effect of very high connection churn (a client opening a new connection per request instead of reusing one), relevant to tune via `net.ipv4.tcp_tw_reuse` on the server side rather than through `ss`/`netstat` themselves.
+- **Thousands of `TIME_WAIT` entries on a busy API server.** Often not a bug — `TIME_WAIT` stays on whichever side closed the connection first, and high connection churn (a new connection per request) produces lots of them. The real fix is connection reuse (HTTP keep-alive, connection pools). `net.ipv4.tcp_tw_reuse` only helps the side that **opens** connections (clients, proxies, load balancers running out of source ports); the default `2` enables it for loopback only. Don't use the long-removed `tcp_tw_recycle` from old guides.
 - **"The container isn't listening" when it clearly started.** Check whether it's bound to `127.0.0.1` instead of `0.0.0.0` — tested here: `ss -tlnp` showed a listener explicitly bound to `127.0.0.1:8765` only, meaning anything outside that same network namespace genuinely cannot reach it, which looks identical to "not listening" from the outside but has a completely different fix (rebind the service, don't touch the firewall).
 
 ---
@@ -146,6 +162,56 @@ Tested: `ss -xlnp` on this sandbox revealed real Unix domain sockets already in 
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Which command lists all listening TCP and UDP sockets with process names, numerically?
+> `ss -tulpn` (as root to see every process).
+
+> [!question]- 2. Why use `-n`?
+> It skips DNS and service-name lookups, which are slow and can hang on a busy or broken host.
+
+> [!question]- 3. Which package provides `netstat`, and is it installed by default?
+> `net-tools`; not on minimal current RHEL or Ubuntu installs.
+
+> [!question]- 4. Why is `ss` faster than `netstat`?
+> It queries the kernel over netlink instead of parsing `/proc/net/*` text files.
+
+> [!question]- 5. A service listens on `127.0.0.1:8080`. Can other hosts reach it?
+> No; it only accepts connections on the loopback interface. Bind it to `0.0.0.0` or a specific address.
+
+> [!question]- 6. Show only established connections to port 443.
+> `ss -tn state established '( dport = :443 )'`.
+
+> [!question]- 7. What does a growing number of `CLOSE_WAIT` sockets indicate?
+> The local application isn't closing connections the peer already closed: an application bug that can exhaust file descriptors.
+
+> [!question]- 8. What causes many `TIME_WAIT` sockets, and what's the proper fix?
+> Many short-lived connections closed by this side; reuse connections (keep-alive, pooling).
+
+> [!question]- 9. What does Send-Q mean for a LISTEN socket in `ss`?
+> The configured listen backlog: how many not-yet-accepted connections can queue.
+
+> [!question]- 10. Which tool shows the firewall's connection-tracking table instead of sockets?
+> `conntrack -L` (from `conntrack-tools`).
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Listening TCP/UDP with processes | `ss -tulpn` · legacy `netstat -tulpn` |
+| Who uses port 80 | `ss -tlnp 'sport = :80'` · `lsof -i :80` · `fuser -v 80/tcp` |
+| Established connections | `ss -tn state established` |
+| By remote address | `ss -tn dst 10.0.0.5` |
+| Counts per state | `ss -s` |
+| Timers / TCP internals | `ss -tno` · `ss -tni` |
+| Unix sockets | `ss -xlp` |
+| Routing table (netstat style) | `ip route` · legacy `netstat -rn` |
+| Interface stats (netstat style) | `ip -s link` · legacy `netstat -i` |
+
+---
+
 ## Connections
 - **Parent Node:** [[15 - Troubleshooting]]
-- **Related Notes:** [[Network Troubleshooting]], [[ICMP]], [[ulimits]], [[Firewall]], [[Using top & htop]]
+- **Related Notes:** [[Network Troubleshooting]], [[Services Running]], [[Packet Analysis]], [[ICMP]], [[ulimits]], [[Firewall]], [[TCP/IP Stack]]

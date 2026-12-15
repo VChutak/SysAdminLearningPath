@@ -20,6 +20,25 @@ category: Linux Roadmap
 >
 > The senior-sysadmin layer is **understanding that each of these tools answers a different question**, and picking the wrong one is the source of the most time-wasted debugging in this area. `curl` is a **request builder and response inspector** — it is the tool that tells you *what the server actually said*, whether the TLS handshake succeeded, and which of the four layers (DNS, TCP, TLS, HTTP) is the one that failed. `wget` is a **download manager** — it is the tool that retries, resumes, and mirrors, and it is the only one of the four that finishes an ISO over a flaky coffee-shop Wi-Fi. `rsync` is a **state-differ** — it is the tool that sends only the blocks that changed, and it is the only correct tool for the "keep these two trees in sync" problem. `scp`/`sftp` are **SSH file-transfer shims** — they are the tool that works when `rsync` is not installed on the remote, and they are the wrong tool for anything that involves a directory tree, a resume, or a slow link. The second senior insight is that **every one of these tools has an exit code and an output format designed for scripts**, and the difference between the "I tested it interactively" version and the "it runs in CI" version is almost always the flags: `curl -fsSL` vs. `curl` (a `200` response is not the same as a successful command), `rsync -aHAX --numeric-ids` vs. `rsync -a` (the metadata that survives a transfer), `wget -c` vs. `wget` (whether a 4 GB download restarts from zero after a 3.9 GB failure). The rest of this note is about the four tools, the flags that make them scriptable, the failure modes that matter in production, and the traps that separate "the command worked" from "the command did what I meant."
 
+> [!abstract] What you will be able to do after this note
+> - Debug a failing HTTPS request with `curl -v` and say whether DNS, TCP, TLS or HTTP failed
+> - Write script-safe `curl` calls (`-fsS`, `--max-time`, exit codes) and test a backend before a DNS cutover with `--resolve`
+> - Download, resume and mirror with `wget`
+> - Sync trees with `rsync` safely: trailing slash, `--dry-run`, `--delete`, `-aHAX` for backups
+> - Copy files with `scp`/`sftp` and know why modern `scp` uses the SFTP protocol
+> - Fix TLS trust errors properly instead of using `-k`
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | *Securely transfer files between systems* (`scp`, `sftp`, `rsync` over SSH). `curl` is used to test web services you configured |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration; **5.3** Networking issues. Topics: `curl`, `wget`, `rsync`, `scp`, `sftp`, TLS certificates |
+> | **LPIC-1 (v5.0)** | Not tested: HTTP clients and file-transfer tools are not in the 101/102 objectives (SSH keys and tunnels are **110.3**) |
+> | **LFCS** | Essential Commands: Work with SSL certificates; Networking: Configure the OpenSSH server and client |
+
+> [!warning] Exam tip
+> On the RHCSA you copy files between the exam systems with `scp` or `rsync` over SSH. Remember `scp -P` (capital) for the port and `-r` for directories.
+
 ---
 
 ## 1. Mastering `curl` for HTTP/TLS Debugging & REST API Automation
@@ -55,7 +74,7 @@ curl -s -o /dev/null -w "DNS: %{time_namelookup}s | Connect: %{time_connect}s | 
 ```
 
 ### What `curl` Actually Does Under the Hood
-`curl` is a *client library with a CLI on top*. The library (`libcurl`) is what every language binding (Python's `requests`, PHP's `curl_*`, Go's `net/http`-alternatives) is a wrapper around, and the CLI is the same library driven by flags. That is why the flags and the library options are usually one-to-one, and why a `curl` command that works is also the documentation for how to reproduce it in code.
+`curl` is a *client library with a CLI on top*. The library (`libcurl`) is also what PHP's `curl_*` functions, Python's `pycurl` and many other bindings wrap (Python's `requests` and Go's `net/http` are separate implementations), and the CLI is the same library driven by flags. That is why the flags and the library options are usually one-to-one, and why a `curl` command that works is also the documentation for how to reproduce it in code.
 
 The four-layer model that `curl -v` reveals, from the outside in:
 
@@ -71,7 +90,7 @@ The four-layer model that `curl -v` reveals, from the outside in:
 *  start date: Nov 01 00:00:00 2026 GMT
 *  expire date: Jan 30 23:59:59 2027 GMT
 *  subjectAltName: host "api.example.com" matched cert's "api.example.com"
-*  issuer: C=US; O=Let's Encrypt; CN=R3
+*  issuer: C=US; O=Let's Encrypt; CN=R11
 *  SSL certificate verify ok.                    ← the chain validates
 > GET /healthz HTTP/2                            ← the HTTP request
 > Host: api.example.com
@@ -90,7 +109,7 @@ Reading this output is the diagnostic skill. Each line answers a specific questi
 - **`TLSv1.3 ...`** lines — the TLS handshake. If it hangs at `Client hello` and times out, the server is not responding on 443 (a firewall, a wrong port). If it fails at `Server hello`, the server's TLS is broken or the protocol versions do not overlap (`--tlsv1.2 --tls-max 1.2` is the "test an older version" form).
 - **`subject:` / `issuer:` / `expire date`** — the certificate. `SSL certificate verify ok` is the "the chain is valid" answer; `SSL certificate problem: unable to get local issuer certificate` is the "the CA is not in the local trust store" answer (a missing `ca-certificates` package, a self-signed cert); `SSL certificate problem: certificate has expired` is the "the cert expired" answer, which is *correct behavior* and not a bug in `curl`.
 - **`subjectAltName: host ... matched cert's ...`** — SNI and hostname verification. A `subjectAltName` mismatch (`curl: (60) SSL: no alternative certificate subject name matches target host name`) is the "the cert is for a different name" answer, which is the most common TLS failure in a multi-tenant setup.
-- **`> GET /healthz HTTP/2`** — the request as sent. The `Host:` header is the SNI-relevant one; a missing or wrong `Host:` is what `--resolve` and `-H "Host: ..."` fix.
+- **`> GET /healthz HTTP/2`** — the request as sent. `curl` takes both the SNI name and the `Host:` header from the URL's hostname; `--resolve` keeps both and changes only the IP, while `-H "Host: ..."` changes the header but not the SNI.
 - **`< HTTP/2 200`** — the response status. The `-f` flag is the one that makes a non-2xx a failure; without `-f`, a `500` is a *successful* `curl` invocation (exit 0) with a `500` in the output.
 
 ### The `-f` Flag, and Why It Is the Most Important One
@@ -131,7 +150,7 @@ The other flags that matter in scripts:
 | **`-X <method>`** | Override the HTTP method | `PUT`, `DELETE`, `PATCH` |
 | **`-I` / `--head`** | Send `HEAD` instead of `GET` | Fetching headers only |
 | **`--resolve <host:port:ip>`** | Force the connection to an IP for a given host/port | Testing before DNS cutover |
-| **`--connect-to <host1:port1:host2:port2>`** | Connect to host2:port2 but treat it as host1:port1 | Same as `--resolve` but for a set of hosts |
+| **`--connect-to <host1:port1:host2:port2>`** | Connect to host2:port2 but treat it as host1:port1 | Like `--resolve`, but the target can be another hostname or port |
 | **`--unix-socket <path>`** | Use a Unix domain socket instead of TCP | Docker, containerd, custom daemons |
 | **`--insecure`** | Skip TLS verification | **Never in production** — a debug-only flag |
 | **`-k`** | Same as `--insecure` | Same |
@@ -196,7 +215,7 @@ The `-w` (`--write-out`) flag prints a custom format after the transfer, with `%
 | `%{speed_download}` | Average download speed (B/s) | A throttled link |
 | `%{ssl_verify_result}` | TLS verification result (`0` = ok) | A non-zero value is a TLS problem |
 | `%{url_effective}` | The final URL after redirects | The `-L` target |
-| `%{num_redirects}` | Number of redirects followed | A redirect loop (`>10` is a loop) |
+| `%{num_redirects}` | Number of redirects followed | A long or looping redirect chain |
 | `%{remote_ip}` | The IP `curl` actually connected to | Confirming `--resolve` or `--connect-to` worked |
 
 The "where is the latency" query, in one line:
@@ -230,7 +249,7 @@ The **`%{remote_ip}`** variable is the "did `--resolve` actually work" check, an
 | **`.curlrc`** | `-K <configfile>` | Reads `curl` flags from a file | Complex, repeatable requests |
 | **Kerberos / SPNEGO** | `--negotiate -u :` | Uses the Kerberos ticket cache | Corporate APIs behind a KDC |
 | **AWS SigV4** | `--aws-sigv4 "aws:amz:us-east-1:s3" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY"` | A signed request | `curl` against S3 without `aws-cli` |
-| **OAuth2 client credentials** | `--oauth2-bearer <token>` | `Authorization: Bearer <token>` (a convenience wrapper) | Same as the `-H` form |
+| **OAuth2 bearer (shortcut)** | `--oauth2-bearer <token>` | `Authorization: Bearer <token>` (a convenience wrapper) | Same as the `-H` form |
 
 The **`-u user:pass`** is the "on the command line" form, and the `ps -ef` process list, the shell history, and the CI log all show the password. The **`--netrc`** form is the "not on the command line" alternative, and the **`--config`/`-K`** form (a config file with `user = "user:pass"`) is the "not on the command line and not in the URL" form. The **`-H "Authorization: Bearer $TOKEN"`** form is the modern one, and the `$TOKEN` should come from an environment variable (which is still visible in `/proc/<pid>/environ` to the same UID — see [[Environment Variables]] §4.1 — but that is a smaller leak than the command line).
 
@@ -249,14 +268,10 @@ The `--unix-socket` flag is the "talk to a daemon that is listening on a local s
 # The Docker API on the local socket, without the docker CLI:
 curl --unix-socket /var/run/docker.sock http://localhost/containers/json | jq '.[].Names'
 
-# The containerd API (via the CRI plugin, if enabled):
-curl --unix-socket /run/containerd/containerd.sock http://localhost/v1/info
-
 # The Podman API:
 curl --unix-socket /run/user/$(id -u)/podman/podman.sock http://localhost/v4.0.0/libpod/info
 
-# The systemd private socket (for systemctl-like operations):
-curl --unix-socket /run/systemd/private http://localhost/...
+# Not every socket speaks HTTP: containerd's socket is gRPC (use crictl/ctr) and systemd's are D-Bus (use busctl)
 ```
 
 The `http://localhost/` part of the URL is a *dummy hostname* — the connection goes to the socket, not to a TCP port on `localhost`, and the `Host:` header is `localhost` because `curl` uses the URL. The daemon behind the socket ignores the `Host:` and routes on the path, which is why the API paths (`/containers/json`, `/v1/info`) work as they do with `curl` over TCP.
@@ -292,8 +307,8 @@ The "which protocol did I get" check is `curl -so /dev/null -w '%{http_version}\
 | `23` | `CURLE_WRITE_ERROR` | Write to the output file failed (disk full, permission) |
 | `28` | `CURLE_OPERATION_TIMEDOUT` | `--max-time` or `--connect-timeout` expired |
 | `35` | `CURLE_SSL_CONNECT_ERROR` | TLS handshake failed |
-| `47` | `CURLE_TOO_MANY_REDIRECTS` | Redirect loop (default max is 50) |
-| `51` | `CURLE_PEER_FAILED_VERIFICATION` | Certificate chain verification failed (the `-k` / `--insecure` workaround, but the real fix is the CA) |
+| `47` | `CURLE_TOO_MANY_REDIRECTS` | Redirect loop (default `--max-redirs` is 30 since curl 8.3, 50 before) |
+| `51` | (obsolete) | Was the peer-verification error before curl 7.62; merged into `60`. Old scripts still test for it |
 | `52` | `CURLE_GOT_NOTHING` | The server closed the connection with no reply |
 | `56` | `CURLE_RECV_ERROR` | The receive failed (RST, connection reset) |
 | `58` | `CURLE_SSL_CERTPROBLEM` | A local certificate problem (client cert, CA file) |
@@ -310,10 +325,10 @@ else
   case $rc in
     6)  echo "FAIL: DNS resolution failed (check /etc/resolv.conf, see getent hosts)" ;;
     7)  echo "FAIL: TCP connect failed (check firewall, route, listener)" ;;
-    8) echo "FAIL: HTTP 4xx/5xx (check the application and its logs)" ;;
-    9) echo "FAIL: timeout (check --max-time, the server's latency)" ;;
-    35|51|58|60) echo "FAIL: TLS ($rc) (check cert expiry, SNI, CA bundle)" ;;
-    10) echo "FAIL: redirect loop (check the server's Location headers)" ;;
+    22) echo "FAIL: HTTP 4xx/5xx (check the application and its logs)" ;;
+    28) echo "FAIL: timeout (check --max-time, the server's latency)" ;;
+    35|58|60|77) echo "FAIL: TLS ($rc) (check cert expiry, SNI, CA bundle)" ;;
+    47) echo "FAIL: redirect loop (check the server's Location headers)" ;;
     *)  echo "FAIL: curl exit $rc" ;;
   esac
   exit 1
@@ -330,7 +345,8 @@ fail
 silent
 show-error
 max-time = 30
-header = "Authorization: Bearer ${API_TOKEN}"   # note: ${VAR} is NOT expanded by curl's config parser
+# note: ${VAR} is NOT expanded by curl's config parser (comments must be on their own line)
+header = "Authorization: Bearer ${API_TOKEN}"
 header = "Content-Type: application/json"
 request = "POST"
 data = "{\"service\":\"orders-api\",\"tag\":\"v2.14.0\"}"
@@ -340,13 +356,13 @@ data = "{\"service\":\"orders-api\",\"tag\":\"v2.14.0\"}"
 curl -K /etc/curl/api.cfg
 ```
 
-The **`${API_TOKEN}` is not expanded** by `curl`'s config parser — it sends the literal string. The shell expansion happens on the command line, not inside the config file, which means the config-file form needs the value inlined or a shell wrapper that `envsubst`s the file before `curl` reads it. The `envsubst < template.cfg > /tmp/rendered.cfg && curl -K /tmp/rendered.cfg` is the common pattern, and it makes the "the secret is in the config file" trade-off (a file that must be `0600` and cleaned up).
+The **`${API_TOKEN}` is not expanded** by `curl`'s config parser — it sends the literal string. The shell expansion happens on the command line, not inside the config file, which means the config-file form needs the value inlined or a shell wrapper that `envsubst`s the file before `curl` reads it. The `envsubst < template.cfg > /tmp/rendered.cfg && curl -K /tmp/rendered.cfg` is the common pattern, and it makes the "the secret is in the config file" trade-off (a file that must be `0600` and cleaned up). curl 8.3 and later can do it natively: `variable = %API_TOKEN` imports the environment variable, and `expand-header = "Authorization: Bearer {{API_TOKEN}}"` uses it.
 
 ### `curl` and `NO_PROXY` in Production
 The proxy environment variables from [[Environment Variables]] §3 apply to `curl`, and the `NO_PROXY` handling has two gotchas that matter for cloud hosts:
 
 - **`169.254.169.254` must be in `NO_PROXY`.** The AWS/GCP/Azure metadata service is reachable only on the link-local address, and a proxy that routes it either blocks it (breaking the instance role) or logs it (leaking the IAM credentials the metadata service returns). The `curl http://169.254.169.254/latest/meta-data/iam/security-credentials/` on an EC2 instance behind a proxy is the diagnostic; a `403`/`timeout` is the "the proxy intercepted it" answer.
-- **The lowercase and uppercase forms are different variables.** `curl` honors both `http_proxy` and `HTTP_PROXY`, but the *precedence* is implementation-defined, and a host with `http_proxy` set to one value and `HTTP_PROXY` to another is a host with unpredictable egress. The `env | grep -i proxy` is the check; the "pick one form and stick to it" is the fix.
+- **The lowercase and uppercase forms are different variables.** `curl` reads `http_proxy` **only in lowercase** (uppercase `HTTP_PROXY` is ignored on purpose, because CGI programs receive a client's `Proxy:` header as `HTTP_PROXY`), while `https_proxy`/`HTTPS_PROXY` and `no_proxy`/`NO_PROXY` work in either case. Other tools differ, so a host with the two forms set to different values has unpredictable egress. The `env | grep -i proxy` is the check; the "pick one form and stick to it" is the fix.
 
 The `--noproxy '*'` form disables the proxy for a single invocation (useful for a one-off `curl` against an internal service on a host whose `HTTPS_PROXY` is set for the public internet):
 
@@ -426,11 +442,11 @@ wget -m -np -nH --cut-dirs=2 -P /srv/local-repo http://repo.internal/rhel9/x86_6
 The **`-np` and `--cut-dirs`** interaction is the one that makes `wget -m` usable on a repository. Without `-np`, `wget` follows the `../` links and mirrors the entire site. Without `--cut-dirs`, the local tree has the full remote path (`repo.internal/rhel9/x86_64/Packages/...`) instead of just the last component. With both, the mirror is the `-P <dir>` with the leaf files, which is what `yum`/`dnf` needs for a local repository.
 
 ### `wget -c` vs. `wget --continue`, and the Server's `Range` Support
-`wget -c` works by sending `Range: bytes=<n>-` on the resumption, and the server must respond with `206 Partial Content` for the resume to work. A server that does not support `Range` (some legacy file servers, some CDNs in certain configurations) responds with `200 OK` and the *full* file, and `wget` (because of `-c`) refuses to overwrite the partial file with the full one — the failure is `The file is already fully retrieved; nothing to do` or a silent skip, and the "the download did not complete and did not resume" bug is the server's missing `Range` support.
+`wget -c` works by sending `Range: bytes=<n>-` on the resumption, and the server must respond with `206 Partial Content` for the resume to work. A server that does not support `Range` (some legacy file servers, some dynamic download endpoints) responds with `200 OK` and the *full* file, and `wget` (because of `-c`) refuses to truncate the partial file — the message is `The server does not support continued downloads, which conflicts with '-c'. Refusing to truncate existing file`. (`The file is already fully retrieved; nothing to do` is different: the local file is already the full size.)
 
-The diagnostic is the `wget -d` (debug) output, which shows the `Range` header and the server's `Accept-Ranges` response. The fix is to use `curl` (which handles the `200`-in-response-to-a-`Range` case by restarting) or to delete the partial file and re-download.
+The diagnostic is the `wget -d` (debug) output, which shows the `Range` header and the server's `Accept-Ranges` response. `curl -C -` fails the same way (`HTTP server doesn't seem to support byte ranges. Cannot resume.`, exit 33). The fix is to delete the partial file and download again.
 
-The **`--no-clobber` (`-nc`)** flag is the "do not overwrite an existing file" form, which is the "the file is already there, do not touch it" answer for a mirror that is mostly complete. Without it, `wget` overwrites, which is the "the mirror is re-downloaded every time" bug. With it, `wget` skips the files that exist, which is the "incremental mirror" answer for a `-m` run.
+The **`--no-clobber` (`-nc`)** flag skips files that already exist locally. Without it, a plain `wget <url>` run twice saves `file`, then `file.1` (a recursive run overwrites instead). `-nc` cannot be combined with `-N`, so it does not go with `-m`: a mirror uses timestamping (`-N`) to skip files that have not changed on the server.
 
 ### `wget --spider` and the "Is This URL Reachable" Check
 `wget --spider <url>` sends a `HEAD` request (or a `GET` with `Range: bytes=0-0`) and returns `0` if the URL is reachable and `8` if the server returned an error. It is the `curl -I` equivalent for "does this link exist," and it is the "the URL in the runbook is still valid" check:
@@ -447,7 +463,7 @@ The rule of thumb: **`curl` for APIs and headers, `wget` for files and mirrors.*
 - **`curl`** — when you need to see the HTTP response (headers, status, TLS trace), send a JSON body, use a custom method, use a non-HTTP protocol, or pipe the body to another program. It is the *debugging* and *API* tool.
 - **`wget`** — when you need to resume, retry, mirror a directory tree, or download a large file unattended. It is the *download manager* tool.
 
-The overlap (a simple file download) is the case where either works, and the choice is preference. The non-overlap is the case where the choice matters: `curl` does not resume (without `-C -`, which is the `curl` form of `-c`), and `wget` does not do custom HTTP methods or JSON bodies well. The modern `curl -C - -O <url>` is the `curl` resume form, and `curl --fail --retry 3 -C - -O <url>` is the "resumable, retrying, fail-fast `curl`" — which is the `wget -c -t 3` equivalent. The two tools are more similar than their reputations suggest; the difference is which one's flag set matches the task.
+The overlap (a simple file download) is the case where either works, and the choice is preference. The non-overlap is the case where the choice matters: `curl` does not resume unless given `-C -` (the `curl` form of `-c`), and `wget` does not do custom HTTP methods or JSON bodies well. The modern `curl -C - -O <url>` is the `curl` resume form, and `curl --fail --retry 3 -C - -O <url>` is the "resumable, retrying, fail-fast `curl`" — which is the `wget -c -t 3` equivalent. The two tools are more similar than their reputations suggest; the difference is which one's flag set matches the task.
 
 ---
 
@@ -510,16 +526,18 @@ The **`--checksum` (`-c`)** flag changes the quick check from size+mtime to a fu
 - **`--delete`** — delete destination files not in the source.
 - **`--delete-during`** / **`--delete-before`** / **`--delete-after`** / **`--delete-delay`** — when to delete during the transfer. `--delete-during` (the modern default) interleaves; `--delete-before` computes the full delete list first; `--delete-delay` is a compromise. The difference matters only for very large trees.
 - **`--delete-excluded`** — delete destination files that match an `--exclude` pattern but are not in the source. The common mistake: `--exclude` means "do not transfer this," **not** "do not delete this," and without `--delete-excluded`, an excluded file on the destination survives. With it, the file is deleted. Both behaviors are useful; the bug is not knowing which you have.
-- **`--prune-empty-dirs` / `-m`** — remove empty directories from the destination. Useful when the source has directories that exist only for excluded files.
+- **`--prune-empty-dirs` / `-m`** — do not create directories that would end up empty (it prunes them from the transfer list; it does not delete existing ones). Useful when the source has directories that exist only for excluded files.
 
 The **dry-run** is not optional: `rsync -avhn --delete src/ dst/` prints exactly what would be transferred and deleted, with no changes made. On a production mirror, the diff between the dry-run output and what you expect is the last chance to catch a wrong `src/` or a missing `--exclude`.
 
-The **"wrong source" failure** is the most dangerous: `rsync -av --delete /srv/stagin/ /var/www/` (a typo in the source path, which does not exist) produces `rsync: [sender] change_dir "/srv/stagin/" failed: No such file or directory` and then, without `--dry-run`, **deletes everything in `/var/www/`** because the source is empty. The `set -e` in the script does not help (the `rsync` succeeded; the source was just empty), and the fix is `--dry-run` first and a source-existence check before the `--delete`:
+The **"empty source" failure** is the most dangerous. A source path that does not exist is safe: `rsync` reports `change_dir ... failed: No such file or directory`, skips deletion because of the I/O error, and exits 23. A source that exists but is **empty** is not: `rsync -av --delete /mnt/backup/ /srv/data/` run while `/mnt/backup` is not mounted sees an empty mount-point directory and **deletes everything in `/srv/data/`**, exiting 0. The guards are `--dry-run` first and a check that the source is mounted and not empty:
 
 ```bash
 # The safe pattern:
-[ -d "$SRC" ] || { echo "source $SRC does not exist" >&2; exit 1; }
-rsync -avhn --delete "$SRC/" "$DST/"
+mountpoint -q /mnt/backup || { echo "/mnt/backup is not mounted" >&2; exit 1; }
+[ -n "$(ls -A "$SRC")" ] || { echo "source $SRC is empty" >&2; exit 1; }
+rsync -avhn --delete "$SRC/" "$DST/"     # look at it, then run without -n
+# --max-delete=100 is a further brake: rsync stops deleting after 100 files
 ```
 
 ### `-e 'ssh -J ...'` and the Bastion Case
@@ -535,18 +553,18 @@ rsync -avzP -e "ssh -p 2222" ./dist/ deploy@10.0.10.50:/srv/app/
 # Specific key:
 rsync -avzP -e "ssh -i ~/.ssh/deploy_ed25519" ./dist/ deploy@10.0.10.50:/srv/app/
 
-# ssh_config alias (the cleanest form — the alias holds all the flags):
-rsync -avzP -e "ssh prod-web-01" ./dist/ deploy@10.0.10.50:/srv/app/
+# ssh_config alias (the cleanest form — the Host block in ~/.ssh/config holds user, port, key and jump host):
+rsync -avzP ./dist/ prod-web-01:/srv/app/
 ```
 
-The `-e` form is the "the flags go to `ssh`, not to `rsync`" answer, and the quoting matters: the `-e` argument is a single string that `rsync` passes to `sh -c` on the local side, so an `-e "ssh -o Foo=bar -J jump"` is a shell command that `rsync` runs, not a parsed argument list. A flag with a space in its value needs the appropriate quoting, and the `~/.ssh/config` alias form is the one that avoids all of this.
+The `-e` form is the "the flags go to `ssh`, not to `rsync`" answer, and the quoting matters: the `-e` argument is one string that `rsync` splits into words itself (no shell involved). It honours single and double quotes inside the string but not backslashes, so a value with a space needs inner quotes, and the `~/.ssh/config` alias form is the one that avoids all of this.
 
 ### `--bwlimit`, `--timeout`, and the "Don't Break Production" Flags
 A backup `rsync` that saturates the WAN link at 2 a.m. is fine until the incident at 2:15 a.m. and the on-call engineer cannot SSH in. The throttling flags:
 
 - **`--bwlimit=<rate>`** — cap the transfer rate. `--bwlimit=50m` is 50 MB/s (the `m` suffix is `rsync` 3.x); `--bwlimit=500` is 500 KiB/s (the older unit). The unit ambiguity has bitten people; check `rsync --version` and use the suffix.
 - **`--timeout=<sec>`** — timeout for I/O (not for connect; the connect timeout is the `ssh -o ConnectTimeout=...`). The default is no timeout, which means a hung transfer hangs the script.
-- **`--contimeout=<sec>`** — timeout for the connection only.
+- **`--contimeout=<sec>`** — connect timeout, but only for `rsync://` daemon connections; over SSH use `-e "ssh -o ConnectTimeout=10"`.
 
 The `--bwlimit` is the correct control for a shared link; the `--timeout` is the correct control for a flaky one. The two together are the "unattended transfer that does not hang and does not starve the link" form.
 
@@ -573,7 +591,7 @@ By default, `rsync` writes each file to a temporary file at the destination and 
 | `30` / `35` | Timeout | Retry |
 | `1` | Syntax or usage error | Fix the command |
 
-The "the backup alerts every night on exit 23" is the `--ignore-errors` candidate (do not do that — it hides real errors) or the "the backup user cannot read a file" (the real fix) or "the tree has a file that vanishes mid-run" (the `--ignore-missing-args` case). The "the backup alerts on exit 24" is the `--ignore-errors` candidate, and 24 is genuinely benign — the file was deleted during the run, and the next run will not include it.
+The "the backup alerts every night on exit 23" is the `--ignore-errors` candidate (do not do that — it hides real errors) or the "the backup user cannot read a file" (the real fix) or "the tree has a file that vanishes mid-run" (the `--ignore-missing-args` case). Exit 24 is genuinely benign on a live tree — a file was deleted during the run — so a backup script usually treats `0` and `24` as success (`[ $rc -eq 0 ] || [ $rc -eq 24 ]`) rather than adding `--ignore-errors`, which hides real errors.
 
 The `--info=progress2` flag (instead of `-P`) shows a single overall progress line rather than per-file, which is what you want for a large tree. The `-P` is `--partial --progress`, which is the resumable per-file progress; `--info=progress2` is the "how far through the whole transfer" view. The two are complementary; `-P --info=progress2` is the "resumable and overall progress" form.
 
@@ -600,7 +618,7 @@ scp -r -J ops@203.0.113.10 ./release-bundle/ deploy@10.0.10.50:/opt/releases/
 # Interactive or batch SFTP session:
 sftp deploy@10.0.10.50
 ```
-*(Modern OpenSSH `9.0+` on RHEL 9 and Ubuntu 22.10+ replaced the legacy `SCP/RCP` wire protocol under the hood of `scp` with the safer **SFTP** subsystem—meaning if a remote minimal container lacks `sftp-server`, pass legacy `-O` (`scp -O file host:/tmp/`).)*
+*(Modern OpenSSH (`9.0+` upstream, backported to RHEL 9's 8.7, Ubuntu 22.10+) replaced the legacy `SCP/RCP` wire protocol under the hood of `scp` with the safer **SFTP** subsystem—meaning if a remote minimal container lacks `sftp-server`, pass legacy `-O` (`scp -O file host:/tmp/`).)*
 
 ### The `-P` vs. `-p` Trap, and the SSH Flags `scp` Inherits
 `scp` has two port-related flags, and they are case-sensitive:
@@ -617,7 +635,7 @@ scp -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -P 2222 
 scp -i ~/.ssh/deploy_ed25519 -J ops@203.0.113.10 ./file deploy@10.0.10.50:/tmp/
 ```
 
-The `-o` form is the "pass this to `ssh`" flag, and it is how you set a `ConnectTimeout`, a `ProxyJump` (the `-J` form is the shorthand), a `ServerAliveInterval`, or a specific `IdentityFile` (the `-i` form is the shorthand). The "the `scp` hung and I cannot tell why" bug is the missing `-o ConnectTimeout=10`, and the "the `scp` is slow on a high-latency link" bug is the missing `-o ServerAliveInterval=30`.
+The `-o` form is the "pass this to `ssh`" flag, and it is how you set a `ConnectTimeout`, a `ProxyJump` (the `-J` form is the shorthand), a `ServerAliveInterval`, or a specific `IdentityFile` (the `-i` form is the shorthand). The "the `scp` hung and I cannot tell why" bug is the missing `-o ConnectTimeout=10`, and the "the `scp` hangs forever after the network dropped" bug is the missing `-o ServerAliveInterval=30` (which also keeps idle NAT and firewall state alive).
 
 ### The SFTP Protocol Shift (OpenSSH 9.0+)
 The legacy SCP protocol (the one in `scp` before OpenSSH 9.0) is a **simple line-oriented protocol** on top of the SSH connection, and it has a documented class of path-injection vulnerabilities (a malicious server can cause the client to write files outside the requested path, via `..` in the filename). The modern `scp` (OpenSSH 9.0+) uses the **SFTP subsystem** by default — a structured binary protocol with proper error handling and no path-injection class — and the `-O` flag forces the legacy protocol for compatibility with old servers.
@@ -625,7 +643,7 @@ The legacy SCP protocol (the one in `scp` before OpenSSH 9.0) is a **simple line
 The consequences:
 
 - **The default is now safe** (the SFTP protocol), and the `-O` form is the "the remote does not have `sftp-server`" workaround.
-- **The remote must have `sftp-server`** (`/usr/lib/openssh/sftp-server` on most distros, or the internal `sftp` subsystem in OpenSSH 9.0+), which is enabled by `Subsystem sftp` in `/etc/ssh/sshd_config`. A minimal container that does not include `openssh-sftp-server` fails with `subsystem request failed on channel 0`, and the `-O` form (or installing the sftp server) is the fix.
+- **The remote must have an SFTP subsystem** (`/usr/lib/openssh/sftp-server` on Ubuntu, `/usr/libexec/openssh/sftp-server` on RHEL, or `internal-sftp`), which is enabled by `Subsystem sftp` in `/etc/ssh/sshd_config`. A minimal container that does not include `openssh-sftp-server` fails with `subsystem request failed on channel 0`, and the `-O` form (or installing the sftp server) is the fix.
 - **The progress and error output changed** — the SFTP form reports differently, and a script that parsed the old `scp -v` output needs the new one.
 
 ### When `scp` Is the Right Tool, and When It Is Not
@@ -680,8 +698,9 @@ The `-b` (`--batchfile`) flag runs the commands from the file and exits at the e
 The server-side `sftp` configuration, in `/etc/ssh/sshd_config`:
 
 ```ini
-Subsystem sftp /usr/lib/openssh/sftp-server
-# or, the internal-sftp (OpenSSH 5.4+, faster and with a chroot option):
+Subsystem sftp /usr/lib/openssh/sftp-server          # Ubuntu
+Subsystem sftp /usr/libexec/openssh/sftp-server      # RHEL
+# or, the internal-sftp (OpenSSH 4.9+, no separate process, works with ChrootDirectory):
 Subsystem sftp internal-sftp
 ```
 
@@ -699,7 +718,7 @@ Match User sftpuser
 The `ForceCommand internal-sftp` makes every connection a SFTP session (no shell, no port forwarding), and the `ChrootDirectory` puts the user in `/srv/sftp/<user>/`. The `ChrootDirectory` path must be root-owned and not writable by the user (the `sshd` requirement), which is the "the chroot does not work" bug — the fix is `chown root:root /srv/sftp/<user>` and the user's writable subdirectory below it.
 
 ### The `scp`/`sftp` "SFTP-Only Appliance" Pattern
-Some appliances (network devices, storage arrays, some older macOS) only implement the SFTP subsystem, and a `scp -O` (legacy) fails against them with `subsystem request failed`. The `sftp` form (or `scp` without `-O` on OpenSSH 9.0+) is the correct client for those. The "I have a script that uses `scp -O` and the new vendor appliance does not accept it" is this, and the fix is `sftp -b` (batch) or `scp` without `-O` on the new client.
+Some appliances (network devices, storage arrays) only implement the SFTP subsystem, and a `scp -O` (legacy) fails against them with `subsystem request failed`. The `sftp` form (or `scp` without `-O` on OpenSSH 9.0+) is the correct client for those. The "I have a script that uses `scp -O` and the new vendor appliance does not accept it" is this, and the fix is `sftp -b` (batch) or `scp` without `-O` on the new client.
 
 ---
 
@@ -710,12 +729,12 @@ The TLS verification failures and their fixes:
 
 | Error | Cause | Fix |
 | :--- | :--- | :--- |
-| `SSL certificate problem: unable to get local issuer certificate` | The CA is not in the local trust store | Install `ca-certificates` (Debian/Ubuntu) or `ca-certificates` (RHEL), or pass `--cacert /path/to/ca.pem` |
+| `SSL certificate problem: unable to get local issuer certificate` | The CA is not in the local trust store | Install or update the `ca-certificates` package (same name on both families), add an internal CA to the trust store, or pass `--cacert /path/to/ca.pem` |
 | `SSL certificate problem: certificate has expired` | The cert is past its `notAfter` date | Renew the cert (this is *correct* behavior, not a bug) |
 | `SSL certificate problem: self-signed certificate` | The cert is self-signed and not in the trust store | Add the cert to the trust store (`/usr/local/share/ca-certificates/` on Debian, `/etc/pki/ca-trust/source/anchors/` on RHEL, then `update-ca-certificates` / `update-ca-trust`) |
 | `SSL: no alternative certificate subject name matches target host name` | The cert's SAN does not include the requested hostname | Get a cert with the right SAN (the SNI name must be in the cert) |
 | `SSL: certificate subject name '...' does not match target host name '...'` | Same as above, older `curl` wording | Same |
-| `SSL23_GET_SERVER_HELLO:unknown protocol` | The port is not TLS (HTTP on 443, or a non-TLS service) | Check the URL scheme (`http://` vs. `https://`) and the port |
+| `wrong version number` (OpenSSL 3) / `SSL23_GET_SERVER_HELLO:unknown protocol` (old OpenSSL) | The port is not TLS (HTTP on 443, or a non-TLS service) | Check the URL scheme (`http://` vs. `https://`) and the port |
 | `gnutls_handshake() failed: ...` | TLS handshake failure at the protocol/cipher level | Check the TLS versions and ciphers (`--tlsv1.2 --tls-max 1.2` to test an older version) |
 | `sslv3 alert handshake failure` | The server rejected the handshake (no shared cipher/protocol) | Check the server's TLS config (some servers disable TLS 1.0/1.1 for good reason) |
 | `error:0A000086:SSL routines::certificate verify failed` (OpenSSL 3.x wording) | The chain is invalid | The same as the `unable to get local issuer` case |
@@ -765,11 +784,11 @@ The **`--insecure` in CI** is the "the CI job has `-k` because the internal CA w
 
 13. **The `rsync` that is slower than `scp` on a local transfer because of `-z`.** Covered in §3: `-z` is CPU-bound on a fast link, and on a localhost or 10 GbE transfer it is slower than no `-z`. The "the `rsync` is slow" bug is the `-z` on a LAN, and the fix is to drop it.
 
-14. **The `curl --unix-socket` that returns 404 because the path is wrong.** Covered in §1: the `http://localhost/` is a dummy host, and the API path is what the daemon routes on. A `curl --unix-socket /var/run/docker.sock http://localhost/containers/json` works; a `curl --unix-socket /var/run/docker.sock http://localhost/v1.43/containers/json` works on a different API version; a `curl --unix-socket /var/run/docker.sock http://localhost/` returns the Docker API version page. The "the socket path is right but the response is 404" is the API path, not the socket.
+14. **The `curl --unix-socket` that returns 404 because the path is wrong.** Covered in §1: the `http://localhost/` is a dummy host, and the API path is what the daemon routes on. A `curl --unix-socket /var/run/docker.sock http://localhost/containers/json` works; `http://localhost/v1.43/containers/json` pins an API version; `http://localhost/version` returns the version information; a bare `http://localhost/` is a 404. The "the socket path is right but the response is 404" is the API path, not the socket.
 
 15. **The `curl -u user:pass` that put the password in the shell history and the process list.** Covered in §1: the `-u` form is on the command line, and `ps -ef`, `history`, and the CI log all show it. The `--netrc`, `--config`, or `-H "Authorization: Bearer $TOKEN"` forms are the "not on the command line" answer.
 
-16. **The `wget` that downloads a 404 HTML page as a `.tar.gz`.** Covered in §2 (and [[Basic Commands]] §3): without `--content-disposition` or a server that returns a proper `Content-Disposition`, `wget` saves whatever the server sends, including a 404 body. The `file <downloaded>` (which says "HTML document" instead of "gzip compressed data") is the check, and the `curl -f` or `wget --spider` first is the guard.
+16. **The `wget` (or `curl -o`) that saves an HTML page as a `.tar.gz`.** A download link that answers `200 OK` with a landing page, a login page or a mirror-selection page is saved under the name you gave. (On a real 404, `wget` saves nothing and exits 8 unless `--content-on-error` is set; `curl` without `-f` saves the error page.) `file <downloaded>` ("HTML document" instead of "gzip compressed data") and a published checksum (`sha256sum -c`) are the checks.
 
 17. **The `rsync` over a bastion that hangs because `-J` is not supported by the installed `ssh`.** The `-J` (ProxyJump) is OpenSSH 7.3+; an older `ssh` (or a minimal client) does not have it, and `rsync -e "ssh -J ..."` fails with `unknown option -- J`. The `-o "ProxyCommand ssh -W %h:%p jump"` is the older form, and the "the bastion is the problem" is the `ssh -V` check.
 
@@ -777,7 +796,7 @@ The **`--insecure` in CI** is the "the CI job has `-k` because the internal CA w
 
 19. **The `curl` `NO_PROXY` that sent the metadata service call through the proxy.** Covered in §1: the `169.254.169.254` must be in `NO_PROXY`, or the metadata call (and the IAM credentials it returns) goes through the proxy. The `curl -v http://169.254.169.254/latest/meta-data/` shows the proxy's IP as the connection target, and the fix is the `NO_PROXY` entry.
 
-20. **The `rsync` `-e "ssh ..."` with a space in a value that broke the quoting.** The `-e` argument is a single string passed to `sh -c`, so an `-e "ssh -o \"Foo=bar baz\""` needs the inner quotes to survive the shell, which they often do not. The `~/.ssh/config` alias (with the flags in the config file) is the "no quoting" answer, and the "the `-e` did not apply" is the shell eating the quotes.
+20. **The `rsync` `-e "ssh ..."` with a space in a value that broke the quoting.** `rsync` splits the `-e` string into words itself, honouring quotes but not backslashes, so a value with a space needs inner quotes that survive the outer shell too. The `~/.ssh/config` alias (with the flags in the config file) is the "no quoting" answer, and the "the `-e` did not apply" is the shell eating the quotes.
 
 21. **The `scp` that preserves the *wrong* permissions because `-p` was not set.** Without `-p`, the destination file gets the local user's umask-derived permissions, not the source's. The `-p` (lowercase) is the preserve form, and the "the copied file is `0644` instead of `0600`" is the missing `-p`. The `rsync -a` is the "preserve everything" form.
 
@@ -799,7 +818,7 @@ The **`--insecure` in CI** is the "the CI job has `-k` because the internal CA w
 - [ ] Run `curl -v https://example.com` and identify the four layers (DNS, TCP, TLS, HTTP) in the `-v` output; then `curl -v https://expired.badssl.com` and read the TLS failure message
 - [ ] `curl -fsSL https://httpbin.org/status/500; echo "exit: $?"` and `curl -sSL https://httpbin.org/status/500; echo "exit: $?"` — the `-f` difference (the first exits 22, the second exits 0)
 - [ ] `curl --max-time 2 https://httpbin.org/delay/10; echo "exit: $?"` — the `--max-time` exit 28, and the "the script would have hung" lesson
-- [ ] `curl -s -o /dev/null -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}\n' https://example.com` and `--resolve example.com:443:93.184.215.14` — the DNS-cache bypass and the timing breakdown
+- [ ] `curl -s -o /dev/null -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}\n' https://example.com` and `--resolve example.com:443:$(dig +short example.com | head -1)` — the DNS bypass and the timing breakdown
 - [ ] `curl --unix-socket /var/run/docker.sock http://localhost/version | jq` (or `podman.sock`) — the Docker API without the Docker CLI
 - [ ] `curl -X POST -H 'Content-Type: application/json' -d '{"a":1}' https://httpbin.org/post` and `curl -F 'file=@/etc/hosts' https://httpbin.org/post` — the JSON body and the multipart upload
 - [ ] `curl -u user:pass https://httpbin.org/basic-auth/user/pass` and `curl --netrc https://httpbin.org/basic-auth/user/pass` (with a `~/.netrc`) — the credential on the command line vs. in a file
@@ -812,7 +831,7 @@ The **`--insecure` in CI** is the "the CI job has `-k` because the internal CA w
 - [ ] `rsync -avzP -e "ssh -J ops@bastion" ./dist/ deploy@host:/srv/app/` — the bastion form, and `rsync -avzP -e "ssh -p 2222"` — the port form
 - [ ] `rsync -avzP --bwlimit=10m` on a large local transfer and `iostat`/`ifstat` to confirm the rate limit; `rsync -avzP -n` on an unchanged tree and observe the speed (the quick check)
 - [ ] `scp -P 2222 file deploy@host:/tmp/` and `scp -p file deploy@host:/tmp/` — the `-P` (port) and `-p` (preserve) difference, and `scp -r -J ops@bastion ./bundle deploy@host:/opt/` — the bastion form
-- [ ] `sftp deploy@host` with `ls`, `cd`, `get`, `put`, `bye` interactively; `sftp -b <(echo 'put file'; echo 'get file')` for the batch form
+- [ ] `sftp deploy@host` with `ls`, `cd`, `get`, `put`, `bye` interactively; `sftp -b <(echo 'put file'; echo 'get file') deploy@host` for the batch form
 - [ ] `ssh-keygen -F host` and `ssh -o StrictHostKeyChecking=accept-new host 'true'` — the host-key verification, and `ssh -o StrictHostKeyChecking=no` as the "do not do this in production" demonstration
 - [ ] `curl -k https://expired.badssl.com` and `curl https://expired.badssl.com` — the `-k` difference (the `-k` succeeds, the non-`-k` fails with exit 60), and the "the fix is the CA, not the `-k`" lesson
 - [ ] `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null` and read the chain, the protocol, the cipher, and the verification result
@@ -824,6 +843,59 @@ The **`--insecure` in CI** is the "the CI job has `-k` because the internal CA w
 - [ ] `curl -K /etc/curl/my.cfg https://example.com` (with a config file that has `header = "X-Foo: bar"`) — the config-file form, and the `envsubst` wrapper for `${VAR}` expansion
 - [ ] On a host behind a proxy: `env | grep -i proxy`, `curl -v https://example.com` (shows the proxy connection), `curl --noproxy '*' -v https://example.com` (bypasses the proxy), `NO_PROXY=example.com curl -v https://example.com` (per-host bypass)
 - [ ] `curl -v http://169.254.169.254/latest/meta-data/` on an EC2 instance (the IAM credentials, if allowed) and the `NO_PROXY=169.254.169.254` fix; explain why the metadata call must bypass the proxy
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. A script runs `curl https://api/deploy` and the server returns 500, but the script carries on. Why?
+> Without `-f`, `curl` exits 0 on any HTTP response. `-f` makes 4xx/5xx exit 22.
+
+> [!question]- 2. Which flag stops a `curl` in a script from hanging forever, and what exit code does it give?
+> `--max-time <sec>` (and `--connect-timeout` for the connect). A timeout exits 28.
+
+> [!question]- 3. How do you test the new backend 10.0.10.50 for `api.example.com` over HTTPS before changing DNS?
+> `curl -v --resolve api.example.com:443:10.0.10.50 https://api.example.com/healthz`. SNI and `Host:` stay correct; only the IP changes.
+
+> [!question]- 4. What does `curl` exit code 60 mean?
+> The server certificate could not be verified: expired, wrong hostname, or a CA that is not trusted.
+
+> [!question]- 5. How do you resume an interrupted download?
+> `wget -c <url>` or `curl -C - -O <url>`. Both need the server to support `Range` requests.
+
+> [!question]- 6. What is the difference between `rsync -a src dst/` and `rsync -a src/ dst/`?
+> Without the trailing slash, `src` itself is copied into `dst/` (giving `dst/src/`). With it, only the contents of `src` are copied.
+
+> [!question]- 7. Which `rsync` flags make a full-fidelity backup, and what does each add?
+> `-aHAX`: `-H` hard links, `-A` ACLs, `-X` extended attributes (SELinux labels, capabilities); add `--numeric-ids` for backups.
+
+> [!question]- 8. Why is `rsync --delete` with an unmounted source directory dangerous?
+> The empty mount point looks like an empty source, so everything on the destination is deleted. Use `--dry-run` and check `mountpoint -q` first.
+
+> [!question]- 9. How do you copy a file with `scp` to a server listening on port 2222?
+> `scp -P 2222 file user@host:/path/` (capital `-P`; lowercase `-p` preserves times and modes).
+
+> [!question]- 10. Where do you add an internal CA so `curl` trusts it on RHEL and on Ubuntu?
+> RHEL: `/etc/pki/ca-trust/source/anchors/` then `update-ca-trust`. Ubuntu: `/usr/local/share/ca-certificates/` (`.crt` file) then `update-ca-certificates`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Headers only, follow redirects | `curl -IL <url>` |
+| Verbose TLS and HTTP trace | `curl -svo /dev/null <url>` |
+| Script-safe download | `curl -fsSL --max-time 30 -o file <url>` |
+| Timing breakdown | `curl -so /dev/null -w '%{time_connect} %{time_appconnect} %{time_starttransfer}\n' <url>` |
+| Test a backend before DNS cutover | `curl --resolve host:443:10.0.10.50 https://host/` |
+| Resume a download | `wget -c <url>`; `curl -C - -O <url>` |
+| Mirror one directory | `wget -m -np -nH --cut-dirs=2 -P <dir> <url>` |
+| Sync a tree (preview first) | `rsync -avhn --delete src/ host:/dst/` then drop `-n` |
+| Full-fidelity backup | `rsync -aHAX --numeric-ids src/ /backup/` |
+| Copy to a non-default SSH port | `scp -P 2222 file user@host:/tmp/`; `rsync -e 'ssh -p 2222' ...` |
+| Batch SFTP | `sftp -b batch.txt user@host` |
+| Show a server's certificate chain | `openssl s_client -connect host:443 -servername host -showcerts </dev/null` |
 
 ---
 

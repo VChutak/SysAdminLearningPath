@@ -13,6 +13,21 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > [[ICMP]] already explained *why* a decrementing TTL causes routers to reply with "Time to live exceeded" — that single mechanism is the entire basis for traceroute. This note is the practical, day-to-day tool built on top of it: reading its output, understanding its quirks and lies, and the modern `mtr` tool that largely replaces it in real troubleshooting.
 
+> [!abstract] What you will be able to do after this note
+> - Explain how increasing **TTL** values reveal each hop
+> - Read `traceroute` output, including `* * *` hops, and avoid the common misreadings
+> - Choose **UDP**, **ICMP** (`-I`) or **TCP** (`-T -p 443`) probes to get past firewalls
+> - Use **`mtr`** reports to tell a silent router from real packet loss, and **`tracepath`** to find MTU problems
+> - Recognise ECMP, NAT and rate-limiting effects in a trace
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Not tested directly |
+> | **CompTIA Linux+ (XK0-006)** | **5.3** Networking issues. Topics: `traceroute`, `mtr`, `tracepath`, reading hop-by-hop latency and loss |
+> | **LPIC-1 (v5.0)** | **109.3** Basic network troubleshooting. Topics: `traceroute`, `traceroute6`, `tracepath`, `tracepath6` |
+> | **LFCS** | Networking: Monitor and troubleshoot networking |
+
 ---
 
 ## 1. The Core Idea (One Paragraph, Since ICMP Already Did the Work)
@@ -58,7 +73,7 @@ traceroute -T -p 443 8.8.8.8           # force TCP SYN probes to a specific port
 ```
 - **UDP (the traditional Linux default)**: sends to an arbitrarily high port (usually 33434 and upward) that's almost certainly closed. The *expected* final response is "port unreachable" (ICMP Type 3), which is how traceroute recognizes the destination was actually reached rather than just another intermediate hop.
 - **ICMP** (`-I`, and what Windows' `tracert` does by default): sends ICMP Echo Requests directly, same as [[ping]]. More likely to be allowed through firewalls that specifically permit ping but block arbitrary UDP.
-- **TCP** (`-T -p <port>`): sends real TCP SYN packets to a specific, genuinely-open port (80, 443). This is frequently the *only* variant that gets past a strict firewall, because many firewalls are configured to drop arbitrary unsolicited UDP/ICMP while still permitting outbound TCP to common web ports.
+- **TCP** (`-T -p <port>`, needs root, like `-I`): sends real TCP SYN packets to a specific, genuinely-open port (80, 443). This is frequently the *only* variant that gets past a strict firewall, because many firewalls are configured to drop arbitrary unsolicited UDP/ICMP while still permitting outbound TCP to common web ports.
 
 > [!tip] Day-to-day takeaway
 > If a plain `traceroute` dies with `* * *` all the way to the end but the service is clearly reachable in a browser, that's a strong sign a firewall is blocking the probe type (usually UDP), not that the network path is actually broken. Re-running with `-T -p 443` against a web server is one of the most useful single troubleshooting substitutions a sysadmin makes in practice.
@@ -77,13 +92,24 @@ None of this means the tool is broken or lying about the forward path — it mea
 
 ---
 
-## 5. `mtr` — The Modern Day-to-Day Replacement
+## 5. `tracepath`: No Root, and It Shows the MTU
+
+```bash
+tracepath -n 8.8.8.8     # UDP probes, runs as a normal user, reports "pmtu" per hop
+tracepath -6 example.com  # IPv6 (also available as tracepath6 on some systems)
+```
+`tracepath` (from `iputils`, installed on RHEL with the base system; `iputils-tracepath` on Ubuntu) needs no root and reports the **path MTU** where it shrinks, which makes it the quick check for VPN and tunnel MTU problems. It has fewer options than `traceroute` (no ICMP or TCP probes).
+
+---
+
+## 6. `mtr` — The Modern Day-to-Day Replacement
 
 In practice, most sysadmins reach for `mtr` ("My Traceroute") over classic `traceroute` for anything beyond a quick one-off, because it combines traceroute's hop-by-hop path discovery with ping's continuous statistics, refreshed live:
 
 ```bash
 mtr 8.8.8.8          # interactive, continuously-updating live view
 mtr -rwc 10 8.8.8.8  # report mode: run 10 cycles, then print a static summary and exit (scriptable/loggable)
+mtr -T -P 443 -rwc 10 example.com   # TCP SYN probes to port 443, when UDP/ICMP probes are filtered
 ```
 ```
                                   My traceroute  [v0.95]
@@ -91,14 +117,14 @@ Host                              Loss%   Snt   Last   Avg  Best  Wrst StDev
  1. 192.168.1.1                    0.0%    10    1.1   1.0   0.9   1.3   0.1
  2. 10.20.0.1                      0.0%    10    4.2   4.1   3.9   4.5   0.2
  3. ???                          100.0%    10    0.0   0.0   0.0   0.0   0.0
- 4. 203.0.113.45                   2.0%    10   14.6  14.3  14.0  15.1   0.4
+ 4. 203.0.113.45                   0.0%    10   14.6  14.3  14.0  15.1   0.4
  5. google-public-dns-a.google.com 0.0%    10   18.3  18.1  17.9  18.6   0.2
 ```
 The crucial advantage over a single `traceroute` run: **loss percentage per hop, sampled over many packets instead of just three.** A hop showing `100.0%` loss but with later hops showing `0%` loss (exactly like hop 3 and hop 4 here) is the single clearest real-world confirmation of Section 2's warning — that router simply doesn't answer ICMP, it isn't dropping actual traffic, because packets are visibly still getting past it to reach hop 4 and the destination with low loss. A hop showing sustained loss **and every hop after it also showing that same or higher loss** is a much stronger signal of a genuine problem at or before that point in the path.
 
 ---
 
-## 6. What You Will Actually Use This For, Day to Day
+## 7. What You Will Actually Use This For, Day to Day
 
 - **"Is it our network or the ISP's?"** — Trace from an affected host toward the destination; if hops inside your own infrastructure (your gateway, your known internal routers) are clean and loss/latency only appears once the path leaves your network, that's evidence pointing at the upstream provider, not your own config.
 - **Confirming a VPN or routing change actually took effect.** After changing a static route or bringing a VPN tunnel up/down (see [[IP Routing]]), a trace that visibly changes its early hops (or starts going through a tunnel interface) is a quick, concrete confirmation that traffic is actually taking the new path, rather than trusting the routing table alone.
@@ -108,7 +134,7 @@ The crucial advantage over a single `traceroute` run: **loss percentage per hop,
 
 ---
 
-## 7. Advanced / Troubleshooting
+## 8. Advanced / Troubleshooting
 
 - **`traceroute6` / `mtr -6`**: IPv6 tracing works identically in concept, but relies on ICMPv6 rather than ICMP — see [[IPv6 Basics]]'s warning that blocking ICMPv6 wholesale (unlike IPv4) breaks more than just diagnostics, since NDP itself depends on it.
 - **Path MTU discovery overlap**: [[ping]] already covered using `ping -M do -s <size>` to find where a path's MTU drops; some traceroute implementations support a `--mtu` flag to report the discovered MTU at each hop directly, combining both techniques in one pass.
@@ -125,6 +151,55 @@ The crucial advantage over a single `traceroute` run: **loss percentage per hop,
 - [ ] Run `mtr -rwc 20 <host>` and practice distinguishing "this one hop doesn't reply but later hops do" from genuine sustained loss
 - [ ] Trace the same destination twice a few seconds apart and look for any hop whose address changes — evidence of ECMP multi-pathing
 - [ ] Deliberately add or remove a static route (see [[IP Routing]]) and confirm the change is visible in a fresh trace's early hops
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. What makes each router reveal itself to traceroute?
+> Each probe's TTL expires at that hop, and the router returns ICMP Time Exceeded from its own address.
+
+> [!question]- 2. How does traceroute know it reached the destination with UDP probes?
+> The destination answers with ICMP Port Unreachable, because the high UDP port is closed.
+
+> [!question]- 3. Hop 3 shows `* * *` but hops 4 and 5 answer. Is hop 3 broken?
+> No; it just doesn't send (or rate-limits) Time Exceeded replies. Traffic passes it.
+
+> [!question]- 4. Which probe type gets through strict firewalls most often, and how do you use it?
+> TCP SYN to an open port: `traceroute -T -p 443 HOST` (as root).
+
+> [!question]- 5. What does Windows `tracert` use?
+> ICMP Echo probes (same as `traceroute -I`).
+
+> [!question]- 6. What does `mtr` add over `traceroute`?
+> Continuous probing with per-hop loss and latency statistics.
+
+> [!question]- 7. When does loss at a hop indicate a real problem in `mtr`?
+> When that hop and all following hops, including the destination, show the loss.
+
+> [!question]- 8. Which trace tool works without root and shows the path MTU?
+> `tracepath`.
+
+> [!question]- 9. Why can the three timings on one line differ a lot?
+> Each probe can take a different equal-cost path (ECMP) or meet different queueing.
+
+> [!question]- 10. Why use `-n`?
+> It skips reverse-DNS lookups, which makes the trace faster and removes DNS delays from the picture.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Classic trace (UDP) | `traceroute -n HOST` |
+| ICMP / TCP probes (root) | `traceroute -I HOST` · `traceroute -T -p 443 HOST` |
+| IPv6 | `traceroute -6 HOST` · `tracepath -6 HOST` · `mtr -6 HOST` |
+| No root, with path MTU | `tracepath -n HOST` |
+| Live statistics | `mtr HOST` |
+| Report for a ticket | `mtr -rwc 20 -n HOST` |
+| TCP mode in mtr | `mtr -T -P 443 -rwc 10 HOST` |
+| Install | `dnf install traceroute mtr` · `apt install traceroute mtr-tiny` |
 
 ---
 

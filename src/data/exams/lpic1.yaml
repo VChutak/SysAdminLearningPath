@@ -131,7 +131,6 @@ sections:
         match: "109\\.3 Basic\\ network"
         notes:
           - "IP Routing"
-          - "Packet Analysis"
           - "Traceroute"
           - "netstat & ss"
           - "ping"

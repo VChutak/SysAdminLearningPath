@@ -11,7 +11,22 @@ category: Linux Roadmap
 **Parent:** [[13 - Networking]] | **Master Index:** [[Linux Roadmap]]
 
 > [!info] Sub-Node
-> Subnetting is arguably the single topic novices find most intimidating in all of networking — and it's also one of the most heavily tested topics on both the RHCSA and Linux+/Network+ style exams, because it comes up constantly in real work: sizing a VLAN, troubleshooting "why can't these two hosts talk to each other," reading a firewall rule, configuring [[DHCP]]'s address pool. The good news: it's pure arithmetic once the mental model clicks, and this note is built to make that click happen, not just hand you a table to memorize.
+> Subnetting is arguably the single topic novices find most intimidating in all of networking — and it's tested directly on LPIC-1 (109.1) and CompTIA-style exams, while the RHCSA and LFCS expect you to pick and configure the right prefix without help, because it comes up constantly in real work: sizing a VLAN, troubleshooting "why can't these two hosts talk to each other," reading a firewall rule, configuring [[DHCP]]'s address pool. The good news: it's pure arithmetic once the mental model clicks, and this note is built to make that click happen, not just hand you a table to memorize.
+
+> [!abstract] What you will be able to do after this note
+> - Explain the **network/host split** that a mask or CIDR prefix describes
+> - Turn any prefix into a **mask**, **block size**, **network**, **broadcast** and **usable range** by hand
+> - Check your answers with **`ipcalc`** (Ubuntu and RHEL versions differ) or Python's `ipaddress`
+> - Plan a small **VLSM** layout without overlaps, and know the special `/30` and `/31` cases
+> - Use subnet math to troubleshoot wrong masks, oversized firewall rules and broadcast domains
+
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
+> | :--- | :--- |
+> | **RHCSA (EX200)** | Configure IPv4 and IPv6 addresses: the right prefix length in `ipv4.addresses` (`192.0.2.10/24`); no VLSM arithmetic |
+> | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: CIDR notation, subnet masks, network and broadcast addresses, VLSM |
+> | **LPIC-1 (v5.0)** | **109.1** Fundamentals of internet protocols. Topics: network masks and CIDR, network and broadcast addresses, private versus public ranges |
+> | **LFCS** | Networking: Configure IPv4 and IPv6 networking and hostname resolution |
 
 ---
 
@@ -83,7 +98,7 @@ HostMax:   10.5.5.78            00001010.00000101.00000101.01001 110
 Broadcast: 10.5.5.79            00001010.00000101.00000101.01001 111
 Hosts/Net: 6
 ```
-Both tools agree exactly with the by-hand cheatsheet calculation — tested, not assumed. The binary column on the right is worth staring at for a moment: the mask's 1s/0s boundary (the extra space in `01001 000`) is **exactly** where the network/host split happens, visually confirming the mental model from Section 1.
+Both tools agree exactly with the by-hand cheatsheet calculation — tested, not assumed. The output above is Ubuntu's `ipcalc` (a Perl tool, package `ipcalc`). **RHEL's `ipcalc` is a different program** with plain output (no binary column) and script-friendly options: `ipcalc -n -b 10.5.5.75/29` prints `NETWORK=10.5.5.72` and `BROADCAST=10.5.5.79`. The binary column on the right is worth staring at for a moment: the mask's 1s/0s boundary (the extra space in `01001 000`) is **exactly** where the network/host split happens, visually confirming the mental model from Section 1.
 
 ---
 
@@ -135,7 +150,7 @@ Split into:
   10.0.2.68/30   → 2 hosts    (WAN link to second branch office)
   ...remaining space still available for future growth
 ```
-The practical skill VLSM requires isn't new math — it's doing Section 3's single-subnet calculation **repeatedly**, carefully tracking which address ranges are already claimed so nothing overlaps. This is exactly the kind of multi-step allocation problem the RHCSA and Linux+ exams like to test, because it proves you understand the concept rather than having memorized one canned answer.
+The practical skill VLSM requires isn't new math — it's doing Section 3's single-subnet calculation **repeatedly**, carefully tracking which address ranges are already claimed so nothing overlaps. This kind of multi-step allocation problem is popular on knowledge exams such as Linux+ and Network+, because it proves you understand the concept rather than having memorized one canned answer. The hands-on exams (RHCSA, LFCS) only need the single-subnet calculation: the right prefix in an address you configure.
 
 ---
 
@@ -145,7 +160,7 @@ The practical skill VLSM requires isn't new math — it's doing Section 3's sing
 ip addr show eth0
 ip route
 ```
-Tested on this sandbox:
+Tested on a lab host:
 ```
 inet 192.0.2.2/24 brd 192.0.2.255 scope global eth0
 192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.2
@@ -196,6 +211,53 @@ Tested: pinging `192.0.2.1` (the gateway) succeeded instantly; pinging `192.0.2.
 - [ ] Design a small VLSM plan: given a `/24` block, carve out one `/26`, two `/28`s, and a `/30` without any overlap
 - [ ] Run `ip addr show` and `ip route` on a real host and explain, from the subnet mask alone, which addresses it considers "local" vs. needing the gateway
 - [ ] Deliberately misconfigure a test host's subnet mask (too large or too small) and observe the resulting connectivity breakage
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. What does the prefix in `192.168.1.10/24` describe?
+> How many leading bits are the network part: here the first 24 bits, leaving 8 host bits.
+
+> [!question]- 2. What is the mask for `/20`?
+> `255.255.240.0`.
+
+> [!question]- 3. How many usable hosts does a `/27` have?
+> 30 (32 addresses minus network and broadcast).
+
+> [!question]- 4. For `10.5.5.75/29`, give the network, broadcast and usable range.
+> Network `10.5.5.72`, broadcast `10.5.5.79`, usable `10.5.5.73`–`10.5.5.78`.
+
+> [!question]- 5. What is the smallest subnet for 40 hosts?
+> A `/26` (62 usable); a `/27` has only 30.
+
+> [!question]- 6. Why is a `/31` allowed to use both of its addresses?
+> RFC 3021 defines `/31` for point-to-point links, which need no network or broadcast address.
+
+> [!question]- 7. Two hosts have addresses in the same range but can't talk directly. What do you check?
+> That both have the same prefix length; a wrong mask makes a host think the other is on another network.
+
+> [!question]- 8. What is VLSM?
+> Splitting an address block into subnets of different sizes to match each network's needs without overlap.
+
+> [!question]- 9. Which private IPv4 ranges exist?
+> `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (RFC 1918).
+
+> [!question]- 10. What is route summarisation?
+> Advertising several contiguous subnets as one larger prefix, e.g. four `/24`s as one `/22`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Calculate a subnet (Ubuntu) | `ipcalc 10.5.5.75/29` |
+| Network and broadcast (RHEL) | `ipcalc -n -b 10.5.5.75/29` |
+| Calculate with Python | `python3 -c "import ipaddress; n=ipaddress.ip_network('10.5.5.75/29', strict=False); print(n, n.broadcast_address)"` |
+| Show your address and prefix | `ip -br addr` |
+| Show connected networks | `ip route show proto kernel` |
+| Set an address with prefix (RHEL) | `nmcli con mod NAME ipv4.addresses 192.0.2.10/24 ipv4.method manual` |
 
 ---
 

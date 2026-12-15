@@ -15,10 +15,15 @@ category: Linux Roadmap
 > [!info] Sub-Node
 > Everything in [[Subnetting]], [[IP Routing]], and [[DHCP]] was covered in IPv4 terms, since that's still what most day-to-day work actually touches. But IPv6 isn't optional knowledge anymore — it's increasingly the default on cloud providers, mobile networks, and modern Linux distributions, and several concepts already covered in this vault work meaningfully differently under IPv6. This note focuses specifically on **what's different**, rather than re-deriving networking fundamentals already covered elsewhere.
 
-## Certification mapping
+> [!abstract] What you will be able to do after this note
+> - Read and **compress** IPv6 addresses and recognise the special ranges (`::1`, `fe80::/10`, `fc00::/7`, `2000::/3`)
+> - Explain why every subnet is a **/64**, and how **SLAAC**, **DHCPv6** and **link-local** addresses work
+> - Explain **NDP** as the replacement for ARP and why ICMPv6 must not be blocked
+> - Test dual-stack services with `-4`/`-6`
+> - Configure a **static IPv6 address** persistently with `nmcli` (exam form)
 
-> [!abstract] Where this shows up on exams
-> | Exam | What's tested |
+> [!tip] Certification mapping
+> | Exam | Where this note fits |
 > | :--- | :--- |
 > | **RHCSA (EX200)** | **Configure IPv4 and IPv6 addresses**: a static IPv6 address, prefix and gateway in a NetworkManager profile that survives reboot (section 7.1) |
 > | **CompTIA Linux+ (XK0-006)** | **1.4** Network services and configuration. Topics: IPv6 addressing, SLAAC/DHCPv6, `ip -6`, link-local scope |
@@ -53,7 +58,7 @@ Eight groups of four hex digits, separated by colons — compare IPv4's four dec
 ```
 
 > [!warning] `::` can only be used ONCE in an address
-> If an address had two separate runs of zero groups, using `::` for both would make the address ambiguous — there'd be no way to know how many zero groups belong to each run. This is exactly why the rule is "collapse the **longest** single run, and only one," and it's a detail worth getting right, since a malformed address with two `::` instances is simply invalid, not just unconventional.
+> If an address had two separate runs of zero groups, using `::` for both would make the address ambiguous — there'd be no way to know how many zero groups belong to each run. This is exactly why the rule is "collapse the **longest** single run, and only one," and it's a detail worth getting right, since a malformed address with two `::` instances is simply invalid, not just unconventional. The canonical text form (RFC 5952) also uses lowercase hex and doesn't use `::` for a single zero group: `2001:db8:0:1:1:1:1:1`, not `2001:db8::1:1:1:1:1`.
 
 **Common special addresses worth recognizing on sight:**
 
@@ -139,7 +144,7 @@ ping -6 example.com     # force IPv6
 curl -4 https://example.com
 curl -6 https://example.com
 ```
-A dual-stack host typically **prefers** IPv6 when both are available (per RFC 6724's address-selection rules), but a surprisingly common real bug is a service reachable correctly over one protocol while silently broken over the other — this looks exactly like generic "intermittent" flakiness unless each protocol is explicitly tested separately, exactly as flagged already in [[TCP/IP Stack]] Section 7.
+A dual-stack host typically **prefers** IPv6 when both are available (per RFC 6724's address-selection rules), but a surprisingly common real bug is a service reachable correctly over one protocol while silently broken over the other — this looks exactly like generic "intermittent" flakiness unless each protocol is explicitly tested separately, exactly as flagged already in [[TCP/IP Stack]] Section 8.
 
 ---
 
@@ -181,7 +186,7 @@ ping -6 -c2 2001:db8:10::1
 - **Privacy extensions in depth (RFC 4941)**: the randomly-generated temporary addresses mentioned in Section 4/5 rotate periodically specifically to prevent long-term tracking of a device across networks via a stable, MAC-address-derived interface identifier — a genuine privacy feature, not just cosmetic address churn.
 - **IPv6 multicast replacing broadcast entirely**: IPv6 has no broadcast addresses at all (unlike IPv4's `255.255.255.255`) — every "send to everyone on the segment" operation, including NDP itself, uses specific multicast address ranges instead, a structural difference worth knowing when something that assumes IPv4-style broadcast behavior is ported to an IPv6 context.
 - **Extension headers**: IPv6 moves optional header information (fragmentation details, security options) into a chain of extension headers after the fixed main header, rather than IPv4's variable-length options field — this flexibility is also a known source of middlebox/firewall compatibility issues, since some older network equipment doesn't correctly parse or pass through packets with certain extension headers present.
-- **`ip6tables`**: the IPv6-specific counterpart to `iptables` — a firewall ruleset written for IPv4 does **not** automatically apply to IPv6 traffic; both rule sets need maintaining in parallel on a dual-stack host, a frequent and consequential oversight.
+- **Firewalls must cover both protocols**: with the legacy tools, `iptables` rules do **not** apply to IPv6; `ip6tables` needs its own, parallel ruleset, and forgetting it is a frequent and consequential oversight. Current tools avoid the trap: an nftables table of family **`inet`** filters IPv4 and IPv6 with one ruleset, and **firewalld** (RHEL, optional on Ubuntu) applies each zone to both. Still check: `ufw` needs `IPV6=yes` in `/etc/default/ufw` (the default), and hand-written `ip`-family nftables tables cover IPv4 only.
 
 ---
 
@@ -190,8 +195,56 @@ ping -6 -c2 2001:db8:10::1
 - [ ] Run `ip -6 addr show` on a real host and identify the link-local, SLAAC, and (if present) temporary privacy addresses separately
 - [ ] Capture Router Advertisement and Neighbor Discovery traffic with `tcpdump -i <iface> icmp6` on a real IPv6-enabled network
 - [ ] Explicitly test a dual-stack service with both `-4` and `-6` flags and confirm whether it behaves identically over both protocols
-- [ ] Check whether a firewall configuration maintains separate, equivalent rules for both `iptables` and `ip6tables`
+- [ ] Check that a host's firewall covers IPv6 as well as IPv4 (`nft list ruleset`: look for `inet` tables; or `firewall-cmd --list-all`), and test an allowed and a blocked port with `-6`
 - [ ] Explain, without looking it up, why `/64` is the standard subnet size in IPv6 rather than something smaller or larger
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. Compress `2001:0db8:0000:0000:0000:ff00:0042:8329`.
+> `2001:db8::ff00:42:8329`.
+
+> [!question]- 2. Why can `::` appear only once in an address?
+> Two `::` would make it impossible to know how many zero groups each one stands for.
+
+> [!question]- 3. What are `::1`, `fe80::/10` and `fc00::/7`?
+> Loopback; link-local; Unique Local Addresses (the private range).
+
+> [!question]- 4. Why is every IPv6 subnet a /64?
+> SLAAC and interface-ID generation assume a 64-bit host part; other sizes break autoconfiguration.
+
+> [!question]- 5. How does a host get an address with SLAAC?
+> It combines the /64 prefix from a Router Advertisement with an interface identifier it generates itself; no server tracks it.
+
+> [!question]- 6. What does DHCPv6 add that basic SLAAC doesn't?
+> Centrally managed, recorded address assignment and extra options such as DNS servers (RAs can carry DNS via RDNSS too).
+
+> [!question]- 7. What replaces ARP in IPv6, and what does it run on?
+> NDP (Neighbor Solicitation/Advertisement), carried in ICMPv6 multicast.
+
+> [!question]- 8. Why can a host have several IPv6 addresses on one interface?
+> Link-local, stable SLAAC or static, and temporary privacy addresses can all be active at once.
+
+> [!question]- 9. How do you set a static IPv6 address persistently on RHEL?
+> `nmcli con mod NAME ipv6.method manual ipv6.addresses ADDR/64 ipv6.gateway GW` then `nmcli con up NAME`.
+
+> [!question]- 10. A service works with `curl -4` but hangs with `curl -6`. What does that tell you?
+> The problem is specific to IPv6 (address, route, firewall or listener), not the service in general.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Show addresses / routes / neighbours | `ip -6 addr` · `ip -6 route` · `ip -6 neigh` |
+| Force IPv4 or IPv6 | `ping -6 HOST` · `curl -6 URL` · `ping -4 HOST` |
+| Static address (RHEL) | `nmcli con mod NAME ipv6.method manual ipv6.addresses 2001:db8:10::50/64 ipv6.gateway 2001:db8:10::1` |
+| SLAAC / disable on one profile | `ipv6.method auto` · `ipv6.method disabled` |
+| Privacy addresses | `sysctl net.ipv6.conf.all.use_tempaddr` |
+| Watch RA and NDP | `tcpdump -n -i eth0 icmp6` |
+| Calculate a prefix | `ipcalc 2001:db8::/48` (RHEL) · `sipcalc` |
 
 ---
 
