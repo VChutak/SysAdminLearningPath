@@ -6,6 +6,7 @@ aliases:
   - "Nano (GNU nano)"
 tags: [devops, linux, nano, editors, cli, sysadmin, ubuntu, debian]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Nano (GNU `nano`)
@@ -13,7 +14,7 @@ category: Linux Roadmap
 **Parent:** [[02 - Editing Files]] | **Master Index:** [[Linux Roadmap]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!info] Sub-Node Scope & Modern Sysadmin Philosophy
-> **GNU `nano`** is a modeless, beginner-friendly terminal editor: you just type, and the available commands are printed at the bottom of the screen. On [[Ubuntu - Debian]] systems it is the **default editor** that tools such as `crontab -e`, `visudo` and `systemctl edit` fall back to when you haven't chosen one. Even experienced Vim users use Nano for quick edits, when screen-sharing with teammates who don't use modal editors, or when pasting a block of text. It is **not** a replacement for knowing [[Vim]]: on minimal systems and rescue shells you may only have `vi`. The habits that matter most are the same as for any editor: **back up, edit precisely, validate before reloading, test from a second session**.
+> **GNU `nano`** is a modeless, beginner-friendly terminal editor: you just type, and the available commands are printed at the bottom of the screen. On Ubuntu/Debian systems it is the **default editor** that tools such as `crontab -e`, `visudo` and `systemctl edit` fall back to when you haven't chosen one. Even experienced Vim users use Nano for quick edits, when screen-sharing with teammates who don't use modal editors, or when pasting a block of text. It is **not** a replacement for knowing [[Vim]]: on minimal systems and rescue shells you may only have `vi`. The habits that matter most are the same as for any editor: **back up, edit precisely, validate before reloading, test from a second session**.
 
 > [!abstract] What you will be able to do after this note
 > - Open, edit, **save (`^O`) and exit (`^X`)** confidently, and read Nano's `^` / `M-` shortcut bar
@@ -487,4 +488,4 @@ In real environments use **Ansible** (`lineinfile`, `blockinfile`, `template`) s
 ## Connections
 - **Parent:** [[02 - Editing Files]]
 - **Sibling Sub-Node:** [[Vim]]
-- **Related Spine Notes:** [[01 - Navigation Basics]], [[03 - Shell and Other Basics]], [[Ubuntu - Debian]], [[RHEL - Derivatives]]
+- **Related Spine Notes:** [[01 - Navigation Basics]], [[03 - Shell and Other Basics]], Ubuntu/Debian, RHEL/Rocky/Alma

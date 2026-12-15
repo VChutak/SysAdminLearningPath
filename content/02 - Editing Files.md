@@ -5,6 +5,7 @@ order: 2
 status: core-concept
 tags: [devops, linux, vim, nano, editors, cli, terminal]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 02 - Editing Files

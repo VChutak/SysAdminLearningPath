@@ -3,6 +3,7 @@ title: "Fix a Service That Will Not Start"
 type: runbook
 tags: [runbook, systemd, troubleshooting, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > `systemctl start` fails or the unit ends up in `failed`. Read what systemd and the service itself say, narrow it down to the config, the unit file, the port, permissions or SELinux, fix it, and make sure it also starts at boot.

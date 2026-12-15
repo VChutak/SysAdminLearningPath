@@ -7,6 +7,7 @@ aliases:
   - "VPN Overlay Networking"
 tags: [devops, linux, linux-plus, vpn, wireguard, ipsec, vxlan, overlay, namespaces, cni, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # VPN & Overlay Networking (`WireGuard`, `IPsec`, `VXLAN`, Network Namespaces & Container CNI)

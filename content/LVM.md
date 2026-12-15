@@ -9,6 +9,7 @@ aliases:
   - "Logical Volume Manager"
 tags: [devops, linux, rhcsa, linux-plus, lvm, pvcreate, vgcreate, lvcreate, lvextend, storage, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # LVM — Logical Volume Manager (`PV` → `VG` → `LV`, Online Resize & Snapshots)
@@ -503,4 +504,4 @@ sudo pvremove /dev/vdb1
 ## Connections
 - **Parent:** [[11 - Disks and Filesystems]]
 - **Sibling Sub-Nodes:** [[Inodes]], [[Filesystems]], [[Mounts]], [[Adding Disks]], [[Swap Space|Swap]]
-- **Related Spine Notes:** [[Available Memory / Disk]], [[RHEL - Derivatives]], [[Ubuntu - Debian]]
+- **Related Spine Notes:** [[Available Memory / Disk]], RHEL/Rocky/Alma, Ubuntu/Debian

@@ -6,6 +6,7 @@ aliases:
   - "Starting - Stopping Services"
 tags: [devops, linux, systemd, systemctl, reload, restart, enable, mask, daemon-reload, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Starting / Stopping Services (`systemctl` Lifecycle, Graceful Reloads & Masking)

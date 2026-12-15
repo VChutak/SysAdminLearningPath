@@ -9,6 +9,7 @@ aliases:
   - "System Logging rsyslog journald"
 tags: [devops, linux, rhcsa, linux-plus, rsyslog, journald, syslog, logger, facilities, severities, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # System Logging (`rsyslog`, `systemd-journald`, Syslog Facilities/Severities & `logger`)

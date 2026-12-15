@@ -7,6 +7,7 @@ aliases:
   - "Process Signals Killing Processes"
 tags: [devops, linux, signals, kill, pkill, killall, sigterm, sigkill, sighup, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Process Signals & Killing Processes (`kill`, `pkill`, `SIGTERM`, `SIGKILL`, `SIGHUP`)

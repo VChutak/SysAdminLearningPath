@@ -9,6 +9,7 @@ aliases:
   - "HTTP Clients & File Transfers (curl, wget, rsync, scp & sftp)"
 tags: [devops, linux, rhcsa, linux-plus, curl, wget, rsync, scp, sftp, http, tls, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # HTTP Clients & File Transfers (`curl`, `wget`, `rsync`, `scp` & `sftp`)

@@ -4,6 +4,7 @@ parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
 tags: [devops, linux, systemd, unit-files, daemons, security-hardening, cgroups, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Creating New Services (`/etc/systemd/system/*.service`)

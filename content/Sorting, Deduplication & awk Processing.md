@@ -91,8 +91,8 @@ awk -v min_uid="$THRESHOLD" -F ':' '$3 >= min_uid {print $1}' /etc/passwd
 - In scripts, prefix **`LC_ALL=C sort`** for deterministic ASCII byte-order sorting and up to **10x faster throughput** on multi-million-line datasets (also required before `join` and `comm`!).
 
 ### 2. Three Different `awk` Implementations Across Linux Distros!
-- **`gawk` (GNU Awk):** Installed by default on [[RHEL - Derivatives]] (RHEL, Rocky, Fedora); supports advanced extensions (`strftime()`, `asorti()`, multi-dimensional arrays).
-- **`mawk`:** Installed by default on [[Ubuntu - Debian]]! `mawk` is bytecode-compiled and **significantly faster** than `gawk` on simple field extractions, **but lacks GNU-specific extensions** like `strftime()` or `gensub()`. If your script relies on GNU extensions on Ubuntu/Debian, explicitly install `gawk` or stick to portable POSIX `awk`.
+- **`gawk` (GNU Awk):** Installed by default on RHEL, Rocky, Alma and Fedora; supports advanced extensions (`strftime()`, `asorti()`, multi-dimensional arrays).
+- **`mawk`:** Installed by default on Ubuntu/Debian! `mawk` is bytecode-compiled and **significantly faster** than `gawk` on simple field extractions, **but lacks GNU-specific extensions** like `strftime()` or `gensub()`. If your script relies on GNU extensions on Ubuntu/Debian, explicitly install `gawk` or stick to portable POSIX `awk`.
 - **BusyBox `awk`:** Minimal implementation on Alpine Linux containers.
 
 ### 3. `sort -u` vs. `sort | uniq`

@@ -5,6 +5,7 @@ order: 1
 status: core-concept
 tags: [devops, linux, navigation, fhs, filesystem, cli, bash]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 01 - Navigation Basics
@@ -57,7 +58,7 @@ rm -rf /tmp/build-cache          # DANGER: Always double-check variable expansio
 
 ## 3. Linux Directory Hierarchy Overview (FHS)
 
-Knowing where Linux stores files lets you troubleshoot any distribution ([[Ubuntu - Debian]] or [[RHEL - Derivatives]]) immediately:
+Knowing where Linux stores files lets you troubleshoot any distribution (Ubuntu/Debian or RHEL/Rocky/Alma) immediately:
 
 | Directory | Purpose & What Lives Here |
 | :--- | :--- |
@@ -100,4 +101,4 @@ Knowing where Linux stores files lets you troubleshoot any distribution ([[Ubunt
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Next in Spine:** [[02 - Editing Files]]
-- **Related Notes:** [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[04 - Working with Files]], [[11 - Disks and Filesystems]]
+- **Related Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[04 - Working with Files]], [[11 - Disks and Filesystems]]

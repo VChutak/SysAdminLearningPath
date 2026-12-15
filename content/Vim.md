@@ -6,6 +6,7 @@ aliases:
   - "Vim (and vi)"
 tags: [devops, linux, vim, vi, editors, cli, sysadmin, yaml]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Vim (and `vi`)

@@ -6,6 +6,7 @@ aliases:
   - "LUKS Encryption"
 tags: [devops, linux, security, luks, cryptsetup, disk-encryption, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # LUKS Disk Encryption

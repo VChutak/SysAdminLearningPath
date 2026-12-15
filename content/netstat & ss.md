@@ -7,6 +7,7 @@ aliases:
   - "netstat (and its modern replacement, ss)"
 tags: [devops, linux, networking, netstat, ss, sockets, troubleshooting]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # netstat (and its modern replacement, `ss`)

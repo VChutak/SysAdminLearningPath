@@ -5,6 +5,7 @@ order: 11
 status: core-concept
 tags: [devops, linux, disks, filesystems, lvm, inodes, fstab, mount, swap]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 11 - Disks and Filesystems
@@ -37,8 +38,8 @@ sudo fdisk -l
 
 | Filesystem | Primary Strength & Typical Usage |
 | :--- | :--- |
-| **`ext4`** | Default general-purpose Linux filesystem ([[Ubuntu - Debian]]); supports both **growing AND shrinking** offline |
-| **`xfs`** | High-performance 64-bit journaling filesystem (default on [[RHEL - Derivatives]]); excels at large files and parallel I/O (**can grow online via `xfs_growfs`, cannot shrink**) |
+| **`ext4`** | Default general-purpose Linux filesystem (Ubuntu/Debian); supports both **growing AND shrinking** offline |
+| **`xfs`** | High-performance 64-bit journaling filesystem (default on RHEL/Rocky/Alma); excels at large files and parallel I/O (**can grow online via `xfs_growfs`, cannot shrink**) |
 | **`tmpfs`** | In-memory (RAM) ephemeral filesystem (`/dev/shm`, `/run`, often `/tmp`); ultra-fast, wiped on reboot |
 
 ---

@@ -6,6 +6,7 @@ aliases:
   - "Adding Disks (lsblk, MBR vs. GPT, fdisk, gdisk, parted & Cloud Volumes)"
 tags: [devops, linux, rhcsa, linux-plus, partitioning, fdisk, gdisk, parted, gpt, mbr, lsblk, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Adding Disks (`lsblk`, MBR vs. GPT, `fdisk`, `gdisk`, `parted` & Cloud Volumes)

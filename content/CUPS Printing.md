@@ -9,6 +9,7 @@ aliases:
   - "lpadmin"
 tags: [devops, linux, lpic-1, cups, printing, ipp, lpadmin, lpstat, lpr, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # CUPS Printing (`lpadmin`, `lpstat`, `lp`/`lpr`, Queues & `cups-browsed`)

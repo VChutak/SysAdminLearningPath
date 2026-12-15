@@ -5,6 +5,7 @@ order: 4
 status: core-concept
 tags: [devops, linux, permissions, chmod, chown, tar, symlinks, files]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 04 - Working with Files

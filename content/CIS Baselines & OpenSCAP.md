@@ -7,6 +7,7 @@ aliases:
   - "Hardening Baselines"
 tags: [devops, linux, security, compliance, cis, openscap, stig, hardening, rhcsa]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # CIS Baselines & OpenSCAP

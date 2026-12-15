@@ -9,6 +9,7 @@ aliases:
   - "tuned"
 tags: [devops, linux, performance, sysstat, sar, tuned, monitoring, rhcsa]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # sar, sysstat & tuned

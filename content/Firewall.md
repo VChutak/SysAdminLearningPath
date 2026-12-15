@@ -7,6 +7,7 @@ aliases:
   - "Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)"
 tags: [devops, linux, rhcsa, linux-plus, security, firewall, nftables, firewalld, ufw, iptables, networking, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)

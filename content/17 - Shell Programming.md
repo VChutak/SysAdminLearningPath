@@ -11,6 +11,7 @@ aliases:
   - "Shell Programming"
 tags: [linux, bash, scripting, cron, rhcsa, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 17 - Shell Programming

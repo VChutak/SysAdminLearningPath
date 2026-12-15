@@ -7,6 +7,7 @@ aliases:
   - "NFS, autofs & Samba (Network File Sharing)"
 tags: [devops, linux, rhcsa, linux-plus, nfs, autofs, samba, cifs, smb, network-filesystems, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # NFS, autofs & Samba (Network File Sharing)

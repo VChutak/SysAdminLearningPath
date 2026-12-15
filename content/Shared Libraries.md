@@ -9,6 +9,7 @@ aliases:
   - "LD_LIBRARY_PATH"
 tags: [devops, linux, lpic-1, shared-libraries, ldd, ldconfig, ld-so, dynamic-linker, packages, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Shared Libraries (`ldd`, `ldconfig`, `/etc/ld.so.conf` & `LD_LIBRARY_PATH`)

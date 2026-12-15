@@ -7,6 +7,7 @@ aliases:
   - "Cron, at & systemd Timers"
 tags: [devops, linux, rhcsa, linux-plus, cron, crontab, at, systemd-timer, scheduling, automation, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Cron Jobs (`crontab`, `/etc/cron.d`, `at` & systemd Timers)

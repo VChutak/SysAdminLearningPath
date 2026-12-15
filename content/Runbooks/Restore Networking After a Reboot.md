@@ -3,6 +3,7 @@ title: "Restore Networking After a Reboot"
 type: runbook
 tags: [runbook, networking, troubleshooting, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > The machine worked before the reboot and now has no network, no route or no name resolution. Find the layer that broke (link, address, route, DNS, firewall), fix it, and make the fix persistent so the next reboot does not break it again.

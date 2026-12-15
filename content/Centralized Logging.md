@@ -4,6 +4,7 @@ parent: "[[14 - Logs Management]]"
 status: sub-node
 tags: [devops, linux, logging, loki, promtail, vector, fluent-bit, elk, opensearch, observability, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Centralized Logging (`Vector`, `Fluent Bit`, `Promtail` → `Grafana Loki` & `OpenSearch/ELK`)

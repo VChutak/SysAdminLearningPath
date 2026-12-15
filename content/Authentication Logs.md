@@ -56,8 +56,8 @@ Use a lab VM. **Don't** test brute-force tools or lockouts against servers you d
 
 | Distribution family | Traditional text log file (rsyslog) | Journal query |
 | :--- | :--- | :--- |
-| **[[Ubuntu - Debian]]** | **`/var/log/auth.log`** (rotated `.1`, `.2.gz` …) | `sudo journalctl -u ssh` · `sudo journalctl SYSLOG_FACILITY=4 + SYSLOG_FACILITY=10` |
-| **[[RHEL - Derivatives]]** (RHEL, Rocky, AlmaLinux, Amazon Linux 2) | **`/var/log/secure`** (rotated `secure-YYYYMMDD`) | `sudo journalctl -u sshd` |
+| **Ubuntu/Debian** | **`/var/log/auth.log`** (rotated `.1`, `.2.gz` …) | `sudo journalctl -u ssh` · `sudo journalctl SYSLOG_FACILITY=4 + SYSLOG_FACILITY=10` |
+| **RHEL/Rocky/Alma** (RHEL, Rocky, AlmaLinux, Amazon Linux 2) | **`/var/log/secure`** (rotated `secure-YYYYMMDD`) | `sudo journalctl -u sshd` |
 | **Journal-only systems** (Debian 12+, Fedora, Arch, Amazon Linux 2023, many container/minimal images) | *Not present*, unless you install rsyslog | `sudo journalctl SYSLOG_FACILITY=4 SYSLOG_FACILITY=10` |
 | **RHEL audit trail** | **`/var/log/audit/audit.log`** (auditd, on by default on RHEL) | `sudo aureport -au`, `sudo ausearch -m USER_LOGIN` (Section 5) |
 

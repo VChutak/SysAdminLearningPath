@@ -7,6 +7,7 @@ aliases:
   - "Swap Space (mkswap, swapon, Swap Partitions vs. Swap Files, swappiness & zram)"
 tags: [devops, linux, rhcsa, linux-plus, swap, mkswap, swapon, swappiness, zram, memory, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Swap Space (`mkswap`, `swapon`, Swap Partitions vs. Swap Files, `swappiness` & `zram`)

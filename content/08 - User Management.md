@@ -5,6 +5,7 @@ order: 8
 status: core-concept
 tags: [devops, linux, users, groups, permissions, sudoers, security, iam]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 08 - User Management
@@ -123,4 +124,4 @@ getfacl /var/log/nginx
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[07 - Process Management|07 - Process Management]] | **Next:** [[09 - Service Management (systemd)]]
-- **Related Notes:** [[04 - Working with Files]], [[03 - Shell and Other Basics]], [[SSH & Tunneling|SSH]], [[Ubuntu - Debian]], [[RHEL - Derivatives]]
+- **Related Notes:** [[04 - Working with Files]], [[03 - Shell and Other Basics]], [[SSH & Tunneling|SSH]], Ubuntu/Debian, RHEL/Rocky/Alma

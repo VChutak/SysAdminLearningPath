@@ -6,6 +6,7 @@ aliases:
   - "Cloud Fundamentals"
 tags: [devops, linux, cloud, aws, azure, iam, storage, cloud-basics]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Cloud Basics: VMs, IAM, Storage (AWS/Azure)

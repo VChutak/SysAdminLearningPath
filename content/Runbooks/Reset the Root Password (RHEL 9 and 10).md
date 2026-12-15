@@ -3,6 +3,7 @@ title: "Reset the Root Password (RHEL 9 and 10)"
 type: runbook
 tags: [runbook, boot, security, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > Get back into a RHEL 9 or 10 machine whose root password nobody knows, by stopping the boot inside the initramfs, changing the password and making SELinux relabel the changed file. This is a classic RHCSA task: the exam starts you on a system with an unknown root password.

@@ -4,6 +4,7 @@ parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, mount, umount, fstab, findmnt, systemd-mount, nfs, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Mounts (`mount`, `umount`, `/etc/fstab`, `findmnt` & Network Shares)

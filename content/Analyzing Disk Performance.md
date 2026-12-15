@@ -6,6 +6,7 @@ aliases:
   - "Analyzing Disk Performance (iostat -xz, iotop, pidstat -d & Storage Latency Bottlenecks)"
 tags: [devops, linux, rhcsa, linux-plus, iostat, iotop, fio, disk-performance, iops, latency, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Analyzing Disk Performance (`iostat -xz`, `iotop`, `pidstat -d` & Storage Latency Bottlenecks)

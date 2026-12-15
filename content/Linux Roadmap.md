@@ -30,7 +30,7 @@ category: Linux Roadmap
 7. [[07 - Process Management|07 - Process Management]] — Foreground/background jobs (`&`, `fg`, `bg`, `nohup`), `ps`/`pgrep`, signals (`SIGTERM`/`SIGKILL`), `nice`/`renice`, and `fork()`/`exec()`
 8. [[08 - User Management]] — `useradd`/`usermod`/`userdel`, `/etc/passwd` & `/etc/shadow`, groups, `sudoers`, and ACLs
 9. [[09 - Service Management (systemd)]] — Unit files, `systemctl`, `journalctl`, targets, and writing custom background services
-10. [[10 - Package Management]] — Repositories, `apt` ([[Ubuntu - Debian]]), `dnf` ([[RHEL - Derivatives]]), and `snap`
+10. [[10 - Package Management]] — Repositories, `apt` (Ubuntu/Debian), `dnf` (RHEL/Rocky/Alma), and `snap`
 11. [[11 - Disks and Filesystems]] — Inodes, `ext4`/`xfs`, `mount`/`/etc/fstab`, **LVM**, partitioning disks (`lsblk`/`fdisk`), and swap space
 12. [[12 - Booting Linux]] — BIOS/UEFI → GRUB2 → Kernel + `initramfs` → `systemd` (`PID 1`), and boot logs (`dmesg` / `journalctl -b`)
 13. [[13 - Networking|13 - Networking]] — TCP/IP stack, CIDR subnetting, ARP, DHCP, `ip route`, [[DNS & Name Resolution|DNS]], [[Firewall|Netfilter]], [[SSH & Tunneling|SSH]], and `scp`/`rsync`

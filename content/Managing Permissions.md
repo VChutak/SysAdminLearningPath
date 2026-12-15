@@ -4,6 +4,7 @@ parent: "[[08 - User Management]]"
 status: sub-node
 tags: [devops, linux, permissions, sudoers, acl, pam, limits, capabilities, security, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Managing Permissions (User-Level Access Control: `sudoers`, ACLs, Resource Limits & PAM)

@@ -10,6 +10,7 @@ aliases:
   - "nftables"
 tags: [devops, linux, rhcsa, linux-plus, firewall, firewalld, ufw, nftables, iptables, netfilter, security, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Firewall & Packet Filtering (`firewalld`, `UFW`, `nftables`, `iptables` & Docker Bypass Trap)

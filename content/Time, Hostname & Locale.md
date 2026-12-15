@@ -7,6 +7,7 @@ aliases:
   - "Time, Hostname & Locale (chrony, timedatectl, hostnamectl, localectl)"
 tags: [devops, linux, rhcsa, linux-plus, chrony, ntp, timedatectl, hostnamectl, localectl, timezone, locale, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Time, Hostname & Locale (`chrony`, `timedatectl`, `hostnamectl`, `localectl`)

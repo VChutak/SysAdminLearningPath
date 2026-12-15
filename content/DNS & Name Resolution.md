@@ -8,6 +8,7 @@ aliases:
   - "DNS Resolution"
 tags: [devops, linux, rhcsa, linux-plus, dns, systemd-resolved, resolvectl, dig, nsswitch, resolv-conf, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # DNS & Name Resolution (`/etc/nsswitch.conf`, `/etc/hosts`, `systemd-resolved`, `dig` & Split-DNS)

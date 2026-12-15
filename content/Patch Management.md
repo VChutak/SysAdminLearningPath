@@ -4,6 +4,7 @@ parent: "[[10 - Package Management]]"
 status: sub-node
 tags: [devops, linux, patch-management, dnf-automatic, unattended-upgrades, live-patching, security]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Patching: `dnf-automatic`, `unattended-upgrades`, Live Patching

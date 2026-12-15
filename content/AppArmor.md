@@ -4,6 +4,7 @@ parent: "[[18 - Security Hardening]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, apparmor, mac, mandatory-access-control, ubuntu, security, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # AppArmor (Path-Based Mandatory Access Control on Ubuntu/Debian)

@@ -7,6 +7,7 @@ aliases:
   - "Line Filtering & Searching (grep, head, tail, wc, nl)"
 tags: [devops, linux, grep, ripgrep, head, tail, wc, nl, logs, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Line Filtering & Searching (`grep`, `head`, `tail`, `wc`, `nl`)

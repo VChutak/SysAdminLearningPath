@@ -3,6 +3,17 @@
 // in the browser from your synced progress plus the build-time study data.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import { loadVault } from '../lib/vault.mjs';
+
+// Note freshness, worked out at build time from each note's `verified:` date.
+const STALE_DAYS = 365;
+const buildDay = new Date().toISOString().slice(0, 10);
+const ageDays = (d: string) => Math.floor((Date.parse(buildDay) - Date.parse(d)) / 86400000);
+const written = loadVault().notes.filter((n: any) => !n.planned);
+const checked = written.filter((n: any) => n.verified);
+const stale = checked.filter((n: any) => ageDays(n.verified) > STALE_DAYS).sort((a: any, b: any) => a.verified.localeCompare(b.verified));
+const never = written.filter((n: any) => !n.verified).sort((a: any, b: any) => a.title.localeCompare(b.title));
+const freshCount = checked.length - stale.length;
 ---
 
 <Base title="Dashboard" description="Today's study plan, streak, activity and overall progress." indexable={false} wide>
@@ -67,6 +78,30 @@ import Icon from '../components/Icon.astro';
 
   <h2 class="section-title">Overall progress</h2>
   <div class="kpis" id="totals"></div>
+
+  <h2 class="section-title">Note freshness</h2>
+  <p class="muted exam-intro">Each note can carry a <code>verified:</code> date in its frontmatter: the day its commands and facts were last checked against current RHEL and Ubuntu. Notes not checked for more than {STALE_DAYS} days are flagged so you read them with a little more care. Worked out on {buildDay}, the day the site was built.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Checked in the last year</div><div class="kpi-value">{freshCount}<small> / {written.length}</small></div><div class="muted">notes with a recent verified date</div></div>
+    <div class="kpi"><div class="kpi-label">Due for a re-check</div><div class="kpi-value">{stale.length}</div><div class="muted">verified more than {STALE_DAYS} days ago</div></div>
+    <div class="kpi"><div class="kpi-label">Never checked</div><div class="kpi-value">{never.length}</div><div class="muted">no verified date yet</div></div>
+  </div>
+  {stale.length > 0 && (
+    <>
+      <h3 class="wk-h">Due for a re-check</h3>
+      <ul class="prob-notes">
+        {stale.map((n: any) => <li><a href={n.url}>{n.title}</a><span class="muted">verified {n.verified}, {ageDays(n.verified)} days ago</span></li>)}
+      </ul>
+    </>
+  )}
+  {never.length > 0 && (
+    <details class="heat-table">
+      <summary>Show the {never.length} notes without a verified date</summary>
+      <ul class="prob-notes">
+        {never.map((n: any) => <li><a href={n.url}>{n.title}</a></li>)}
+      </ul>
+    </details>
+  )}
 
   <h2 class="section-title">Exam readiness</h2>
   <div class="meters" id="exams"></div>

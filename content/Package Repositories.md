@@ -4,6 +4,7 @@ parent: "[[10 - Package Management]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, dnf, apt, repositories, gpg, epel, appstream, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Package Repositories (`dnf` / `yum`, `apt`, GPG Keys, AppStream & EPEL)
@@ -619,5 +620,5 @@ Per-repo `cost=` (lower = preferred when the same package is available) and `pri
 
 ## Connections
 - **Parent:** [[10 - Package Management]]
-- **Sibling Sub-Nodes:** [[Finding & Installing Packages]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Artifactory]], [[Nexus]]
+- **Sibling Sub-Nodes:** [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
+- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[Artifactory]], [[Nexus]]

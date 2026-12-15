@@ -6,6 +6,7 @@ aliases:
   - "Inodes (stat, df -i, Directory Entries & Inode Exhaustion Forensics)"
 tags: [devops, linux, rhcsa, linux-plus, inodes, filesystems, ext4, xfs, stat, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Inodes (`stat`, `df -i`, Directory Entries & Inode Exhaustion Forensics)
@@ -211,8 +212,8 @@ find /mnt/tiny -name 'f*' -delete && df -i /mnt/tiny
 
 | Filesystem | How inodes are allocated | Operational consequence |
 | :--- | :--- | :--- |
-| **ext4** *(default on [[Ubuntu - Debian]])* | A **fixed** inode table created at `mkfs.ext4` time: by default **1 inode per 16 KiB** of space (`inode_ratio` in `/etc/mke2fs.conf`), 256 bytes each | The count is fixed. Many tiny files can exhaust inodes while space remains. Choose at format time: `mkfs.ext4 -i 4096` (one inode per 4 KiB) or `-N 5000000` (exact count), or `-T small` / `-T news` (preset usage types) |
-| **XFS** *(default on [[RHEL - Derivatives]])* | **Dynamic**: inodes are created on demand in free space, in chunks of 64, up to a limit (`imaxpct`: by default 25% of space for filesystems under 1 TB, lower for bigger ones) | Running out of inodes is **rare**, but not impossible: when `imaxpct` is reached, or when free space is too fragmented to fit a new inode chunk. `xfs_growfs -m 50 /mountpoint` raises the limit online |
+| **ext4** *(default on Ubuntu/Debian)* | A **fixed** inode table created at `mkfs.ext4` time: by default **1 inode per 16 KiB** of space (`inode_ratio` in `/etc/mke2fs.conf`), 256 bytes each | The count is fixed. Many tiny files can exhaust inodes while space remains. Choose at format time: `mkfs.ext4 -i 4096` (one inode per 4 KiB) or `-N 5000000` (exact count), or `-T small` / `-T news` (preset usage types) |
+| **XFS** *(default on RHEL/Rocky/Alma)* | **Dynamic**: inodes are created on demand in free space, in chunks of 64, up to a limit (`imaxpct`: by default 25% of space for filesystems under 1 TB, lower for bigger ones) | Running out of inodes is **rare**, but not impossible: when `imaxpct` is reached, or when free space is too fragmented to fit a new inode chunk. `xfs_growfs -m 50 /mountpoint` raises the limit online |
 | **Btrfs** | Dynamic, stored in its metadata trees | Usually no inode limit; "full" problems are about metadata space instead |
 | **tmpfs** | Limited by `nr_inodes` (default: half the RAM pages) | Set `nr_inodes=` in mount options if needed |
 

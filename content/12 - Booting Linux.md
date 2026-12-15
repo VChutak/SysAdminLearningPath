@@ -5,6 +5,7 @@ order: 12
 status: core-concept
 tags: [devops, linux, boot, grub, kernel, initramfs, systemd, dmesg]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 12 - Booting Linux
@@ -100,4 +101,4 @@ Rescue and emergency targets ask for the **root password**, so they don't help w
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[11 - Disks and Filesystems]] | **Next:** [[13 - Networking|13 - Networking]]
-- **Related Notes:** [[09 - Service Management (systemd)]], [[11 - Disks and Filesystems]], [[Ubuntu - Debian]], [[RHEL - Derivatives]]
+- **Related Notes:** [[09 - Service Management (systemd)]], [[11 - Disks and Filesystems]], Ubuntu/Debian, RHEL/Rocky/Alma

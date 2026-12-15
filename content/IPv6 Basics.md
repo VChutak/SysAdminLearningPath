@@ -6,6 +6,7 @@ aliases:
   - "IPv6"
 tags: [devops, linux, networking, ipv6, slaac, ndp, subnetting]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # IPv6 Basics

@@ -6,6 +6,7 @@ aliases:
   - "TLS Certificates (openssl, certbot)"
 tags: [devops, linux, security, tls, ssl, openssl, certbot, pki, certificates]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # TLS Certificates (openssl, certbot)

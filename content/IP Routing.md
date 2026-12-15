@@ -4,6 +4,7 @@ parent: "[[13 - Networking]]"
 status: sub-node
 tags: [devops, linux, networking, routing, ip-route, gateway, static-routes]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # IP Routing

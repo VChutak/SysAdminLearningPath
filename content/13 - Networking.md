@@ -8,6 +8,7 @@ aliases:
   - "Networking Tools"
 tags: [linux, networking, rhcsa, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 13 - Networking

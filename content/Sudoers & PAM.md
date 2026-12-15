@@ -8,6 +8,7 @@ aliases:
   - "sudoers and PAM"
 tags: [devops, linux, security, sudo, sudoers, pam, authentication, rhcsa, linux+]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Sudoers & PAM

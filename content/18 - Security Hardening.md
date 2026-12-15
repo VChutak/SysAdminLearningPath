@@ -5,6 +5,7 @@ order: 18
 status: core-concept
 tags: [devops, linux, security, selinux, apparmor, firewall, hardening]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 18 - Security Hardening

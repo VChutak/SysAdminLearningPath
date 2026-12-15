@@ -6,6 +6,7 @@ aliases:
   - "ACLs - umask - Special Permissions"
 tags: [devops, linux, rhcsa, linux-plus, acl, setfacl, getfacl, umask, setuid, setgid, sticky-bit, permissions, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # ACLs, umask & Special Permissions (`setfacl`, `umask`, SUID/SGID/Sticky)

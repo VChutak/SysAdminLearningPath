@@ -5,6 +5,7 @@ order: 3
 status: core-concept
 tags: [devops, linux, shell, bash, path, environment-variables, redirects, sudo]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 03 - Shell and Other Basics

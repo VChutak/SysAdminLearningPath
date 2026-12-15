@@ -6,6 +6,7 @@ aliases:
   - "Archiving and Compressing (tar, gzip, zstd, xz, zip)"
 tags: [devops, linux, tar, gzip, zstd, xz, zip, archiving, compression, backups, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Archiving and Compressing (`tar`, `gzip`, `zstd`, `xz`, `zip`)

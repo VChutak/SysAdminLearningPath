@@ -7,6 +7,7 @@ aliases:
   - "Column & Field Manipulation (cut, paste, join, split, tr, expand, unexpand)"
 tags: [devops, linux, cut, paste, join, split, tr, expand, unexpand, text-processing, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Column & Field Manipulation (`cut`, `paste`, `join`, `split`, `tr`, `expand`, `unexpand`)

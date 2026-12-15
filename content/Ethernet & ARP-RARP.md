@@ -6,6 +6,7 @@ aliases:
   - "Ethernet and ARP"
 tags: [devops, linux, networking, ethernet, arp, rarp, link-layer, mac-address]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Ethernet & ARP/RARP

@@ -6,6 +6,7 @@ aliases:
   - "Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & strace)"
 tags: [devops, linux, rhcsa, linux-plus, troubleshooting, use-method, perf, strace, dmesg, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & `strace`)

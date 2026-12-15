@@ -6,6 +6,7 @@ aliases:
   - "Create - Delete - Update"
 tags: [devops, linux, useradd, usermod, userdel, passwd, chage, users, sysadmin, security]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Create / Delete / Update Users (`useradd`, `usermod`, `userdel`, `passwd` & `chage`)

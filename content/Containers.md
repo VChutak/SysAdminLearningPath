@@ -8,6 +8,7 @@ aliases:
   - "Docker"
 tags: [devops, linux, rhcsa, linux-plus, containers, oci, namespaces, cgroups, overlayfs, docker, podman, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Containers (Linux Kernel Internals, OCI Standards, `cgroups v2`, `OverlayFS`, `Docker` & `Podman` Runtime Architecture)

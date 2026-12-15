@@ -8,6 +8,7 @@ aliases:
   - "mdadm"
 tags: [devops, linux, raid, mdadm, storage, redundancy, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Software RAID (`mdadm`)

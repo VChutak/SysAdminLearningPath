@@ -9,6 +9,7 @@ aliases:
   - "Text Processing"
 tags: [linux, text-processing, grep, awk, rhcsa, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 05 - Text Processing

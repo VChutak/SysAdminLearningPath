@@ -6,6 +6,7 @@ aliases:
   - "Kernel Modules and initramfs"
 tags: [devops, linux, kernel, modules, sysctl, initramfs, dracut, rhcsa]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Kernel Modules, `sysctl` & `initramfs`

@@ -6,6 +6,7 @@ aliases:
   - "SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)"
 tags: [devops, linux, rhcsa, linux-plus, security, selinux, mac, rhel, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)

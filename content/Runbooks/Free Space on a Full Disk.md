@@ -3,6 +3,7 @@ title: "Free Space on a Full Disk"
 type: runbook
 tags: [runbook, storage, troubleshooting]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > A write fails with "No space left on device". Find out whether it is blocks or inodes, find what is using the space, free it safely, and stop it from filling up again.

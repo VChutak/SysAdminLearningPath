@@ -91,7 +91,7 @@ Remove the test cron job afterwards: `crontab -l | grep -v labcron | crontab -`.
 
 ### 2.1 System logs
 
-| Category | [[RHEL - Derivatives]] | [[Ubuntu - Debian]] | Journal equivalent |
+| Category | RHEL/Rocky/Alma | Ubuntu/Debian | Journal equivalent |
 | :--- | :--- | :--- | :--- |
 | **General system / daemon messages** | **`/var/log/messages`** | **`/var/log/syslog`** | `journalctl -b` |
 | **Authentication, SSH, sudo, PAM, su** | **`/var/log/secure`** | **`/var/log/auth.log`** | `journalctl SYSLOG_FACILITY=4 SYSLOG_FACILITY=10` (auth + authpriv) · `_COMM=sshd`, `_COMM=sudo` |

@@ -6,6 +6,7 @@ aliases:
   - "Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)"
 tags: [devops, linux, rhcsa, linux-plus, bash, scripting, automation, shell, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)

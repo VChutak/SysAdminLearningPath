@@ -4,6 +4,7 @@ parent: "[[03 - Shell and Other Basics]]"
 status: sub-node
 tags: [devops, linux, environment-variables, env, bash, systemd, twelve-factor, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Environment Variables

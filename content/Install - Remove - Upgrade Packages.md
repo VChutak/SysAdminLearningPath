@@ -6,6 +6,7 @@ aliases:
   - "Install - Remove - Upgrade Packages"
 tags: [devops, linux, rhcsa, linux-plus, dnf, apt, upgrade, rollback, versionlock, patching, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Install / Remove / Upgrade Packages (`dnf`, `apt`, Version Locking, Rollbacks & Kernel Patching)
@@ -33,7 +34,7 @@ category: Linux Roadmap
 > | **LPIC-1 (v5.0)** | **102.4** Use Debian package management; **102.5** Use RPM and YUM package management. Topics: `apt`, `dpkg`, `dnf`/`yum`, `rpm`, `zypper` |
 > | **LFCS** | Operations Deployment: Search for, install, validate, and maintain software packages or repositories |
 
-Repositories are covered in [[Package Repositories]], searching in [[Finding & Installing Packages]], and querying installed software in [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]].
+Repositories are covered in [[Package Repositories]], searching in this note (`dnf search`, `apt search`), and querying installed software in [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]].
 
 ---
 
@@ -584,5 +585,5 @@ sudo journalctl --vacuum-time=30d          # (logs; see [[Checking Service Logs]
 
 ## Connections
 - **Parent:** [[10 - Package Management]]
-- **Sibling Sub-Nodes:** [[Package Repositories]], [[Finding & Installing Packages]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** [[12 - Booting Linux]], [[09 - Service Management (systemd)]], [[Ubuntu - Debian]], [[RHEL - Derivatives]]
+- **Sibling Sub-Nodes:** [[Package Repositories]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Snap, Flatpak & AppImage|Snap]]
+- **Related Spine Notes:** [[12 - Booting Linux]], [[09 - Service Management (systemd)]], Ubuntu/Debian, RHEL/Rocky/Alma

@@ -7,6 +7,7 @@ aliases:
   - "tcpdump"
 tags: [devops, linux, networking, tcpdump, packet-analysis, troubleshooting, pcap]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Packet Analysis (tcpdump)

@@ -7,6 +7,7 @@ aliases:
   - "Inodes 2"
 tags: [devops, linux, rhcsa, linux-plus, storage, filesystems, inodes, links, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Inodes (File Metadata, Hard & Symbolic Links, Inode Exhaustion, Deleted-but-Open Files)

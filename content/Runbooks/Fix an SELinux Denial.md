@@ -3,6 +3,7 @@ title: "Fix an SELinux Denial"
 type: runbook
 tags: [runbook, selinux, security, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > A service on RHEL fails with "Permission denied" although file modes and ownership look right. Find the SELinux denial, identify which of the three usual causes it is (file label, port, boolean), and fix it so the fix survives a relabel and a reboot.

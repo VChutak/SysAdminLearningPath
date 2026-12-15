@@ -7,6 +7,7 @@ aliases:
   - "Logs Management"
 tags: [linux, logging, journald, rsyslog, rhcsa, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 14 - Logs Management

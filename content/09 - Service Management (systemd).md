@@ -7,6 +7,7 @@ aliases:
   - "09 - Service Management systemd"
 tags: [devops, linux, systemd, systemctl, journalctl, daemons, services]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # 09 - Service Management (systemd)
@@ -14,7 +15,7 @@ category: Linux Roadmap
 **Parent:** [[Linux Roadmap]] | **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!info] Core Spine Node
-> **systemd** is the modern init system (`PID 1`) and service manager across virtually all enterprise Linux distributions ([[Ubuntu - Debian]], [[RHEL - Derivatives]], SUSE, Arch). It parallelizes boot startup, supervises background daemons with automatic restart policies, enforces cgroup resource limits, and centralizes structured logs via **`journald`**.
+> **systemd** is the modern init system (`PID 1`) and service manager across virtually all enterprise Linux distributions (Ubuntu/Debian, RHEL/Rocky/Alma, SUSE, Arch). It parallelizes boot startup, supervises background daemons with automatic restart policies, enforces cgroup resource limits, and centralizes structured logs via **`journald`**.
 
 > [!tip] RHCSA (RHEL 10) tasks in this spine
 > - **Start, stop and check the status of network services**; **configure services to start automatically at boot** (`systemctl enable --now`): [[Starting - Stopping Services]], [[Checking Service Status]]

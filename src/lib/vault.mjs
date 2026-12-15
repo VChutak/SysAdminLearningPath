@@ -78,6 +78,14 @@ export function unlink(v) {
 
 let cache = null;
 
+/** Normalize a frontmatter `verified:` value to YYYY-MM-DD, or null. */
+export function verifiedDate(v) {
+  if (!v) return null;
+  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+  const m = String(v).match(/^\d{4}-\d{2}-\d{2}/);
+  return m ? m[0] : null;
+}
+
 /** Load every note's frontmatter + body. Cached until the folder changes. */
 export function loadVault() {
   const files = noteFiles();
@@ -103,6 +111,8 @@ export function loadVault() {
       planned: data.planned === true,
       requires: (Array.isArray(data.requires) ? data.requires : data.requires ? [data.requires] : []).map(unlink).filter(Boolean),
       runbook: isRunbookFile(file) || data.type === 'runbook',
+      // date the facts in the note were last checked (YYYY-MM-DD), or null if never
+      verified: verifiedDate(data.verified),
       body,
     };
   });

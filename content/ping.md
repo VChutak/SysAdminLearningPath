@@ -6,6 +6,7 @@ aliases:
   - "Ping"
 tags: [devops, linux, networking, ping, troubleshooting, latency, mtu]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # ping

@@ -6,6 +6,7 @@ aliases:
   - "Checking Service Logs (journalctl & systemd-journald Forensics)"
 tags: [devops, linux, systemd, journalctl, journald, logs, troubleshooting, forensics, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Checking Service Logs (`journalctl` & `systemd-journald` Forensics)

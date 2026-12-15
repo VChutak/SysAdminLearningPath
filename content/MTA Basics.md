@@ -9,6 +9,7 @@ aliases:
   - "mailq"
 tags: [devops, linux, lpic-1, mail, mta, postfix, exim, sendmail, aliases, smtp, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # MTA Basics (Postfix, `/etc/aliases`, `~/.forward` & the Mail Queue)

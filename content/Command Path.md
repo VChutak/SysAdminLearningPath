@@ -6,6 +6,7 @@ aliases:
   - "Command Path ($PATH & Binary Resolution)"
 tags: [devops, linux, path, shell, bash, sysadmin, security, binaries]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Command Path (`$PATH` & Binary Resolution)
@@ -381,7 +382,7 @@ This is also a common finding in security audits (CIS benchmarks check root's PA
 
 | You'll see | Modern / better practice | Why |
 | :--- | :--- | :--- |
-| Tools dropped into `/usr/bin` by hand | **`/usr/local/bin`** for admin-installed single binaries (`terraform`, `kubectl`, `helm`, `yq`, `jq`) on [[Ubuntu - Debian]] and [[RHEL - Derivatives]] | `/usr/bin` belongs to the package manager |
+| Tools dropped into `/usr/bin` by hand | **`/usr/local/bin`** for admin-installed single binaries (`terraform`, `kubectl`, `helm`, `yq`, `jq`) on Ubuntu/Debian and RHEL/Rocky/Alma | `/usr/bin` belongs to the package manager |
 | Tools in `~/bin` | **`~/.local/bin`** (XDG user binary directory) | Already in PATH on both distros; used by `pipx`, `uv tool install`, Ansible's `pip install --user`, many installers |
 | `if which jq >/dev/null; then` in scripts | **`command -v jq >/dev/null 2>&1`** | POSIX, built in, works on minimal RHEL 9/UBI/Docker images where `which` isn't installed |
 | `export PATH=/opt/app/bin:$PATH` in `/etc/profile` | A small file in **`/etc/profile.d/`** | Survives upgrades, easy to remove, automation-friendly |

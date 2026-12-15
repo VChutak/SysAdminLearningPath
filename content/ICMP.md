@@ -6,6 +6,7 @@ aliases:
   - "ICMP (Internet Control Message Protocol)"
 tags: [devops, linux, networking, icmp, ping, traceroute, firewall]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # ICMP (Internet Control Message Protocol)

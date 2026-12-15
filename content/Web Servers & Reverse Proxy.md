@@ -7,6 +7,7 @@ aliases:
   - "Web Servers and Reverse Proxy"
 tags: [devops, linux, nginx, haproxy, reverse-proxy, load-balancing, web-server]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Web Servers & Reverse Proxy (nginx, HAProxy)

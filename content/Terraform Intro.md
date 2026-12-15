@@ -6,6 +6,7 @@ aliases:
   - "Terraform"
 tags: [devops, linux, cloud, terraform, iac, infrastructure-as-code, automation]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Infrastructure as Code: Terraform Intro

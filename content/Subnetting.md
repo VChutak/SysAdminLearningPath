@@ -4,6 +4,7 @@ parent: "[[13 - Networking]]"
 status: sub-node
 tags: [devops, linux, networking, subnetting, cidr, ip-addressing, vlsm]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # Subnetting

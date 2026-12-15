@@ -326,7 +326,7 @@ The `noexec` on `/tmp` caveat: some legitimate software (`pip install` with a bu
 ## 4. What You Will Stumble Upon at Work (ACLs, SELinux/AppArmor & Capabilities)
 
 1. **"Permission Denied" Even Though `ls -l` Shows `0777` or `0644`!**
-   - **Cause 1 — Mandatory Access Control (`SELinux` on [[RHEL - Derivatives]] or `AppArmor` on [[Ubuntu - Debian]]):** On RHEL/Rocky, serving files moved from `/root` into `/var/www/html` fails with `403 Forbidden` because `mv` preserved the `admin_home_t` SELinux label instead of `httpd_sys_content_t`. Fix with **`sudo restorecon -Rv /var/www/html`** (check `sestatus` or `/var/log/audit/audit.log`).
+   - **Cause 1 — Mandatory Access Control (`SELinux` on RHEL/Rocky/Alma or `AppArmor` on Ubuntu/Debian):** On RHEL/Rocky, serving files moved from `/root` into `/var/www/html` fails with `403 Forbidden` because `mv` preserved the `admin_home_t` SELinux label instead of `httpd_sys_content_t`. Fix with **`sudo restorecon -Rv /var/www/html`** (check `sestatus` or `/var/log/audit/audit.log`).
    - **Cause 2 — Immutable Attribute (`chattr +i`):** Even `root` gets `Operation not permitted` when modifying a file locked with `chattr +i /etc/resolv.conf`. Inspect extended attributes with **`lsattr <file>`** and unlock with **`sudo chattr -i <file>`**.
    - **Cause 3 — Read-Only Mount or Root Squash (`NFS`):** Check `mount | grep <path>` for `ro` mounts or NFS `root_squash` (which maps remote `root` UID `0` to unprivileged `nobody`).
 2. **POSIX ACLs (`+` sign in `ls -l`, e.g., `-rw-r-----+`):**

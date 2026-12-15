@@ -8,6 +8,7 @@ aliases:
   - "Process Management"
 tags: [linux, processes, signals, scheduling, tuned, rhcsa, linux-plus]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # 07 - Process Management

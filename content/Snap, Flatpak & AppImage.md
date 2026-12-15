@@ -8,6 +8,7 @@ aliases:
   - "Snap, Flatpak & ApoImage"
 tags: [devops, linux, linux-plus, snap, snapd, flatpak, appimage, sandbox, ubuntu, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Snap (and Universal Linux Packaging: `snap`, `flatpak`, `AppImage`)
@@ -424,5 +425,5 @@ Prefer distribution RPMs/DEBs (patched by the vendor, covered by your support co
 
 ## Connections
 - **Parent:** [[10 - Package Management]]
-- **Sibling Sub-Nodes:** [[Package Repositories]], [[Finding & Installing Packages]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]]
-- **Related Spine Notes:** [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[06 - Server Review]]
+- **Sibling Sub-Nodes:** [[Package Repositories]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]]
+- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[06 - Server Review]]

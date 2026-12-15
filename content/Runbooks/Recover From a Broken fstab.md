@@ -3,6 +3,7 @@ title: "Recover From a Broken fstab"
 type: runbook
 tags: [runbook, boot, storage, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > After a change to `/etc/fstab` the machine stops in emergency mode (or waits 90 seconds for a device and then gives up). Get a root shell, find the bad line, fix it and boot normally.

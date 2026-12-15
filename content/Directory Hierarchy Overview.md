@@ -4,6 +4,7 @@ parent: "[[01 - Navigation Basics]]"
 status: sub-node
 tags: [devops, linux, fhs, filesystem, hierarchy, proc, sys, etc, var, run]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Directory Hierarchy Overview

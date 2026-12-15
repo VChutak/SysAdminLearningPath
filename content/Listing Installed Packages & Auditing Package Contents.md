@@ -7,6 +7,7 @@ aliases:
   - "Listing Installed Packages & Auditing Package Contents (rpm, dpkg, dnf, apt)"
 tags: [devops, linux, rhcsa, linux-plus, rpm, dpkg, dnf, apt, audit, integrity, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Listing Installed Packages & Auditing Package Contents (`rpm`, `dpkg`, `dnf`, `apt`)
@@ -231,7 +232,7 @@ dpkg-deb -e ./x.deb /tmp/ctrl && ls /tmp/ctrl    # extract the maintainer script
 # RHEL
 dnf info nginx                       # works for available (not installed) packages too
 dnf repoquery -l nginx               # files of a package in the repos
-dnf provides /usr/sbin/semanage      # which package WOULD provide this file (see [[Finding & Installing Packages]])
+dnf provides /usr/sbin/semanage      # which package WOULD provide this file
 dnf repoquery --requires nginx
 
 # Ubuntu
@@ -401,7 +402,7 @@ less /var/log/unattended-upgrades/unattended-upgrades.log          # automatic u
 2. **Software inventory for compliance and audits.** Package lists per server (or an SBOM) are standard audit evidence. Tools like Red Hat Insights, Ubuntu Landscape, osquery (`SELECT name, version FROM rpm_packages`/`deb_packages`), and Ansible facts (`ansible.builtin.package_facts`) collect them fleet-wide.
 3. **`rpm -Va` noise after hardening.** CIS/STIG hardening changes permissions and configs, so `rpm -Va` lists many expected changes. Keep a **baseline** of the output after hardening and diff against it later, or use AIDE.
 4. **Manually installed binaries** (`/usr/local/bin`, `/opt`) that nobody patches. Inventory them separately (who installed it, from where, which version, and who updates it).
-5. **"Which package do I need for this command?"** That's a different question (the file isn't on the system yet): `dnf provides` / `apt-file search` (see [[Finding & Installing Packages]]).
+5. **"Which package do I need for this command?"** That's a different question (the file isn't on the system yet): `dnf provides` / `apt-file search`.
 6. **Containers.** Inside images, the same tools work (`rpm -qa` in UBI, `dpkg -l` in Ubuntu images), and scanners (Trivy, Grype) read those databases. Minimal/distroless images may have **no** package database at all.
 
 ---
@@ -579,5 +580,5 @@ deborphan                              # (package) libraries nothing depends on
 
 ## Connections
 - **Parent:** [[10 - Package Management]]
-- **Sibling Sub-Nodes:** [[Package Repositories]], [[Finding & Installing Packages]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[06 - Server Review]]
+- **Sibling Sub-Nodes:** [[Package Repositories]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
+- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[06 - Server Review]]

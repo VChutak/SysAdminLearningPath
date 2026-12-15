@@ -6,6 +6,7 @@ aliases:
   - "Checking Service Status (systemctl status, show, is-active & Exit Code Forensics)"
 tags: [devops, linux, systemd, systemctl, status, cgroups, debugging, exit-codes, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Checking Service Status (`systemctl status`, `show`, `is-active` & Exit Code Forensics)

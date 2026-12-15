@@ -7,6 +7,7 @@ aliases:
   - "flatpak"
 tags: [devops, linux, rhcsa, linux-plus, flatpak, ostree, package-management, sandbox, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Flatpak (Remotes, System vs User Installs, RHCSA on RHEL 10)

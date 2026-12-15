@@ -1382,3 +1382,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .leads-to li a { font-weight: 500; }
 .leads-to li .muted { font-size: 0.85rem; margin-left: auto; }
 .focus-mode .leads-to { display: none !important; }
+
+/* note freshness line under the study bar */
+.verified-line { margin: 4px 0 0; font-size: 0.8rem; color: var(--md-on-surface-variant); }
+.verified-line.stale { color: var(--md-tertiary, var(--md-on-surface-variant)); }

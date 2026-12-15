@@ -6,6 +6,7 @@ aliases:
   - "TCP-IP Stack"
 tags: [devops, linux, networking, tcp-ip, osi, fundamentals, mtu, congestion-control]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # The TCP/IP Stack

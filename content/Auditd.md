@@ -6,6 +6,7 @@ aliases:
   - "Auditing with auditd"
 tags: [devops, linux, security, auditd, auditing, compliance, rhcsa, forensics]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Auditing with auditd

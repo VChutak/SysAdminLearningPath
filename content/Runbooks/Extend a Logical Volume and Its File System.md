@@ -3,6 +3,7 @@ title: "Extend a Logical Volume and Its File System"
 type: runbook
 tags: [runbook, storage, lvm, rhcsa]
 created: 2026-12-15
+verified: 2026-12-15
 ---
 > [!abstract] Goal
 > Give an existing logical volume more space and grow the file system on it in the same step, online, without unmounting. Add a disk to the volume group first if it has no free space.

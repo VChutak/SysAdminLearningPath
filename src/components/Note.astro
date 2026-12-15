@@ -26,6 +26,9 @@ const isRunbook = !!note?.runbook;
 // a track's own index (e.g. DevOps Roadmap), and outline pages not written yet
 const isTrackIndex = !isIndex && site.isTrackIndex(title);
 const isPlanned = !!note?.planned;
+// facts older than a year are flagged (computed at build time)
+const verified: string | null = note?.verified || null;
+const staleNote = !!verified && Date.now() - Date.parse(verified) > 365 * 86400000;
 const track = site.tracks.find((t: any) => t.id === site.trackOf(title));
 const trackSpines = track ? site.spinesOf(track.id) : site.spines;
 // studying applies to normal notes only
@@ -144,6 +147,17 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         {study && study.checks > 0 && <span class="muted lbl-long">{study.checks} hands-on tasks: tick them off as you go</span>}
         <span class="read-time" title={`About ${words} words`}><Icon name="book" size={16} /> {minutes} min read</span>
       </div>
+    )
+  }
+  {
+    !isIndex && !isTrackIndex && !isPlanned && (
+      <p class:list={['verified-line', { stale: staleNote || !verified }]} data-pagefind-ignore>
+        {verified
+          ? staleNote
+            ? `Facts last checked on ${verified}, more than a year ago: some commands or versions may have changed.`
+            : `Facts last checked on ${verified}.`
+          : 'Facts in this note have not been checked against current releases yet.'}
+      </p>
     )
   }
   {studyable && <Reread slug={slug} />}

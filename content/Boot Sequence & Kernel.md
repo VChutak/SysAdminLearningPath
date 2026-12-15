@@ -6,6 +6,7 @@ aliases:
   - "Boot Sequence  Kernel"
 tags: [devops, linux, rhcsa, linux-plus, boot-sequence, kernel, initramfs, dracut, sysctl, modprobe, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Boot Sequence & Kernel (`UEFI/BIOS` → `GRUB2` → `vmlinuz` + `initramfs` → `systemd` & `sysctl`)

@@ -6,6 +6,7 @@ aliases:
   - "Copying and Renaming (cp, rsync, install & Safe Cloning)"
 tags: [devops, linux, cp, mv, rsync, scp, backups, filesystems, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Copying and Renaming (`cp`, `rsync`, `install` & Safe Cloning)

@@ -4,6 +4,7 @@ parent: "[[12 - Booting Linux]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, systemd, targets, runlevels, rescue-mode, emergency-mode, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # `systemd` Targets (Replacing Legacy Runlevels, Boot Targets & Rescue/Emergency Recovery)

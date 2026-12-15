@@ -6,6 +6,7 @@ aliases:
   - "DHCP (Dynamic Host Configuration Protocol)"
 tags: [devops, linux, networking, dhcp, ip-addressing, dhclient]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # DHCP (Dynamic Host Configuration Protocol)

@@ -5,6 +5,7 @@ order: 10
 status: core-concept
 tags: [devops, linux, package-management, apt, dnf, yum, snap, repositories]
 category: Linux Roadmap
+verified: 2026-12-15
 ---
 
 # 10 - Package Management
@@ -12,13 +13,13 @@ category: Linux Roadmap
 **Parent:** [[Linux Roadmap]] | **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]] | **Canvas:** [[Linux-Roadmap.canvas|Roadmap]]
 
 > [!info] Core Spine Node
-> **Package Management** automates installing, upgrading, verifying cryptographic GPG signatures, resolving shared library dependencies, and cleanly removing software on Linux. Mastering both major enterprise ecosystems—**`apt` / `dpkg`** ([[Ubuntu - Debian]]) and **`dnf` / `rpm`** ([[RHEL - Derivatives]])—plus universal formats like **`snap`** is essential for building golden VM images and [[Containers|Docker]] containers.
+> **Package Management** automates installing, upgrading, verifying cryptographic GPG signatures, resolving shared library dependencies, and cleanly removing software on Linux. Mastering both major enterprise ecosystems—**`apt` / `dpkg`** (Ubuntu/Debian) and **`dnf` / `rpm`** (RHEL/Rocky/Alma)—plus universal formats like **`snap`** is essential for building golden VM images and [[Containers|Docker]] containers.
 
 ---
 
 ## 1. Cross-Distro Package Manager Cheat Sheet (`apt` vs. `dnf`)
 
-| Operation | [[Ubuntu - Debian]] (`apt` / `dpkg`) | [[RHEL - Derivatives]] (`dnf` / `rpm`) |
+| Operation | Ubuntu/Debian (`apt` / `dpkg`) | RHEL/Rocky/Alma (`dnf` / `rpm`) |
 | :--- | :--- | :--- |
 | **Refresh repository metadata** | `sudo apt update` | `sudo dnf check-update` (or `makecache`) |
 | **Install a package** | `sudo apt install -y nginx` | `sudo dnf install -y nginx` |
@@ -118,4 +119,4 @@ Full coverage, with a local practice repository: [[Flatpak]].
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
-- **Related Notes:** [[Shared Libraries]], [[Flatpak]], [[Ubuntu - Debian]], [[RHEL - Derivatives]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]
+- **Related Notes:** [[Shared Libraries]], [[Flatpak]], Ubuntu/Debian, RHEL/Rocky/Alma, [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]

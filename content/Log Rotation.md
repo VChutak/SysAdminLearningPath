@@ -8,6 +8,7 @@ aliases:
   - "logrotate"
 tags: [devops, linux, rhcsa, linux-plus, logrotate, disk-space, logs, cron, systemd-timer, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Log Rotation (`logrotate` Architecture, `copytruncate` vs. `postrotate` & Dry-Run Testing)

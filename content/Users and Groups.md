@@ -4,6 +4,7 @@ parent: "[[08 - User Management]]"
 status: sub-node
 tags: [devops, linux, users, groups, passwd, shadow, groupadd, getent, nsswitch, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-14
 ---
 
 # Users and Groups (`/etc/passwd`, `/etc/shadow`, `/etc/group`, `getent` & `newgrp`)
