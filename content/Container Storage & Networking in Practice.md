@@ -216,6 +216,27 @@ Moving Docker's data to a bigger disk: set `"data-root": "/srv/docker"` in `daem
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] Two commands from the same image, which has a file in /data. Why do they differ?
+> ```text
+> $ docker run --rm -v vol1:/data lab/seed ls /data
+> seed.txt
+> $ docker run --rm -v "$PWD/host":/data lab/seed ls -A /data
+> $
+> ```
+> A new, empty named volume is seeded with the image's files at the mount point the first time it is used. A bind mount simply covers the directory, so the container sees the (empty) host directory.
+
+> [!output] What is the security problem in this output?
+> ```text
+> LISTEN 0.0.0.0:6379   users:(("docker-proxy",pid=18435,fd=9))
+> ```
+> A container's Redis port is published on all interfaces (`-p 6379:6379`). Docker's NAT rules forward this traffic before host firewall rules such as ufw's are evaluated, so it can be reachable from the internet. Publish on `127.0.0.1` only, or do not publish and use a Docker network.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. You mount an empty named volume at `/data` and, separately, an empty host directory at `/data`. The image has files in `/data`. What does each container see?

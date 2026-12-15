@@ -227,6 +227,27 @@ Signatures matter only if something checks them before running the image:
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] A Trivy scan of one image, grouped by status. Where do you start?
+> ```text
+> affected      188
+> fix_deferred    8
+> fixed          68
+> ```
+> With the 68 `fixed` findings: a fixed version exists, so rebuilding on a newer base and updating dependencies clears them. `affected` has no fix yet (track, mitigate, or remove the package), and `fix_deferred` means the distribution chose not to fix for now. A CI gate should fail on fixable HIGH and CRITICAL findings only.
+
+> [!output] You verified the image yesterday. Today the same command prints this. What happened?
+> ```text
+> $ cosign verify --key cosign.pub registry.example.com/app:2.0
+> Error: no signatures found
+> ```
+> The tag now points to a different image (different digest), and no signature exists for that digest. Someone pushed over the tag, or a rebuild was pushed without signing. Find the digest the tag points to, and treat an unexpected one as a supply-chain incident until explained.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. What is an SBOM, and why keep one per image?

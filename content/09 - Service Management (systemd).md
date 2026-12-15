@@ -8,6 +8,7 @@ aliases:
 tags: [devops, linux, systemd, systemctl, journalctl, daemons, services]
 category: Linux Roadmap
 verified: 2026-12-15
+outcome: "Run, enable, debug and write systemd services and timers, and read their logs when they fail to start."
 ---
 
 # 09 - Service Management (systemd)

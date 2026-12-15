@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, permissions, chmod, chown, tar, symlinks, files]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Manage permissions, ownership, links and archives, and fix the everyday 'Permission denied' and 'disk full of old archives' problems."
 ---
 
 # 04 - Working with Files

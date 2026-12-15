@@ -5,6 +5,7 @@ order: 15
 status: core-concept
 tags: [devops, linux, troubleshooting, icmp, ping, traceroute, ss, netstat, tcpdump, packet-analysis]
 category: Linux Roadmap
+outcome: "Troubleshoot methodically from the bottom up: isolate whether a problem is the network, the service, the disk or the application, and prove it."
 ---
 
 # 15 - Troubleshooting

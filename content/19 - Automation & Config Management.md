@@ -7,6 +7,7 @@ aliases:
   - "19 - Automation and Config Management"
 tags: [devops, linux, automation, ansible, git, gitops, monitoring, config-management]
 category: Linux Roadmap
+outcome: "Automate configuration across machines with Ansible, so changes are repeatable, reviewable and no longer done by hand."
 ---
 
 # 19 - Automation & Config Management

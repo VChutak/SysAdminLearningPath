@@ -9,6 +9,7 @@ requires:
   - "[[15 - Troubleshooting]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Define and measure reliability with SLOs, respond to incidents calmly, and turn each incident into a lasting improvement."
 ---
 
 # D14 - Reliability and Incident Response

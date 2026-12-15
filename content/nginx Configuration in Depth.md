@@ -308,6 +308,30 @@ The last row is nginx's built-in **passive health check**, and it bit this lab: 
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] A request to /api/slow returned 504 after 6 seconds. What happened?
+> ```text
+> "upstream_addr":"127.0.0.1:9002, 127.0.0.1:9001","upstream_status":"504, 504","request_time":6.006
+> ```
+> Two backends were tried, each timing out after the 3-second `proxy_read_timeout`: `proxy_next_upstream` retried the request on the second server. The user waited for both. Set `proxy_next_upstream off` (or `proxy_next_upstream_tries 1`) for requests that are slow by nature, or that must not run twice.
+
+> [!output] Every request now fails with 502, even fast ones. The error log says this. Why?
+> ```text
+> [error] no live upstreams while connecting to upstream, client: 127.0.0.1, server: lab.test, request: "GET /api/x HTTP/1.1", upstream: "http://app/x"
+> ```
+> Passive health checks marked every server in the upstream as failed: after `max_fails` errors (timeouts count) within `fail_timeout`, nginx stops sending traffic to a server for `fail_timeout`. Slow requests timing out took the whole pool out. It recovers by itself after `fail_timeout`; the fix is the timeout or retry settings, not a restart.
+
+> [!output] What does this curl result tell you about the server block that answered?
+> ```text
+> curl: (52) Empty reply from server
+> ```
+> The request matched the `default_server` catch-all, which ends with `return 444;`: nginx closes the connection without sending anything. The `Host` header did not match any `server_name`, which is what the catch-all is for.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. In what order does nginx choose a `location`?

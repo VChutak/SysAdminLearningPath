@@ -9,6 +9,7 @@ requires:
 tags: [devops, roadmap]
 category: DevOps Roadmap
 verified: 2026-12-15
+outcome: "Write tested, maintainable ops tooling in Python (and read Go), including CLIs, API clients and scripts that call an LLM."
 ---
 
 # D02 - Programming for Ops
@@ -97,3 +98,13 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 - [ ] Stretch: write the same checker in Go as one static binary (`crypto/tls`, `tls.DialWithDialer`, `ConnectionState().PeerCertificates[0].NotAfter`) and compare the two
 
 Done when `uv run certcheck --json | jq` works against at least three real hosts (one of them `expired.badssl.com:443`, which fails), the tests run with the network switched off, and a teammate can install it with `uv tool install`.
+
+### Check it
+
+Download [verify-d02.sh](/labs/verify-d02.sh) and read it before running it. It runs the project's own checks and the tool against example.com and expired.badssl.com; it changes nothing. Run it on the lab machine:
+
+```bash
+bash verify-d02.sh ~/certcheck
+```
+
+It prints PASS, FAIL or SKIP for each task above, in the same order, and ends with a line like `CAPSTONE d02 PASS 1,2,3 FAIL 4`. Paste that line into the box below to tick the tasks that passed. SKIP marks the tasks only you can judge: tick those yourself.

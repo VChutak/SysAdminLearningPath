@@ -10,6 +10,7 @@ requires:
   - "[[D05 - Containers in Depth]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Turn a commit into a tested, built and deployed release automatically, with pipelines you can trust and debug."
 ---
 
 # D06 - CI-CD

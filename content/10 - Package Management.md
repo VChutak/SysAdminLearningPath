@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, package-management, apt, dnf, yum, snap, repositories]
 category: Linux Roadmap
 verified: 2026-12-15
+outcome: "Install, update, verify and remove software with apt and dnf, manage repositories and keys, and fix broken dependencies."
 ---
 
 # 10 - Package Management

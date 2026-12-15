@@ -12,6 +12,7 @@ aliases:
 tags: [linux, bash, scripting, cron, rhcsa, linux-plus]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Write safe, readable Bash scripts with arguments, error handling and tests, and automate repetitive tasks."
 ---
 
 # 17 - Shell Programming

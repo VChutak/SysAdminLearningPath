@@ -9,6 +9,7 @@ requires:
 tags: [devops, roadmap]
 category: DevOps Roadmap
 verified: 2026-12-15
+outcome: "Use Git daily and in teams: branches, rebases, reviews, recovering lost work, and the workflows that CI/CD and GitOps build on."
 ---
 
 # D01 - Git and Version Control
@@ -93,3 +94,13 @@ Use a bare repository as the server (or a private repository on GitHub or GitLab
 - [ ] Do an urgent fix in a second worktree without touching your unfinished branch
 
 Done when every safety net has fired at least once (hook, rejected push, lease refusal, gitleaks finding) and you can explain what each one protects against.
+
+### Check it
+
+Download [verify-d01.sh](/labs/verify-d01.sh) and read it before running it. It only reads the repository. Run it on the lab machine:
+
+```bash
+bash verify-d01.sh ~/capstone/alice
+```
+
+It prints PASS, FAIL or SKIP for each task above, in the same order, and ends with a line like `CAPSTONE d01 PASS 1,2,3 FAIL 4`. Paste that line into the box below to tick the tasks that passed. SKIP marks the tasks only you can judge: tick those yourself.

@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, vim, nano, editors, cli, terminal]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Edit configuration files confidently with Vim and nano over SSH, including searching, replacing and recovering from mistakes."
 ---
 
 # 02 - Editing Files

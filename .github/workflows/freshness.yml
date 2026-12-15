@@ -1,0 +1,30 @@
+name: Content freshness
+on:
+  schedule:
+    - cron: '17 4 3 * *'   # 04:17 UTC on the 3rd of each month
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/freshness.mjs --out freshness.md
+      - run: cat freshness.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open or update the freshness issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Content freshness report"
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ -n "$num" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$num" -F body=@freshness.md >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -F body=@freshness.md >/dev/null
+          fi

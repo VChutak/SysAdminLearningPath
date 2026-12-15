@@ -286,6 +286,26 @@ Dev containers are also the safe place to let an AI coding agent run commands: i
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] Compose printed this, but curl to the app right afterwards returned nothing. Why?
+> ```text
+> Container shop-cache-1 Healthy
+> Container shop-web-1 Started
+> ```
+> "Started" means the process was launched, not that it is listening. `web` had no health check, so nothing waited for it to be ready. Add a health check to `web` and use `docker compose up -d --wait`, which returns only when services are healthy.
+
+> [!output] What does this error mean?
+> ```text
+> docker compose up -d --scale web=2
+> Bind for 127.0.0.1:8000 failed: port is already allocated
+> ```
+> Both replicas try to publish the same host address and port, and only one process can bind it. Remove the fixed host port (let Docker choose) or put a reverse proxy service in front of the replicas.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. How do services in one Compose project find each other?

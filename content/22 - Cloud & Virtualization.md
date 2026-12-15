@@ -7,6 +7,7 @@ aliases:
   - "22 - Cloud and Virtualization"
 tags: [devops, linux, cloud, virtualization, kvm, libvirt, aws, azure, gcp]
 category: Linux Roadmap
+outcome: "Run Linux on virtual machines and in the cloud: provision instances, use cloud-init, and manage storage and networking there."
 ---
 
 # 22 - Cloud & Virtualization

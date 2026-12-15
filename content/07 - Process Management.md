@@ -9,6 +9,7 @@ aliases:
 tags: [linux, processes, signals, scheduling, tuned, rhcsa, linux-plus]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "See what is running, why it is slow, and stop or reprioritise processes safely with signals, nice and job control."
 ---
 
 # 07 - Process Management

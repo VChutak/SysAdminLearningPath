@@ -9,6 +9,7 @@ requires:
 tags: [devops, roadmap]
 category: DevOps Roadmap
 verified: 2026-12-15
+outcome: "Follow a request from DNS through TLS, load balancers and proxies to the service, and debug where it breaks, hop by hop."
 ---
 
 # D03 - Networking for DevOps
@@ -95,3 +96,15 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 - [ ] Break five things, one at a time, and for each record the `curl` exit code or status, the hop, and the proof: a wrong DNS record, a stopped backend, all backends failing health, an expired or wrong-name certificate, and an nftables `drop` rule on the TLS port
 
 Done when the zero-error drain works, and you have a one-line-per-hop write-up (see [[Debugging a Request Hop by Hop]]) for each of the five failures.
+
+### Check it
+
+Download [verify-d03.sh](/labs/verify-d03.sh) and read it before running it. It only sends probes (DNS, TLS and HTTP requests). Run it on the lab machine:
+
+```bash
+SITE=shop.lab.test DNS=127.0.0.1 INTERNAL_SRC=10.0.0.5 CA=~/lab/ca.crt \
+  CLIENT_CERT=~/lab/admin.crt CLIENT_KEY=~/lab/admin.key bash verify-d03.sh
+WATCH=60 bash verify-d03.sh      # then drain a backend while it runs
+```
+
+It prints PASS, FAIL or SKIP for each task above, in the same order, and ends with a line like `CAPSTONE d03 PASS 1,2,3 FAIL 4`. Paste that line into the box below to tick the tasks that passed. SKIP marks the tasks only you can judge: tick those yourself.

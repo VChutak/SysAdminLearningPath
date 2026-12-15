@@ -234,6 +234,26 @@ Always test headers on several paths, including error pages, not just `/`.
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] This is the response for /docs/ on a site whose server block sets HSTS, nosniff and CSP. What is wrong?
+> ```text
+> HTTP/2 200
+> cache-control: no-store
+> ```
+> All security headers are missing. The `/docs/` location has its own `add_header Cache-Control`, and one `add_header` in a location replaces the whole list inherited from the server block. Repeat the security headers there (an `include` file), or use `add_header_inherit merge` on nginx 1.27.4 and later.
+
+> [!output] Does this prove the server refuses TLS 1.0?
+> ```text
+> $ openssl s_client -connect 127.0.0.1:8443 -tls1
+> ... no protocols available
+> ```
+> No. "no protocols available" comes from the local OpenSSL, which refuses TLS 1.0 at its default security level before contacting the server. Test with a scanner that has its own old-protocol support: testssl.sh or `nmap --script ssl-enum-ciphers`.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. Why must `ssl_certificate` contain the intermediate certificates?

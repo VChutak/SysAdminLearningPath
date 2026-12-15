@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, boot, grub, kernel, initramfs, systemd, dmesg]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Explain each stage of the Linux boot, and recover a server that will not boot after a kernel, fstab or bootloader problem."
 ---
 
 # 12 - Booting Linux

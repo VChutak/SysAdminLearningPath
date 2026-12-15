@@ -10,6 +10,7 @@ requires:
 tags: [devops, roadmap]
 category: DevOps Roadmap
 verified: 2026-12-15
+outcome: "Configure, secure and debug nginx and its alternatives as reverse proxies, with TLS, rate limits, caching, useful logs and zero-downtime reloads."
 ---
 
 # D04 - Web Servers and Reverse Proxies
@@ -89,3 +90,14 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 - [ ] Proof: 500 requests during five reloads with zero errors, and one backend stopped with the site still answering
 
 Done when you can stop a backend, break the config and rotate the logs without a single failed request, and show each from the JSON log.
+
+### Check it
+
+Download [verify-d04.sh](/labs/verify-d04.sh) and read it before running it. It reads nginx's configuration and sends test requests; check 7 reloads nginx five times while it sends 500 requests (`NO_RELOAD=1` skips that). Run it on the lab machine:
+
+```bash
+SITE=shop.lab.test HTTP=http://127.0.0.1 HTTPS=https://127.0.0.1 \
+  CA=~/lab/ca.crt LOG=/var/log/nginx/access.json.log bash verify-d04.sh
+```
+
+It prints PASS, FAIL or SKIP for each task above, in the same order, and ends with a line like `CAPSTONE d04 PASS 1,2,3 FAIL 4`. Paste that line into the box below to tick the tasks that passed. SKIP marks the tasks only you can judge: tick those yourself.

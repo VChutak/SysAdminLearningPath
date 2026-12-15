@@ -10,6 +10,7 @@ requires:
   - "[[20 - Monitoring & Observability]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Instrument systems with metrics, logs and traces, and write alerts that fire for real user impact and nothing else."
 ---
 
 # D12 - Observability

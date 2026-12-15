@@ -10,6 +10,7 @@ aliases:
 tags: [linux, text-processing, grep, awk, rhcsa, linux-plus]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Search, filter and transform text and logs with grep, sed, awk, sort and friends, turning raw output into the answer you need."
 ---
 
 # 05 - Text Processing

@@ -21,6 +21,14 @@ const site = getSite();
       </select>
       <label for="deck">Deck</label>
     </div>
+    <div class="field compact">
+      <select id="kind">
+        <option value="">All cards</option>
+        <option value="q">Questions</option>
+        <option value="output">Read the output</option>
+      </select>
+      <label for="kind">Card type</label>
+    </div>
     <div class="field compact narrow">
       <input type="number" id="new-limit" min="0" max="200" placeholder=" " />
       <label for="new-limit">New cards / day</label>
@@ -68,7 +76,7 @@ const site = getSite();
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { confButtons, confFromKey, recordConfidence, type Conf } from '../lib/confidence';
 
-    type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string };
+    type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string; kind?: string };
     const $ = (id: string) => document.getElementById(id)!;
     const params = new URLSearchParams(location.search);
     const noteFilter = params.get('note');
@@ -78,6 +86,8 @@ const site = getSite();
     const deckSel = $('deck') as HTMLSelectElement;
     const limitIn = $('new-limit') as HTMLInputElement;
     deckSel.value = localStorage.getItem('fc-deck') || '';
+    const kindSel = $('kind') as HTMLSelectElement;
+    kindSel.value = params.get('kind') || localStorage.getItem('fc-kind') || '';
     limitIn.value = localStorage.getItem('fc-new-limit') || '20';
 
     let all: C[] = [];
@@ -93,6 +103,8 @@ const site = getSite();
     const newSeenToday = () => getState().meta[newKey()]?.n || 0;
 
     function inDeck(c: C) {
+      const k = kindSel.value;
+      if (k && (k === 'output') !== (c.kind === 'output')) return false;
       if (focus) return focus.has(c.slug);
       return !deckSel.value || c.spine === deckSel.value;
     }
@@ -132,7 +144,7 @@ const site = getSite();
 
     /* ---------- saving and resuming the session ---------- */
     const SKEY = 'review';
-    const ctx = () => `${noteFilter || ''}|${noteList.join(',')}|${deckSel.value}`;
+    const ctx = () => `${noteFilter || ''}|${noteList.join(',')}|${deckSel.value}|${kindSel.value}`;
     function remember() {
       if (!current) return endSession(SKEY);
       saveSession(SKEY, { ids: [current, ...queue].map((c) => c.id), ctx: ctx(), pos: doneCount, total: doneCount + queue.length + 1, extra: { doneCount, extraNew } });
@@ -245,6 +257,11 @@ const site = getSite();
     });
     deckSel.addEventListener('change', () => {
       setPref('fc-deck', deckSel.value);
+      buildQueue();
+      next();
+    });
+    kindSel.addEventListener('change', () => {
+      setPref('fc-kind', kindSel.value);
       buildQueue();
       next();
     });

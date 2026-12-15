@@ -213,6 +213,26 @@ Docker also has a rootless mode (`dockerd-rootless-setuptool.sh install`) and, s
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] What does this tell you about the process inside container r1?
+> ```text
+> $ docker exec r1 grep CapEff /proc/1/status
+> CapEff:	00000000a80425fb
+> ```
+> It runs as root with Docker's default 14 capabilities (decode with `capsh --decode=00000000a80425fb`): `chown`, `dac_override`, `setuid`, `net_raw` and more. Without user namespaces this is root on the host with reduced powers. A non-root process shows `0000000000000000`.
+
+> [!output] Rootless Podman, as user labuser (UID 30035). Read the table.
+> ```text
+> USER   HUSER   PID   COMMAND
+> root   30035   1     sleep 200
+> ```
+> Inside the container the process is root (UID 0); on the host it is UID 30035, labuser. The user namespace maps container root to the user who started it, so an escape lands as labuser, not as host root.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. A container runs as root without user namespaces. What is its UID on the host?

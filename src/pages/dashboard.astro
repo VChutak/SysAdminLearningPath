@@ -33,6 +33,16 @@ const freshCount = checked.length - stale.length;
   </ol>
 
   <div class="dash-head">
+    <h2 class="section-title">This week's plan</h2>
+    <div class="wp-controls">
+      <div class="field compact narrow"><input type="number" id="wp-hours" min="1" max="60" step="0.5" placeholder=" " /><label for="wp-hours">Hours this week</label></div>
+      <div class="field compact narrow"><input type="number" id="wp-days" min="1" max="7" placeholder=" " /><label for="wp-days">Study days</label></div>
+    </div>
+  </div>
+  <p class="muted exam-intro">The next notes of your active track that fit the time you have, split over your study days. A fifth of the time is kept for mixed review. Times are estimates: reading plus about 5 minutes per hands-on task.</p>
+  <div class="wp" id="wp"></div>
+
+  <div class="dash-head">
     <h2 class="section-title">Weekly summary</h2>
     <div class="segmented small" id="week-pick" role="tablist" aria-label="Which week">
       <button type="button" data-week="0" aria-selected="true">This week</button>
@@ -121,7 +131,7 @@ const freshCount = checked.length - stale.length;
     import { objectiveScore } from '../lib/readiness';
     import { dueRereads } from '../lib/reread';
     import { buildCommandItems, buildFillItems, MODE_OF, type CommandsData, type ErrorItem, type FillData } from '../lib/drill-items';
-    import { update, now } from '../lib/progress-client';
+    import { update, now, setPref } from '../lib/progress-client';
     import { streamAsk, hasKey, renderMd } from '../lib/ask-client';
     import { requestUnlock, toast } from '../lib/auth-ui';
     import { CONFS, CONF_LABEL } from '../lib/confidence';
@@ -154,7 +164,7 @@ const freshCount = checked.length - stale.length;
       $('plan-h').classList.toggle('first', !rows.length);
     }
 
-    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean };
+    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean; min?: number };
     let spinesData: { title: string; url: string; track: string; planned: boolean; requires: string[] }[] = [];
     let tracks: { id: string; name: string; url: string }[] = [];
     type Obj = { id: string; text: string; notes: string[] };
@@ -757,11 +767,81 @@ const freshCount = checked.length - stale.length;
     $('rw-again').addEventListener('click', rewrite);
     $('rw-replace').addEventListener('click', replaceInNote);
 
+    /* ---------- weekly plan ---------- */
+    const wpHours = $('wp-hours') as HTMLInputElement;
+    const wpDays = $('wp-days') as HTMLInputElement;
+    wpHours.value = localStorage.getItem('week-hours') || '5';
+    wpDays.value = localStorage.getItem('week-days') || '5';
+    const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${Math.round(m % 60)} min` : ''}` : `${Math.round(m)} min`);
+    function renderWeekPlan(s: State) {
+      const hours = Math.max(0.5, parseFloat(wpHours.value) || 5);
+      const days = Math.min(7, Math.max(1, parseInt(wpDays.value, 10) || 5));
+      const budget = hours * 60 * 0.8;
+      const review = (hours * 60 * 0.2) / days;
+      const track = activeTrack(s);
+      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && !n.isSpine && (n.track || 'linux') === track);
+      // start in the spine you touched last, then follow the reading order
+      const touched = learnable.filter((n) => s.notes[n.slug] && s.notes[n.slug].s !== 'none').sort((a, b) => s.notes[b.slug].u - s.notes[a.slug].u);
+      const spineOrder = [...new Set(learnable.map((n) => n.spine!))];
+      const startAt = touched.length ? spineOrder.indexOf(touched[0].spine!) : 0;
+      const queue: N[] = [];
+      for (let i = 0; i < spineOrder.length; i++) {
+        const sp = spineOrder[(startAt + i) % spineOrder.length];
+        queue.push(...learnable.filter((n) => n.spine === sp && s.notes[n.slug]?.s !== 'learned'));
+      }
+      const picked: N[] = [];
+      let used = 0;
+      for (const n of queue) {
+        const m = n.min || 20;
+        if (picked.length && used + m > budget) break;
+        picked.push(n);
+        used += m;
+      }
+      if (!picked.length) {
+        $('wp').innerHTML = '<p class="muted">Nothing left to read in this track. Spend the time on mixed review and runbooks.</p>';
+        return;
+      }
+      // fill each day up to its share of the time, in reading order; a long note
+      // carries over into the next day ("continued")
+      const perDay = budget / days;
+      type Slot = { n: N; m: number; part: 'whole' | 'start' | 'cont' };
+      const byDay: Slot[][] = Array.from({ length: days }, () => []);
+      let d = 0, room = perDay;
+      for (const n of picked) {
+        let left = n.min || 20;
+        let first = true;
+        while (left > 0) {
+          if (room < 5 && d < days - 1) { d++; room = perDay; }
+          const take = d === days - 1 ? left : Math.min(left, Math.max(room, 5));
+          byDay[d].push({ n, m: take, part: first ? (take < left ? 'start' : 'whole') : 'cont' });
+          left -= take; room -= take; first = false;
+        }
+      }
+      const label = (sp: string | null) => (sp || '').replace(/^(D?\d+) - /, '$1 · ');
+      const partLbl = { whole: '', start: ' · start, continues next day', cont: ' · continued' };
+      $('wp').innerHTML =
+        byDay
+          .map((list, i) => {
+            const mins = list.reduce((a, x) => a + x.m, 0);
+            return `<div class="wp-day"><div class="wp-day-h"><b>Day ${i + 1}</b><span class="muted">${fmtMin(mins + review)}</span></div>
+              <ul>${list.map((x) => `<li><a href="${esc(x.n.url)}">${esc(x.n.title)}</a><span class="muted">${esc(label(x.n.spine))} · ${fmtMin(x.m)}${partLbl[x.part]}${s.notes[x.n.slug]?.s === 'learning' && x.part !== 'cont' ? ' · in progress' : ''}</span></li>`).join('')}
+              <li class="muted">Mixed review · ${fmtMin(review)}</li></ul></div>`;
+          })
+          .join('') +
+        `<p class="muted wp-foot">${picked.length} note${picked.length === 1 ? '' : 's'}, about ${fmtMin(used)} of reading and hands-on${queue.length > picked.length ? `; ${queue.length - picked.length} more after that in this track` : ''}.</p>`;
+    }
+    for (const [el, key] of [[wpHours, 'week-hours'], [wpDays, 'week-days']] as const)
+      el.addEventListener('change', () => {
+        setPref(key, el.value);
+        renderWeekPlan(getState());
+      });
+
     function render() {
       const s = getState();
       renderActivity(s);
       if (!notes.length) return;
       renderPlan(s);
+      renderWeekPlan(s);
       renderWeek(s);
       renderProblems(s);
       renderCalib(s);

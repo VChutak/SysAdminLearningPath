@@ -10,6 +10,7 @@ requires:
   - "[[D09 - Kubernetes]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Release safely with GitOps, progressive delivery and rollbacks, so deployments are routine rather than events."
 ---
 
 # D10 - GitOps and Deployment Strategies

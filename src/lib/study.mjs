@@ -7,6 +7,7 @@ import { toHtml } from 'hast-util-to-html';
 import remarkVault from './remark-vault.mjs';
 import { getSite } from './site.mjs';
 import { lineHash } from './linehash.mjs';
+import { noteEffort } from './effort.mjs';
 
 const text = (n) => (n.type === 'text' ? n.value : (n.children || []).map(text).join(''));
 const hasClass = (n, c) => {
@@ -52,6 +53,19 @@ function collector(sink) {
           }
           continue;
         }
+        if (hasClass(child, 'callout') && child.properties?.dataCallout === 'output') {
+          const title = child.children.find((c) => hasClass(c, 'callout-title'));
+          const body = child.children.find((c) => hasClass(c, 'callout-content'));
+          const ans = body?.children.find((c) => hasClass(c, 'output-answer'));
+          const ansBody = ans?.children.find((c) => hasClass(c, 'output-answer-body'));
+          const qNodes = title?.children?.[0]?.children || [];
+          const q = text({ children: qNodes }).trim();
+          const shown = (body?.children || []).filter((c) => c !== ans);
+          if (q && ansBody && ansBody.children.length) {
+            sink.cards.push({ q: q + ' ' + text({ children: shown }).slice(0, 200), qHtml: toHtml(qNodes) + '<div class="card-output">' + toHtml(shown) + '</div>', aHtml: toHtml(ansBody.children), kind: 'output' });
+          }
+          continue;
+        }
         if (child.tagName === 'li' && hasClass(child, 'task-list-item')) sink.checks++;
         walk(child);
       }
@@ -86,10 +100,10 @@ export async function getStudy() {
       const k = (seen.get(id) || 0) + 1;
       seen.set(id, k);
       if (k > 1) id += `-${k}`;
-      cards.push({ id, slug, note: n.title, url: n.url, spine, q: c.qHtml, a: c.aHtml });
+      cards.push({ id, slug, note: n.title, url: n.url, spine, q: c.qHtml, a: c.aHtml, ...(c.kind ? { kind: c.kind } : {}) });
     }
     notes.push({
-      slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks,
+      slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks, min: noteEffort(n.body).total,
       track: site.trackOf(n.title), planned: !!n.planned, isIndex: slug === 'index' || site.isTrackIndex(n.title),
       requires: site.requiresOf(n.title).map((t) => site.byTitle.get(t)?.slug).filter(Boolean),
     });

@@ -235,6 +235,28 @@ Test a rotation without waiting a day: `sudo logrotate -f /etc/logrotate.d/nginx
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] Read this process list, taken a second after `nginx -s reload` while a long request was running.
+> ```text
+> nginx: master process /usr/sbin/nginx
+> nginx: worker process is shutting down
+> nginx: worker process
+> nginx: worker process
+> ```
+> The master started new workers with the new configuration; the old worker stopped accepting connections and is finishing the request it is serving, then exits. That is why a reload drops nothing. If old workers pile up, long-lived connections are keeping them alive: see `worker_shutdown_timeout`.
+
+> [!output] `nginx -t` printed this. What is the state of the running site?
+> ```text
+> nginx: [emerg] unknown directive "bogus_directive" in /etc/nginx/conf.d/broken.conf:1
+> nginx: configuration file /etc/nginx/nginx.conf test failed
+> ```
+> Unchanged: `nginx -t` only checks. The running master and workers keep the old configuration. Even a `reload` with this file would be refused and leave the old configuration running; a `restart` would stop nginx and fail to start it.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. `request_time` is 6.0 and `upstream_response_time` is `3.003, 3.003`. What happened?

@@ -1425,3 +1425,38 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 /* desktop: study tools live in the top bar, not the sidebar */
 @media (min-width: 901px) { .sidebar .side-mobile { display: none; } }
 @media (max-width: 1240px) and (min-width: 901px) { .topnav > a, .mega-btn { padding-left: 10px; padding-right: 10px; } }
+
+/* [!output] callouts: real output to read; the explanation folds away */
+.callout[data-callout='output'] { --c: 150, 200, 255; --icon: var(--i-note); }
+.callout[data-callout='output'] .callout-content > pre { margin-top: 4px; }
+.output-answer { margin-top: 10px; }
+.output-answer > summary { cursor: pointer; font-weight: 500; color: rgb(var(--c)); }
+.output-answer-body { margin-top: 8px; }
+.card-output { margin-top: 12px; font-size: 0.95rem; }
+.card-output pre { white-space: pre-wrap; word-break: break-word; }
+
+/* spine outcome and the "where am I" strip */
+.spine-outcome { margin: 8px 0 4px; padding: 12px 16px; border-radius: var(--shape-m); background: var(--md-surface-container); max-width: 880px; }
+.where-strip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 6px 14px;
+  border-radius: 16px; background: var(--md-surface-container); color: var(--md-on-surface-variant); font-size: 0.85rem;
+}
+.where-strip:hover { text-decoration: none; background: var(--md-surface-high, var(--md-surface-container)); }
+.where-strip .dot { opacity: 0.6; }
+.where-bar { display: inline-block; width: 64px; height: 4px; border-radius: 2px; background: var(--md-surface-highest); overflow: hidden; margin-left: 4px; }
+.where-bar > span { display: block; height: 100%; background: var(--md-primary); }
+
+/* weekly plan */
+.wp-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+.wp { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 1200px; }
+.wp-day { background: var(--md-surface-container); border-radius: var(--shape-l); padding: 14px 16px; }
+.wp-day-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.wp-day ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wp-day li { display: grid; gap: 2px; font-size: 0.92rem; }
+.wp-day li .muted { font-size: 0.8rem; }
+.wp-foot { grid-column: 1 / -1; margin: 0; }
+
+/* capstone verify box */
+.cap-verify { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 16px; max-width: 880px; }
+.cap-verify .field { flex: 1 1 360px; }
+.cap-verify p { flex-basis: 100%; margin: 0; }

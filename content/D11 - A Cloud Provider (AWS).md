@@ -10,6 +10,7 @@ requires:
   - "[[D07 - Infrastructure as Code]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Build and run services on AWS with sound networking, identity, cost control, and the ideas that carry over to other clouds."
 ---
 
 # D11 - A Cloud Provider (AWS)

@@ -7,6 +7,7 @@ aliases:
   - "21 - Backup and Recovery"
 tags: [devops, linux, backups, disaster-recovery, restic, borg, rsync, tar]
 category: Linux Roadmap
+outcome: "Back up data and configuration with tools you trust, and prove you can restore them under pressure."
 ---
 
 # 21 - Backup & Recovery

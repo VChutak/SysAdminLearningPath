@@ -9,6 +9,7 @@ requires:
 tags: [devops, roadmap]
 category: DevOps Roadmap
 verified: 2026-12-15
+outcome: "Build small, non-root, multi-architecture images, ship them by digest with an SBOM, a scan and a signature, and run them as stacks safely."
 ---
 
 # D05 - Containers in Depth
@@ -92,3 +93,13 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 - [ ] A tested volume backup and restore, and log limits in `daemon.json`
 
 Done when someone else can clone the repository, run `docker compose up -d --wait`, and verify the image's signature with your public key.
+
+### Check it
+
+Download [verify-d05.sh](/labs/verify-d05.sh) and read it before running it. It reads your project files and starts a few short-lived test containers, which it removes. Run it on the lab machine:
+
+```bash
+bash verify-d05.sh ~/myapp registry.example.com/myapp@sha256:<digest> cosign.pub myapp.cdx.json
+```
+
+It prints PASS, FAIL or SKIP for each task above, in the same order, and ends with a line like `CAPSTONE d05 PASS 1,2,3 FAIL 4`. Paste that line into the box below to tick the tasks that passed. SKIP marks the tasks only you can judge: tick those yourself.

@@ -8,6 +8,7 @@ aliases:
 tags: [linux, logging, journald, rsyslog, rhcsa, linux-plus]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Find, filter and keep logs with journald and rsyslog, rotate them, and use them to explain what happened and when."
 ---
 
 # 14 - Logs Management

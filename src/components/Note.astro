@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
 import { getSite, spineParts } from '../lib/site.mjs';
+import { noteEffort, fmtMinutes } from '../lib/effort.mjs';
 import { describe } from '../lib/text.mjs';
 import { getStudy } from '../lib/study.mjs';
 import RunMode from './RunMode.astro';
@@ -66,8 +67,15 @@ const spine = site.spineOf(title);
 const slug = note?.slug || 'index';
 const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
 // reading time from the words in the note (about 200 a minute for technical text)
-const words = (entry.body || '').replace(/```[\s\S]*?```/g, (m: string) => 'w '.repeat(Math.ceil(m.split(/\s+/).length / 2))).split(/\s+/).filter(Boolean).length;
-const minutes = Math.max(1, Math.round(words / 200));
+const { words, read: minutes } = noteEffort(entry.body || '');
+// "where am I": this note's place in its spine and the time left in the spine
+const spineNotes = spine ? site.reading.filter((n: any) => !site.isSpine(n.title) && !n.runbook && site.spineOf(n.title) === spine) : [];
+const spineTotal = spineNotes.reduce((s: number, n: any) => s + noteEffort(n.body).total, 0);
+const posInSpine = spineNotes.findIndex((n: any) => n.title === title);
+const leftInSpine = posInSpine >= 0 ? spineNotes.slice(posInSpine).reduce((s: number, n: any) => s + noteEffort(n.body).total, 0) : 0;
+const spineNote = spine ? site.spines.find((s: any) => s.title === spine) : null;
+const spineList = spineNote ? site.spinesOf(spineNote.track) : [];
+const outcome = typeof entry.data?.outcome === 'string' ? entry.data.outcome : '';
 const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spineParts(t).name}` : t);
 ---
 
@@ -96,7 +104,27 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       <div class="spine-badge" data-pagefind-ignore>
         Spine {spineParts(title).num} of {trackSpines.length}{track && track.id !== 'linux' && ` · ${track.name} track`}
         {isPlanned && <span class="planned-tag">Planned</span>}
+        {!isPlanned && spineNotes.length > 0 && <span class="muted"> · {spineNotes.length} notes · about {fmtMinutes(spineTotal)} of reading and hands-on</span>}
       </div>
+    )
+  }
+  {
+    isSpine && outcome && (
+      <p class="spine-outcome" data-pagefind-ignore>
+        <b>After this spine you can</b> {outcome.charAt(0).toLowerCase() + outcome.slice(1)}
+      </p>
+    )
+  }
+  {
+    !isSpine && posInSpine >= 0 && spineNote && (
+      <a class="where-strip" href={spineNote.url} data-pagefind-ignore title="Open the spine page">
+        <span>Spine {spineParts(spine).num} of {spineList.length}</span>
+        <span class="dot">·</span>
+        <span>Note {posInSpine + 1} of {spineNotes.length}</span>
+        <span class="dot">·</span>
+        <span>about {fmtMinutes(leftInSpine)} left in this spine</span>
+        <span class="where-bar" aria-hidden="true"><span style={`width:${Math.round((posInSpine / spineNotes.length) * 100)}%`}></span></span>
+      </a>
     )
   }
   {

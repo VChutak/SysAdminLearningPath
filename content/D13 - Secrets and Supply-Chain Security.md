@@ -9,6 +9,7 @@ requires:
   - "[[18 - Security Hardening]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Keep secrets out of Git, trust only software you can verify, and apply least privilege across pipelines and clusters."
 ---
 
 # D13 - Secrets and Supply-Chain Security

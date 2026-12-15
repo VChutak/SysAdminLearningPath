@@ -9,6 +9,7 @@ aliases:
 tags: [linux, networking, rhcsa, linux-plus]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Configure addresses, routes, DNS and firewalls, and test connectivity layer by layer with ip, ss, dig and curl."
 ---
 
 # 13 - Networking

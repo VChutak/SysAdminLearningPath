@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, shell, bash, path, environment-variables, redirects, sudo]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Understand how the shell finds and runs commands, use pipes, redirection, variables and history, and read man pages to answer your own questions."
 ---
 
 # 03 - Shell and Other Basics

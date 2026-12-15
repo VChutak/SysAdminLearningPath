@@ -9,6 +9,7 @@ requires:
   - "[[22 - Cloud & Virtualization]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Describe infrastructure in Terraform or OpenTofu, review changes as plans, and manage state safely across environments."
 ---
 
 # D07 - Infrastructure as Code

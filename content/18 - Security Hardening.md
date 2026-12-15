@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, security, selinux, apparmor, firewall, hardening]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Harden a server beyond file permissions: SSH, SELinux or AppArmor, firewalls, auditing and keeping up with updates."
 ---
 
 # 18 - Security Hardening

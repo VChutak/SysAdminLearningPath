@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, users, groups, permissions, sudoers, security, iam]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Create and manage users, groups and sudo rights following least privilege, and lock down accounts that should not log in."
 ---
 
 # 08 - User Management

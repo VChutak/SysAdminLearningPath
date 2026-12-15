@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, disks, filesystems, lvm, inodes, fstab, mount, swap]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Partition, format, mount and grow storage with LVM, fix full disks and inode exhaustion, and keep mounts working across reboots."
 ---
 
 # 11 - Disks and Filesystems

@@ -282,6 +282,27 @@ A wrapper script as `ENTRYPOINT` must end with `exec "$@"` so the real program r
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] You changed one line of app.py and rebuilt. What does this build output say about the Dockerfile?
+> ```text
+> #6 [2/4] COPY . /app                         DONE 0.1s
+> #7 [3/4] WORKDIR /app                         DONE 0.0s
+> #8 [4/4] RUN pip install -r requirements.txt  DONE 4.3s
+> ```
+> The dependency install ran again for a code change: `COPY . /app` comes before `pip install`, so any changed file invalidates the cache for every later step. Copy `requirements.txt` first, install, then copy the code.
+
+> [!output] `docker stop` took 10 seconds. Why, given this?
+> ```text
+> $ docker exec s-good cat /proc/1/cmdline
+> python app.py
+> ```
+> Exec form is right (no shell in between), but Python is PID 1 and installs no `SIGTERM` handler, and the kernel does not apply default signal actions to PID 1. The signal is ignored until Docker sends `SIGKILL` after 10 seconds. Handle `SIGTERM` in the app or run with `--init`.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. Why copy `requirements.txt` before the rest of the code?

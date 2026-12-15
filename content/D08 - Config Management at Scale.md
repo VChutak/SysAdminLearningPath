@@ -9,6 +9,7 @@ requires:
   - "[[19 - Automation & Config Management]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Run Ansible at scale with roles, inventories and tests, and know where configuration management still fits next to containers."
 ---
 
 # D08 - Config Management at Scale

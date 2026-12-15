@@ -236,6 +236,26 @@ The test body is 50 kB of one repeated character, so the numbers are extreme; re
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] 20 requests were sent at once to a location with `limit_req zone=perip burst=10 nodelay`. Read the result.
+> ```text
+>      11 200
+>       9 429
+> ```
+> One request at the base rate plus the 10-request burst were served immediately (`nodelay`); the remaining 9 were rejected with the status set by `limit_req_status 429`. A second later the bucket had drained enough to accept requests again.
+
+> [!output] The backend is down, yet this response is 200. Why, and is that good?
+> ```text
+> HTTP/1.1 200 OK
+> x-cache-status: STALE
+> ```
+> The cached copy had expired, the backend failed, and `proxy_cache_use_stale error timeout ...` told nginx to serve the expired copy instead of an error. For public pages that is the point: an outage shows slightly old content instead of 502. It must never be allowed for personal pages.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. With `rate=5r/s burst=10 nodelay`, 20 requests arrive at once. How many succeed, and what do the others get?

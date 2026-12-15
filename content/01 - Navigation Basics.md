@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, navigation, fhs, filesystem, cli, bash]
 category: Linux Roadmap
 verified: 2026-12-14
+outcome: "Move around any Linux system from the terminal, create, copy and delete files and directories, and find your way in the filesystem layout without a GUI."
 ---
 
 # 01 - Navigation Basics

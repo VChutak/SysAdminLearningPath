@@ -8,6 +8,7 @@
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",
     "check": "node scripts/check-content.mjs",
+    "freshness": "node scripts/freshness.mjs",
     "spine-lists": "node scripts/spine-lists.mjs"
   },
   "dependencies": {

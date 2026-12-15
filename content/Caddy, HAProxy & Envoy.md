@@ -273,6 +273,27 @@ Rule of thumb: nginx or Caddy at the edge of a small setup; HAProxy when load ba
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] A request to Caddy on the plain HTTP port gave this. What did Caddy do and why?
+> ```text
+> HTTP/1.1 308 Permanent Redirect
+> Location: https://shop.lab.test/x
+> ```
+> Automatic HTTPS: Caddy redirects every HTTP request for a site it serves over TLS. 308 (unlike 301) keeps the method and body. The redirect points to the standard port 443, not the lab's 9443, so in a lab on nonstandard ports you follow it by hand.
+
+> [!output] An app behind Envoy logs this request. What is missing, and what does that break?
+> ```text
+> x-request-id: 1f0c...
+> x-forwarded-proto: http
+> x-envoy-expected-rq-timeout-ms: 3000
+> ```
+> There is no `X-Forwarded-For`, so the app sees Envoy's address as the client: rate limits, logs and geo rules all use the wrong IP. Set `use_remote_address: true` on the HTTP connection manager when Envoy is the edge.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. What does Caddy do automatically that nginx needs certbot for?

@@ -242,6 +242,28 @@ Registries grow forever unless told otherwise. Set retention rules (keep the las
 
 ---
 
+## Read the Output
+
+Real output from the lab. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] A container fails immediately with this on a new server. What is the likely cause?
+> ```text
+> exec /hello: exec format error
+> ```
+> The binary is for a different CPU architecture: typically an `amd64`-only image on an `arm64` host (or the reverse). Check with `docker buildx imagetools inspect` whether the image has a manifest for the host's platform, and build a multi-arch image.
+
+> [!output] This index has three entries. What is the third one?
+> ```text
+> Platform:    linux/amd64
+> Platform:    linux/arm64
+> Platform:    unknown/unknown
+> Annotations:
+>   vnd.docker.reference.type:   attestation-manifest
+> ```
+> A build attestation (provenance, and an SBOM if enabled) that BuildKit attaches by default. It is not a runnable image, which is why its platform is `unknown/unknown`; engines skip it when picking an image to run.
+
+---
+
 ## Self-Check Questions
 
 > [!question]- 1. Why is deploying `app:1.4.2` not fully reproducible?

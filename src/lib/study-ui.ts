@@ -79,6 +79,45 @@ if (body && slug) {
   });
 }
 
+/* ---------- capstone: paste a verify script's result to tick tasks ---------- */
+const checkIt = document.getElementById('check-it');
+const capH = document.getElementById('capstone-task');
+if (checkIt && capH && slug) {
+  // the capstone's own task list: the first task list after the Capstone heading
+  let el: Element | null = capH.nextElementSibling;
+  let list: Element | null = null;
+  while (el && el !== checkIt && !list) {
+    if (el.matches('ul.contains-task-list, ul:has(> li.task-list-item)')) list = el;
+    el = el.nextElementSibling;
+  }
+  // put the box at the end of the "Check it" part (before the next heading)
+  let end: Element = checkIt;
+  while (end.nextElementSibling && !/^H[1-3]$/.test(end.nextElementSibling.tagName)) end = end.nextElementSibling;
+  const box = document.createElement('div');
+  box.className = 'cap-verify';
+  box.setAttribute('data-pagefind-ignore', '');
+  box.innerHTML = `<div class="field compact"><input type="text" id="cap-code" placeholder=" " autocomplete="off" spellcheck="false" /><label for="cap-code">Paste the CAPSTONE line here</label></div>
+    <button type="button" class="btn-tonal" id="cap-go">Tick passed tasks</button><p class="muted" id="cap-msg" aria-live="polite"></p>`;
+  end.after(box);
+  const code = (slug.match(/^(d?\d{2})-/i) || [])[1]?.toLowerCase();
+  box.querySelector('#cap-go')!.addEventListener('click', () => {
+    const msg = box.querySelector('#cap-msg')!;
+    const v = (box.querySelector('#cap-code') as HTMLInputElement).value.trim();
+    const m = v.match(/CAPSTONE\s+(d?\d{2})\s+PASS\s+([\d,]+|none)\s+FAIL\s+([\d,]+|none)/i);
+    if (!m) return void (msg.textContent = 'That does not look like the last line of the script: CAPSTONE dNN PASS ... FAIL ...');
+    if (code && m[1].toLowerCase() !== code) return void (msg.textContent = `That result is for ${m[1]}, this page is ${code}.`);
+    const boxes = list ? [...list.querySelectorAll<HTMLInputElement>(':scope > li.task-list-item input[type=checkbox]')] : [];
+    const passed = m[2] === 'none' ? [] : m[2].split(',').map(Number);
+    const failed = m[3] === 'none' ? [] : m[3].split(',').map(Number);
+    let ticked = 0;
+    for (const n of passed) {
+      const cb = boxes[n - 1];
+      if (cb && !cb.checked) (cb.checked = true, cb.dispatchEvent(new Event('change')), ticked++);
+    }
+    msg.textContent = `${passed.length} passed${ticked ? ` (${ticked} newly ticked)` : ''}${failed.length ? `, still to do: ${failed.join(', ')}` : ', nothing failed'}. Tasks the script skips are yours to tick.`;
+  });
+}
+
 /* ---------- copy buttons ---------- */
 const COPY = iconSvg(SYM.copy, 18);
 const DONE = iconSvg(SYM.check, 18);

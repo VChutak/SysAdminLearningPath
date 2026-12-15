@@ -148,6 +148,40 @@ function makeCallout(bq) {
   if (restKids.length) body.push({ type: 'paragraph', children: restKids });
   body.push(...bq.children.slice(1));
 
+  // [!output]: an "read this output" exercise. The first code block stays visible,
+  // everything after it folds away under "What it means". Becomes a flashcard too.
+  if (type === 'output') {
+    const ci = body.findIndex((n) => n.type === 'code');
+    const shown = ci >= 0 ? body.slice(0, ci + 1) : [];
+    const hidden = ci >= 0 ? body.slice(ci + 1) : body;
+    bq.children = [
+      {
+        type: 'calloutTitle',
+        data: { hName: 'div', hProperties: { className: ['callout-title'] } },
+        children: [{ type: 'calloutTitleInner', data: { hName: 'span' }, children: titleKids }],
+      },
+      {
+        type: 'calloutBody',
+        data: { hName: 'div', hProperties: { className: ['callout-content'] } },
+        children: [
+          ...shown,
+          {
+            type: 'outputAnswer',
+            data: { hName: 'details', hProperties: { className: ['output-answer'] } },
+            children: [
+              { type: 'outputSummary', data: { hName: 'summary' }, children: [{ type: 'text', value: 'What it means' }] },
+              { type: 'outputBody', data: { hName: 'div', hProperties: { className: ['output-answer-body'] } }, children: hidden },
+            ],
+          },
+        ],
+      },
+    ];
+    bq.data = bq.data || {};
+    bq.data.hName = 'div';
+    addProps(bq, { className: ['callout'], dataCallout: type });
+    return;
+  }
+
   const collapsible = fold === '-' || fold === '+';
   bq.children = [
     {

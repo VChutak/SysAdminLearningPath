@@ -10,6 +10,7 @@ requires:
   - "[[13 - Networking]]"
 tags: [devops, roadmap, planned]
 category: DevOps Roadmap
+outcome: "Deploy, operate and debug applications on Kubernetes: workloads, networking, storage, security and upgrades."
 ---
 
 # D09 - Kubernetes
