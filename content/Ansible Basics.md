@@ -376,6 +376,17 @@ Paste that block directly into a regular (unencrypted) YAML file — everything 
 
 ---
 
+> [!lab] Lab `ansible-local`: A playbook with a template, a handler and a vault
+> In `/root/ansible`, write an `inventory` for localhost and `site.yml` that templates `/etc/myapp/app.conf` (mode 640) with `port=8080` and `db_password=` from `group_vars/all/vault.yml`, encrypted with `ansible-vault` (password in `.vault_pass`, value `S3cr3t-lab`). A handler restarts `myapp` only when the file changes, and the service is running and enabled. A second run must change nothing.
+>
+> ```bash
+> lab setup ansible-local
+> lab shell
+> lab check ansible-local
+> ```
+>
+> - [ ] Lab `ansible-local` passed
+
 ## 6. RHEL vs Ubuntu in the Same Playbook
 
 Ansible's whole value proposition is **one playbook, many distros** — done by using the right **module** (which abstracts the difference) instead of hardcoding a package manager:

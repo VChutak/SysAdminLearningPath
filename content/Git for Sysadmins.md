@@ -361,6 +361,17 @@ The commit was **refused** (exit code 1) — exactly the "catch it before it's p
 
 ---
 
+> [!lab] Lab `git-config`: Undo a bad config change with git
+> The app in `/srv/app-config` stopped starting after a recent commit. Find the commit and its author (write the name in `/root/answers/git.txt`), undo it with `git revert` so the history keeps it, stop tracking the committed `secret.key` with a `.gitignore` (the file stays on disk), and push to the remote.
+>
+> ```bash
+> lab setup git-config
+> lab shell
+> lab check git-config
+> ```
+>
+> - [ ] Lab `git-config` passed
+
 ## 7. RHEL vs Ubuntu Differences
 
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |

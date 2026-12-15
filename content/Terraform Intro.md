@@ -131,6 +131,17 @@ terraform {
 
 ---
 
+> [!lab] Lab `tf-local`: Terraform: init, plan, apply, and a variable
+> In `/root/tf`, write a configuration with a variable `env` (default `staging`) and a `local_file` resource that writes `env=<env>` to `/srv/tf/app-<env>.conf`, plus an output `config_path`. Run `init`, `plan` and `apply`, then apply again with `-var env=prod` and watch Terraform replace the file. Afterwards, change the file by hand and see `plan` notice.
+>
+> ```bash
+> lab setup tf-local
+> lab shell
+> lab check tf-local
+> ```
+>
+> - [ ] Lab `tf-local` passed
+
 ## 7. What Terraform Does and Doesn't Do — The Boundary with cloud-init/Ansible
 
 This is a genuinely common point of confusion for someone new to the space, worth stating plainly:

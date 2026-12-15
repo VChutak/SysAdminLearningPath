@@ -89,6 +89,17 @@ On first boot, cloud-init detects the attached CD-ROM, reads `user-data`/`meta-d
 
 ---
 
+> [!lab] Lab `cloudinit-userdata`: Write cloud-init user-data and meta-data
+> Write `/root/cloud/user-data` for a new server: user `ops` with bash, passwordless sudo and the key in `/root/cloud/id_ed25519.pub`, the package `nginx`, a `/etc/motd` file and a first-boot command. Add `/root/cloud/meta-data` with an instance-id and the hostname `web-01`. It must pass `cloud-init schema`.
+>
+> ```bash
+> lab setup cloudinit-userdata
+> lab shell
+> lab check cloudinit-userdata
+> ```
+>
+> - [ ] Lab `cloudinit-userdata` passed
+
 ## 5. Why This Matters for Infrastructure as Code
 
 cloud-init is the piece that makes a VM's *initial* state fully reproducible and version-controllable — the `user-data` YAML file can be committed to a git repository exactly like any other code, reviewed, and reused to launch an identical, correctly-configured server every single time, rather than relying on a human remembering (or forgetting) a manual post-install checklist. This is precisely the same underlying philosophy as [[19 - Automation & Config Management]]'s Ansible/Puppet material — the difference is *when* each one acts: cloud-init handles the very first boot, one-time setup (before the VM is even fully reachable over the network in some cases), while Ansible/Puppet typically handle ongoing, repeated configuration management of an already-running fleet. In practice, the two are frequently combined: cloud-init does just enough first-boot work to get SSH access and a configuration-management agent installed and registered, then hands off all further, ongoing configuration to Ansible/Puppet/Chef from that point onward.

@@ -115,6 +115,17 @@ Every generated command or script goes through the same gate as code from a stra
 
 Example of the kind of mistake to catch: an assistant suggests `firewall-cmd --add-port=8080/tcp` for a permanent change (no `--permanent`, lost at reload), or `chmod -R 777` to "fix" a permission error (a security hole that hides the real cause, often SELinux).
 
+> [!lab] Lab `ai-review`: Review AI output before you trust it
+> An assistant wrote `/root/ai/cleanup.sh` to delete `.log` files older than 7 days in `/var/log/myapp`. Read it, but don't run it: it has several bugs. Write `/root/ai/cleanup-safe.sh` that does only that, passes shellcheck, and installs nothing. Then redact `/root/ai/incident.log` into `incident-redacted.log`, so you could share it: no IP addresses, e-mails, tokens or passwords, and every line still there.
+>
+> ```bash
+> lab setup ai-review
+> lab shell
+> lab check ai-review
+> ```
+>
+> - [ ] Lab `ai-review` passed
+
 ## 5. Invented Packages and the Supply Chain
 
 Models sometimes recommend a package or library that does not exist. Attackers register those names on PyPI or npm with malicious code ("slopsquatting"). Before installing anything an assistant suggested:
