@@ -10,9 +10,11 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       procps kmod psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz-utils git \
       nginx python3 python3-yaml bash-completion jq rsync make tmux \
       tcpdump traceroute mtr-tiny netcat-openbsd iputils-tracepath openssl \
+      podman busybox-static \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && systemctl disable nginx \
+    && printf '[storage]\ndriver = "vfs"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' > /etc/containers/storage.conf \
     && echo "umask 022" > /etc/profile.d/00-umask.sh \
     && useradd -m -s /bin/bash -G sudo student && echo 'student:student' | chpasswd \
     && echo lab-ubuntu > /etc/hostname

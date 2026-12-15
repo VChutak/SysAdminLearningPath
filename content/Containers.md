@@ -463,6 +463,17 @@ The container's PID 1 is not the host's PID 1. A signal sent from the host to th
 
 ---
 
+> [!lab] Lab `ctr-harden`: Run a locked-down container
+> Run a container named `web` from `localhost/lab-base` that serves `/srv/ctr-web` (mounted read-only at `/www`) with `httpd -f -p 8080 -h /www`, published on port 8089. Lock it down: a read-only root filesystem, no capabilities at all, 64M of memory and at most 50 processes.
+>
+> ```bash
+> lab setup ctr-harden
+> lab shell
+> lab check ctr-harden
+> ```
+>
+> - [ ] Lab `ctr-harden` passed
+
 ## 3. OCI Standards & The Modern Container Engine Stack
 
 The **OCI (Open Container Initiative)** defines three vendor-neutral specifications ensuring any image built with `podman build`, `docker buildx`, or `buildah` runs identically on `Podman`, `Docker`, `containerd`, or `CRI-O`:

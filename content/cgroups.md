@@ -119,6 +119,17 @@ In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and 
 
 ---
 
+> [!lab] Lab `cgroup-oom`: A service the memory cgroup keeps killing
+> `thumbnailer` keeps restarting. In `/root/answers/cgroup.txt` write three lines: its cgroup path, the memory limit it had in MiB, and what killed it (the kernel log, `journalctl -k`, says it plainly). Then raise its limit to 256M with a drop-in so it stays up.
+>
+> ```bash
+> lab setup cgroup-oom
+> lab shell
+> lab check cgroup-oom
+> ```
+>
+> - [ ] Lab `cgroup-oom` passed
+
 ## 6. What You Will Stumble Upon at Work
 
 - **"The container died, no error in the logs, just gone."** Check `docker inspect <container> --format '{{.State.OOMKilled}}'` or `kubectl describe pod` for `OOMKilled: true` before looking anywhere else — SIGKILL gives zero chance to log a graceful error.

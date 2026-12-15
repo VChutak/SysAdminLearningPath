@@ -108,6 +108,17 @@ Notice the `selector`/`labels` pairing: the Service doesn't point at specific Po
 
 ---
 
+> [!lab] Lab `k8s-manifest`: Fix a Kubernetes Deployment manifest
+> `/root/k8s/web.yaml` is a Deployment the API server would refuse, or run badly. Fix it: replicas must be a number, the selector must match the pod labels, the image must be pinned to a version, the port must be a `containerPort`, and the container needs a memory limit.
+>
+> ```bash
+> lab setup k8s-manifest
+> lab shell
+> lab check k8s-manifest
+> ```
+>
+> - [ ] Lab `k8s-manifest` passed
+
 ## 5. How It Actually Works Under the Hood (High Level)
 
 ```

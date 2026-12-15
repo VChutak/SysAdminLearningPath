@@ -53,6 +53,17 @@ lab_wipe_disks() {
 # lab_fstab_clean pattern: drop fstab/crypttab lines an earlier run of a lab added
 lab_fstab_clean() { sed -i "\\|$1|d" /etc/fstab; [ -f /etc/crypttab ] && sed -i "\\|$1|d" /etc/crypttab; systemctl daemon-reload; true; }
 
+# lab_base_image: build localhost/lab-base, a tiny busybox image, so container
+# labs need no registry or network. It has sh, httpd, and the usual applets.
+lab_base_image() {
+  podman image exists localhost/lab-base && return
+  local d c; d=$(mktemp -d); mkdir -p "$d/bin" "$d/tmp" "$d/www"
+  cp /bin/busybox "$d/bin/"
+  for c in $(/bin/busybox --list); do [ "$c" = busybox ] || ln -s busybox "$d/bin/$c"; done
+  tar -C "$d" -c . | podman import -q -c 'ENV PATH=/bin' -c 'CMD ["sh"]' - localhost/lab-base >/dev/null
+  rm -rf "$d"
+}
+
 lab_main() {
   local action=$1 id=$2
   case $action in

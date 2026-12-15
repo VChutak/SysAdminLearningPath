@@ -337,6 +337,17 @@ No lingering is needed for system services.
 
 ---
 
+> [!lab] Lab `podman-quadlet`: Run a container as a systemd service with Quadlet
+> Write `/etc/containers/systemd/notes.container` so systemd runs a container from `localhost/lab-base` that serves `/srv/notes` on port 8091 (`httpd -f -p 8080 -h /www`). It must start at boot and come back by itself if it dies. Here the lab runs it rootful; the RHCSA asks for the same file, rootless, in `~/.config/containers/systemd/`.
+>
+> ```bash
+> lab setup podman-quadlet
+> lab shell
+> lab check podman-quadlet
+> ```
+>
+> - [ ] Lab `podman-quadlet` passed
+
 ## 9. Multi-Container Podman Pods (`podman pod`) & Essential CLI Reference
 
 A **Podman Pod** groups multiple containers into a shared `net`, `ipc`, and `uts` namespace (managed by an ultra-lightweight infra "pause" container that uses `catatonit` as its init)—allowing an `app` container and a `redis`/`sidecar` container to talk over **`localhost`** while publishing only one port to the host:

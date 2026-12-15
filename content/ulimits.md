@@ -117,6 +117,17 @@ There's also a **system-wide default** for everything systemd manages, in `/etc/
 
 ---
 
+> [!lab] Lab `ulimit-nofile`: Raise the open-files limit for a user and a service
+> Give the user `appsvc` a soft open-files limit of 4096 and a hard one of 8192 at login, in `/etc/security/limits.d/`. Then get the `ingest` service running: it needs 300 files open and its unit allows 128. Raise its limit to 4096 with a drop-in.
+>
+> ```bash
+> lab setup ulimit-nofile
+> lab shell
+> lab check ulimit-nofile
+> ```
+>
+> - [ ] Lab `ulimit-nofile` passed
+
 ## 6. Containers: Where Ulimits Actually Bite Hardest
 
 A container process gets limits from **two separate, stacked systems**, and conflating them is the single biggest source of confusion:
