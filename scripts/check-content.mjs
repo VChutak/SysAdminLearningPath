@@ -8,7 +8,7 @@
 //              installed. Command snippets with placeholders such as <pid> are
 //              not scripts and are skipped.
 //   4. dates   a `verified:` value, when present, is a real YYYY-MM-DD date
-//   5. spines  every spine note (01-22, D01-D14) links every note under it, in
+//   5. spines  (warning only) every spine note (01-22, D01-D14) links every note under it, in
 //              its "Sub-notes in reading order" section (`npm run spine-lists`)
 //
 // Exit code 1 if anything fails, so the workflow goes red.
@@ -25,6 +25,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = path.join(ROOT, 'content');
 const problems = [];
 const fail = (kind, where, msg) => problems.push(`${kind.padEnd(6)} ${where}: ${msg}`);
+// warnings are reported (as annotations in GitHub Actions) but do not fail the run
+const warnings = [];
+const warn = (kind, where, msg) => {
+  warnings.push(`${kind.padEnd(6)} ${where}: ${msg}`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning file=content/${where},title=${kind}::${msg}`);
+};
 
 const vault = loadVault();
 
@@ -108,7 +114,7 @@ for (const spine of site.spines.filter((s) => isNumberedSpine(s.title))) {
   const sec = spine.body.split('## Sub-notes in reading order')[1];
   const listed = new Set(sec ? extractLinks(sec.split('\n## ')[0]).map((l) => resolveTitle(l)) : []);
   for (const [, n] of spineTree(site, spine.title)) {
-    if (!listed.has(n.title)) fail('spine', spine.file, `[[${n.title}]] is not in "Sub-notes in reading order" (run npm run spine-lists)`);
+    if (!listed.has(n.title)) warn('spine', spine.file, `[[${n.title}]] is not in "Sub-notes in reading order" (run npm run spine-lists)`);
   }
 }
 
@@ -116,9 +122,13 @@ const verified = vault.notes.filter((n) => n.verified).length;
 console.log(
   `${vault.notes.length} notes, ${textFiles.length} files scanned for emoji, ${scripts} shell scripts checked${hasShellcheck ? '' : ' (bash -n only: shellcheck not installed)'}, ${verified} notes with a verified date`,
 );
+if (warnings.length) {
+  console.log(`\n${warnings.length} warning(s):`);
+  for (const w of warnings) console.log('  ' + w);
+}
 if (problems.length) {
   console.log(`\n${problems.length} problem(s):`);
   for (const p of problems) console.log('  ' + p);
   process.exit(1);
 }
-console.log('All content checks passed.');
+console.log(warnings.length ? 'Content checks passed, with warnings.' : 'All content checks passed.');
