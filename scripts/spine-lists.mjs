@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the "## Sub-notes in reading order" section of every Linux spine note
-// (01-22): each sub-note under the spine, in roadmap order, with a one-line
+// Writes the "## Sub-notes in reading order" section of every spine note
+// (01-22, D01-D14): each sub-note under the spine, in roadmap order, with a one-line
 // description taken from its "What you will be able to do" abstract (or its
 // opening text). Also completes an existing "- **Children:**" line.
 //
@@ -56,12 +56,13 @@ function rawSummary(note) {
   return (describe(note.body, 150) || '').replace(/\.$/, '');
 }
 
-const isLinuxSpine = (t) => /^\d\d - /.test(t);
+/** Linux spines (01-22) and DevOps spines (D01-D14); spines without sub-notes are skipped. */
+export const isNumberedSpine = (t) => /^D?\d\d - /.test(t);
 
 function main() {
   const site = getSite();
   let changed = 0;
-  for (const spine of site.spines.filter((s) => isLinuxSpine(s.title))) {
+  for (const spine of site.spines.filter((s) => isNumberedSpine(s.title))) {
     const tree = spineTree(site, spine.title);
     if (!tree.length) continue;
     const file = path.join(CONTENT, spine.file);

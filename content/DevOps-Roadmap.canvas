@@ -17,7 +17,7 @@
    "x": -20,
    "y": 0,
    "width": 1400,
-   "height": 160
+   "height": 530
   },
   {
    "id": "d01",
@@ -64,7 +64,7 @@
    "type": "group",
    "label": "2 \u00b7 Build and ship",
    "x": -20,
-   "y": 240,
+   "y": 610,
    "width": 720,
    "height": 160
   },
@@ -73,7 +73,7 @@
    "type": "text",
    "text": "[[D05 - Containers in Depth|D05 \u00b7 Containers in Depth]]",
    "x": 20,
-   "y": 290,
+   "y": 660,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -83,7 +83,7 @@
    "type": "text",
    "text": "[[D06 - CI-CD|D06 \u00b7 CI-CD]]",
    "x": 360,
-   "y": 290,
+   "y": 660,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -93,7 +93,7 @@
    "type": "group",
    "label": "3 \u00b7 Infrastructure",
    "x": -20,
-   "y": 480,
+   "y": 850,
    "width": 1060,
    "height": 160
   },
@@ -102,7 +102,7 @@
    "type": "text",
    "text": "[[D07 - Infrastructure as Code|D07 \u00b7 Infrastructure as Code]]",
    "x": 20,
-   "y": 530,
+   "y": 900,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -112,7 +112,7 @@
    "type": "text",
    "text": "[[D08 - Config Management at Scale|D08 \u00b7 Config Management at Scale]]",
    "x": 360,
-   "y": 530,
+   "y": 900,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -122,7 +122,7 @@
    "type": "text",
    "text": "[[D11 - A Cloud Provider (AWS)|D11 \u00b7 A Cloud Provider (AWS)]]",
    "x": 700,
-   "y": 530,
+   "y": 900,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -132,7 +132,7 @@
    "type": "group",
    "label": "4 \u00b7 Run at scale",
    "x": -20,
-   "y": 720,
+   "y": 1090,
    "width": 720,
    "height": 160
   },
@@ -141,7 +141,7 @@
    "type": "text",
    "text": "[[D09 - Kubernetes|D09 \u00b7 Kubernetes]]",
    "x": 20,
-   "y": 770,
+   "y": 1140,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -151,7 +151,7 @@
    "type": "text",
    "text": "[[D10 - GitOps and Deployment Strategies|D10 \u00b7 GitOps and Deployment Strategies]]",
    "x": 360,
-   "y": 770,
+   "y": 1140,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -161,7 +161,7 @@
    "type": "group",
    "label": "5 \u00b7 Operate",
    "x": -20,
-   "y": 960,
+   "y": 1330,
    "width": 1060,
    "height": 160
   },
@@ -170,7 +170,7 @@
    "type": "text",
    "text": "[[D12 - Observability|D12 \u00b7 Observability]]",
    "x": 20,
-   "y": 1010,
+   "y": 1380,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -180,7 +180,7 @@
    "type": "text",
    "text": "[[D13 - Secrets and Supply-Chain Security|D13 \u00b7 Secrets and Supply-Chain Security]]",
    "x": 360,
-   "y": 1010,
+   "y": 1380,
    "width": 300,
    "height": 60,
    "color": "5"
@@ -190,10 +190,60 @@
    "type": "text",
    "text": "[[D14 - Reliability and Incident Response|D14 \u00b7 Reliability and Incident Response]]",
    "x": 700,
-   "y": 1010,
+   "y": 1380,
    "width": 300,
    "height": 60,
    "color": "5"
+  },
+  {
+   "id": "d01-1",
+   "type": "text",
+   "text": "[[Branching Workflows & Pull Requests]]",
+   "x": 40,
+   "y": 130,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d01-2",
+   "type": "text",
+   "text": "[[Rewriting History & Recovering Work]]",
+   "x": 40,
+   "y": 204,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d01-3",
+   "type": "text",
+   "text": "[[Commit Conventions, Tags & Releases]]",
+   "x": 40,
+   "y": 278,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d01-4",
+   "type": "text",
+   "text": "[[Signed Commits & Secret Scanning]]",
+   "x": 40,
+   "y": 352,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d01-5",
+   "type": "text",
+   "text": "[[Worktrees & Repository Layout]]",
+   "x": 40,
+   "y": 426,
+   "width": 280,
+   "height": 60,
+   "color": "4"
   }
  ],
  "edges": [
@@ -244,6 +294,41 @@
    "fromNode": "linux",
    "fromSide": "bottom",
    "toNode": "g0",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d01-1",
+   "fromNode": "d01",
+   "fromSide": "bottom",
+   "toNode": "d01-1",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d01-2",
+   "fromNode": "d01-1",
+   "fromSide": "bottom",
+   "toNode": "d01-2",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d01-3",
+   "fromNode": "d01-2",
+   "fromSide": "bottom",
+   "toNode": "d01-3",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d01-4",
+   "fromNode": "d01-3",
+   "fromSide": "bottom",
+   "toNode": "d01-4",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d01-5",
+   "fromNode": "d01-4",
+   "fromSide": "bottom",
+   "toNode": "d01-5",
    "toSide": "top"
   }
  ]

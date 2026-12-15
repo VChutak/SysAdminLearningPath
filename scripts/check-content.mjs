@@ -8,7 +8,7 @@
 //              installed. Command snippets with placeholders such as <pid> are
 //              not scripts and are skipped.
 //   4. dates   a `verified:` value, when present, is a real YYYY-MM-DD date
-//   5. spines  every Linux spine note (01-22) links every note under it, in
+//   5. spines  every spine note (01-22, D01-D14) links every note under it, in
 //              its "Sub-notes in reading order" section (`npm run spine-lists`)
 //
 // Exit code 1 if anything fails, so the workflow goes red.
@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadVault, extractLinks, resolveTitle, splitFrontmatter } from '../src/lib/vault.mjs';
 import { getSite } from '../src/lib/site.mjs';
-import { spineTree } from './spine-lists.mjs';
+import { spineTree, isNumberedSpine } from './spine-lists.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = path.join(ROOT, 'content');
@@ -104,7 +104,7 @@ for (const n of vault.notes) {
 
 // 5. spines --------------------------------------------------------------------
 const site = getSite();
-for (const spine of site.spines.filter((s) => /^\d\d - /.test(s.title))) {
+for (const spine of site.spines.filter((s) => isNumberedSpine(s.title))) {
   const sec = spine.body.split('## Sub-notes in reading order')[1];
   const listed = new Set(sec ? extractLinks(sec.split('\n## ')[0]).map((l) => resolveTitle(l)) : []);
   for (const [, n] of spineTree(site, spine.title)) {
