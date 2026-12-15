@@ -144,6 +144,17 @@ The "block a domain" pattern is a legitimate use of `/etc/hosts`, and it is what
 
 ---
 
+> [!lab] Lab `dns-hosts`: Point a name at an address locally
+> Make `app.internal` resolve to `10.20.30.40` on this machine only. Then compare `getent hosts app.internal` with `dig app.internal`, and write in `/root/answers/dns.txt` the tool that ignores `/etc/hosts`.
+>
+> ```bash
+> lab setup dns-hosts
+> lab shell
+> lab check dns-hosts
+> ```
+>
+> - [ ] Lab `dns-hosts` passed
+
 ## 2. Modern `systemd-resolved` & `/etc/resolv.conf` (`127.0.0.53`)
 
 On modern Ubuntu (`18.04+`) and Fedora (33+), **`systemd-resolved`** runs a local caching & Split-DNS stub resolver listening on **`127.0.0.53:53`**, and `/etc/resolv.conf` is a symlink pointing to `/run/systemd/resolve/stub-resolv.conf`.

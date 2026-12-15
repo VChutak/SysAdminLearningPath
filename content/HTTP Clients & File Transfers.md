@@ -381,6 +381,17 @@ The `-v` flag is the human summary (it collapses the body, which is what you usu
 
 ---
 
+> [!lab] Lab `curl-debug`: Debug HTTP with curl
+> A site listens on `localhost:8082`. In `/root/answers/http.txt` write four lines: the status code of `/old`, the full redirect target it sends, the status code of `/admin`, and the value of the `X-Lab-Version` header on `/api`.
+>
+> ```bash
+> lab setup curl-debug
+> lab shell
+> lab check curl-debug
+> ```
+>
+> - [ ] Lab `curl-debug` passed
+
 ## 2. `wget` for Recursive Downloads & Resumable Artifact Mirroring
 
 While `curl` excels at REST APIs, headers, and pipes, **`wget`** shines at unattended file downloads, resuming interrupted ISO downloads, and recursive website mirroring:

@@ -137,6 +137,17 @@ All verified live with `ipcalc` against the same base network, so the Group Size
 
 ---
 
+> [!lab] Lab `subnet-calc`: Work out a subnet by hand
+> `lab setup` gives you an address with a prefix (different every time). Work it out on paper first, then write in `/root/answers/subnet.txt`, one per line: network address, broadcast address, first usable host, last usable host, number of usable hosts.
+>
+> ```bash
+> lab setup subnet-calc
+> lab shell
+> lab check subnet-calc
+> ```
+>
+> - [ ] Lab `subnet-calc` passed
+
 ## 6. VLSM: Variable-Length Subnet Masking
 
 Real networks almost never use one subnet size for everything — a 500-person office floor and a 2-device point-to-point WAN link have wildly different address needs, and using a `/24` for both would waste 250+ addresses on the WAN link. **VLSM** is simply the practice of subnetting a block **more than once**, at different prefix lengths, to size each piece to its actual need:

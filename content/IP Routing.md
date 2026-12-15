@@ -67,6 +67,17 @@ Tested — three different destinations, three different outcomes, all explainab
 
 ---
 
+> [!lab] Lab `route-read`: Read the routing table
+> In `/root/answers/route.txt` write three lines: the default gateway, the interface that traffic to 1.1.1.1 leaves through, and the source address it uses.
+>
+> ```bash
+> lab setup route-read
+> lab shell
+> lab check route-read
+> ```
+>
+> - [ ] Lab `route-read` passed
+
 ## 3. Adding and Removing Static Routes
 
 ```bash

@@ -105,6 +105,17 @@ server {
 
 ---
 
+> [!lab] Lab `nginx-proxy`: Put nginx in front of an app
+> An app runs on `127.0.0.1:8081`. Configure nginx so requests for `app.lab` on port 80 reach the app. Check with `curl -H 'Host: app.lab' http://localhost/`.
+>
+> ```bash
+> lab setup nginx-proxy
+> lab shell
+> lab check nginx-proxy
+> ```
+>
+> - [ ] Lab `nginx-proxy` passed
+
 ## 3. HAProxy: Core Concepts
 
 HAProxy's configuration is organized around four section types, and understanding what each one is for is most of understanding HAProxy itself:

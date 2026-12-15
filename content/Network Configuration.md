@@ -116,6 +116,17 @@ ip -c neigh show
 
 ---
 
+> [!lab] Lab `ip-runtime`: Give an interface an address and a route
+> Bring up interface `lab0`, give it `192.168.77.10/24`, and route `10.99.0.0/16` through the gateway `192.168.77.1`. Runtime only (`ip`), no persistence.
+>
+> ```bash
+> lab setup ip-runtime
+> lab shell
+> lab check ip-runtime
+> ```
+>
+> - [ ] Lab `ip-runtime` passed
+
 ## 2. RHEL / Rocky / AlmaLinux Persistence: `NetworkManager` & `nmcli` (RHCSA Core!)
 
 On RHEL 8/9/10, Rocky, AlmaLinux and Fedora, **`NetworkManager`** stores connection profiles as INI **keyfiles** in **`/etc/NetworkManager/system-connections/*.nmconnection`** (mode `0600`, owner `root`).

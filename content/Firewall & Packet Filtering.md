@@ -521,6 +521,20 @@ The log line does **not** name the rule that matched; it gives `SRC=`, `DST=`, `
 
 ---
 
+> [!lab] Lab `firewall-open`: Open only what the server needs [VM]
+> Allow SSH, HTTP, HTTPS and port 8443/tcp, and nothing else that is not needed (on AlmaLinux, drop the default `cockpit` service). The change must survive a reload and a reboot.
+>
+> Needs the full VM: containers share the host's firewall. Runs on AlmaLinux (firewalld) by default; `LAB_MACHINE=ubuntu` gives the UFW version.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up rhel   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup firewall-open
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check firewall-open
+> ```
+>
+> - [ ] Lab `firewall-open` passed
+
 ## 4. Inspecting Raw Kernel Rules (`nft` & `iptables`)
 
 When troubleshooting [[Kubernetes Basics|Kubernetes]] `kube-proxy` CNI rules, [[Containers|Docker]] NAT chains, or complex routing issues where high-level wrappers obscure what the kernel is actually doing, inspect the kernel tables directly:

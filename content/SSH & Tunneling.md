@@ -104,6 +104,17 @@ ssh-keygen -R HOST                                           # remove an old ent
 
 ---
 
+> [!lab] Lab `ssh-keylogin`: Key-based login for a deploy user
+> As `student`, create an Ed25519 key. Let it log in as `deploy` on this machine (deploy has no password) with correct ownership and permissions, then test `ssh deploy@localhost`.
+>
+> ```bash
+> lab setup ssh-keylogin
+> lab shell
+> lab check ssh-keylogin
+> ```
+>
+> - [ ] Lab `ssh-keylogin` passed
+
 ## 2. Production `sshd` Server Hardening (`/etc/ssh/sshd_config.d/`)
 
 RHEL 9+ and Ubuntu 22.04+ read drop-in files from **`/etc/ssh/sshd_config.d/*.conf`** through an `Include` line near the **top** of `/etc/ssh/sshd_config`. Because OpenSSH uses **first match wins** for most options, **files that sort first (alphabetically) win**, and so do settings that appear before later lines in the main file.

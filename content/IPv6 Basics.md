@@ -73,6 +73,17 @@ Eight groups of four hex digits, separated by colons — compare IPv4's four dec
 
 ---
 
+> [!lab] Lab `ipv6-compress`: Shorten IPv6 addresses correctly
+> `lab setup` prints three full-length IPv6 addresses. Write their shortest correct forms to `/root/answers/ipv6.txt`, one per line, in the same order.
+>
+> ```bash
+> lab setup ipv6-compress
+> lab shell
+> lab check ipv6-compress
+> ```
+>
+> - [ ] Lab `ipv6-compress` passed
+
 ## 3. "Subnetting" in IPv6: Simpler, by Design
 
 [[Subnetting]] covered IPv4's VLSM in detail — carefully carving blocks into `/26`s, `/28`s, `/30`s to avoid wasting scarce addresses. IPv6 largely sidesteps that entire exercise:

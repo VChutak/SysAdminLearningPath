@@ -126,6 +126,17 @@ timedatectl set-local-rtc 1        # RTC stores local time (only for Windows dua
 
 ---
 
+> [!lab] Lab `timezone-set`: Set the time zone and check the clock
+> Servers run on UTC. Set the time zone to UTC, then write in `/root/answers/time.txt` whether the clock is NTP-synchronized (`yes` or `no`).
+>
+> ```bash
+> lab setup timezone-set
+> lab shell
+> lab check timezone-set
+> ```
+>
+> - [ ] Lab `timezone-set` passed
+
 ## 3. How It's Actually Stored (the Files Behind the Commands)
 
 | What | File | Notes |
