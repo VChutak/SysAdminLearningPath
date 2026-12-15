@@ -65,6 +65,20 @@ This "snapshot immediately before a risky change, merge back if it fails" patter
 
 ---
 
+> [!lab] Lab `lvm-snapshot`: Take an LVM snapshot before a risky change, then roll back [VM]
+> `/srv/db` is the logical volume `vgsnap/lvdb`. Before you run `risky-upgrade`, take a 256 MiB snapshot named `lvdb_pre`. The upgrade breaks the data. Mount the snapshot read-only on `/mnt/pre` to confirm it still holds the old data, then merge it back so `/srv/db` returns to its state before the upgrade, mounted again.
+>
+> Needs the full VM: this lab uses real disks and LVM, so it does not run in the container.
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup lvm-snapshot
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check lvm-snapshot
+> ```
+>
+> - [ ] Lab `lvm-snapshot` passed
+
 ## 4. Btrfs Snapshots — Native, Built Into the Filesystem Itself
 
 Where LVM snapshots a *volume* from below the filesystem, **Btrfs** (and similarly, ZFS, though Btrfs is more commonly encountered across RHEL/Ubuntu) has snapshotting built directly into the filesystem itself, organized around **subvolumes** — independently snapshotable sections of one Btrfs filesystem.

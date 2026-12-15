@@ -185,6 +185,17 @@ rsync -a --delete --link-dest=/backups/2026-12-06 /srv/data/ /backups/2026-12-07
 
 ---
 
+> [!lab] Lab `incr-snapshots`: Incremental backups with tar and rsync --link-dest
+> Make a full archive of `/srv/data` in `/backups/tar/data-full.tar.gz` with the snapshot file `/backups/tar/data.snar`, and use paths relative to `/srv/data`. Run `day2`, which changes some files. Then make the incremental `/backups/tar/data-incr1.tar.gz`, so that restoring the two archives in order rebuilds `/srv/data` exactly. Last, take today's snapshot of `/srv/www` in `/backups/snap/2026-12-15`, hard-linking unchanged files to yesterday's snapshot `/backups/snap/2026-12-14`.
+>
+> ```bash
+> lab setup incr-snapshots
+> lab shell
+> lab check incr-snapshots
+> ```
+>
+> - [ ] Lab `incr-snapshots` passed
+
 ## 4. `restic`: Modern Deduplicating, Encrypted Backups
 
 `restic` (and `borg`, Section 5) represent the current generation of backup tools: **content-defined deduplication** (identical chunks of data are stored once, even across different files or different backup runs), built-in **encryption**, and **every backup is a full, independently restorable snapshot** — no incremental chains to manage by hand.
@@ -245,6 +256,17 @@ Confirmed: a file matching `--exclude='*.key'` was correctly absent from that ba
 I confirmed that using the wrong `RESTIC_PASSWORD` against an existing repository fails outright — there is **no password recovery**. The encryption key is derived from the password; lose it, and the entire repository (every snapshot, however old) is permanently unreadable. Store the repository password itself with the same rigor as a root credential (a password manager, a sealed physical copy, or a secrets manager — never just a file sitting next to the repository).
 
 ---
+
+> [!lab] Lab `restic-cycle`: A restic backup that runs itself, and a restore that proves it
+> Create a restic repository in `/backups/restic` with its password in `/etc/restic/password` (root only). Back up `/srv/app` without the `*.tmp` cache files. Run the backup and `forget --keep-daily 7 --prune` from `app-backup.service`, started daily by `app-backup.timer`. Then restore the latest snapshot with `--target /restore` and make sure it matches.
+>
+> ```bash
+> lab setup restic-cycle
+> lab shell
+> lab check restic-cycle
+> ```
+>
+> - [ ] Lab `restic-cycle` passed
 
 ## 5. `borg`: The Other Major Dedup Tool
 
