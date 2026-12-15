@@ -151,6 +151,17 @@ cat wrong.txt                  # only the normal line
 
 ---
 
+> [!lab] Lab `redirect-streams`: Split and merge output and errors
+> `/root/practice/noisy.sh` prints three normal lines and three errors. With one run, send the normal lines to `out.log` and the errors to `err.log`. Then run it twice more, appending both streams to `all.log` each time (12 lines in the end). All files in `/root/practice`.
+>
+> ```bash
+> lab setup redirect-streams
+> lab shell
+> lab check redirect-streams
+> ```
+>
+> - [ ] Lab `redirect-streams` passed
+
 ## 4. Pipes: Connecting Commands (`|`)
 
 A **pipe** sends the **stdout** of one command into the **stdin** of the next. This is the heart of the Linux "small tools combined" approach.
@@ -204,6 +215,17 @@ find /tmp -name '*.tmp' -mtime +7 -print0 | xargs -0 rm -f     # safe with space
 More on this in [[05 - Text Processing|05 - Text Processing]].
 
 ---
+
+> [!lab] Lab `redirect-pipeline`: Top talkers from an access log
+> From `/root/practice/access.log`, write the three client IPs with the most requests to `/root/practice/top3.txt`: one per line, the count first, busiest first. One pipeline, no editor.
+>
+> ```bash
+> lab setup redirect-pipeline
+> lab shell
+> lab check redirect-pipeline
+> ```
+>
+> - [ ] Lab `redirect-pipeline` passed
 
 ## 5. Input Redirection: Feeding Data In
 
@@ -268,6 +290,16 @@ EOF
 ```
 
 ---
+
+> [!lab] Lab `redirect-heredoc`: A here-document that keeps $ literal
+> Create `/root/practice/greet.sh` with a here-document (no editor), executable, whose second line is exactly `echo "Hello $USER, today is $(date +%A)"`, so that it greets whoever runs it on the day they run it. The shell must not expand `$USER` or `$(date)` while writing the file.
+>
+> ```bash
+> lab shell
+> lab check redirect-heredoc
+> ```
+>
+> - [ ] Lab `redirect-heredoc` passed
 
 ## 7. Production Gotchas You Will Run Into at Work
 

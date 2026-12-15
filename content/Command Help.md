@@ -310,6 +310,16 @@ What to look for:
 
 ---
 
+> [!lab] Lab `help-find`: Find answers in man, help and /usr/share/doc
+> Write `/root/answers/help.txt` with these `key=value` lines, each found on the machine with `man`, `help`, `--help` or `/usr/share/doc`, not from memory or the web: `ls_by_size=` the ls option that sorts by size, `crontab_format_section=` the man section that describes the crontab file format, `read_timeout=` the option of the `read` builtin that sets a timeout, `passwd_fields=` how many fields a line of `/etc/passwd` has, `nginx_changelog=` the full path of nginx's packaged changelog.
+>
+> ```bash
+> lab shell
+> lab check help-find
+> ```
+>
+> - [ ] Lab `help-find` passed
+
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |

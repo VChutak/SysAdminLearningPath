@@ -245,6 +245,16 @@ echo 'export TZ=Europe/Chisinau' | sudo tee /etc/profile.d/company-tz.sh
 
 ---
 
+> [!lab] Lab `env-permanent`: Make variables permanent for a user
+> For `student` only, make every new shell have `EDITOR=vim` (exported, so programs like `crontab -e` see it), `HISTSIZE=5000`, and a `HISTTIMEFORMAT` so `history` shows when each command ran. Put them in the right startup file in student's home, not in `/etc`.
+>
+> ```bash
+> lab shell
+> lab check env-permanent
+> ```
+>
+> - [ ] Lab `env-permanent` passed
+
 ## 5. Variables Outside Your Shell: systemd, cron, sudo, SSH, Containers
 
 **Every one of these ignores your `~/.bashrc`.** This is the root of most "works in my terminal" bugs.
@@ -329,6 +339,17 @@ podman inspect <container> --format '{{.Config.Env}}'          # (!) anyone who 
 - Kubernetes sets env vars from **ConfigMaps** (config) and **Secrets**. Prefer mounting Secrets as **files** (see section 8). See [[16 - Containerization]].
 
 ---
+
+> [!lab] Lab `env-systemd`: Give a service an environment variable
+> The `greeter` service writes `$GREETING` to `/var/lib/greeter/out` every 2 seconds, and nobody has set it. Give the service `GREETING=hello-lab` without editing its unit file under `/usr/lib/systemd/system` (`systemctl edit` makes a drop-in), and restart it.
+>
+> ```bash
+> lab setup env-systemd
+> lab shell
+> lab check env-systemd
+> ```
+>
+> - [ ] Lab `env-systemd` passed
 
 ## 6. Proxy Variables (Corporate and Enterprise Networks)
 

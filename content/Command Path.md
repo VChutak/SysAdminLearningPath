@@ -215,6 +215,17 @@ Wrapping both sides in colons (`":$PATH:"`) makes the match exact, so `/usr/bin`
 
 ---
 
+> [!lab] Lab `path-own-bin`: Your own bin directory on the PATH
+> As `student` (`su - student` from the lab shell), create `~/bin/hello-lab`: a script that prints `hello from my bin`. Make it run by name in every new login shell, without putting your directory ahead of the system ones. Then find out which startup file put `~/bin` on the PATH for you: on Ubuntu it may already be there.
+>
+> ```bash
+> lab setup path-own-bin
+> lab shell
+> lab check path-own-bin
+> ```
+>
+> - [ ] Lab `path-own-bin` passed
+
 ## 5. The Command Hash Table Trap (`hash -r`)
 
 To avoid scanning every PATH directory each time, Bash **remembers** where it found each command (the hash table).
@@ -360,6 +371,17 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
 This is also a common finding in security audits (CIS benchmarks check root's PATH).
 
 ---
+
+> [!lab] Lab `path-clean`: Clean up a dangerous PATH
+> Someone added a tools directory to everyone's PATH. Log in again (`bash -l`) and look at root's PATH: it now has `.` in it, its first directory is writable by everyone, and `ls` is not the real `ls`. Fix all three, while keeping `deploy-tool` runnable by name.
+>
+> ```bash
+> lab setup path-clean
+> lab shell
+> lab check path-clean
+> ```
+>
+> - [ ] Lab `path-clean` passed
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
 

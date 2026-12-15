@@ -2,7 +2,10 @@
 ARG BASE=docker.io/library/almalinux:10
 FROM ${BASE}
 ENV container=docker
-RUN dnf -y install --setopt=install_weak_deps=False \
+# the container image installs without docs; allow them and restore the base packages' man pages
+RUN sed -i '/^tsflags=nodocs/d' /etc/dnf/dnf.conf \
+ && dnf -y reinstall coreutils bash util-linux shadow-utils findutils grep sed gawk procps-ng || true \
+ && dnf -y install --setopt=install_weak_deps=False \
       systemd openssh-server sudo cronie rsyslog logrotate \
       vim-enhanced nano less man-db file tree curl ca-certificates bind-utils iproute iputils \
       procps-ng psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz git \

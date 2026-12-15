@@ -2,7 +2,9 @@
 ARG BASE=docker.io/library/ubuntu:24.04
 FROM ${BASE}
 ENV DEBIAN_FRONTEND=noninteractive container=docker
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# the Docker image strips man pages and docs; put them back (the labs use man)
+RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/null \
+ && apt-get install -y --no-install-recommends \
       systemd systemd-sysv dbus openssh-server sudo cron rsyslog logrotate \
       vim nano less man-db file tree curl ca-certificates dnsutils iproute2 iputils-ping \
       procps psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz-utils git \

@@ -254,6 +254,17 @@ Check which full path to use with `command -v systemctl`. On UsrMerge systems, `
 
 ---
 
+> [!lab] Lab `sudo-limited`: A limited sudo rule in sudoers.d
+> User `ops` must be able to restart nginx and read the journal with sudo and no password, and nothing else as root. Write `/etc/sudoers.d/ops` (`visudo -f`, mode 440) and test it as ops with `sudo -l`.
+>
+> ```bash
+> lab setup sudo-limited
+> lab shell
+> lab check sudo-limited
+> ```
+>
+> - [ ] Lab `sudo-limited` passed
+
 ## 8. Auditing Who Ran What as Root
 
 ```bash
