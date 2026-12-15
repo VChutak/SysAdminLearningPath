@@ -79,6 +79,33 @@ if (body && slug) {
   });
 }
 
+/* ---------- lesson labs: paste the LAB line from `lab check` to tick the lab ---------- */
+for (const box of document.querySelectorAll<HTMLElement>('.callout[data-callout="lab"]')) {
+  const id = box.querySelector('.callout-title code')?.textContent?.trim();
+  const tick = box.querySelector<HTMLInputElement>('input[type=checkbox]');
+  if (!id || !tick) continue;
+  const form = document.createElement('div');
+  form.className = 'cap-verify lab-verify';
+  form.setAttribute('data-pagefind-ignore', '');
+  form.innerHTML = `<div class="field compact"><input type="text" placeholder=" " autocomplete="off" spellcheck="false" /><label>Paste the LAB line here</label></div>
+    <button type="button" class="btn-tonal">Record</button><p class="muted" aria-live="polite"></p>`;
+  (box.querySelector('.callout-content') || box).append(form);
+  const input = form.querySelector('input')!, msg = form.querySelector('p')!;
+  input.id = `lab-in-${id}`;
+  form.querySelector('label')!.htmlFor = input.id;
+  const go = () => {
+    const m = input.value.trim().match(/^LAB\s+([a-z0-9-]+)\s+(PASS|FAIL)\b(.*)$/i);
+    if (!m) return void (msg.textContent = `Paste the last line that "lab check ${id}" prints, for example: LAB ${id} PASS`);
+    if (m[1] !== id) return void (msg.textContent = `That line is for the lab ${m[1]}; this one is ${id}.`);
+    if (m[2].toUpperCase() !== 'PASS') return void (msg.textContent = `Not passed yet: checks ${m[3].trim()} failed. Fix them and run the check again.`);
+    if (!tick.checked) (tick.checked = true, tick.dispatchEvent(new Event('change')));
+    msg.textContent = 'Recorded as practiced.';
+    input.value = '';
+  };
+  form.querySelector('button')!.addEventListener('click', go);
+  input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
+}
+
 /* ---------- capstone: paste a verify script's result to tick tasks ---------- */
 const checkIt = document.getElementById('check-it');
 const capH = document.getElementById('capstone-task');

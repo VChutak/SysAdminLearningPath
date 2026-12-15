@@ -201,6 +201,8 @@ function makeCallout(bq) {
     className: ['callout'],
     dataCallout: type,
     ...(fold === '+' ? { open: true } : {}),
+    // [!lab] Lab `id`: ... gets the anchor #lab-id (the Practice page links to it)
+    ...(type === 'lab' && titleKids.find((k) => k.type === 'inlineCode') ? { id: `lab-${titleKids.find((k) => k.type === 'inlineCode').value}` } : {}),
   });
 }
 

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "prebuild": "tar -czf public/lab-kit.tar.gz lab",
     "dev": "astro dev",
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",

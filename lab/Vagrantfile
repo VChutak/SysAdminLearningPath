@@ -1,0 +1,28 @@
+# Full virtual machines for the labs containers cannot do: disks and LVM,
+# SELinux, fstab and boot problems, firewalld. Same names and user as the
+# containers. Each VM gets two empty 5 GB disks for storage labs.
+#   VAGRANT_EXPERIMENTAL=disks vagrant up        (VirtualBox needs that variable for the extra disks)
+#   LAB_BACKEND=vagrant ./lab check <id>
+# Boxes are bento builds, which exist for VirtualBox, VMware and Parallels,
+# including Apple Silicon (arm64).
+MACHINES = {
+  "ubuntu" => "bento/ubuntu-24.04",
+  "rhel"   => "bento/almalinux-10",
+}
+
+Vagrant.configure("2") do |config|
+  MACHINES.each do |name, box|
+    config.vm.define name do |m|
+      m.vm.box = box
+      m.vm.hostname = "lab-#{name}"
+      m.vm.network "private_network", type: "dhcp"
+      m.vm.disk :disk, size: "5GB", name: "#{name}-extra1"
+      m.vm.disk :disk, size: "5GB", name: "#{name}-extra2"
+      m.vm.provider "virtualbox" do |vb|
+        vb.memory = 2048
+        vb.cpus = 2
+      end
+      m.vm.provision "shell", path: "provision.sh"
+    end
+  end
+end

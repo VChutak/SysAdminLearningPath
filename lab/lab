@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# lab: the practice machines for the SysAdmin Learning Path.
+#   lab up [ubuntu|rhel|all]     build (first time) and start the machines
+#   lab shell [ubuntu|rhel]      open a root shell on a machine (default ubuntu)
+#   lab status                   what is running
+#   lab reset [ubuntu|rhel|all]  throw a machine away and start a clean one
+#   lab down                     stop and remove the machines (images are kept)
+#   lab list                     every lesson lab and break-fix scenario
+#   lab setup <lab-id>           prepare the starting state of a lesson lab
+#   lab check <lab-id>           check your work; prints a LAB line to paste
+#   lab break <scenario>         break a machine for a break-fix scenario
+#   lab hint <scenario>          show the next hint (counted)
+#   lab verify <scenario>        check your fix; prints a BREAKFIX line to paste
+# LAB_MACHINE=ubuntu or rhel runs a lab or scenario on the other machine.
+# Machines are containers (Docker or Podman, set LAB_ENGINE to choose) with
+# systemd inside. Scenarios marked "needs: vm" use the Vagrant machines instead:
+# run them with LAB_BACKEND=vagrant after "vagrant up" in this folder.
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+BACKEND=${LAB_BACKEND:-container}
+MACHINES=(ubuntu rhel)
+
+die() { echo "lab: $*" >&2; exit 1; }
+
+engine() {
+  if [ -n "${LAB_ENGINE:-}" ]; then echo "$LAB_ENGINE"
+  elif command -v docker >/dev/null 2>&1; then echo docker
+  elif command -v podman >/dev/null 2>&1; then echo podman
+  else die "neither docker nor podman is installed (see README.md in this folder)"; fi
+}
+
+pick() { # machine names from an argument: ubuntu, rhel or all
+  case ${1:-all} in
+    all) echo "${MACHINES[@]}" ;;
+    ubuntu|rhel) echo "$1" ;;
+    *) die "unknown machine '$1' (use ubuntu, rhel or all)" ;;
+  esac
+}
+
+running() { [ "$("$(engine)" inspect -f '{{.State.Running}}' "lab-$1" 2>/dev/null)" = true ]; }
+
+start_one() {
+  local m=$1 e; e=$(engine)
+  if running "$m"; then echo "lab-$m is already running"; return; fi
+  "$e" rm -f "lab-$m" >/dev/null 2>&1 || true
+  if ! "$e" image inspect "lab-$m" >/dev/null 2>&1; then
+    echo "Building the $m image (first time only, a few minutes)..."
+    "$e" build -t "lab-$m" -f "$HERE/images/$m.Dockerfile" "$HERE/images"
+  fi
+  "$e" network inspect lab >/dev/null 2>&1 || "$e" network create lab >/dev/null
+  local opts=(--privileged --network lab --hostname "lab-$m" --tmpfs /run --tmpfs /run/lock)
+  if [ "$e" = podman ]; then opts+=(--systemd=always)
+  else opts+=(--cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw); fi
+  "$e" run -d --name "lab-$m" "${opts[@]}" "lab-$m" >/dev/null
+  for _ in $(seq 1 30); do
+    if "$e" exec "lab-$m" systemctl is-system-running 2>/dev/null | grep -qE 'running|degraded'; then
+      echo "lab-$m is up"; return
+    fi
+    sleep 1
+  done
+  echo "lab-$m started, but systemd is still settling; give it a few seconds"
+}
+
+stop_one() { "$(engine)" rm -f "lab-$1" >/dev/null 2>&1 && echo "lab-$1 removed" || true; }
+
+# the file for a lab or scenario id
+find_item() {
+  local f
+  for f in "$HERE/labs/$1.sh" "$HERE/breakfix/$1.sh"; do
+    if [ -f "$f" ]; then echo "$f"; return; fi
+  done
+  die "no lab or scenario called '$1' (see: lab list)"
+}
+meta() { sed -n "s/^# $2: *//p" "$1" | head -n1; }
+
+# run an action of a lab/scenario file on its machine
+run_item() {
+  local action=$1 id=$2 f m
+  f=$(find_item "$id")
+  m=${LAB_MACHINE:-$(meta "$f" machine)}; m=${m:-ubuntu}
+  if [ "$(meta "$f" needs)" = vm ] && [ "$BACKEND" != vagrant ]; then
+    die "'$id' needs a full VM (disks, SELinux or boot). Run 'vagrant up' in $HERE, then: LAB_BACKEND=vagrant lab $action $id"
+  fi
+  local script
+  script=$(cat "$HERE/lib.sh" "$f"; printf '\nlab_main %q %q\n' "$action" "$id")
+  if [ "$BACKEND" = vagrant ]; then
+    (cd "$HERE" && vagrant ssh "$m" -c "sudo bash -s" <<<"$script")
+  else
+    running "$m" || start_one "$m"
+    "$(engine)" exec -i "lab-$m" bash -s <<<"$script"
+  fi
+}
+
+shell_into() {
+  local m=${1:-ubuntu}
+  pick "$m" >/dev/null
+  if [ "$BACKEND" = vagrant ]; then (cd "$HERE" && exec vagrant ssh "$m" -c 'sudo -i'); return; fi
+  running "$m" || start_one "$m"
+  exec "$(engine)" exec -it -w /root "lab-$m" bash -l
+}
+
+list_items() {
+  local f kind
+  for kind in labs breakfix; do
+    [ "$kind" = labs ] && echo "Lesson labs (lab setup <id>, then lab check <id>):" || echo "Break-fix scenarios (lab break <id>, lab hint <id>, lab verify <id>):"
+    for f in "$HERE/$kind"/*.sh; do
+      [ -e "$f" ] || continue
+      printf '  %-34s %s%s\n' "$(basename "$f" .sh)" "$(meta "$f" title)" "$([ "$(meta "$f" needs)" = vm ] && echo ' [VM]')"
+    done
+    echo
+  done
+}
+
+hint() {
+  local id=$1 f n total
+  f=$(find_item "$id")
+  total=$(grep -c '^# hint:' "$f" || true)
+  [ "$total" -gt 0 ] || die "'$id' has no hints"
+  n=$(run_item hintcount "$id" | tail -n1)
+  [ "$n" -le "$total" ] || { echo "No more hints ($total given). The debrief on the Break-fix page has the full answer."; return; }
+  echo "Hint $n of $total:"
+  sed -n 's/^# hint: *//p' "$f" | sed -n "${n}p"
+}
+
+cmd=${1:-help}; shift || true
+case $cmd in
+  up) for m in $(pick "${1:-all}"); do start_one "$m"; done ;;
+  down) for m in "${MACHINES[@]}"; do stop_one "$m"; done ;;
+  reset) for m in $(pick "${1:-all}"); do stop_one "$m"; start_one "$m"; done ;;
+  shell) shell_into "${1:-ubuntu}" ;;
+  status) "$(engine)" ps -a --filter name=lab- --format '{{.Names}}\t{{.Status}}' ;;
+  list) list_items ;;
+  setup|check|break|verify) [ -n "${1:-}" ] || die "usage: lab $cmd <id>"; run_item "$cmd" "$1" ;;
+  hint) [ -n "${1:-}" ] || die "usage: lab hint <scenario>"; hint "$1" ;;
+  help|-h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$cmd' (try: lab help)" ;;
+esac

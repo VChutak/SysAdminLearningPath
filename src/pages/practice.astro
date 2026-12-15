@@ -1,0 +1,101 @@
+---
+// Practice: the lab kit (two real machines on your computer), every lesson lab
+// in the notes with whether you passed it, and the break-fix scenarios that run
+// on the lab machines. Lab boxes are "> [!lab] Lab `id`: title" callouts.
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { getSite } from '../lib/site.mjs';
+
+const site = getSite();
+const labs: { id: string; title: string; note: string; url: string; spine: string | null }[] = [];
+for (const n of site.reading) {
+  for (const m of n.body.matchAll(/^> \[!lab\][+-]? Lab `([a-z0-9-]+)`: *(.+)$/gm)) {
+    labs.push({ id: m[1], title: m[2].trim(), note: n.title, url: n.url, spine: site.spineOf(n.title) });
+  }
+}
+const missing = labs.filter((l) => !fs.existsSync(`lab/labs/${l.id}.sh`)).map((l) => l.id);
+if (missing.length) throw new Error(`Lab boxes without a lab/labs/<id>.sh script: ${missing.join(', ')}`);
+const bySpine = new Map<string, typeof labs>();
+for (const l of labs) {
+  const k = l.spine || 'Other';
+  if (!bySpine.has(k)) bySpine.set(k, []);
+  bySpine.get(k)!.push(l);
+}
+const realCount = fs.readdirSync('lab/breakfix').filter((f) => f.endsWith('.sh')).length;
+---
+
+<Base title="Practice lab" description="Two practice machines on your own computer, lesson labs checked by a script, and break-fix scenarios on real systems." indexable={false}>
+  <div class="page-head">
+    <h1>Practice lab</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+  <p class="muted exam-intro">
+    Reading teaches you what a command does; the lab is where you find out whether you can use it. The kit gives you two disposable
+    machines, Ubuntu 24.04 and AlmaLinux 10 (a free rebuild of RHEL 10), and a <code>lab</code> command that sets up exercises, breaks
+    things on purpose and checks your work. Nothing you do in them touches your own computer, and <code>lab reset</code> gives you clean
+    machines in seconds.
+  </p>
+
+  <h2 class="section-title">Get the kit</h2>
+  <ol class="practice-steps">
+    <li>Install <b>Docker Desktop</b> (Windows or Mac) or <b>Docker Engine</b> or <b>Podman</b> (Linux). On Windows, use the commands below in WSL (Ubuntu from the Microsoft Store).</li>
+    <li>Download <a href="/lab-kit.tar.gz" download>lab-kit.tar.gz</a> and unpack it: <code>tar -xzf lab-kit.tar.gz</code></li>
+    <li>Start the machines. The first time builds them, which takes a few minutes:
+      <pre><code>cd lab
+./lab up
+./lab shell          # root shell on lab-ubuntu; ./lab shell rhel for the other
+./lab list           # every lab and scenario</code></pre>
+    </li>
+    <li>Optional: <code>alias lab=~/lab/lab</code> in your <code>~/.bashrc</code> so <code>lab</code> works from anywhere.</li>
+  </ol>
+  <p class="muted">The labs marked VM (disks and LVM, SELinux, boot problems, name resolution) need full virtual machines: install Vagrant and VirtualBox, run <code>VAGRANT_EXPERIMENTAL=disks vagrant up</code> in the lab folder, and put <code>LAB_BACKEND=vagrant</code> in front of the lab commands. The README in the kit has the details.</p>
+
+  <h2 class="section-title">Lesson labs <span class="muted" id="lab-count"></span></h2>
+  <p class="muted exam-intro">Each lab sits at the end of the lesson it practices. Run <code>lab check &lt;id&gt;</code>, paste the line it prints into the box in the note, and the lab is ticked here too. To practice on the RHEL machine instead, put <code>LAB_MACHINE=rhel</code> in front of the commands.</p>
+  {
+    [...bySpine].map(([spine, list]) => (
+      <>
+        <h3 class="wk-h">{spine}</h3>
+        <ul class="lab-list">
+          {list.map((l) => (
+            <li data-lab={l.id}>
+              <span class="lab-state" aria-hidden="true"></span>
+              <a href={`${l.url}#lab-${l.id}`}>{l.title}</a>
+              <code>{l.id}</code>
+              <span class="muted">{l.note}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))
+  }
+
+  <h2 class="section-title">Break-fix on real machines</h2>
+  <p class="muted exam-intro">{realCount} of the <a href="/breakfix/">break-fix scenarios</a> can break a lab machine for real (marked "Real lab"). Open one, follow "Practice it on a real machine", and record your time and the hints you needed. Do each one again a week later: the time should drop.</p>
+
+  <script>
+    import { getState, subscribe } from '../lib/progress-client';
+    type T = { id: string; t: string };
+    let tasks: T[] = [];
+    function render() {
+      const s = getState();
+      let done = 0;
+      const items = document.querySelectorAll<HTMLElement>('[data-lab]');
+      for (const li of items) {
+        const t = tasks.find((x) => x.t === `Lab ${li.dataset.lab} passed`);
+        const ok = !!(t && s.checks[t.id]);
+        li.classList.toggle('done', ok);
+        li.querySelector('.lab-state')!.textContent = ok ? '✓' : '';
+        if (ok) done++;
+      }
+      document.getElementById('lab-count')!.textContent = `${done} of ${items.length} passed`;
+    }
+    fetch('/data/tasks.json')
+      .then((r) => r.json())
+      .then((j) => {
+        tasks = j.tasks || j;
+        render();
+      });
+    subscribe(render);
+  </script>
+</Base>

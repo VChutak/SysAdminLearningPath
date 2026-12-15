@@ -270,6 +270,17 @@ for f in *.jpeg; do [ -e "$f" ] || continue; mv -v -- "$f" "${f%.jpeg}.jpg"; don
 
 ---
 
+> [!lab] Lab `moving-files-batch`: Move and rename a messy batch
+> In `/srv/photos`: move the `.JPG` photos at the top level (their names have spaces) into a new `/srv/archive/2026/` with names unchanged, but leave the one in `sub/` alone. Rename `notes.TXT` to `notes.txt`. Move the file called `-draft.txt` into `/srv/archive/`.
+>
+> ```bash
+> lab setup moving-files-batch
+> lab shell
+> lab check moving-files-batch
+> ```
+>
+> - [ ] Lab `moving-files-batch` passed
+
 ## 7. Safely Replacing a Live Config File (Atomic Update)
 
 **Don't** overwrite a live config directly (`cat > /etc/nginx/nginx.conf`, or editing in place over a slow link). A service reading the file mid-write, or your SSH session dying, can leave a broken file.

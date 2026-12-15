@@ -148,6 +148,17 @@ dirs -c                     # clear the stack when done
 
 ---
 
+> [!lab] Lab `basic-commands-find`: Find a file deep in a tree
+> Somewhere under `/srv/maze` is a file named `treasure`; dozens of decoy folders hold `notes.txt` files. Find it without opening folders one by one, and put its content into `/root/answers/treasure.txt`. Leave the maze as it is.
+>
+> ```bash
+> lab setup basic-commands-find
+> lab shell
+> lab check basic-commands-find
+> ```
+>
+> - [ ] Lab `basic-commands-find` passed
+
 ## 3. Listing & Inspecting Directory Contents (`ls`, `stat`, `file`, `tree`)
 
 ### Mastering `ls` (GNU Coreutils)
@@ -247,6 +258,17 @@ file vendor-installer.tar.gz
 
 ---
 
+> [!lab] Lab `basic-commands-inspect`: Hidden names, links and real types
+> In `/srv/inspect`, write four lines to `/root/answers/inspect.txt`: (1) the name of the hidden file, (2) the full path the link `current` points to, (3) what `report.txt` really is, as one word from `file`, (4) the year `notes.md` was last modified.
+>
+> ```bash
+> lab setup basic-commands-inspect
+> lab shell
+> lab check basic-commands-inspect
+> ```
+>
+> - [ ] Lab `basic-commands-inspect` passed
+
 ## 4. Command Discovery & Shell Precedence (`type`, `which`, `command`)
 
 When debugging why a command behaves unexpectedly (e.g., `rm` prompting interactively or `python` pointing to an unexpected virtualenv), check **shell execution order**:
@@ -329,6 +351,17 @@ declare -F | grep . # list all defined functions in the current shell
 
 ---
 
+> [!lab] Lab `basic-commands-which`: An impostor command
+> After setup, `uptime` claims the machine has been up for 999 days. Find out which file actually runs, write its full path to `/root/answers/impostor.txt`, then remove it so `uptime` runs the real one again.
+>
+> ```bash
+> lab setup basic-commands-which
+> lab shell
+> lab check basic-commands-which
+> ```
+>
+> - [ ] Lab `basic-commands-which` passed
+
 ## 5. Exit Status, Pipelines & Argument Parsing
 
 Every command returns an integer to its parent. `0` means success; anything else means failure, with a small set of conventional meanings worth memorizing (`1` general error, `2` misuse of shell builtin, `126` found but not executable, `127` command not found, `128+n` killed by signal *n*).
@@ -401,6 +434,16 @@ printf '%s\n' "$var"  # the only safe way to print an arbitrary string
 For anything written to a file, parsed by another tool, or shipped in a script that will run under `/bin/sh`, **use `printf`**.
 
 ---
+
+> [!lab] Lab `basic-commands-exit`: A script that answers yes or no
+> Write `/root/answers/user-exists.sh`: given a user name, it prints nothing and exits 0 if the user exists, 1 if not, and 2 when called without exactly one argument. Make it executable.
+>
+> ```bash
+> lab shell
+> lab check basic-commands-exit
+> ```
+>
+> - [ ] Lab `basic-commands-exit` passed
 
 ## 6. Legacy vs. Modern Tools You Will Encounter at Work
 

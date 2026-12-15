@@ -10,7 +10,7 @@ const KEYWORDS = new Set(
 );
 // words that start lines in shell blocks but aren't commands (config directives, example names)
 const DENY = new Set(
-  'accept blacklist bob bye cmd cmd1 cmd2 d header hello labdev listen location log main server show proxy_set_header postgres'.split(' '),
+  'accept blacklist bob bye cmd cmd1 cmd2 d header hello lab labdev listen location log main server show proxy_set_header postgres'.split(' '),
 );
 const PREFIX = new Set(['sudo', 'time', 'nohup', 'env', 'command', 'exec', 'doas']);
 

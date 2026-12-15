@@ -328,6 +328,17 @@ rm -rf -- ./*
 
 ---
 
+> [!lab] Lab `creating-deleting-tree`: Build a tree, delete all but one file
+> Create `/srv/project/src`, `docs` and `tests`, each with an empty `README.md`, plus `/srv/project/secrets` with mode 700 from the start. Then empty `/srv/junk` completely, hidden files and the file named `-rf` included, except `keep.conf`.
+>
+> ```bash
+> lab setup creating-deleting-tree
+> lab shell
+> lab check creating-deleting-tree
+> ```
+>
+> - [ ] Lab `creating-deleting-tree` passed
+
 ## 7. "I Deleted a Huge Log but the Disk Is Still Full" (Deleted-but-Open Files)
 
 This is one of the most common real production incidents, and a favorite interview question.

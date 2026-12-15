@@ -9,3 +9,5 @@ dist/
 # Obsidian per-device state
 content/.obsidian/workspace*.json
 content/.trash/
+# packed from lab/ at build time
+public/lab-kit.tar.gz

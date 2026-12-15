@@ -26,5 +26,10 @@ jobs:
       - name: Links, emoji, shell scripts in notes, verified dates
         run: npm run check
 
+      - name: Lab kit scripts
+        run: |
+          shellcheck lab/lab lab/provision.sh
+          shellcheck -s bash -e SC2034,SC2154,SC2016 lab/lib.sh lab/labs/*.sh lab/breakfix/*.sh
+
       - name: Build the site
         run: npm run build

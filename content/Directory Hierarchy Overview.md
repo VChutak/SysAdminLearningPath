@@ -258,6 +258,16 @@ The **top-level layout is the same** on both. The differences are in **what's in
 
 ---
 
+> [!lab] Lab `dir-hierarchy-where`: Where does it live?
+> Write `/root/answers/where.txt` with four `key=value` lines, finding each answer on the machine rather than from memory: `nginx_config=` the directory with nginx's configuration, `nginx_logs=` where nginx writes its logs, `ls_package=` the package that installed `/usr/bin/ls`, `cpu_model_file=` the file the kernel uses to describe the CPUs.
+>
+> ```bash
+> lab shell
+> lab check dir-hierarchy-where
+> ```
+>
+> - [ ] Lab `dir-hierarchy-where` passed
+
 ## 8. Legacy vs. Modern Standards You Will Encounter at Work
 
 | Legacy Path / Pattern | Modern Standard | What You Will Run Into at Work |

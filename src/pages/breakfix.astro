@@ -35,6 +35,16 @@ import NeedsTutor from '../components/NeedsTutor.astro';
       <div class="bf-ticket-head">Ticket <span class="muted" id="bf-host"></span></div>
       <p id="bf-ticket"></p>
     </div>
+    <details class="bf-real" id="bf-real" hidden>
+      <summary><b>Practice it on a real machine</b> <span class="muted" id="bf-real-last"></span></summary>
+      <p>With the <a href="/practice/">lab kit</a> running, break a lab machine the same way, fix it in a real shell, and let the script check your fix. <span id="bf-real-vm" hidden>This one needs the Vagrant VMs: put <code>LAB_BACKEND=vagrant</code> in front of each command.</span></p>
+      <pre><code id="bf-real-cmds"></code></pre>
+      <div class="cap-verify">
+        <div class="field compact"><input type="text" id="bf-real-in" placeholder=" " autocomplete="off" spellcheck="false" /><label for="bf-real-in">Paste the BREAKFIX line here</label></div>
+        <button type="button" class="btn-tonal" id="bf-real-go">Record</button>
+        <p class="muted" id="bf-real-msg" aria-live="polite"></p>
+      </div>
+    </details>
     <div class="bf-term" id="bf-term" aria-live="polite">
       <div class="bf-log" id="bf-log"></div>
       <form class="bf-line" id="bf-form" autocomplete="off">
@@ -76,7 +86,7 @@ import NeedsTutor from '../components/NeedsTutor.astro';
     import { streamAsk, renderMd, esc, hasKey } from '../lib/ask-client';
     import { requestUnlock } from '../lib/auth-ui';
 
-    type Sc = { id: string; title: string; area: string; level: number; host: string; ticket: string; notes: { t: string; u: string }[] };
+    type Sc = { id: string; title: string; area: string; level: number; host: string; ticket: string; notes: { t: string; u: string }[]; real?: { machine: string; vm: boolean } };
     type Turn = { cmd: string; out: string };
     type Session = { turns: Turn[]; started: number; done?: { text: string; score: number; result: string } };
 
@@ -101,10 +111,11 @@ import NeedsTutor from '../components/NeedsTutor.astro';
         .map((x) => {
           const r = s.meta['bf:' + x.id];
           const inProgress = !r && localStorage.getItem(key(x.id));
-          const status = r ? `${r.n}%${r.n >= 70 ? ', solved' : ''}` : inProgress ? 'In progress' : 'Not tried';
+          const rr = s.meta['bfr:' + x.id];
+          const status = rr ? `Real: ${rr.n} min, ${s.meta['bfh:' + x.id]?.n ?? 0} hints` : r ? `${r.n}%${r.n >= 70 ? ', solved' : ''}` : inProgress ? 'In progress' : 'Not tried';
           return `<button type="button" class="bf-card${r && r.n >= 70 ? ' solved' : ''}" data-id="${x.id}">
             <span class="bf-card-top"><span class="rb-tag">${esc(x.area)}</span><span class="bf-level l${x.level}">${LEVEL[x.level] || ''}</span></span>
-            <b>${esc(x.title)}</b>
+            <b>${esc(x.title)}</b>${x.real ? `<span class="bf-real-tag">${x.real.vm ? 'Real lab, VM' : 'Real lab'}</span>` : ''}
             <span class="muted bf-card-ticket">${esc(x.ticket)}</span>
             <span class="bf-card-foot"><span class="muted">${esc(hostName(x.host))}</span><span class="bf-status">${status}</span></span>
           </button>`;
@@ -134,12 +145,43 @@ import NeedsTutor from '../components/NeedsTutor.astro';
       $('bf-title').textContent = sc.title;
       $('bf-ticket').textContent = sc.ticket;
       $('bf-host').textContent = sc.host;
+      renderReal();
       // on phones the input line shows just the #; the full prompt stays in the log above
       $('bf-prompt').innerHTML = `<span class="bf-p-long">${esc(promptOf().slice(0, -1))}</span>#`;
       renderRun();
       scrollTo({ top: 0 });
       if (!sess.done) input.focus();
     }
+    /* ---------- the same scenario on a real lab machine ---------- */
+    function renderReal() {
+      const real = sc?.real;
+      $('bf-real').hidden = !real;
+      if (!sc || !real) return;
+      const v = real.vm ? 'LAB_BACKEND=vagrant ' : '';
+      $('bf-real-cmds').textContent = `${v}lab break ${sc.id}      # on lab-${real.machine}\n${v}lab shell ${real.machine}\n${v}lab hint ${sc.id}       # if stuck; hints are counted\n${v}lab verify ${sc.id}`;
+      $('bf-real-vm').hidden = !real.vm;
+      const s = getState(), r = s.meta['bfr:' + sc.id];
+      $('bf-real-last').textContent = r ? `last time ${r.n} min, ${s.meta['bfh:' + sc.id]?.n ?? 0} hints` : '';
+      $('bf-real-msg').textContent = '';
+    }
+    $('bf-real-go').addEventListener('click', () => {
+      if (!sc) return;
+      const inp = $<HTMLInputElement>('bf-real-in');
+      const m = inp.value.trim().match(/^BREAKFIX\s+([a-z0-9-]+)\s+PASS\s+(\d+)m\s+hints\s+(\d+)/i);
+      const msg = $('bf-real-msg');
+      if (!m) return void (msg.textContent = `Paste the last line of "lab verify ${sc.id}" once it says PASS.`);
+      if (m[1] !== sc.id) return void (msg.textContent = `That line is for ${m[1]}, not ${sc.id}.`);
+      const id = sc.id, mins = +m[2], hints = +m[3];
+      update((s) => {
+        s.meta['bfr:' + id] = { n: mins, d: today(), u: now() };
+        s.meta['bfh:' + id] = { n: hints, d: today(), u: now() };
+        logActivity(s);
+      });
+      inp.value = '';
+      renderReal();
+      msg.textContent = `Recorded: fixed in ${mins} min with ${hints} hint${hints === 1 ? '' : 's'}.`;
+    });
+
     function close() {
       busy?.abort();
       sc = null;
