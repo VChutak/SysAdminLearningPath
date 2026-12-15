@@ -159,6 +159,17 @@ Trailing slashes and dots behave **differently** in `cp` and `rsync`, a classic 
 
 ---
 
+> [!lab] Lab `copy-preserve`: Copy a tree and keep everything
+> Copy `/srv/app-data` to `/backup/app-data` so that owners, modes, timestamps, the hidden `.env` and the symlink `current-env` all come across unchanged. Then check that you did not end up with `/backup/app-data/app-data`.
+>
+> ```bash
+> lab setup copy-preserve
+> lab shell
+> lab check copy-preserve
+> ```
+>
+> - [ ] Lab `copy-preserve` passed
+
 ## 5. Instant Clones and Sparse Files
 
 ### 5.1 Copy-on-write reflinks
@@ -235,6 +246,17 @@ rsync -a --mkpath src/ host:/new/deep/path/                          # create mi
 > To write root-owned files remotely without logging in as root: `rsync -a --rsync-path="sudo rsync" src/ admin@host:/etc/app/`. This needs a sudo rule that allows `rsync` for that user without an interactive password prompt (see [[Super User]]). Note that a sudo rule for `rsync` is effectively full root, since it can overwrite any file.
 
 ---
+
+> [!lab] Lab `rsync-mirror`: Mirror a directory with rsync
+> Make `/var/www/mirror` an exact copy of `/srv/site`: update changed files, delete what no longer exists in the source, and leave out every `*.tmp` file. Run it with `-n` (dry run) first. Watch the trailing slash on the source.
+>
+> ```bash
+> lab setup rsync-mirror
+> lab shell
+> lab check rsync-mirror
+> ```
+>
+> - [ ] Lab `rsync-mirror` passed
 
 ## 7. Copying Between Servers: `scp`, `sftp`, `rsync`
 

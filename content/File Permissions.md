@@ -214,6 +214,17 @@ The default ACL is applied as the *initial* ACL on every new file/dir created in
 
 ---
 
+> [!lab] Lab `perm-modes`: Lock down a payroll folder
+> Everything under `/srv/payroll` is mode 777. Make it so: the folder, `scripts/` and `scripts/run.sh` are `root:finance` mode 750, `report.csv` is `root:finance` mode 640. Members of `finance` (user anna) can read the report and run the script but not change the report; nobody else gets in.
+>
+> ```bash
+> lab setup perm-modes
+> lab shell
+> lab check perm-modes
+> ```
+>
+> - [ ] Lab `perm-modes` passed
+
 ## 3. Special Permission Bits (`SUID`, `SGID`, `Sticky Bit`)
 
 | Bit | Octal Prefix | Shown in `ls -l` | Behavior & Real-World Security Impact |
@@ -322,6 +333,17 @@ The three options together — `nosuid` (no SUID effect), `nodev` (no device nod
 The `noexec` on `/tmp` caveat: some legitimate software (`pip install` with a build step, `npm install`, some CI runners, `screen`'s `screen` binary being setuid) requires `/tmp` to be executable. The "noexec breaks my installer" ticket is real, and the fix is `TMPDIR=/var/tmp` (which is not `noexec`) for that specific tool, not to remove `noexec` from `/tmp` fleet-wide.
 
 ---
+
+> [!lab] Lab `perm-shared-dir`: A shared team directory that behaves
+> Create `/srv/team` for the group `team` (users alice and bob): group members can create files in it, every new file automatically belongs to group `team`, nobody can delete someone else's files, and users outside the group can't get in. One `chmod` with the right four digits.
+>
+> ```bash
+> lab setup perm-shared-dir
+> lab shell
+> lab check perm-shared-dir
+> ```
+>
+> - [ ] Lab `perm-shared-dir` passed
 
 ## 4. What You Will Stumble Upon at Work (ACLs, SELinux/AppArmor & Capabilities)
 

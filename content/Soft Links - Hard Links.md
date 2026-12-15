@@ -218,6 +218,17 @@ ls -l /tmp/good-abs /tmp/good-rel
 
 ---
 
+> [!lab] Lab `links-basics`: Hard links and relative symlinks
+> Create `/srv/data/report-latest.txt` as a hard link to `report-2026.txt`, and `/srv/docs/manual` as a relative symlink to `/srv/shared/manual-v2` (it must keep working if `/srv` is copied elsewhere). Compare inodes with `ls -li`.
+>
+> ```bash
+> lab setup links-basics
+> lab shell
+> lab check links-basics
+> ```
+>
+> - [ ] Lab `links-basics` passed
+
 ## 6. Updating Directory Symlinks Safely
 
 ### 6.1 The `-n` trap (one of the most common deployment bugs)
@@ -254,6 +265,17 @@ readlink -f current                      # 3. verify → /srv/app/releases/v2.5.
 - Running processes keep using the files they already opened. Most apps need a **reload** (`systemctl reload php-fpm`) to pick up the new release, and some (PHP OPcache, for example) cache resolved paths.
 
 ---
+
+> [!lab] Lab `links-release`: Switch a release symlink safely
+> `/opt/app/current` points to `releases/1.0`. Switch it to `releases/1.1`, relative, without ever having a moment where `current` is missing, and without creating a stray link inside `releases/1.0` (the classic `ln -sf` mistake).
+>
+> ```bash
+> lab setup links-release
+> lab shell
+> lab check links-release
+> ```
+>
+> - [ ] Lab `links-release` passed
 
 ## 7. Removing Links Safely
 

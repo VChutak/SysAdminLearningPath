@@ -187,6 +187,17 @@ ACLs **can** work over NFSv4 (NFSv3 needs a separate protocol extension and ofte
 
 ---
 
+> [!lab] Lab `acl-grant`: Give one extra user read access with an ACL
+> `/srv/reports` is `root:root` and closed to others. User `auditor` needs to read everything in it, including reports created in `2026/` in the future, without changing the owner, the group or the mode bits. `setfacl`, including a default ACL, and check with `getfacl`.
+>
+> ```bash
+> lab setup acl-grant
+> lab shell
+> lab check acl-grant
+> ```
+>
+> - [ ] Lab `acl-grant` passed
+
 ## 2. `umask`: What Permissions New Files Get
 
 `umask` is a **per-process mask that subtracts** from the maximum a new file/directory can be created with. It does not apply to existing files — only to the moment of creation.
@@ -239,6 +250,16 @@ $ ( umask 077; touch newfile077 ); ls -l newfile077
 | `027` | `640` | Group-readable, others excluded — common service-account default |
 
 ---
+
+> [!lab] Lab `umask-user`: A stricter umask for one user
+> Make every new file `student` creates mode 640 and every new directory mode 750, in every new shell, without changing the default for other users.
+>
+> ```bash
+> lab shell
+> lab check umask-user
+> ```
+>
+> - [ ] Lab `umask-user` passed
 
 ## 3. Special Permissions: SUID, SGID, Sticky Bit
 

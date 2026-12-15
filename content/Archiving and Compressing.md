@@ -236,6 +236,17 @@ xzcat old-archive.log.xz | grep ERROR
 
 ---
 
+> [!lab] Lab `zgrep-logs`: Search rotated, compressed logs
+> `/var/log/shop` holds `app.log`, `app.log.1` and older rotated logs compressed as `.gz`. Count the `ERROR payment timeout` lines across all of them and write the number to `/root/answers/errors.txt`, without unpacking anything (`zgrep`, `zcat -f`).
+>
+> ```bash
+> lab setup zgrep-logs
+> lab shell
+> lab check zgrep-logs
+> ```
+>
+> - [ ] Lab `zgrep-logs` passed
+
 ## 6. Backups with the Right Metadata
 
 A **user** running tar stores files they can read, and on extraction gives the files to **themselves**. **Root** stores and restores ownership. What gets preserved:
@@ -314,6 +325,17 @@ Put `--exclude` **before** the source paths. Newer GNU tar warns if an exclude c
 > - Keep copies **off the server** (the 3-2-1 rule: 3 copies, 2 media, 1 offsite)
 
 ---
+
+> [!lab] Lab `tar-backup`: A tar backup you can restore
+> Back up `/srv/project` to `/backup/project.tar.gz`: gzip-compressed, paths inside starting with `project/` (use `-C`), the hidden `.env` included, `cache.bin` excluded, permissions kept. List it with `tar -tzf` first, then restore it into `/restore` and check `.env` is still mode 600.
+>
+> ```bash
+> lab setup tar-backup
+> lab shell
+> lab check tar-backup
+> ```
+>
+> - [ ] Lab `tar-backup` passed
 
 ## 7. ZIP Files
 
