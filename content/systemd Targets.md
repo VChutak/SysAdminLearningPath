@@ -122,6 +122,17 @@ systemd-analyze critical-chain                     # the chain of units that det
 
 ---
 
+> [!lab] Lab `target-default`: Choose what the server boots into
+> This server has no desktop. Make it boot into the text-mode target, and write in `/root/answers/target.txt` the target you would boot into to repair a broken `/etc/fstab`.
+>
+> ```bash
+> lab setup target-default
+> lab shell
+> lab check target-default
+> ```
+>
+> - [ ] Lab `target-default` passed
+
 ## 3. Booting Directly into `rescue.target` or `emergency.target` from GRUB2
 
 Use this when the system does not boot normally, or when a task says "boot into rescue mode".

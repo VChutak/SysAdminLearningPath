@@ -293,6 +293,17 @@ Note that `%%` is **not** an escape. Only `\%` is. Best practice: **put anything
 
 ---
 
+> [!lab] Lab `cron-env`: A cron job that works in your shell but not in cron
+> Root's crontab runs `diskreport` every minute, and it works when you type it, but `/var/log/disk-report.log` stays empty. Fix the job, and make its errors land in the log too.
+>
+> ```bash
+> lab setup cron-env
+> lab shell
+> lab check cron-env
+> ```
+>
+> - [ ] Lab `cron-env` passed
+
 ## 5. Output, Mail and Logging (Where Did My Job's Output Go?)
 
 By default cron **mails** anything the job prints (stdout and stderr) to the crontab owner. On modern servers usually **no mail system is installed**, so the output is **silently thrown away**. In my sandbox `/var/mail` was empty even though jobs had printed output.
@@ -625,6 +636,17 @@ sudo atq ; sudo at -c <job-number> | tail -3
 > The timer is **enabled** (survives reboot), the **service** it triggers exists and runs, the schedule matches exactly (`systemctl list-timers` shows the right NEXT time), and for user timers **linger** is on. For cron: the job is in the **right user's** crontab, with no stray sixth field in a user crontab.
 
 ---
+
+> [!lab] Lab `timer-backup`: Schedule a job with a systemd timer
+> Create `etc-backup.service` (oneshot) that writes a `.tar.gz` of `/etc` to `/var/backups/etc`, and `etc-backup.timer` that runs it daily at 02:30 and catches up runs missed while the machine was off.
+>
+> ```bash
+> lab setup timer-backup
+> lab shell
+> lab check timer-backup
+> ```
+>
+> - [ ] Lab `timer-backup` passed
 
 ## 9. RHEL vs Ubuntu Differences
 

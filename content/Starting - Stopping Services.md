@@ -224,6 +224,17 @@ sudo systemctl unmask cups.service cups.socket cups.path   # undo
 
 ---
 
+> [!lab] Lab `svc-mask`: Make sure a service can never start
+> `legacy-agent` must stop now and must never start again, not at boot, not by hand and not as a dependency.
+>
+> ```bash
+> lab setup svc-mask
+> lab shell
+> lab check svc-mask
+> ```
+>
+> - [ ] Lab `svc-mask` passed
+
 ## 5. Resetting Failed States and Stuck Services
 
 ### 5.1 Crash loops and the "failed" state

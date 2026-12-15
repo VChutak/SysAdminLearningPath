@@ -171,6 +171,17 @@ dmesg -T | tail                        # the classic tool, current boot only
 
 ---
 
+> [!lab] Lab `journal-query`: Answer questions from the journal
+> The program tagged `payments` wrote to the journal. In `/root/answers/journal.txt` put, on line 1, how many of its messages have priority err, and on line 2, how many have exactly priority warning.
+>
+> ```bash
+> lab setup journal-query
+> lab shell
+> lab check journal-query
+> ```
+>
+> - [ ] Lab `journal-query` passed
+
 ## 3. Boot-by-Boot Forensics
 
 Every journal entry is tagged with the **boot ID** it belongs to. That makes "what happened just before the server rebooted at 03:14?" easy to answer, **provided the journal is persistent** (section 5).

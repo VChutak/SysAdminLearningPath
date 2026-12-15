@@ -163,6 +163,17 @@ sudo systemctl enable demo-api                       # start at boot (creates a 
 
 ---
 
+> [!lab] Lab `svc-create`: Turn a script into a proper service
+> `/usr/local/bin/heartbeat` is a loop script. Write `heartbeat.service` so it runs as the system user `heartbeat`, starts at boot, logs to the journal, and comes back on its own if it is killed.
+>
+> ```bash
+> lab setup svc-create
+> lab shell
+> lab check svc-create
+> ```
+>
+> - [ ] Lab `svc-create` passed
+
 ## 4. Choosing the Right `Type=`
 
 `Type=` tells systemd **how the program behaves** and **when it counts as "started"**. Getting it wrong is the #1 cause of services that hang at start, get killed, or show the wrong status.
@@ -339,6 +350,17 @@ On **Ubuntu**, `systemctl edit` opens `nano` by default; on RHEL, `vi`. Set `SYS
 
 ---
 
+> [!lab] Lab `svc-dropin`: Change a packaged service with a drop-in
+> `reporter.service` ships in `/usr/lib/systemd/system`. Without touching that file, make it run with `REPORT_MODE=full` and cap it at 100M of memory.
+>
+> ```bash
+> lab setup svc-dropin
+> lab shell
+> lab check svc-dropin
+> ```
+>
+> - [ ] Lab `svc-dropin` passed
+
 ## 7. Troubleshooting a Service That Won't Start
 
 ```bash
@@ -375,6 +397,17 @@ Exit codes systemd adds when the problem happens **before** your program runs:
 > Don't "fix" it with `setenforce 0`. See [[File Permissions]] for labels.
 
 ---
+
+> [!lab] Lab `svc-failed`: Find out why a service will not start
+> `inventory.service` fails. Find the exit code it failed with and write it to `/root/answers/inventory.txt`, find the cause from the logs, fix it, and get the service running.
+>
+> ```bash
+> lab setup svc-failed
+> lab shell
+> lab check svc-failed
+> ```
+>
+> - [ ] Lab `svc-failed` passed
 
 ## 8. Hardening: Sandboxing and Least Privilege
 
