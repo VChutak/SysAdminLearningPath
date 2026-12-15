@@ -116,8 +116,8 @@ const titles = site.notes.filter((n: any) => !n.runbook && n.slug).map((n: any) 
   <dialog class="dlg" id="rb-dlg">
     <form method="dialog" id="rb-form">
       <h3>New runbook</h3>
-      <div class="field"><input id="rb-title" required maxlength="120" placeholder=" " autocomplete="off" /><label for="rb-title">Name, e.g. Reset a Lost Root Password</label></div>
-      <div class="field"><input id="rb-related" list="rb-notes" placeholder=" " autocomplete="off" /><label for="rb-related">Related notes (optional, comma separated)</label></div>
+      <div class="field"><input id="rb-title" required maxlength="120" placeholder=" " autocomplete="off" /><label for="rb-title">Name</label><p class="field-hint">For example: Reset a Lost Root Password</p></div>
+      <div class="field"><input id="rb-related" list="rb-notes" placeholder=" " autocomplete="off" /><label for="rb-related">Related notes</label><p class="field-hint">Optional. Separate notes with commas.</p></div>
       <datalist id="rb-notes">{titles.map((t: string) => <option value={t} />)}</datalist>
       <p class="muted">It starts from a template: goal, before you start, steps, verify, roll back, pitfalls and related notes.</p>
       <p class="err" id="rb-err"></p>

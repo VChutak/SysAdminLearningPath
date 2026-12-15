@@ -18,7 +18,8 @@ const total = commands.reduce((a: number, c: any) => a + c.items.length, 0);
   <div class="cmd-controls">
     <div class="field compact grow">
       <input type="search" id="q" placeholder=" " autocomplete="off" />
-      <label for="q">Filter: command, option or text (e.g. "grep -r", "journalctl -u")</label>
+      <label for="q">Filter commands</label>
+      <p class="field-hint">A command, option or any text, e.g. <code>grep -r</code></p>
     </div>
     <div class="field compact">
       <select id="spine">

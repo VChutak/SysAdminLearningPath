@@ -404,7 +404,12 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .field label {
   position: absolute; left: 16px; top: 16px; font-size: 1rem; color: var(--md-on-surface-variant); pointer-events: none;
   transition: all 0.15s var(--ease);
+  /* a floating label is one short line: never wrap out of the box */
+  max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.field select + label { max-width: calc(100% - 56px); }
+.field-hint { margin: 4px 16px 0; font-size: 0.75rem; color: var(--md-on-surface-variant); }
+.field-hint code { font-size: 0.75rem; }
 .field input:focus, .field select:focus, .dlg textarea:focus { border: 2px solid var(--md-primary); padding-left: 15px; }
 .field input:focus + label, .field input:not(:placeholder-shown) + label, .field select + label { top: 5px; font-size: 0.75rem; }
 .field input:focus + label, .field select:focus + label { color: var(--md-primary); }
@@ -624,6 +629,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* command cheat sheet */
 .cmd-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 12px; }
+@media (max-width: 600px) { .cmd-controls .field { flex: 1 1 100%; } }
 .az { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; position: sticky; top: var(--top); z-index: 5; background: var(--md-surface); padding: 6px 0; }
 .az a { min-width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--shape-s); color: var(--md-on-surface-variant); font-weight: 500; font-size: 0.85rem; }
 .az a:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); text-decoration: none; }
