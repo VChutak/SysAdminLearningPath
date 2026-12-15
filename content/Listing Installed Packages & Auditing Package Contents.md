@@ -208,6 +208,17 @@ for f in /usr/bin/* /usr/sbin/*; do dpkg -S "$(readlink -f "$f")" >/dev/null 2>&
 
 ---
 
+> [!lab] Lab `pkg-owner`: Which package owns this file?
+> In `/root/answers/owners.txt` write, one per line, the package that owns `/usr/bin/scp`, the one that owns the `sshd` binary (follow the link first), and the one that owns `/etc/crontab`.
+>
+> ```bash
+> lab setup pkg-owner
+> lab shell
+> lab check pkg-owner
+> ```
+>
+> - [ ] Lab `pkg-owner` passed
+
 ## 5. Inspecting Packages That Aren't Installed
 
 ### 5.1 A downloaded package file
@@ -308,6 +319,17 @@ Output looks like `rpm -V`, but with fewer tests:
 
 ---
 
+> [!lab] Lab `pkg-verify`: Find a tampered file and restore it
+> Someone changed a file that belongs to an installed package. Find it with the package database, write its path to `/root/answers/tampered.txt`, and restore the original from `/root/pkgs`.
+>
+> ```bash
+> lab setup pkg-verify
+> lab shell
+> lab check pkg-verify
+> ```
+>
+> - [ ] Lab `pkg-verify` passed
+
 ## 7. Clean Inventories for Scripts and Reports
 
 ```bash
@@ -351,6 +373,17 @@ xargs -a userinstalled.txt sudo dnf install -y
 For real fleets, the package list belongs in **Ansible** (or kickstart/cloud-init), so servers are built reproducibly instead of copied.
 
 ---
+
+> [!lab] Lab `pkg-inventory`: A clean package inventory for a report
+> Write `/root/answers/packages.txt`: the names of all installed packages (not removed ones that only left config behind), one per line, sorted, without versions.
+>
+> ```bash
+> lab setup pkg-inventory
+> lab shell
+> lab check pkg-inventory
+> ```
+>
+> - [ ] Lab `pkg-inventory` passed
 
 ## 8. Auditing Package History
 

@@ -122,6 +122,17 @@ sudo apt install --reinstall nginx
 
 ---
 
+> [!lab] Lab `pkg-install-local`: Install a package from a .deb file
+> Install `/root/pkgs/labtool_1.0_all.deb` with apt (so dependencies are handled), run `labtool`, and save the list of files the package installed to `/root/answers/labtool-files.txt`.
+>
+> ```bash
+> lab setup pkg-install-local
+> lab shell
+> lab check pkg-install-local
+> ```
+>
+> - [ ] Lab `pkg-install-local` passed
+
 ## 2. Removing Packages
 
 | Action | RHEL (`dnf`) | Ubuntu (`apt`) |
@@ -146,6 +157,17 @@ sudo apt purge nginx
 > `dnf remove` and `apt remove` also remove packages that **depend** on the one you're removing. Removing a library or `python3` can take half the system with it (including dnf or apt themselves). Read the "Removing:" / "The following packages will be REMOVED" list **every time**, and never use `-y` for removals you haven't previewed.
 
 ---
+
+> [!lab] Lab `pkg-purge`: Remove a package and its configuration
+> Remove `labcfg` so completely that its edited config file `/etc/labcfg.conf` is gone too and dpkg keeps no record of it.
+>
+> ```bash
+> lab setup pkg-purge
+> lab shell
+> lab check pkg-purge
+> ```
+>
+> - [ ] Lab `pkg-purge` passed
 
 ## 3. Upgrading Packages
 
@@ -220,6 +242,17 @@ sudo dnf history redo 18          # repeat a transaction
 **Ubuntu has no built-in undo.** The alternatives are installing the previous version explicitly (`apt install pkg=oldversion`, if the repo still has it, or from `/var/cache/apt/archives/`), reading `/var/log/apt/history.log` to see what changed, and above all **snapshots** taken before patching (VM/cloud snapshots, LVM, Btrfs/ZFS). The same is true for RHEL in practice: a snapshot is the most reliable rollback.
 
 ---
+
+> [!lab] Lab `pkg-downgrade-hold`: Upgrade, roll back and hold a package
+> `labtool` 1.0 is installed. Upgrade it to `/root/pkgs/labtool_2.0_all.deb`, see that 2.0 is broken, go back to 1.0, and hold it so the next upgrade does not bring 2.0 back.
+>
+> ```bash
+> lab setup pkg-downgrade-hold
+> lab shell
+> lab check pkg-downgrade-hold
+> ```
+>
+> - [ ] Lab `pkg-downgrade-hold` passed
 
 ## 5. Kernel Updates
 
