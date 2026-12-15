@@ -612,4 +612,4 @@ exit; sudo reboot
 ## Connections
 - **Parent:** [[12 - Booting Linux]]
 - **Sibling Sub-Nodes:** [[Boot Sequence & Kernel]], [[systemd Targets]]
-- **Related Spine Notes:** RHEL/Rocky/Alma, Ubuntu/Debian, [[08 - User Management]]
+- **Related Spine Notes:** [[08 - User Management]]

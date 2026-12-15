@@ -573,4 +573,4 @@ Make rules persistent in `/etc/audit/rules.d/*.rules` (then `augenrules --load`)
 ## Connections
 - **Parent:** [[03 - Shell and Other Basics]]
 - **Sibling Sub-Nodes:** [[Command Path]], [[Environment Variables]], [[Command Help]], [[Redirects]]
-- **Related Spine Notes:** [[08 - User Management]], [[06 - Server Review]], [[SSH & Tunneling|SSH]], Ubuntu/Debian, RHEL/Rocky/Alma
+- **Related Spine Notes:** [[08 - User Management]], [[06 - Server Review]], [[SSH & Tunneling|SSH]]

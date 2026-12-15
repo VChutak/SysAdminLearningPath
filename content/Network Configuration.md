@@ -510,4 +510,4 @@ Addresses `2001:db8::/32` (documentation), link-local `fe80::/10` (always presen
 ## Connections
 - **Parent:** [[13 - Networking]]
 - **Sibling Sub-Nodes:** [[Firewall & Packet Filtering|Firewall & Packet Filtering (UFW, firewalld, nftables, iptables)]], [[DNS & Name Resolution]], [[Network Diagnostics & Packet Capture]], [[SSH & Tunneling]], [[VPN & Overlay Networking]], [[HTTP Clients & File Transfers|HTTP Clients & File Transfers (curl, wget, rsync, scp)]]
-- **Related Spine Notes:** RHEL/Rocky/Alma, Ubuntu/Debian, [[09 - Service Management (systemd)]], [[16 - Containerization]]
+- **Related Spine Notes:** [[09 - Service Management (systemd)]], [[16 - Containerization]]

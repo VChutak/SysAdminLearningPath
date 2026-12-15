@@ -586,4 +586,4 @@ sudo journalctl --vacuum-time=30d          # (logs; see [[Checking Service Logs]
 ## Connections
 - **Parent:** [[10 - Package Management]]
 - **Sibling Sub-Nodes:** [[Package Repositories]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** [[12 - Booting Linux]], [[09 - Service Management (systemd)]], Ubuntu/Debian, RHEL/Rocky/Alma
+- **Related Spine Notes:** [[12 - Booting Linux]], [[09 - Service Management (systemd)]]

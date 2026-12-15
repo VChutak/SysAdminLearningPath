@@ -581,4 +581,4 @@ deborphan                              # (package) libraries nothing depends on
 ## Connections
 - **Parent:** [[10 - Package Management]]
 - **Sibling Sub-Nodes:** [[Package Repositories]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[06 - Server Review]]
+- **Related Spine Notes:** [[06 - Server Review]]

@@ -426,4 +426,4 @@ Prefer distribution RPMs/DEBs (patched by the vendor, covered by your support co
 ## Connections
 - **Parent:** [[10 - Package Management]]
 - **Sibling Sub-Nodes:** [[Package Repositories]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]]
-- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[06 - Server Review]]
+- **Related Spine Notes:** [[06 - Server Review]]

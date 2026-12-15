@@ -119,4 +119,4 @@ Full coverage, with a local practice repository: [[Flatpak]].
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
-- **Related Notes:** [[Shared Libraries]], [[Flatpak]], Ubuntu/Debian, RHEL/Rocky/Alma, [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]
+- **Related Notes:** [[Shared Libraries]], [[Flatpak]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]

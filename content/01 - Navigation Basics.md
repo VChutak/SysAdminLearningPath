@@ -101,4 +101,4 @@ Knowing where Linux stores files lets you troubleshoot any distribution (Ubuntu/
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Next in Spine:** [[02 - Editing Files]]
-- **Related Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[04 - Working with Files]], [[11 - Disks and Filesystems]]
+- **Related Notes:** [[04 - Working with Files]], [[11 - Disks and Filesystems]]

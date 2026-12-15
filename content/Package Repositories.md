@@ -621,4 +621,4 @@ Per-repo `cost=` (lower = preferred when the same package is available) and `pri
 ## Connections
 - **Parent:** [[10 - Package Management]]
 - **Sibling Sub-Nodes:** [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Install / Remove / Upgrade Packages]], [[Snap, Flatpak & AppImage|Snap]]
-- **Related Spine Notes:** Ubuntu/Debian, RHEL/Rocky/Alma, [[Artifactory]], [[Nexus]]
+- **Related Spine Notes:** [[Artifactory]], [[Nexus]]

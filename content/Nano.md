@@ -488,4 +488,4 @@ In real environments use **Ansible** (`lineinfile`, `blockinfile`, `template`) s
 ## Connections
 - **Parent:** [[02 - Editing Files]]
 - **Sibling Sub-Node:** [[Vim]]
-- **Related Spine Notes:** [[01 - Navigation Basics]], [[03 - Shell and Other Basics]], Ubuntu/Debian, RHEL/Rocky/Alma
+- **Related Spine Notes:** [[01 - Navigation Basics]], [[03 - Shell and Other Basics]]

@@ -32,6 +32,7 @@ verified: 2026-12-14
 | Shebang, arguments, exit codes, `getopts`, `trap`, strict mode | [[Writing Scripts]] |
 | Why does my script fail, and where? | [[Debugging]] |
 | Run it every night (cron, `at`, systemd timers) | [[Cron Jobs]] |
+| The job outgrew Bash: JSON, APIs, real data structures | [[Python for Sysadmins]] |
 
 > [!example] RHCSA (RHEL 10) scripting task, in exam form
 > *Write `/usr/local/bin/mkusers.sh` that takes one file name as an argument. Without exactly one argument, print a usage message and exit 1. If the file is unreadable, exit 2. Otherwise create every user named in the file, skipping empty lines and users that already exist.*

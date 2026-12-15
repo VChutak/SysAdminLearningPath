@@ -167,7 +167,7 @@
 			"type": "group",
 			"x": 460,
 			"y": 6600,
-			"width": 658,
+			"width": 966,
 			"height": 248,
 			"label": "Automation"
 		},
@@ -321,7 +321,7 @@
 		{
 			"id": "n-python",
 			"type": "text",
-			"text": "[[Python_for_Sysadmins|Python for Sysadmins]]",
+			"text": "[[Python for Sysadmins]]",
 			"x": 1106,
 			"y": 6020,
 			"width": 290,
@@ -1862,6 +1862,26 @@
 			"width": 290,
 			"height": 72,
 			"color": "6"
+		},
+		{
+			"id": "auto-ai",
+			"type": "text",
+			"text": "[[AI-Assisted Administration]]",
+			"x": 1106,
+			"y": 6656,
+			"width": 290,
+			"height": 72,
+			"color": "4"
+		},
+		{
+			"id": "boot-x11",
+			"type": "text",
+			"text": "[[X11, Wayland & Desktops]]",
+			"x": 1106,
+			"y": 3980,
+			"width": 290,
+			"height": 72,
+			"color": "4"
 		}
 	],
 	"edges": [

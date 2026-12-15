@@ -91,5 +91,5 @@ A playbook change goes through the same diff/review/commit discipline as applica
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[18 - Security Hardening]] | **Next:** [[20 - Monitoring & Observability]]
-- **Children:** [[Git for Sysadmins]], [[Ansible Basics]], [[Monitoring]]
+- **Children:** [[Git for Sysadmins]], [[Ansible Basics]], [[Monitoring]], [[AI-Assisted Administration]]
 - **Related Notes:** [[17 - Shell Programming]], [[Cron Jobs]], [[Backups]], [[Firewall]], [[SELinux]], [[AppArmor]]

@@ -491,4 +491,4 @@ Btrfs "full" problems are usually **metadata** space (`btrfs balance` helps). RA
 ## Connections
 - **Parent:** [[11 - Disks and Filesystems]]
 - **Sibling Sub-Nodes:** [[Inodes]], [[Mounts]], [[LVM]], [[Adding Disks]], [[Swap Space|Swap]]
-- **Related Spine Notes:** [[Available Memory / Disk]], [[12 - Booting Linux]], Ubuntu/Debian, RHEL/Rocky/Alma
+- **Related Spine Notes:** [[Available Memory / Disk]], [[12 - Booting Linux]]

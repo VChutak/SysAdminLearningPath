@@ -504,4 +504,4 @@ sudo pvremove /dev/vdb1
 ## Connections
 - **Parent:** [[11 - Disks and Filesystems]]
 - **Sibling Sub-Nodes:** [[Inodes]], [[Filesystems]], [[Mounts]], [[Adding Disks]], [[Swap Space|Swap]]
-- **Related Spine Notes:** [[Available Memory / Disk]], RHEL/Rocky/Alma, Ubuntu/Debian
+- **Related Spine Notes:** [[Available Memory / Disk]]

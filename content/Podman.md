@@ -589,4 +589,4 @@ After that, `--memory`, `--cpus` and `PidsLimit=` take effect for rootless conta
 ## Connections
 - **Parent:** [[16 - Containerization]]
 - **Sibling Sub-Node:** [[Containers]]
-- **Related Spine Notes:** RHEL/Rocky/Alma, [[09 - Service Management (systemd)]], [[Creating New Services]], [[Containers|Docker]], [[Kubernetes Basics|Kubernetes]]
+- **Related Spine Notes:** [[09 - Service Management (systemd)]], [[Creating New Services]], [[Containers|Docker]], [[Kubernetes Basics|Kubernetes]]
