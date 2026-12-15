@@ -9,7 +9,9 @@ import { loadVault } from '../lib/vault.mjs';
 const STALE_DAYS = 365;
 const buildDay = new Date().toISOString().slice(0, 10);
 const ageDays = (d: string) => Math.floor((Date.parse(buildDay) - Date.parse(d)) / 86400000);
-const written = loadVault().notes.filter((n: any) => !n.planned);
+const all = loadVault().notes;
+const mine = all.filter((n: any) => n.mine).sort((a: any, b: any) => a.title.localeCompare(b.title));
+const written = all.filter((n: any) => !n.planned && !n.mine);
 const checked = written.filter((n: any) => n.verified);
 const stale = checked.filter((n: any) => ageDays(n.verified) > STALE_DAYS).sort((a: any, b: any) => a.verified.localeCompare(b.verified));
 const never = written.filter((n: any) => !n.verified).sort((a: any, b: any) => a.title.localeCompare(b.title));
@@ -94,6 +96,14 @@ const freshCount = checked.length - stale.length;
   <h2 class="section-title">Overall progress</h2>
   <div class="kpis" id="totals"></div>
 
+  <h2 class="section-title">My notes</h2>
+  {mine.length ? (
+    <ul class="prob-notes">
+      {mine.map((n: any) => <li><a href={n.url}>{n.title}</a><span class="muted">{n.parent ? `under ${String(n.parent).replace(/^\[\[|\]\]$/g, '')}` : ''}</span></li>)}
+    </ul>
+  ) : <p class="muted">Pages you add with the Sub-page button show up here.</p>}
+  <p class="muted exam-intro">Your own pages carry <code>author: me</code>. They are labelled "My note", have no flashcards and are left out of plans and time estimates. To find them in search, use the <b>source</b> filter.</p>
+
   <h2 class="section-title">Note freshness</h2>
   <p class="muted exam-intro">Each note can carry a <code>verified:</code> date in its frontmatter: the day its commands and facts were last checked against current RHEL and Ubuntu. Notes not checked for more than {STALE_DAYS} days are flagged so you read them with a little more care. Worked out on {buildDay}, the day the site was built.</p>
   <div class="kpis">
@@ -164,7 +174,7 @@ const freshCount = checked.length - stale.length;
       $('plan-h').classList.toggle('first', !rows.length);
     }
 
-    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean; min?: number };
+    type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean; min?: number; mine?: boolean };
     let spinesData: { title: string; url: string; track: string; planned: boolean; requires: string[] }[] = [];
     let tracks: { id: string; name: string; url: string }[] = [];
     type Obj = { id: string; text: string; notes: string[] };
@@ -286,7 +296,7 @@ const freshCount = checked.length - stale.length;
       const items: Item[] = [];
       // what to read next follows the active track (Linux until you switch on the DevOps roadmap page)
       const track = activeTrack(s);
-      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && (n.track || 'linux') === track);
+      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && !n.mine && (n.track || 'linux') === track);
 
       // 1. mixed review: everything due (flashcards, drill items, re-reads) in one session
       const dueCards = Object.values(s.cards).filter((c) => c.due <= t).length;
@@ -779,7 +789,7 @@ const freshCount = checked.length - stale.length;
       const budget = hours * 60 * 0.8;
       const review = (hours * 60 * 0.2) / days;
       const track = activeTrack(s);
-      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && !n.isSpine && (n.track || 'linux') === track);
+      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && !n.mine && !n.isSpine && (n.track || 'linux') === track);
       // start in the spine you touched last, then follow the reading order
       const touched = learnable.filter((n) => s.notes[n.slug] && s.notes[n.slug].s !== 'none').sort((a, b) => s.notes[b.slug].u - s.notes[a.slug].u);
       const spineOrder = [...new Set(learnable.map((n) => n.spine!))];

@@ -2,6 +2,7 @@
 title: "OS Machine ID"
 parent: "[[Basic Commands]]"
 status: sub-node
+author: me
 tags: [linux]
 created: 2026-12-13
 ---

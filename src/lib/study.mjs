@@ -95,7 +95,7 @@ export async function getStudy() {
     const slug = n.slug || 'index';
     const spine = site.spineOf(n.title);
     const seen = new Map();
-    for (const c of sink.cards) {
+    for (const c of n.mine ? [] : sink.cards) {
       let id = cardId(slug, c.q);
       const k = (seen.get(id) || 0) + 1;
       seen.set(id, k);
@@ -103,7 +103,7 @@ export async function getStudy() {
       cards.push({ id, slug, note: n.title, url: n.url, spine, q: c.qHtml, a: c.aHtml, ...(c.kind ? { kind: c.kind } : {}) });
     }
     notes.push({
-      slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, cards: sink.cards.length, checks: sink.checks, min: noteEffort(n.body).total,
+      slug, title: n.title, url: n.url, file: n.file, spine, isSpine: site.isSpine(n.title), runbook: !!n.runbook, ...(n.mine ? { mine: true } : {}), cards: n.mine ? 0 : sink.cards.length, checks: sink.checks, min: noteEffort(n.body).total,
       track: site.trackOf(n.title), planned: !!n.planned, isIndex: slug === 'index' || site.isTrackIndex(n.title),
       requires: site.requiresOf(n.title).map((t) => site.byTitle.get(t)?.slug).filter(Boolean),
     });

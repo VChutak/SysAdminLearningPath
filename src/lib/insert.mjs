@@ -80,6 +80,7 @@ export function newNote({ title, parent, body, date, video }) {
     parent ? `parent: ${JSON.stringify(`[[${parent}]]`)}` : null,
     'status: sub-node',
     'tags: [linux]',
+    "author: me",
     `created: ${date}`,
     '---',
   ].filter(Boolean);
@@ -115,6 +116,7 @@ export function newRunbook({ title, date, related = [] }) {
     `title: ${JSON.stringify(title)}`,
     'type: runbook',
     'tags: [runbook]',
+    "author: me",
     `created: ${date}`,
     '---',
     '> [!abstract] Goal',

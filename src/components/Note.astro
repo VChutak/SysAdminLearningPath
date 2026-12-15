@@ -69,7 +69,8 @@ const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
 // reading time from the words in the note (about 200 a minute for technical text)
 const { words, read: minutes } = noteEffort(entry.body || '');
 // "where am I": this note's place in its spine and the time left in the spine
-const spineNotes = spine ? site.reading.filter((n: any) => !site.isSpine(n.title) && !n.runbook && site.spineOf(n.title) === spine) : [];
+const isMine = !!note?.mine;
+const spineNotes = spine ? site.reading.filter((n: any) => !site.isSpine(n.title) && !n.runbook && !n.mine && site.spineOf(n.title) === spine) : [];
 const spineTotal = spineNotes.reduce((s: number, n: any) => s + noteEffort(n.body).total, 0);
 const posInSpine = spineNotes.findIndex((n: any) => n.title === title);
 const leftInSpine = posInSpine >= 0 ? spineNotes.slice(posInSpine).reduce((s: number, n: any) => s + noteEffort(n.body).total, 0) : 0;
@@ -108,6 +109,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       </div>
     )
   }
+  {isMine && <p class="mine-strip" data-pagefind-ignore><span class="mine-tag">My note</span> Written by you. Not part of the course: no flashcards, not counted in plans or time estimates.</p>}
   {
     isSpine && outcome && (
       <p class="spine-outcome" data-pagefind-ignore>
@@ -178,7 +180,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     )
   }
   {
-    !isIndex && !isTrackIndex && !isPlanned && (
+    !isIndex && !isTrackIndex && !isPlanned && !isMine && (
       <p class:list={['verified-line', { stale: staleNote || !verified }]} data-pagefind-ignore>
         {verified
           ? staleNote
@@ -190,9 +192,10 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   }
   {studyable && <Reread slug={slug} />}
 
-  <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`} data-runbook={isRunbook ? '' : undefined}>
+  <article class="note-body" data-pagefind-body data-pagefind-meta={`title:${title}`} data-runbook={isRunbook ? '' : undefined} data-lessons={studyable && !isSpine ? '' : undefined}>
     {isRunbook && <span hidden data-pagefind-filter="spine">Runbooks</span>}
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
+    {!isIndex && <span hidden data-pagefind-filter="source">{isMine ? 'My notes' : 'Course'}</span>}
     <Content />
   </article>
   {studyable && <Checkpoint slug={slug} next={next ? { title: label(next.title), url: next.url } : null} />}
@@ -204,8 +207,9 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
           <h2>{isIndex || isTrackIndex ? 'All spines' : isSpine ? 'Topics in this spine' : 'Sub-pages'}</h2>
           <div class="card-grid">
             {kids.map((k: any) => (
-              <a class:list={['card', { 'is-planned': k.planned }]} href={k.url}>
+              <a class:list={['card', { 'is-planned': k.planned, 'is-mine': k.mine }]} href={k.url}>
                 <span class="card-title">{label(k.title)}</span>
+                {k.mine && <span class="mine-tag">My note</span>}
                 {site.children(k.title).length > 0 && <span class="muted">{site.children(k.title).length} topics</span>}
                 {(k.planned || site.requiresOf(k.title).length > 0) && (
                   <span class="card-tags">

@@ -109,6 +109,8 @@ export function loadVault() {
       track: data.track ? String(data.track) : null,
       // a planned page is an outline: kept out of plans and statistics until written
       planned: data.planned === true,
+      // your own pages (author: me): labelled, kept out of flashcards, plans and estimates
+      mine: data.author === 'me',
       requires: (Array.isArray(data.requires) ? data.requires : data.requires ? [data.requires] : []).map(unlink).filter(Boolean),
       runbook: isRunbookFile(file) || data.type === 'runbook',
       // date the facts in the note were last checked (YYYY-MM-DD), or null if never
