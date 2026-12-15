@@ -78,7 +78,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         crumbs.map((c) => (
           <>
             <a href={c.url}>{c.title === 'Linux Roadmap' ? 'Home' : label(c.title)}</a>
-            <span>›</span>
+            <Icon name="chevronRight" size={16} class="crumb-sep" />
           </>
         ))
       }
@@ -253,7 +253,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       {
         prev ? (
           <a class="prev" href={prev.url}>
-            <span class="muted">← Previous</span>
+            <span class="muted pager-dir"><Icon name="arrowBack" size={16} /> Previous</span>
             <span>{label(prev.title)}</span>
           </a>
         ) : (
@@ -263,7 +263,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       {
         next && (
           <a class="next" href={next.url}>
-            <span class="muted">Next →</span>
+            <span class="muted pager-dir">Next <Icon name="arrow" size={16} /></span>
             <span>{label(next.title)}</span>
           </a>
         )

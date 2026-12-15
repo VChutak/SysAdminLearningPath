@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Base title="Not found" indexable={false}>
@@ -7,5 +8,5 @@ import Base from '../layouts/Base.astro';
   <p>
     If you just created this page, Vercel is probably still rebuilding. Give it a minute and refresh.
   </p>
-  <p><a href="/">← Back to the master index</a> · <a href="/search/">Search</a></p>
+  <p><a href="/" class="back-link"><Icon name="arrowBack" size={18} /> Back to the master index</a> · <a href="/search/">Search</a></p>
 </Base>
