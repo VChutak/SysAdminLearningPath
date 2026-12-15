@@ -210,6 +210,17 @@ On **Ubuntu**, `adduser alice docker` and `deluser alice docker` also add and re
 
 ---
 
+> [!lab] Lab `group-primary`: Change a user's primary group
+> Make `analytics` the primary group of `sam`, and add `sam` to `docs`, without removing `sam` from `dev`.
+>
+> ```bash
+> lab setup group-primary
+> lab shell
+> lab check group-primary
+> ```
+>
+> - [ ] Lab `group-primary` passed
+
 ## 5. When Do Group Changes Take Effect?
 
 > [!warning] Group membership is fixed when a login session starts
@@ -347,6 +358,17 @@ With classic NFS (`sec=sys`), the **client sends numbers**. If `alice` is UID 10
 Copying files between servers with `rsync -a`/`tar` restores owners **by name if it exists**, else by number (see [[Archiving and Compressing]]). If `postgres` is UID 26 on RHEL and UID 112 on Ubuntu, a database directory moved between them needs a `chown`. Use `--numeric-owner` when the numbers are what must be kept.
 
 ---
+
+> [!lab] Lab `uid-mismatch`: Fix a UID mismatch after a migration
+> Files on `/srv/share/pat` show owner `1500`, but `pat` was created here with UID 1600. Give `pat` UID and GID 1500, so the share and the home directory both belong to `pat`.
+>
+> ```bash
+> lab setup uid-mismatch
+> lab shell
+> lab check uid-mismatch
+> ```
+>
+> - [ ] Lab `uid-mismatch` passed
 
 ## 10. Who Am I, Really? (Identity Inside Scripts and Sessions)
 

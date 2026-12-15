@@ -200,6 +200,17 @@ Or, from the user's own machine: `ssh-copy-id deploy@server` (which needs passwo
 
 ---
 
+> [!lab] Lab `user-create`: Create a user exactly to spec
+> Create group `devs` with GID 3001, then user `jdoe`: UID 2001, full name `Jane Doe`, shell `/bin/bash`, a home directory, supplementary group `devs`. Set a temporary password and force a change at the first login.
+>
+> ```bash
+> lab setup user-create
+> lab shell
+> lab check user-create
+> ```
+>
+> - [ ] Lab `user-create` passed
+
 ## 3. Passwords
 
 ### 3.1 Setting and changing passwords
@@ -273,6 +284,17 @@ sudo faillock --user alice --reset    # unlock after too many failures
 "I'm sure my password is right, but I can't log in" → check `faillock`, `chage -l` (expired?), `passwd -S` (locked?), and the auth log.
 
 ---
+
+> [!lab] Lab `user-expiry`: A contractor account with an end date
+> The `contractor` account must stop working after 2027-06-30. Its password must be changed every 90 days, with a warning 14 days before.
+>
+> ```bash
+> lab setup user-expiry
+> lab shell
+> lab check user-expiry
+> ```
+>
+> - [ ] Lab `user-expiry` passed
 
 ## 4. Modifying Users: `usermod`
 
@@ -383,6 +405,17 @@ sudo find / -xdev \( -nouser -o -nogroup \) -ls 2>/dev/null   # files whose owne
 If a **new** user later gets the **same UID** (e.g. 1001 is free again, and useradd picks the next free number), they automatically **own** all of the old user's leftover files. Before deleting: hand over or `chown` the files, archive them, or remove them. Many orgs never reuse UIDs (set them explicitly, or manage them centrally).
 
 ---
+
+> [!lab] Lab `user-offboard`: Offboard a user without losing their work
+> `leaver` has left. Block every way in (password and SSH keys), stop their running processes, remove their crontab, and hand `/srv/projects` to `manager`. Keep the account and home for now.
+>
+> ```bash
+> lab setup user-offboard
+> lab shell
+> lab check user-offboard
+> ```
+>
+> - [ ] Lab `user-offboard` passed
 
 ## 6. Groups (the Commands You Need)
 

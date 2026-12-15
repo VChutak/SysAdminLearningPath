@@ -429,6 +429,17 @@ SFTP-only accounts (file transfer without a shell) and further SSH options are c
 
 ---
 
+> [!lab] Lab `login-restrict`: Control who can log in
+> Allow SSH logins only for members of `sshusers` (add `student` first, so you do not lock yourself out). The service account `svcacct` must keep existing but get no shell.
+>
+> ```bash
+> lab setup login-restrict
+> lab shell
+> lab check login-restrict
+> ```
+>
+> - [ ] Lab `login-restrict` passed
+
 ## 8. Auditing "Who Can Do What"
 
 ```bash
