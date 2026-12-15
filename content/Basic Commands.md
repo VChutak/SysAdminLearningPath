@@ -90,6 +90,8 @@ set | head                            # all shell variables and functions
 
 `PATH` is the one that bites most often: `export PATH=/opt/bin:$PATH` in an interactive shell affects that shell and its children, but not your next SSH login, and not systemd services (which get their own environment from the unit file). Persisting a `PATH` change means `~/.bashrc` or `~/.profile` for your user, `/etc/profile.d/*.sh` for all logins, and `Environment=`/`EnvironmentFile=` in a systemd unit for services.
 
+![](https://www.youtube.com/watch?v=h36Xc38SDHg)
+
 ---
 
 ## 2. Directory Traversal (`cd`, `pushd`, `popd`)
