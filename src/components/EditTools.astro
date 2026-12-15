@@ -9,15 +9,16 @@ import Icon from './Icon.astro';
 <div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="unlock-dlg" class="dlg">
-  <form method="dialog">
+  <form method="post" action="/api/auth" id="unlock-form">
     <h3>Unlock editing</h3>
     <p class="unlock-reason" id="unlock-reason" hidden></p>
     <p class="muted">Enter the <code>EDIT_PASSWORD</code> you set in Vercel. It is kept in this browser only. Unlocking turns on editing, the tutor and syncing your progress.</p>
-    <div class="field"><input type="password" id="unlock-pw" placeholder=" " autocomplete="current-password" required /><label for="unlock-pw">Password</label></div>
+    <input type="text" name="username" autocomplete="username" value="SysAdminPath editor" readonly hidden />
+    <div class="field"><input type="password" name="password" id="unlock-pw" placeholder=" " autocomplete="current-password" required /><label for="unlock-pw">Password</label></div>
     <p class="err" id="unlock-err"></p>
     <div class="row">
-      <button value="cancel" formnovalidate class="btn-text">Cancel</button>
-      <button id="unlock-go" value="default" class="btn-filled">Unlock</button>
+      <button type="button" id="unlock-cancel" class="btn-text">Cancel</button>
+      <button type="submit" id="unlock-go" class="btn-filled">Unlock</button>
     </div>
   </form>
 </dialog>
@@ -109,7 +110,9 @@ import Icon from './Icon.astro';
   });
   // the reason is set by whoever asked (requestUnlock); clear it so a plain click on the lock shows none
   unlockDlg.addEventListener('close', () => ($('unlock-reason').hidden = true));
-  $('unlock-go').addEventListener('click', async (e) => {
+  $('unlock-cancel').addEventListener('click', () => unlockDlg.close());
+  // A real form submit with a username field is what makes browsers offer to save the password.
+  $('unlock-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const value = $<HTMLInputElement>('unlock-pw').value;
     try {
@@ -117,6 +120,9 @@ import Icon from './Icon.astro';
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Wrong password');
       localStorage.setItem('editPassword', value);
+      // Chromium browsers: ask explicitly to save it (others prompt from the submitted form)
+      const PC = (window as any).PasswordCredential;
+      if (PC) navigator.credentials.store(new PC({ id: 'SysAdminPath editor', password: value, name: 'SysAdminPath editor' })).catch(() => {});
       root.classList.add('can-edit');
       unlockDlg.close();
       window.dispatchEvent(new Event('unlocked'));

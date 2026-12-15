@@ -1195,11 +1195,6 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .mix-bar > div { height: 100%; width: 0; background: var(--md-primary); transition: width 0.3s; }
 .mix-card #k-reread .fc-actions { flex-wrap: wrap; }
 /* the top links that are also in the sidebar give way first when the bar gets tight */
-@media (max-width: 1600px) and (min-width: 901px) { .can-edit .topnav .nav-x1 { display: none; } }
-@media (max-width: 1500px) and (min-width: 901px) { .topnav .nav-x1, .can-edit .topnav .nav-x2 { display: none; } }
-@media (max-width: 1400px) and (min-width: 901px) { .topnav .nav-x2, .can-edit .topnav .nav-x3 { display: none; } }
-@media (max-width: 1280px) and (min-width: 901px) { .topnav .nav-x3, .can-edit .topnav .nav-x0 { display: none; } }
-@media (max-width: 1150px) and (min-width: 901px) { .topnav .nav-x0 { display: none; } }
 
 /* ---------- locked: features that need the tutor ---------- */
 .unlock-reason { margin: 0 0 8px; padding: 10px 14px; border-radius: var(--shape-s); background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
@@ -1426,3 +1421,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .continue-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border-radius: var(--shape-m); background: var(--md-surface-low); }
 .continue-list .muted { font-size: 0.875rem; }
 .resume-dev { font-style: normal; opacity: 0.8; }
+
+/* desktop: study tools live in the top bar, not the sidebar */
+@media (min-width: 901px) { .sidebar .side-mobile { display: none; } }
+@media (max-width: 1240px) and (min-width: 901px) { .topnav > a, .mega-btn { padding-left: 10px; padding-right: 10px; } }

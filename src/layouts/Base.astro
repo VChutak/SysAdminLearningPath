@@ -93,13 +93,11 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
             }
           </div>
         </div>
-        <a href="/dashboard/" class:list={[{ active: path.startsWith('/dashboard') }]}>Dashboard</a>
         <a href="/mix/" class:list={[{ active: path.startsWith('/mix') }]}>Mixed review</a>
-        <a href="/review/" class:list={['nav-x0', { active: path.startsWith('/review') }]}>Flashcards <span class="badge" data-due-badge hidden></span></a>
+        <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Flashcards <span class="badge" data-due-badge hidden></span></a>
         <a href="/drill/" class:list={[{ active: path.startsWith('/drill') }]}>Drill</a>
-        <a href="/runbooks/" class:list={['nav-x3', { active: path.startsWith('/runbooks') }]}>Runbooks</a>
-        <a href="/commands/" class:list={['nav-x2', { active: path.startsWith('/commands') }]}>Commands</a>
-        <a href="/exams/" class:list={['nav-x1', { active: path.startsWith('/exams') }]}>Exams</a>
+        <a href="/commands/" class:list={[{ active: path.startsWith('/commands') }]}>Commands</a>
+        <a href="/exams/" class:list={[{ active: path.startsWith('/exams') }]}>Exams</a>
       </nav>
       <button class="search-btn" id="search-open" aria-label="Search">
         <Icon name="search" size={22} /><span>Search notes</span><kbd>/</kbd>
@@ -116,17 +114,16 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
 
     <div class:list={['shell', { wide, 'no-outline': !hasOutline }]}>
       <aside class="sidebar" id="sidebar">
-        <a href="/" class:list={['side-home', { active: current === 'Linux Roadmap' }]}><Icon name="home" size={20} /> Master index</a>
         <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
-        <a href="/mix/" class:list={['side-home', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
-        <a href="/review/" class:list={['side-home', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
-        <a href="/drill/" class:list={['side-home', { active: path.startsWith('/drill') }]}><Icon name="keyboard" size={20} /> Drill</a>
+        <a href="/mix/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
+        <a href="/review/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
+        <a href="/drill/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/drill') }]}><Icon name="keyboard" size={20} /> Drill</a>
         <a href="/runbooks/" class:list={['side-home', { active: path.startsWith('/runbooks') }]}><Icon name="play" size={20} /> Runbooks</a>
         <a href="/breakfix/" class:list={['side-home', { active: path.startsWith('/breakfix') }]}><Icon name="restart" size={20} /> Break-fix lab</a>
-        <a href="/commands/" class:list={['side-home', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Commands</a>
+        <a href="/commands/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Commands</a>
         <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> Progress by spine</a>
-        <a href="/exams/" class:list={['side-home', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
+        <a href="/exams/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
         <ol class="spine-list">
           {
             navSpines.map((s: any) => {
