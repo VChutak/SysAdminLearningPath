@@ -119,6 +119,17 @@ All the inputs must produce lines **in the same order and count**, since `paste`
 
 ---
 
+> [!lab] Lab `paste-csv`: Glue columns into a CSV
+> `/srv/text` has three one-column files: `hosts.col`, `ips.col`, `roles.col`. Write `/root/answers/inventory.csv` with `host,ip,role` per line, and `/root/answers/hostline.txt` with all host names on one line separated by spaces.
+>
+> ```bash
+> lab setup paste-csv
+> lab shell
+> lab check paste-csv
+> ```
+>
+> - [ ] Lab `paste-csv` passed
+
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

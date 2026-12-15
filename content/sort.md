@@ -155,6 +155,17 @@ sort file > file.tmp && mv file.tmp file      # ✓ explicit
 
 ---
 
+> [!lab] Lab `sort-columns`: Sort a server list by two keys
+> `/srv/text/servers.txt` has `name ram_gb disk_gb`. Write it to `/root/answers/sorted.txt` sorted by RAM, biggest first (numerically), and servers with the same RAM by name A to Z.
+>
+> ```bash
+> lab setup sort-columns
+> lab shell
+> lab check sort-columns
+> ```
+>
+> - [ ] Lab `sort-columns` passed
+
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

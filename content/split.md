@@ -120,6 +120,17 @@ csplit file '/^START/' '{*}'                            # split at lines matchin
 
 ---
 
+> [!lab] Lab `split-reassemble`: Split a big file and put it back together
+> Split `/srv/text/big.bin` into 1 MiB pieces in `/root/practice/parts`, named `part_00`, `part_01` and so on. Then reassemble them into `/root/practice/restored.bin` and prove with `sha256sum` that it is identical.
+>
+> ```bash
+> lab setup split-reassemble
+> lab shell
+> lab check split-reassemble
+> ```
+>
+> - [ ] Lab `split-reassemble` passed
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

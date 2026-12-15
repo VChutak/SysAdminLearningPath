@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       systemd systemd-sysv dbus openssh-server sudo cron rsyslog logrotate \
       vim nano less man-db file tree curl ca-certificates dnsutils iproute2 iputils-ping \
       procps psmisc lsof strace acl attr tar gzip zip unzip bzip2 xz-utils git \
-      nginx python3 python3-yaml bash-completion jq rsync \
+      nginx python3 python3-yaml bash-completion jq rsync make \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && systemctl disable nginx \

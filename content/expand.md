@@ -95,6 +95,17 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 
 ---
 
+> [!lab] Lab `tabs-yaml-make`: Tabs out of YAML, tabs kept in a Makefile
+> In `/root/practice/build`, `config.yaml` is indented with tabs, which YAML forbids: convert it to spaces. The `Makefile` must keep its tabs, or `make` breaks. `grep -P '\t'` and `cat -A` find tabs.
+>
+> ```bash
+> lab setup tabs-yaml-make
+> lab shell
+> lab check tabs-yaml-make
+> ```
+>
+> - [ ] Lab `tabs-yaml-make` passed
+
 ## 4. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

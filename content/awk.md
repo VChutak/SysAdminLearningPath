@@ -258,6 +258,17 @@ last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c
 
 ---
 
+> [!lab] Lab `awk-bytes`: Total bytes per client with awk
+> In `/srv/text/web.log` the last field is the response size. With one `awk` program (an associative array) and `sort`, write the 5 clients that downloaded the most bytes to `/root/answers/bytes.txt` as `IP total`, biggest first.
+>
+> ```bash
+> lab setup awk-bytes
+> lab shell
+> lab check awk-bytes
+> ```
+>
+> - [ ] Lab `awk-bytes` passed
+
 ## 12. What You Will Stumble Upon at Work (Real-World Traps)
 
 1. **`mawk` vs `gawk`**: a one-liner with `gensub`, `asort`, `strftime` or `IGNORECASE` works on RHEL and fails on Ubuntu (`function gensub never defined`).

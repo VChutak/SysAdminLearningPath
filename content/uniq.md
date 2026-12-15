@@ -130,6 +130,17 @@ printf 'id1 same\nid2 same\n' | uniq -f1 -c         # skip the ID field, compare
 
 ---
 
+> [!lab] Lab `uniq-freq`: A frequency table of status codes
+> From `/srv/text/web.log` (field 6 is the HTTP status), write `/root/answers/codes.txt`: one line per status code, `count code`, most frequent first. The classic `sort | uniq -c | sort -rn` pipeline.
+>
+> ```bash
+> lab setup uniq-freq
+> lab shell
+> lab check uniq-freq
+> ```
+>
+> - [ ] Lab `uniq-freq` passed
+
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

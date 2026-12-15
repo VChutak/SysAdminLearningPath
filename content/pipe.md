@@ -150,6 +150,16 @@ Used by some logging daemons and for connecting programs that insist on a file n
 
 ---
 
+> [!lab] Lab `pipe-pipefail`: A pipeline that does not hide failures
+> Write `/root/practice/report.sh`: it prints the number of lines of the file given as `$1` with `cat "$1" | wc -l`, and exits non-zero when the file does not exist. Without `set -o pipefail`, the pipeline's status is `wc`'s, and the error is hidden.
+>
+> ```bash
+> lab shell
+> lab check pipe-pipefail
+> ```
+>
+> - [ ] Lab `pipe-pipefail` passed
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

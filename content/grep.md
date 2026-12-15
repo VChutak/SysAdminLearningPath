@@ -203,6 +203,17 @@ grep '^wheel' /etc/group                                 # RHEL admin group;   U
 
 ---
 
+> [!lab] Lab `grep-failed`: Who is trying to break in?
+> From `/srv/text/auth.log`, list the unique IP addresses that had `Failed password for invalid user`, sorted, one per line, in `/root/answers/attackers.txt`. `grep -o` with an IP regex, or `awk`.
+>
+> ```bash
+> lab setup grep-failed
+> lab shell
+> lab check grep-failed
+> ```
+>
+> - [ ] Lab `grep-failed` passed
+
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

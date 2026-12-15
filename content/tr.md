@@ -132,6 +132,17 @@ tr -cd ',' <<< 'a,b,c,d' | wc -c                  # 3   number of commas → num
 
 ---
 
+> [!lab] Lab `tr-clean`: Clean a file that came from Windows
+> `/srv/text/hosts-windows.txt` has Windows line endings and mixed-case names. Write `/root/answers/hosts-clean.txt` with Unix line endings and every name lowercase, same order. `cat -A` shows the `^M`.
+>
+> ```bash
+> lab setup tr-clean
+> lab shell
+> lab check tr-clean
+> ```
+>
+> - [ ] Lab `tr-clean` passed
+
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

@@ -100,6 +100,17 @@ dmesg | head -n 30                                    # earliest kernel messages
 
 ---
 
+> [!lab] Lab `head-tail-range`: Cut a range of lines out of a log
+> `/root/practice-range.txt` names a range of 25 lines of `/srv/text/events.log`. Write exactly those lines to `/root/answers/window.txt`, using `head` and `tail` (then try it with `sed -n`).
+>
+> ```bash
+> lab setup head-tail-range
+> lab shell
+> lab check head-tail-range
+> ```
+>
+> - [ ] Lab `head-tail-range` passed
+
 ## 3. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

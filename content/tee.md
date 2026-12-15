@@ -121,6 +121,17 @@ With `>(…)` the consumers run **in the background**; the shell may return befo
 
 ---
 
+> [!lab] Lab `tee-sudo`: Write to a root file with sudo tee
+> As `student` (password `student`), append the line `10.0.0.5 db01.internal` to `/etc/hosts`. `sudo echo ... >> /etc/hosts` fails: find out why, then do it with `sudo tee -a`. Don't open an editor or become root.
+>
+> ```bash
+> lab setup tee-sudo
+> lab shell
+> lab check tee-sudo
+> ```
+>
+> - [ ] Lab `tee-sudo` passed
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

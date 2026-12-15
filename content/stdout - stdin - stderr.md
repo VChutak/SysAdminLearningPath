@@ -186,6 +186,17 @@ sudo lsof -p "$(pgrep -n sshd)" | head       # all open files, pipes, sockets of
 
 ---
 
+> [!lab] Lab `streams-errors-only`: Count only the errors
+> `/root/practice/batch.sh` prints progress on stdout and problems on stderr. In one pipeline, count only the stderr lines and write the number to `/root/answers/errcount.txt`. The order of the redirections is the whole exercise.
+>
+> ```bash
+> lab setup streams-errors-only
+> lab shell
+> lab check streams-errors-only
+> ```
+>
+> - [ ] Lab `streams-errors-only` passed
+
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

@@ -119,6 +119,16 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 
 ---
 
+> [!lab] Lab `cut-passwd`: Users with a login shell
+> Write the names of all accounts whose shell is `/bin/bash` to `/root/answers/bash-users.txt`, sorted. Field 7 of `/etc/passwd` is the shell, field 1 the name.
+>
+> ```bash
+> lab shell
+> lab check cut-passwd
+> ```
+>
+> - [ ] Lab `cut-passwd` passed
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |

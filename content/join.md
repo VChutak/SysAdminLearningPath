@@ -142,6 +142,17 @@ awk 'NR==FNR {b[$1]=$2; next} $1 in b {print $1, $2, b[$1]}' B A
 
 ---
 
+> [!lab] Lab `join-dept`: Join two lists on an ID
+> `/srv/text/names.txt` has `id name`, `/srv/text/depts.txt` has `id dept`, neither sorted, and not every ID has a department. Write `/root/answers/staff.txt` with `id name dept` for every ID in both files. `join` needs sorted input: the classic trap.
+>
+> ```bash
+> lab setup join-dept
+> lab shell
+> lab check join-dept
+> ```
+>
+> - [ ] Lab `join-dept` passed
+
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
