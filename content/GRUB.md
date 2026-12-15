@@ -218,6 +218,20 @@ A drop-in like `/etc/default/grub.d/50-console.cfg` (containing `GRUB_CMDLINE_LI
 
 ---
 
+> [!lab] Lab `grub-cmdline`: Add a kernel parameter and boot menu timeout [VM]
+> Add `audit_backlog_limit=8192` to the kernel command line of every kernel, including future ones, and make the boot menu wait 5 seconds. Regenerate the boot configuration the way your distribution expects.
+>
+> Needs the full VM: containers have no bootloader or initramfs. Works on both VMs (`LAB_MACHINE=rhel` for AlmaLinux).
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup grub-cmdline
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check grub-cmdline
+> ```
+>
+> - [ ] Lab `grub-cmdline` passed
+
 ## 4. Choosing the Default Kernel
 
 ```bash

@@ -209,6 +209,17 @@ systemd-analyze verify /etc/systemd/system/myapp.service    # lint a unit file
 
 ---
 
+> [!lab] Lab `boot-analyze`: What slowed down the boot?
+> In `/root/answers/boot.txt` write three lines: the unit that took longest to start this boot, the default target, and the running kernel version.
+>
+> ```bash
+> lab setup boot-analyze
+> lab shell
+> lab check boot-analyze
+> ```
+>
+> - [ ] Lab `boot-analyze` passed
+
 ## 5. The `initramfs`: Why It Exists and When to Rebuild It
 
 The kernel can't read your root filesystem until it has the right **drivers** (NVMe, RAID, LVM, encrypted disk, network storage) and has done any **setup** (LUKS passphrase, `vgchange -ay`). Those drivers are modules stored *on* the root filesystem: a chicken-and-egg problem. The **initramfs** is a small archive holding just enough to solve it. The bootloader loads it into RAM, and it mounts the real root and hands over.

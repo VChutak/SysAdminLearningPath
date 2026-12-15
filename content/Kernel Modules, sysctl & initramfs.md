@@ -78,6 +78,17 @@ This is how module-specific parameters (documented via `modinfo <module>`'s "par
 
 ---
 
+> [!lab] Lab `module-blacklist`: Stop a kernel module from ever loading
+> Security policy: no USB storage. Make sure `usb_storage` is never loaded, neither automatically nor by a manual `modprobe`.
+>
+> ```bash
+> lab setup module-blacklist
+> lab shell
+> lab check module-blacklist
+> ```
+>
+> - [ ] Lab `module-blacklist` passed
+
 ## 3. `sysctl`: Tuning a Running Kernel
 
 `sysctl` reads and writes **kernel runtime parameters** — values that control kernel behavior while the system is running, without needing a reboot or a module reload. Every parameter also has a direct filesystem representation under `/proc/sys/`.
@@ -115,6 +126,17 @@ sudo sysctl -p /etc/sysctl.d/99-custom.conf   # reload just one specific file
 | `net.ipv4.icmp_echo_ignore_all` | Already tested live in [[ICMP]] — disables all ping responses host-wide |
 
 ---
+
+> [!lab] Lab `sysctl-persist`: Tune the kernel, permanently
+> Turn on IP forwarding and set `net.core.somaxconn` to 4096, now and at every boot, in `/etc/sysctl.d/90-lab.conf`.
+>
+> ```bash
+> lab setup sysctl-persist
+> lab shell
+> lab check sysctl-persist
+> ```
+>
+> - [ ] Lab `sysctl-persist` passed
 
 ## 4. `initramfs`: The Kernel's Bootstrap Filesystem
 
@@ -157,6 +179,20 @@ sudo update-initramfs -u -k all                   # Ubuntu: update for every ins
 > Exactly the scenario flagged in [[Software RAID (mdadm)|RAID mdadm]] Section 5 and [[LUKS Disk Encryption|LUKS Encryption]]: editing `/etc/crypttab`, `/etc/mdadm.conf`, or adding a storage-related kernel module option, and then rebooting **without** rebuilding initramfs first, means the new configuration is completely invisible to the boot process — the old initramfs, baked before the change, is still what actually runs. The system can fail to find or unlock its own root filesystem at the next boot, even though every configuration file on disk looks perfectly correct once you *can* boot into it to check.
 
 ---
+
+> [!lab] Lab `initramfs-module`: Put a driver into the initramfs [VM]
+> Make the `nbd` driver part of the initramfs (Ubuntu: `/etc/initramfs-tools/modules`; RHEL: a file in `/etc/dracut.conf.d/`) and rebuild the initramfs of the running kernel.
+>
+> Needs the full VM: containers have no bootloader or initramfs. Works on both VMs (`LAB_MACHINE=rhel` for AlmaLinux).
+>
+> ```bash
+> VAGRANT_EXPERIMENTAL=disks vagrant up ubuntu   # once, in the lab folder
+> LAB_BACKEND=vagrant lab setup initramfs-module
+> LAB_BACKEND=vagrant lab shell
+> LAB_BACKEND=vagrant lab check initramfs-module
+> ```
+>
+> - [ ] Lab `initramfs-module` passed
 
 ## 5. What You Will Stumble Upon at Work
 
