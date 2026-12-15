@@ -103,6 +103,12 @@ a:hover { text-decoration: underline; }
 code, kbd, pre { font-family: var(--mono); }
 button { font: inherit; color: inherit; cursor: pointer; }
 .icon { display: block; flex-shrink: 0; }
+/* Material Symbols: outlined by default, filled when the item is selected (M3) */
+.icon .i-f { display: none; }
+:is(.active, [aria-pressed='true'], [aria-current='page']) > .icon.has-fill .i-o,
+:is(.active, [aria-pressed='true'], [aria-current='page']) > span > .icon.has-fill .i-o { display: none; }
+:is(.active, [aria-pressed='true'], [aria-current='page']) > .icon.has-fill .i-f,
+:is(.active, [aria-pressed='true'], [aria-current='page']) > span > .icon.has-fill .i-f { display: inline; }
 .muted { color: var(--md-on-surface-variant); font-size: 0.9em; }
 [hidden] { display: none !important; }
 ::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }

@@ -1,5 +1,6 @@
 // Runs on every page: due-card badge, sidebar progress, note status control,
 // interactive checklists and copy buttons on code blocks.
+import { iconSvg, SYM } from './icons';
 import { getState, subscribe, update, now, today, logActivity, getStatus, statusText } from './progress-client';
 import { lineHash } from './linehash.mjs';
 
@@ -79,8 +80,8 @@ if (body && slug) {
 }
 
 /* ---------- copy buttons ---------- */
-const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
-const DONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+const COPY = iconSvg(SYM.copy, 18);
+const DONE = iconSvg(SYM.check, 18);
 export function addCopyButton(pre: HTMLElement, getText = () => pre.querySelector('code')?.textContent || pre.textContent || '') {
   // The button sits on a wrapper, not inside the <pre>: the <pre> scrolls sideways
   // for long lines, and anything inside it would scroll away with the code.
@@ -124,8 +125,8 @@ render();
 subscribe(render);
 
 /* ---------- sync status: a small chip, the full story in its tooltip ---------- */
-const CLOUD_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46A5.497 5.497 0 0 1 17.5 11.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z"/></svg>';
-const CLOUD_OK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM10 17l-3.5-3.5 1.41-1.41L10 14.17 15.18 9l1.41 1.41L10 17z"/></svg>';
+const CLOUD_OFF = iconSvg(SYM.cloudOff, 16);
+const CLOUD_OK = iconSvg(SYM.cloudDone, 16);
 function renderSync() {
   const st = getStatus();
   const short =
