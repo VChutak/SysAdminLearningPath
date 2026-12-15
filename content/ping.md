@@ -129,6 +129,17 @@ Tested against a deliberately unreachable test address: the command produced **n
 
 ---
 
+> [!lab] Lab `ping-read`: Read ping output
+> `lab setup` saves a ping to a slow API in `/root/ping.txt` (different every time). In `/root/answers/ping.txt` write three lines: the packet loss as a number, the average round-trip time as printed, and the `icmp_seq` numbers that got no reply, separated by spaces.
+>
+> ```bash
+> lab setup ping-read
+> lab shell
+> lab check ping-read
+> ```
+>
+> - [ ] Lab `ping-read` passed
+
 ## 5. What You Will Stumble Upon at Work
 
 - **"The network is slow" tickets with no other detail.** A sustained `ping -i 0.2 -c 50 <host>` and a look at `mdev`, not just `avg`, is a fast first triage step before escalating — distinguishes "consistently slow" from "occasionally spiking," which point to very different root causes.

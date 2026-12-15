@@ -174,6 +174,17 @@ Always **record what you saw and when** (copy the snapshot into the ticket) befo
 
 ---
 
+> [!lab] Lab `top-read`: Read top: memory, threads and nice
+> Three services run: `cache-loader`, `ingest-worker` and `batch-export`. Using `top` (and `ps` if you like), write in `/root/answers/top.txt`, one per line: the PID of the process with the most resident memory (`RES`), the number of threads ingest-worker's process runs, and the nice value batch-export runs at.
+>
+> ```bash
+> lab setup top-read
+> lab shell
+> lab check top-read
+> ```
+>
+> - [ ] Lab `top-read` passed
+
 ## 5. Acting on a Process: `kill`, `nice`, `renice`
 
 ```bash

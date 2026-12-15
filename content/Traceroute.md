@@ -93,6 +93,17 @@ None of this means the tool is broken or lying about the forward path — it mea
 
 ---
 
+> [!lab] Lab `trace-read`: Read a traceroute
+> `lab setup` saves a traceroute to a slow shop in `/root/trace.txt`. In `/root/answers/trace.txt` write three lines: how many hops away the destination is, the first hop behind the slow link (latency jumps there and stays high), and whether the hop showing `* * *` is losing your traffic (`yes` or `no`).
+>
+> ```bash
+> lab setup trace-read
+> lab shell
+> lab check trace-read
+> ```
+>
+> - [ ] Lab `trace-read` passed
+
 ## 5. `tracepath`: No Root, and It Shows the MTU
 
 ```bash

@@ -415,6 +415,17 @@ The senior habit is to reach for `strace` *first* (it is installed everywhere, i
 
 ---
 
+> [!lab] Lab `strace-missing`: Find what a program is missing with strace
+> `invoice-sync` fails with an error that tells you nothing. Use `strace` to find the file it cannot open, create that file, then find the TCP port it tries to connect to next. Write both in `/root/answers/strace.txt`: the full path on line 1, the port on line 2.
+>
+> ```bash
+> lab setup strace-missing
+> lab shell
+> lab check strace-missing
+> ```
+>
+> - [ ] Lab `strace-missing` passed
+
 ## 4. Common Sudden Production Failure Patterns & Instant Signatures
 
 - **Root Filesystem Suddenly Remounted Read-Only (`Read-only file system`):**

@@ -127,6 +127,17 @@ Tested: filtering a saved capture down to just SYN packets (`tcp[tcpflags] & tcp
 
 ---
 
+> [!lab] Lab `tcpdump-capture`: Capture a TCP handshake
+> A web server listens on `127.0.0.1:8086`. Capture one `curl` request to it into `/root/answers/web.pcap`, with a filter so the file holds nothing but port 8086. Then write in `/root/answers/flags.txt` the flags tcpdump shows on the server's answer to a SYN, and the flags a closed port answers a SYN with.
+>
+> ```bash
+> lab setup tcpdump-capture
+> lab shell
+> lab check tcpdump-capture
+> ```
+>
+> - [ ] Lab `tcpdump-capture` passed
+
 ## 5. DNS: a Second Real, Worked Example
 
 ```bash

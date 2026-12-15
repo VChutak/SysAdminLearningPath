@@ -176,6 +176,17 @@ Quick expiry check you can script: `openssl x509 -noout -checkend $((14*86400)) 
 
 ---
 
+> [!lab] Lab `tls-trust`: Make curl trust a server's certificate
+> A shop serves HTTPS on port 14443 of this machine with a self-signed certificate. Make `curl https://shop.lab:14443/` work with no `-k` and no `--cacert`: the name must resolve and the certificate must be in the system trust store. Write its expiry date as `YYYY-MM-DD` in `/root/answers/tls.txt`.
+>
+> ```bash
+> lab setup tls-trust
+> lab shell
+> lab check tls-trust
+> ```
+>
+> - [ ] Lab `tls-trust` passed
+
 ## 5. Incident Runbook 5: Kernel Packet Drops, Accept Queues, Ephemeral Ports & MTU Blackholes
 
 ```bash

@@ -134,6 +134,17 @@ Tested: `ss -xlnp` lists the Unix domain sockets in use for local inter-process 
 
 ---
 
+> [!lab] Lab `ss-who`: Who is connected to what?
+> Three services run: `job-queue`, `sync-agent` and `beacon`. In `/root/answers/sockets.txt` write, one per line: the TCP port job-queue listens on, the PID of that listener, how many established connections sync-agent holds to it (count connections, not rows), and the UDP port beacon listens on.
+>
+> ```bash
+> lab setup ss-who
+> lab shell
+> lab check ss-who
+> ```
+>
+> - [ ] Lab `ss-who` passed
+
 ## 6. What You Will Stumble Upon at Work
 
 - **A script from an old runbook calls `netstat` and fails on a fresh box.** Expected on current RHEL/Ubuntu — either install `net-tools`, or (better) rewrite the script around `ss`, since that's the tool that will actually be there going forward.

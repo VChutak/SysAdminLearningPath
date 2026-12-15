@@ -105,6 +105,17 @@ Tested exactly this sequence: with the sysctl set to `1`, even a loopback ping t
 
 ---
 
+> [!lab] Lab `icmp-ignore`: Make this host ignore ping
+> Make the kernel ignore every echo request, loopback included, and keep it that way after a reboot (a file in `/etc/sysctl.d/`). Then write in `/root/answers/icmp.txt`, one per line, the ICMP type numbers of an echo request, an echo reply and a time exceeded message.
+>
+> ```bash
+> lab setup icmp-ignore
+> lab shell
+> lab check icmp-ignore
+> ```
+>
+> - [ ] Lab `icmp-ignore` passed
+
 ## 5. Firewall Rules: `DROP` vs. `REJECT`, and Why It Matters
 
 The examples use `iptables` for brevity. On RHEL 9/10 the firewall is nftables (managed by firewalld); the nftables equivalent is shown after the results.

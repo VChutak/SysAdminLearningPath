@@ -158,6 +158,17 @@ timeout 3 bash -c '</dev/tcp/127.0.0.1/18081'; echo $?     # 1   -> "Connection 
 
 ---
 
+> [!lab] Lab `port-probe`: Probe a host's ports and path MTU
+> A host sits at `10.50.0.2`, behind a router. In `/root/answers/probe.txt` write three lines: its open TCP ports between 8000 and 8100 (lowest first, separated by spaces), the path MTU to it, and the largest payload `ping -M do -s` gets through.
+>
+> ```bash
+> lab setup port-probe
+> lab shell
+> lab check port-probe
+> ```
+>
+> - [ ] Lab `port-probe` passed
+
 ## 4. Packet Capture & Wire Forensics with `tcpdump`
 
 Always pass **`-nn`** (no DNS or port-name lookups: faster, and shows real numbers). Use **`-i any`** to capture on all interfaces (`eth0`, `lo`, `docker0`, CNI interfaces) at once, or name the interface to see the real Ethernet headers. Run as root (`sudo`).
