@@ -304,6 +304,66 @@
    "width": 280,
    "height": 60,
    "color": "4"
+  },
+  {
+   "id": "d03-1",
+   "type": "text",
+   "text": "[[HTTP in Depth for Operators]]",
+   "x": 720,
+   "y": 130,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d03-2",
+   "type": "text",
+   "text": "[[DNS for Services & Service Discovery]]",
+   "x": 720,
+   "y": 204,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d03-3",
+   "type": "text",
+   "text": "[[TLS Automation, ACME & mTLS]]",
+   "x": 720,
+   "y": 278,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d03-4",
+   "type": "text",
+   "text": "[[Load Balancing, Health Checks & CDNs]]",
+   "x": 720,
+   "y": 352,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d03-5",
+   "type": "text",
+   "text": "[[Container Networking, Service Meshes & Zero Trust]]",
+   "x": 720,
+   "y": 426,
+   "width": 280,
+   "height": 60,
+   "color": "4"
+  },
+  {
+   "id": "d03-6",
+   "type": "text",
+   "text": "[[Debugging a Request Hop by Hop]]",
+   "x": 720,
+   "y": 500,
+   "width": 280,
+   "height": 60,
+   "color": "4"
   }
  ],
  "edges": [
@@ -431,6 +491,48 @@
    "fromNode": "d02-5",
    "fromSide": "bottom",
    "toNode": "d02-6",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-d03-1",
+   "fromNode": "d03",
+   "fromSide": "bottom",
+   "toNode": "d03-1",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-1-d03-2",
+   "fromNode": "d03-1",
+   "fromSide": "bottom",
+   "toNode": "d03-2",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-2-d03-3",
+   "fromNode": "d03-2",
+   "fromSide": "bottom",
+   "toNode": "d03-3",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-3-d03-4",
+   "fromNode": "d03-3",
+   "fromSide": "bottom",
+   "toNode": "d03-4",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-4-d03-5",
+   "fromNode": "d03-4",
+   "fromSide": "bottom",
+   "toNode": "d03-5",
+   "toSide": "top"
+  },
+  {
+   "id": "e-d03-5-d03-6",
+   "fromNode": "d03-5",
+   "fromSide": "bottom",
+   "toNode": "d03-6",
    "toSide": "top"
   }
  ]

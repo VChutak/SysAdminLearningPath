@@ -4,21 +4,22 @@ parent: "[[DevOps Roadmap]]"
 order: 103
 status: core-concept
 track: devops
-planned: true
 requires:
   - "[[13 - Networking]]"
-tags: [devops, roadmap, planned]
+tags: [devops, roadmap]
 category: DevOps Roadmap
+verified: 2026-12-15
 ---
 
 # D03 - Networking for DevOps
 
 **Parent:** [[DevOps Roadmap]] | **Previous:** [[D02 - Programming for Ops]] | **Next:** [[D04 - Web Servers and Reverse Proxies]] | **Canvas:** [[DevOps-Roadmap.canvas|DevOps Roadmap]]
 
-> [!info] Planned spine
+> [!info] Core Spine Node (DevOps track)
 > Distributed systems fail at the network. This spine takes the Linux networking spine up a layer: how requests travel from a user through DNS, load balancers and proxies to a service, and how to debug every hop.
->
-> No notes yet. This page is the outline to fill in once the Linux prerequisites below are learned.
+
+> [!abstract] Spine node
+> [[13 - Networking]] taught one host's networking: addresses, routes, DNS resolution, firewalls, `curl`, `ss`, `tcpdump`. The six notes below follow a request through a real service, each with a local lab: the HTTP protocol itself, DNS as the operator of a zone, certificates issued and renewed automatically and mutual TLS, load balancers with health checks and draining, the Linux plumbing under containers and Kubernetes Services, and finally a step-by-step method for debugging any failing request.
 
 ## Before you start
 
@@ -40,16 +41,17 @@ Already in your notes (each of these links back here under *Where this leads*):
 - [[netstat & ss]]
 - [[Traceroute]]
 
-## What this spine will cover
+## What this spine covers
 
-- HTTP/1.1, HTTP/2 and HTTP/3 (QUIC), status codes, headers, keep-alive
-- DNS in depth: records, TTLs, split horizon, service discovery
-- TLS 1.3, certificate chains, ACME/Let's Encrypt automation, short-lived certificates, mTLS
-- Load balancing: L4 vs L7, health checks, connection draining
-- CDNs, caching and edge networks
-- Overlay and container networking, service meshes (when you need one and when you do not)
-- Zero-trust access instead of a flat VPN
-- Debugging with `curl -v`, `dig`, `openssl s_client`, `tcpdump`, `mtr`
+| Topic | Where |
+| :--- | :--- |
+| HTTP/1.1, HTTP/2 and HTTP/3 (QUIC), `Host` and SNI, status codes, keep-alive, caching headers, proxy headers | [[HTTP in Depth for Operators]] |
+| Record types, authoritative vs cached answers, TTLs and cutovers, negative caching, split horizon, service discovery | [[DNS for Services & Service Discovery]] |
+| ACME and its challenges, issuing and renewing against a local CA, shrinking lifetimes, internal CAs, mTLS, expiry monitoring | [[TLS Automation, ACME & mTLS]] |
+| L4 vs L7, algorithms, health checks, draining, client IP behind a balancer, CDNs, anycast and edge caching | [[Load Balancing, Health Checks & CDNs]] |
+| Namespaces, veth and bridges, a Service VIP with DNAT, the hairpin problem, CNI, service meshes, zero-trust access | [[Container Networking, Service Meshes & Zero Trust]] |
+| Testing each hop in order, curl exit codes and timings, bypassing layers, packet capture, writing it up | [[Debugging a Request Hop by Hop]] |
+| The Linux tools themselves: `dig`, `ss`, `mtr`, `tcpdump`, nftables, WireGuard, VXLAN | [[Network Diagnostics & Packet Capture]], [[DNS & Name Resolution]], [[VPN & Overlay Networking]] |
 
 ## Using AI here
 
@@ -68,6 +70,28 @@ Keep it safe:
 
 - Part of CKA and cloud associate exams
 
-## Topics
+## Sub-notes in reading order
 
-Add the topic notes of this spine here as you write them (they become its sub-pages).
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
+
+1. [[HTTP in Depth for Operators]]: Read a raw HTTP request and response, and name what each header line does
+1. [[DNS for Services & Service Discovery]]: Choose the right record type: `A`/`AAAA`, `CNAME`, `ALIAS`/apex records, `SRV`, `TXT`, `CAA`
+1. [[TLS Automation, ACME & mTLS]]: Explain the ACME flow and choose between the `HTTP-01`, `DNS-01` and `TLS-ALPN-01` challenges
+1. [[Load Balancing, Health Checks & CDNs]]: Explain the difference between L4 and L7 load balancing and when each is used
+1. [[Container Networking, Service Meshes & Zero Trust]]: Explain how a container gets its own IP address: namespace, veth pair, bridge, default route, NAT
+1. [[Debugging a Request Hop by Hop]]: Walk a failing request through its hops in order: DNS, route, TCP, TLS, proxy, application
+
+## Capstone task
+
+> [!example] Scenario
+> Build a small production-shaped service on one VM, then break it the way real systems break and fix it with the method from this spine.
+
+- [ ] Run three backends behind HAProxy with HTTP health checks, `option forwardfor`, and nginx in front terminating TLS with HTTP/2
+- [ ] Serve `shop.lab.test` from your own DNS server with a 60-second TTL, and a split-horizon answer for an "internal" source address
+- [ ] Get the TLS certificate for `shop.lab.test` from Pebble with an ACME client, and schedule renewal with a systemd timer that reloads nginx
+- [ ] Protect an `/admin` location (or a separate port) with mutual TLS, using a client certificate from your lab CA
+- [ ] Add a cron or timer job that alerts (writes to the journal is fine) when any certificate expires within 21 days
+- [ ] Drain one backend, "deploy" it (restart it), and bring it back while a `while true; do curl ...; done` loop shows no errors
+- [ ] Break five things, one at a time, and for each record the `curl` exit code or status, the hop, and the proof: a wrong DNS record, a stopped backend, all backends failing health, an expired or wrong-name certificate, and an nftables `drop` rule on the TLS port
+
+Done when the zero-error drain works, and you have a one-line-per-hop write-up (see [[Debugging a Request Hop by Hop]]) for each of the five failures.
