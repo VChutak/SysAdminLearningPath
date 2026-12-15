@@ -201,6 +201,17 @@ Reading and using the output:
 
 ---
 
+> [!lab] Lab `logrotate-app`: Rotate an application's logs
+> Write `/etc/logrotate.d/myapp` for `/var/log/myapp/*.log`: daily, keep 14, compressed, and no errors when a log is missing or empty. Test it with `logrotate -d`, then force a rotation.
+>
+> ```bash
+> lab setup logrotate-app
+> lab shell
+> lab check logrotate-app
+> ```
+>
+> - [ ] Lab `logrotate-app` passed
+
 ## 5. How Rotation Is Scheduled (Timer vs. Cron)
 
 | | RHEL / Alma / Rocky | Ubuntu / Debian |

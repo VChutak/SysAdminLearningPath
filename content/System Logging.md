@@ -209,6 +209,17 @@ systemd-cat -t myjob -p warning echo "from systemd-cat"       # run a command wi
 
 ---
 
+> [!lab] Lab `rsyslog-rule`: Send one application's messages to their own file
+> An application logs with facility `local3`. Send those messages to `/var/log/myapp.log` only, not to the general syslog. Test with `logger -p local3.info hello`.
+>
+> ```bash
+> lab setup rsyslog-rule
+> lab shell
+> lab check rsyslog-rule
+> ```
+>
+> - [ ] Lab `rsyslog-rule` passed
+
 ## 4. Remote Forwarding & Receiving (TCP, Queues, TLS)
 
 ### Sender (client): reliable forwarding
@@ -265,6 +276,17 @@ Use paths appropriate to your distribution (`/etc/pki/...` on RHEL, `/etc/ssl/..
 
 ---
 
+> [!lab] Lab `rsyslog-remote`: A central log server
+> Make this machine a log server: rsyslog receives on TCP port 514 and writes what arrives from each host to `/var/log/remote/<hostname>/`. Test with `logger -n 127.0.0.1 -P 514 -T hello`.
+>
+> ```bash
+> lab setup rsyslog-remote
+> lab shell
+> lab check rsyslog-remote
+> ```
+>
+> - [ ] Lab `rsyslog-remote` passed
+
 ## 5. `systemd-journald`: Persistence, Limits and Queries
 
 Configuration: `/etc/systemd/journald.conf` on RHEL 9 and Ubuntu 24.04. **RHEL 10 (systemd 257) ships the defaults only in `/usr/lib/systemd/journald.conf`**, so `/etc/systemd/journald.conf` may not exist: create a drop-in in `/etc/systemd/journald.conf.d/*.conf` (works everywhere) and check the merged result with `systemd-analyze cat-config systemd/journald.conf`.
@@ -308,6 +330,17 @@ journalctl -o json-pretty -n 1                        # all fields of one entry
 > Members of **`systemd-journal`**, **`adm`** and (on RHEL) **`wheel`** groups can read the system journal without `sudo`. Otherwise users see only their own messages.
 
 ---
+
+> [!lab] Lab `journald-persist`: Keep the journal across reboots, with a size cap
+> On this machine the journal is lost at every reboot. Make it persistent and cap its disk use at 200M, using a drop-in file rather than editing `journald.conf`.
+>
+> ```bash
+> lab setup journald-persist
+> lab shell
+> lab check journald-persist
+> ```
+>
+> - [ ] Lab `journald-persist` passed
 
 ## 6. RHEL vs. Ubuntu Quick Reference
 

@@ -187,6 +187,17 @@ Container logs on the host fill `/var` silently. Configure log rotation in the r
 
 ---
 
+> [!lab] Lab `logs-location`: Know where each log lives
+> Without searching the web, write in `/root/answers/logs.txt`, one per line, for this machine: the file with logins, sudo and SSH; the general system log; the package manager's install history; the directory of the persistent journal.
+>
+> ```bash
+> lab setup logs-location
+> lab shell
+> lab check logs-location
+> ```
+>
+> - [ ] Lab `logs-location` passed
+
 ## 4. How to Find the Logs of Any Program
 
 When you don't know where something logs, work through this list:

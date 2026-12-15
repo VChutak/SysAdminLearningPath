@@ -214,6 +214,17 @@ Handy `jq` building blocks: `.field`, `.a.b`, `select(cond)`, `map()`, `group_by
 
 ---
 
+> [!lab] Lab `log-window`: Pull the right lines out of a big log
+> `/var/log/shop/app.log` has 6000 lines (different every setup). In `/root/answers/window.txt` write: the number of ERROR lines from 10:00:00 up to 10:30:00, the user with the most ERROR lines, and the date and time of the last line.
+>
+> ```bash
+> lab setup log-window
+> lab shell
+> lab check log-window
+> ```
+>
+> - [ ] Lab `log-window` passed
+
 ## 4. The Systemd Journal (the Other Half of Log Reading)
 
 Many services on RHEL and Ubuntu log to the **journal**, not to `/var/log/*.log`. Know the filters ([[Checking Service Logs]], [[System Logging|System Logging (rsyslog & journald)]]):
