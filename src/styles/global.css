@@ -1410,3 +1410,19 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 /* note freshness line under the study bar */
 .verified-line { margin: 4px 0 0; font-size: 0.8rem; color: var(--md-on-surface-variant); }
 .verified-line.stale { color: var(--md-tertiary, var(--md-on-surface-variant)); }
+
+/* ---------- sessions: pause, continue, notices ---------- */
+.is-paused > :not(.pause-veil) { filter: blur(6px); opacity: 0.35; pointer-events: none; user-select: none; }
+.pause-veil { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; border-radius: inherit; }
+.pause-veil[hidden] { display: none; }
+.pause-box { text-align: center; padding: 20px 24px; border-radius: var(--shape-l, 16px); background: var(--md-surface-high); box-shadow: 0 2px 12px rgb(0 0 0 / 0.3); max-width: 90%; }
+.pause-h { font-size: 1.25rem; margin: 0 0 4px; color: var(--md-on-surface); }
+.pause-where { margin: 0 0 14px; color: var(--md-on-surface-variant); }
+.pause-hint { margin: 8px 0 0; font-size: 0.8rem; }
+.session-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; padding: 8px 8px 8px 16px; border-radius: var(--shape-m); background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 0.9rem; }
+.session-notice > span { flex: 1 1 16rem; }
+.session-notice .btn-text { color: inherit; }
+.continue-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.continue-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border-radius: var(--shape-m); background: var(--md-surface-low); }
+.continue-list .muted { font-size: 0.875rem; }
+.resume-dev { font-style: normal; opacity: 0.8; }

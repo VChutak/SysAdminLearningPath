@@ -10,12 +10,15 @@
 //   meta:   { [key]: { n, u } }                                   // e.g. new cards seen per day,
 //                                                                 //  'a:<day>' activity, 'run:<slug>' runbook runs
 //   drill:  { [cmdId]:  { due, ivl, ease, reps, lapses, u } }     // command drill (same scheduler)
+//   prefs:  { [key]:    { v, u } }                                // study settings (new cards / day, deck...)
+//   sessions: { [key]:  { ..., dev, u } }                         // a study session in progress ('mix', 'review',
+//                                                                 //  'drill:<mode>') and reading places ('pos:<slug>')
 // }
 
-export const SECTIONS = ['cards', 'notes', 'checks', 'meta', 'drill'];
+export const SECTIONS = ['cards', 'notes', 'checks', 'meta', 'drill', 'prefs', 'sessions'];
 
 export function emptyState() {
-  return { v: 1, cards: {}, notes: {}, checks: {}, meta: {}, drill: {} };
+  return { v: 1, cards: {}, notes: {}, checks: {}, meta: {}, drill: {}, prefs: {}, sessions: {} };
 }
 
 export function normalize(s) {

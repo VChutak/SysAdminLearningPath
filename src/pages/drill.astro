@@ -112,7 +112,8 @@ const site = getSite();
   <p class="muted" id="loading">Loading…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, logActivity } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity, setPref, deviceName, onLeave } from '../lib/progress-client';
+    import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
@@ -209,9 +210,48 @@ const site = getSite();
       });
     }
 
+    /* ---------- saving and resuming the session ---------- */
+    const skey = () => 'drill:' + mode;
+    function remember(typed?: string) {
+      if (!current) return endSession(skey());
+      saveSession(skey(), { ids: [current, ...queue].map((x) => x.id), ctx: srcSel.value, pos: doneCount, total: doneCount + queue.length + 1, extra: { doneCount, rightCount, extraNew }, typed });
+    }
+    function resumeFrom(s: Saved) {
+      const byId = new Map(items[mode].map((x) => [x.id, x]));
+      const st = getState();
+      // leave out items graded since the save (on another device): they are not due any more
+      const list = s.ids.map((id) => byId.get(id)).filter((x) => x && !((st.drill[x.id]?.u || 0) > s.u)) as Item[];
+      if (!list.length) return false;
+      last = null;
+      $('undo').hidden = true;
+      queue = list;
+      doneCount = s.extra?.doneCount || 0;
+      rightCount = s.extra?.rightCount || 0;
+      extraNew = s.extra?.extraNew || 0;
+      next();
+      if (s.typed && current) (current.kind === 'err' ? guess : input).value = s.typed;
+      return true;
+    }
+    /** Resume this mode's saved session if there is one, otherwise start a new one. */
+    function startOrResume() {
+      const saved = loadSession(skey(), srcSel.value);
+      if (saved && resumeFrom(saved)) {
+        sessionNotice($('modes'), `Continued your session${saved.dev !== deviceName() ? ` from your ${esc(saved.dev)}` : ''} (${ago(saved.u)}): ${saved.pos} done.`, [
+          { label: 'Start over', run: () => (buildQueue(), next()) },
+        ]);
+      } else {
+        buildQueue();
+        next();
+      }
+    }
+    onLeave(() => {
+      if (current && !checked) remember((current.kind === 'err' ? guess.value : input.value) || undefined);
+    });
+
     /* ---------- showing one item ---------- */
     function next() {
       current = queue.shift() || null;
+      if (data) remember();
       hints = 0;
       checked = false;
       $('grade-row').hidden = true;
@@ -395,7 +435,7 @@ const site = getSite();
     /* ---------- modes ---------- */
     function setMode(m: Mode) {
       mode = m;
-      localStorage.setItem('drill-mode', m);
+      setPref('drill-mode', m);
       document.querySelectorAll<HTMLElement>('#modes [data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
       $('intro').textContent = INTRO[m];
       limitIn.value = localStorage.getItem('drill-new-limit-' + m) || (m === 'cmd' && localStorage.getItem('drill-new-limit')) || String(NEW_DEFAULT[m]);
@@ -404,8 +444,7 @@ const site = getSite();
       history.replaceState(null, '', u);
       extraNew = 0;
       if (!data) return;
-      buildQueue();
-      next();
+      startOrResume();
     }
 
     undoButton($('undo') as HTMLButtonElement, () => {
@@ -455,12 +494,12 @@ const site = getSite();
       if (!checked && e.key === 'Tab' && !e.shiftKey && !input.value) (e.preventDefault(), hint());
     });
     srcSel.addEventListener('change', () => {
-      localStorage.setItem('drill-src', srcSel.value);
+      setPref('drill-src', srcSel.value);
       buildQueue();
       next();
     });
     limitIn.addEventListener('change', () => {
-      localStorage.setItem('drill-new-limit-' + mode, limitIn.value);
+      setPref('drill-new-limit-' + mode, limitIn.value);
       buildQueue();
       next();
     });
@@ -481,8 +520,17 @@ const site = getSite();
         const built = buildCommandItems(d);
         items = { cmd: built.cmd, opt: built.opt, err: errors.map((e) => ({ ...e, kind: 'err' as const })), fill: buildFillItems(fd) };
         $('loading').hidden = true;
-        buildQueue();
-        next();
+        startOrResume();
+        for (const m of MODES)
+          watchRemote('drill:' + m, (s) => {
+            if (m !== mode || s.ctx !== srcSel.value) return;
+            sessionNotice($('modes'), `You went on with this session on your ${esc(s.dev)} ${ago(s.u)}.`, [{ label: 'Switch to it', tonal: true, run: () => resumeFrom(s) }]);
+          });
+        pauseOnLeave({
+          cover: () => ($('ecard').hidden ? $('card') : $('ecard')),
+          active: () => !!current && (!$('card').hidden || !$('ecard').hidden),
+          where: () => `${doneCount} done, ${queue.length + 1} to go.`,
+        });
       })
       .catch(() => ($('loading').textContent = 'Could not load the drill items.'));
   </script>

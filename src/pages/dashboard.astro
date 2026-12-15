@@ -22,7 +22,12 @@ const freshCount = checked.length - stale.length;
     <p class="muted sync-status" data-sync-status></p>
   </div>
 
-  <h2 class="section-title first">Today's plan</h2>
+  <div id="continue" hidden>
+    <h2 class="section-title first">Continue where you left off</h2>
+    <ul class="continue-list" id="continue-list"></ul>
+  </div>
+
+  <h2 class="section-title first" id="plan-h">Today's plan</h2>
   <ol class="plan" id="plan" aria-live="polite">
     <li class="muted">Working out your plan…</li>
   </ol>
@@ -121,6 +126,33 @@ const freshCount = checked.length - stale.length;
     import { requestUnlock, toast } from '../lib/auth-ui';
     import { CONFS, CONF_LABEL } from '../lib/confidence';
     import { activeTrack, readiness } from '../lib/tracks';
+    import { ago } from '../lib/session';
+    import { deviceName } from '../lib/progress-client';
+
+    /* ---------- unfinished sessions, from any device ---------- */
+    const DRILL_NAME: Record<string, string> = { cmd: 'Drill: commands', opt: 'Drill: options', err: 'Drill: errors', fill: 'Drill: config files' };
+    function renderContinue() {
+      const s = getState().sessions;
+      const rows = Object.entries(s)
+        .filter(([k, v]) => !v.end && Date.now() - v.u < 3 * 864e5 && (k === 'mix' || k === 'drill:' + k.slice(6) || (k === 'review' && String(v.ctx).startsWith('||'))))
+        .sort((a, b) => b[1].u - a[1].u)
+        .map(([k, v]) => {
+          const name = k === 'mix' ? 'Mixed review' : k === 'review' ? 'Flashcards' : DRILL_NAME[k.slice(6)] || 'Drill';
+          const href = k === 'mix' ? '/mix/' : k === 'review' ? '/review/' : `/drill/?mode=${encodeURIComponent(k.slice(6))}`;
+          const left = Math.max(0, (v.ids?.length || 0));
+          const dev = v.dev && v.dev !== deviceName() ? ` on your ${v.dev}` : '';
+          const a = document.createElement('li');
+          a.innerHTML = `<a class="plan-title"></a><span class="muted"></span>`;
+          const link = a.querySelector('a')!;
+          link.href = href;
+          link.textContent = name;
+          a.querySelector('span')!.textContent = `${left} left, started${dev} ${ago(v.u)}`;
+          return a;
+        });
+      $('continue-list').replaceChildren(...rows);
+      $('continue').hidden = !rows.length;
+      $('plan-h').classList.toggle('first', !rows.length);
+    }
 
     type N = { slug: string; title: string; url: string; file: string; spine: string | null; isSpine: boolean; runbook: boolean; cards: number; checks: number; track: string | null; planned: boolean };
     let spinesData: { title: string; url: string; track: string; planned: boolean; requires: string[] }[] = [];
@@ -739,6 +771,8 @@ const freshCount = checked.length - stale.length;
 
     subscribe(render);
     render();
+    subscribe(renderContinue);
+    renderContinue();
 
     Promise.all([
       fetch('/data/study.json').then((r) => r.json()),

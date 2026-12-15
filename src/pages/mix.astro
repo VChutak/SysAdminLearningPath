@@ -153,7 +153,8 @@ import Icon from '../components/Icon.astro';
   <p class="muted" id="loading">Loading…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, logActivity, type Card } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity, setPref, deviceName, onLeave, type Card } from '../lib/progress-client';
+    import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
@@ -405,7 +406,51 @@ import Icon from '../components/Icon.astro';
         $('r-sub').textContent = `A learned note, due for its ${r && r.stage ? 'next' : 'first'} spaced re-read. Skim it top to bottom, then say how it went. Still clear: it comes back ${inDays(INTERVALS[Math.min((r?.stage ?? 0) + 1, INTERVALS.length - 1)])}.`;
       } else showTyped(x);
       stats();
+      remember();
     }
+
+    /* ---------- saving and resuming the session ---------- */
+    const SKEY = 'mix';
+    const ctx = () => `${srcSel.value}|${lenSel.value}`;
+    const keyOf = (x: Item) => (x.kind === 'reread' ? 'reread:' + x.slug : x.kind + ':' + x.id);
+    function remember(typed?: string) {
+      if (!current) return endSession(SKEY);
+      const items = [current, ...queue].filter((x) => x.kind !== 'link');
+      saveSession(SKEY, { ids: items.map(keyOf), ctx: ctx(), pos: Math.max(0, total - queue.length - 1), total, extra: { done, firstRight, missed: [...missed] }, typed });
+    }
+    function itemOf(k: string): Item | null {
+      const i = k.indexOf(':');
+      const kind = k.slice(0, i), id = k.slice(i + 1);
+      if (kind === 'card') return cards.find((c) => c.id === id) || null;
+      if (kind === 'task') return tasks.find((t) => t.id === id) || null;
+      if (kind === 'reread') {
+        const n = notes.find((x) => x.slug === id);
+        return n ? { kind: 'reread', id: 'rr:' + n.slug, slug: n.slug, title: n.title, url: n.url, spine: n.spine } : null;
+      }
+      return (pools[kind as keyof typeof pools] || []).find((x) => x.id === id) || null;
+    }
+    /** Put a saved session back; false if none of its items exist any more. */
+    function resumeFrom(s: Saved) {
+      // leave out items graded since the save (on another device): they are not due any more
+      const items = s.ids.map(itemOf).filter((x) => x && !(((x.kind === 'reread' ? getState().meta['rr:' + x.slug]?.u : progressOf(x)?.u) || 0) > s.u)) as Item[];
+      if (!items.length) return false;
+      last = null;
+      $('undo').hidden = true;
+      queue = items;
+      total = Math.max(s.total, s.pos + items.length);
+      done = { ...(s.extra?.done || {}) };
+      firstRight = s.extra?.firstRight || 0;
+      missed.clear();
+      (s.extra?.missed || []).forEach((id: string) => missed.add(id));
+      next();
+      if (s.typed && current && (current.kind === 'cmd' || current.kind === 'opt' || current.kind === 'fill')) input.value = s.typed;
+      else if (s.typed && current?.kind === 'err') guess.value = s.typed;
+      return true;
+    }
+    const where = () => (current ? `You were on item ${Math.min(total, Math.max(1, total - queue.length))} of ${total}.` : '');
+    const typedNow = () => (current && (current.kind === 'err' ? guess.value : ['cmd', 'opt', 'fill'].includes(current.kind) ? input.value : '')) || undefined;
+    // keep a half-typed answer when you leave
+    onLeave(() => current && remember(typedNow()));
 
     function showTyped(x: CmdItem | FillItem) {
       $('k-type').hidden = false;
@@ -667,6 +712,7 @@ import Icon from '../components/Icon.astro';
 
     function finish() {
       current = null;
+      endSession(SKEY);
       $('card').hidden = true;
       $('done').hidden = false;
       const n = Object.entries(done).filter(([k]) => k !== 'reread' && k !== 'link').reduce((a, [, v]) => a + v, 0);
@@ -749,7 +795,7 @@ import Icon from '../components/Icon.astro';
     });
     document.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', skip));
     srcSel.addEventListener('change', () => {
-      localStorage.setItem('mix-src', srcSel.value);
+      setPref('mix-src', srcSel.value);
       buildSession();
       next();
     });
@@ -758,7 +804,7 @@ import Icon from '../components/Icon.astro';
       srcSel.dispatchEvent(new Event('change'));
     });
     lenSel.addEventListener('change', () => {
-      localStorage.setItem('mix-len', lenSel.value);
+      setPref('mix-len', lenSel.value);
       buildSession();
       next();
     });
@@ -784,8 +830,21 @@ import Icon from '../components/Icon.astro';
             return { kind: 'task' as const, id: 'task:' + x.id, tid: x.id, slug: x.slug, n: x.n, t: x.t, title: n.title, url: n.url, spine: n.spine };
           });
         $('loading').hidden = true;
-        buildSession();
-        next();
+        const host = $('card');
+        const saved = loadSession(SKEY, ctx());
+        if (saved && resumeFrom(saved)) {
+          sessionNotice(host, `Continued your session${saved.dev !== deviceName() ? ` from your ${esc(saved.dev)}` : ''} (${ago(saved.u)}): item ${saved.pos + 1} of ${total}.`, [
+            { label: 'Start a new session', run: () => (buildSession(), next()) },
+          ]);
+        } else {
+          buildSession();
+          next();
+        }
+        watchRemote(SKEY, (s) => {
+          if (s.ctx !== ctx()) return;
+          sessionNotice(host, `You went on with this session on your ${esc(s.dev)} ${ago(s.u)} (item ${s.pos + 1} of ${s.total}).`, [{ label: 'Switch to it', tonal: true, run: () => resumeFrom(s) }]);
+        });
+        pauseOnLeave({ cover: $('card'), active: () => !!current && !$('card').hidden, where });
       })
       .catch(() => ($('loading').textContent = 'Could not load the review items.'));
   </script>

@@ -1,7 +1,7 @@
 // Runs on every page: due-card badge, sidebar progress, note status control,
 // interactive checklists and copy buttons on code blocks.
 import { iconSvg, SYM } from './icons';
-import { getState, subscribe, update, now, today, logActivity, getStatus, statusText } from './progress-client';
+import { getState, subscribe, update, now, today, logActivity, getStatus, statusText, deviceName, onLeave } from './progress-client';
 import { lineHash } from './linehash.mjs';
 
 const spineMap: Record<string, string[]> = JSON.parse(document.getElementById('spine-map')?.textContent || '{}');
@@ -242,10 +242,25 @@ if (article && slug) {
   // ?task=<id>: scroll to that hands-on task and flash it (from Mixed review)
   const task = new URLSearchParams(location.search).get('task');
   const target = task ? document.querySelector<HTMLInputElement>(`input[data-check="${CSS.escape(task)}"]`)?.closest('li') : null;
-  let saved: { id: string; t: string; p: number; at: number } | null = null;
+  let saved: { id: string; t: string; p: number; at: number; dev?: string } | null = null;
   try {
     saved = JSON.parse(localStorage.getItem(POS) || 'null');
   } catch {}
+  // the place you reached on another device, when that is newer
+  const far = getState().sessions[POS];
+  if (far && !far.end && far.u > (saved?.at || 0)) saved = { id: far.id, t: far.t, p: far.p, at: far.u, dev: far.dev !== deviceName() ? far.dev : undefined };
+  // leaving the page: share the place with your other devices (one save per visit, not per scroll)
+  onLeave(() => {
+    let cur: { id: string; t: string; p: number } | null = null;
+    try {
+      cur = JSON.parse(localStorage.getItem(POS) || 'null');
+    } catch {}
+    const prev = getState().sessions[POS];
+    if (!cur || (prev && prev.id === cur.id && prev.p === cur.p)) return;
+    update((s) => {
+      s.sessions[POS] = { id: cur!.id, t: cur!.t, p: cur!.p, dev: deviceName(), u: now() };
+    });
+  });
   if (target) {
     target.classList.add('flash-target');
     // folded sections open themselves when something inside is targeted
@@ -258,8 +273,10 @@ if (article && slug) {
     const bar = document.createElement('div');
     bar.className = 'resume-bar';
     bar.setAttribute('role', 'status');
-    bar.innerHTML = `<span>Continue from <b></b>?</span><button type="button" data-go>Continue</button><button type="button" class="plain" data-x aria-label="Dismiss">Dismiss</button>`;
+    bar.innerHTML = `<span>Continue from <b></b>${saved.dev ? ` <i class="resume-dev"></i>` : ''}?</span><button type="button" data-go>Continue</button><button type="button" class="plain" data-x aria-label="Dismiss">Dismiss</button>`;
     bar.querySelector('b')!.textContent = saved.t || 'where you were';
+    const dev = bar.querySelector('.resume-dev');
+    if (dev) dev.textContent = `(on your ${saved.dev})`;
     document.body.append(bar);
     const close = () => bar.remove();
     bar.querySelector('[data-go]')!.addEventListener('click', () => {

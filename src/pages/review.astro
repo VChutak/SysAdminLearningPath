@@ -61,7 +61,8 @@ const site = getSite();
   <p class="muted" id="loading">Loading cards…</p>
 
   <script>
-    import { getState, update, now, today, subscribe, logActivity } from '../lib/progress-client';
+    import { getState, update, now, today, subscribe, logActivity, setPref, deviceName } from '../lib/progress-client';
+    import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
@@ -129,8 +130,32 @@ const site = getSite();
         `<span><b>${unseen}</b> not seen yet</span><span><b>${mastered}</b> / ${deck.length} mastered</span>`;
     }
 
+    /* ---------- saving and resuming the session ---------- */
+    const SKEY = 'review';
+    const ctx = () => `${noteFilter || ''}|${noteList.join(',')}|${deckSel.value}`;
+    function remember() {
+      if (!current) return endSession(SKEY);
+      saveSession(SKEY, { ids: [current, ...queue].map((c) => c.id), ctx: ctx(), pos: doneCount, total: doneCount + queue.length + 1, extra: { doneCount, extraNew } });
+    }
+    function resumeFrom(s: Saved) {
+      const byId = new Map(all.map((c) => [c.id, c]));
+      // leave out cards graded since the save (on another device): they are not due any more
+      const st = getState();
+      const items = s.ids.map((id) => byId.get(id)).filter((c) => c && !((st.cards[c.id]?.u || 0) > s.u)) as C[];
+      if (!items.length) return false;
+      last = null;
+      $('undo').hidden = true;
+      queue = items;
+      doneCount = s.extra?.doneCount || 0;
+      extraNew = s.extra?.extraNew || 0;
+      next();
+      return true;
+    }
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
     function next() {
       current = queue.shift() || null;
+      remember();
       if (!current) {
         $('card').hidden = true;
         $('done').hidden = false;
@@ -219,12 +244,12 @@ const site = getSite();
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && confFromKey(e.key) && $('fc-a').hidden) show(confFromKey(e.key));
     });
     deckSel.addEventListener('change', () => {
-      localStorage.setItem('fc-deck', deckSel.value);
+      setPref('fc-deck', deckSel.value);
       buildQueue();
       next();
     });
     limitIn.addEventListener('change', () => {
-      localStorage.setItem('fc-new-limit', limitIn.value);
+      setPref('fc-new-limit', limitIn.value);
       buildQueue();
       next();
     });
@@ -255,7 +280,17 @@ const site = getSite();
           deckSel.disabled = true;
         }
         buildQueue();
-        next();
+        const saved = loadSession(SKEY, ctx());
+        if (saved && resumeFrom(saved)) {
+          sessionNotice($('card'), `Continued your session${saved.dev !== deviceName() ? ` from your ${esc(saved.dev)}` : ''} (${ago(saved.u)}): ${saved.pos} card${saved.pos === 1 ? '' : 's'} done.`, [
+            { label: 'Start over', run: () => (buildQueue(), next()) },
+          ]);
+        } else next();
+        watchRemote(SKEY, (s) => {
+          if (s.ctx !== ctx()) return;
+          sessionNotice($('card'), `You went on with this session on your ${esc(s.dev)} ${ago(s.u)}.`, [{ label: 'Switch to it', tonal: true, run: () => resumeFrom(s) }]);
+        });
+        pauseOnLeave({ cover: $('card'), active: () => !!current && !$('card').hidden, where: () => `${doneCount} card${doneCount === 1 ? '' : 's'} done, ${queue.length + 1} to go.` });
       })
       .catch(() => ($('loading').textContent = 'Could not load the cards.'));
   </script>

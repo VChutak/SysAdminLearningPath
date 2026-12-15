@@ -64,6 +64,14 @@ None of these change the markdown. Everything is read from the notes at build ti
 
 Progress is saved in the browser first. Once you unlock with the lock icon (the edit password) on a device, that device also syncs through `/api/progress`. Sync stores `progress.json` on a separate branch, `progress-data`, which is created automatically on the first save. Changes are merged item by item, and the newest change wins. That makes it safe to study on a phone and a laptop. `vercel.json` turns off deployments for that branch, so saving progress never triggers a rebuild. Set `PROGRESS_BRANCH` to use a different branch name. `/progress/` also has Export and Import (JSON) as a manual backup. The small cloud chip at the top of the study pages shows the sync state: "This device only" (click it to unlock), "Synced 9:41", "Offline, saved here" (it syncs by itself when the connection is back), or "Sync failed" (hover for the reason; your progress is still safe in the browser).
 
+Moving between devices:
+
+- **Pull on return**: coming back to a tab that was left open (at most once a minute) fetches what your other devices did meanwhile, so a phone left in the background does not show this morning's state.
+- **Settings follow you**: new cards per day, the flashcard deck, drill mode and source, and the mixed review length and source are stored with your progress (`prefs`), so every device uses the same daily allowance.
+- **Sessions continue anywhere**: Mixed review, Flashcards and each Drill mode save the session in progress (`sessions`): the items left, the counters and a half-typed answer. Reopening the page, on this device or another, continues it ("Continued your session from your Windows PC"), as long as the filters are the same and it is less than 3 days old; **Start a new session** discards it. Items graded meanwhile on another device are left out. If another device moves the same session on while it is open here, the page offers **Switch to it**. The dashboard lists unfinished sessions under **Continue where you left off**.
+- **Reading place**: the section you reached in a note is shared when you leave the page, so the note offers to continue there on your other devices too.
+- **Pause**: after two minutes without activity, or when you come back to a hidden tab after more than 30 seconds, the item is covered with "Paused" and where you were. Nothing is timed or graded while paused; the first key or click only resumes.
+
 The study data (`/data/*.json`: cards, commands, config blanks, errors) is built with the site and cached in the browser for 10 minutes, so moving between the study pages does not download it again. `scripts/pagefind.mjs` adds that header to the Vercel output after the build.
 
 ## Tracks: Linux first, then DevOps

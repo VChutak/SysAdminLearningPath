@@ -11,13 +11,22 @@ export type State = {
   checks: Record<string, { d: 0 | 1; u: number }>;
   meta: Record<string, { n: number; u: number; d?: number }>;
   drill: Record<string, Card>;
+  prefs: Record<string, { v: string; u: number }>;
+  sessions: Record<string, { dev: string; u: number; [k: string]: any }>;
 };
 export type SyncStatus = { kind: 'local' | 'syncing' | 'synced' | 'error'; at?: number; message?: string };
 
 const KEY = 'study-progress-v1';
 const SYNC_DELAY = 8000;
+/** Coming back to a tab pulls the other devices' progress, at most this often. */
+const PULL_EVERY = 60000;
+
+/** Study settings that follow you between devices. The pages keep reading them from
+ *  localStorage; this module mirrors the synced copy into it. */
+export const PREF_KEYS = ['fc-deck', 'fc-new-limit', 'drill-mode', 'drill-src', 'drill-new-limit-cmd', 'drill-new-limit-opt', 'drill-new-limit-err', 'drill-new-limit-fill', 'mix-src', 'mix-len'];
 
 let state: State = load();
+let lastSync = 0;
 let status: SyncStatus = { kind: hasPassword() ? 'syncing' : 'local' };
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -35,6 +44,44 @@ function load(): State {
 }
 function persist() {
   localStorage.setItem(KEY, JSON.stringify(state));
+  mirrorPrefs();
+}
+
+/** Synced settings -> localStorage, where the pages read them. */
+function mirrorPrefs() {
+  for (const [k, p] of Object.entries(state.prefs || {})) {
+    if (PREF_KEYS.includes(k) && localStorage.getItem(k) !== p.v) localStorage.setItem(k, p.v);
+  }
+}
+
+/** Save a study setting on this device and on every other one. */
+export function setPref(key: string, value: string) {
+  localStorage.setItem(key, value);
+  if (state.prefs[key]?.v === value) return;
+  update((s) => {
+    s.prefs[key] = { v: value, u: now() };
+  });
+}
+
+// settings saved before they were synced: offer them with an old time, so any
+// setting already made on another device wins
+for (const k of PREF_KEYS) {
+  const v = localStorage.getItem(k);
+  if (v !== null && !state.prefs[k]) state.prefs[k] = { v, u: 1 };
+}
+mirrorPrefs();
+
+/** A short name for this device, shown with sessions you can continue elsewhere. */
+export function deviceName() {
+  const ua = navigator.userAgent;
+  if (/iPad|Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return 'iPad';
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+  if (/Windows/.test(ua)) return 'Windows PC';
+  if (/Macintosh/.test(ua)) return 'Mac';
+  if (/CrOS/.test(ua)) return 'Chromebook';
+  if (/Linux/.test(ua)) return 'Linux PC';
+  return 'another device';
 }
 function emit() {
   listeners.forEach((l) => l());
@@ -111,6 +158,7 @@ export async function sync(): Promise<void> {
     state = merge(data.state, local) as State;
     if (stable(state) === sent || stable(state) === stable(data.state)) dirty = false;
     persist();
+    lastSync = Date.now();
     setStatus({ kind: 'synced', at: Date.now() });
     if (dirty) scheduleSync(2000);
   } catch (e: any) {
@@ -118,8 +166,26 @@ export async function sync(): Promise<void> {
   }
 }
 
+// back to this tab: pick up what the other devices did meanwhile
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && hasPassword() && Date.now() - lastSync > PULL_EVERY) sync();
+});
+
+/** Run `fn` when the page is hidden, just before the progress is sent: the place
+ *  to save a half-typed answer or a reading position. */
+const leaveHooks: (() => void)[] = [];
+export function onLeave(fn: () => void) {
+  leaveHooks.push(fn);
+}
+
 // flush when leaving the page
 addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden')
+    for (const fn of leaveHooks) {
+      try {
+        fn();
+      } catch {}
+    }
   if (document.visibilityState === 'hidden' && dirty && hasPassword() && navigator.onLine) {
     // keepalive requests are capped at 64 KB; larger states are pushed on the next page load instead
     const body = JSON.stringify({ state });
