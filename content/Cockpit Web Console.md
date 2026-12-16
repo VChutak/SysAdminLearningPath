@@ -68,6 +68,17 @@ Cockpit supports adding other remote machines to a single Cockpit session (Dashb
 
 ---
 
+> [!lab] Lab `cockpit-port`: Enable Cockpit on its own port, and lock it down
+> Prometheus already uses port 9090, so serve Cockpit on 9091 with a drop-in for `cockpit.socket`. Someone let root log in to Cockpit: undo that, so root is refused even with its right password, and make idle sessions end after 15 minutes. Log in as `student` (password `student`) at `https://localhost:9091` to try it. In `/root/answers/cockpit.txt`, name the commands behind the Services, Logs and Storage pages.
+>
+> ```bash
+> lab setup cockpit-port
+> lab shell
+> lab check cockpit-port
+> ```
+>
+> - [ ] Lab `cockpit-port` passed
+
 ## 5. What You Will Actually Encounter at Work
 
 - **A new RHEL server having Cockpit enabled by default**, and a junior admin or a less CLI-comfortable team member using it as their primary interface — recognizing that this is a legitimate, fully-supported way to administer the box (not a "wrong" or lesser approach) while still ensuring the underlying command-line skills are also developed is a reasonable, balanced expectation in a real team.

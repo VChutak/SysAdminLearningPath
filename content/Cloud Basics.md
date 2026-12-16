@@ -144,6 +144,17 @@ This is the real, substantive tradeoff worth understanding clearly: a managed se
 
 ---
 
+> [!lab] Lab `cloud-imds`: Talk to instance metadata the IMDSv2 way, and write a least-privilege policy
+> This machine has a stand-in for the cloud metadata service on `169.254.169.254`. It requires IMDSv2, so a request without a token gets 401. Write `/usr/local/bin/instance-info` to fetch a token and print `instance-id=…`, `region=…` and `role=…` (the attached IAM role's name), never its keys. Then write `/root/cloud/reports-read.json`, an IAM policy that only lets the role list the bucket `lab-reports` and read its objects.
+>
+> ```bash
+> lab setup cloud-imds
+> lab shell
+> lab check cloud-imds
+> ```
+>
+> - [ ] Lab `cloud-imds` passed
+
 ## 7. What You Will Actually Encounter at Work
 
 - **Being handed access to an existing AWS/Azure account** with no documentation, and needing to understand what's actually running — `aws ec2 describe-instances` / the Azure equivalent, combined with checking IAM roles actually attached to each resource, is the practical first-orientation step, directly analogous to running `virsh list --all` on an unfamiliar KVM host.

@@ -12,11 +12,15 @@ RUN apt-get update && apt-get install -y unminimize && yes | unminimize >/dev/nu
       tcpdump traceroute mtr-tiny netcat-openbsd iputils-tracepath openssl \
       podman busybox-static shellcheck nftables fail2ban apparmor apparmor-utils auditd \
       ansible-core cloud-init prometheus prometheus-node-exporter prometheus-alertmanager sysstat restic \
+      libvirt-daemon-system libvirt-clients qemu-system-x86 qemu-utils virtinst cockpit-ws cockpit-system cockpit-bridge \
     && rm -rf /var/lib/apt/lists/* \
     && systemctl mask systemd-logind.service getty.target console-getty.service \
     && systemctl disable nginx fail2ban prometheus prometheus-node-exporter prometheus-alertmanager sysstat \
+      cockpit.socket libvirtd.service libvirtd.socket libvirtd-ro.socket libvirtd-admin.socket virtlogd.socket \
     && systemctl mask auditd.service apparmor.service \
     && touch /etc/cloud/cloud-init.disabled \
+    && rm -f /etc/libvirt/qemu/networks/autostart/default.xml \
+    && echo 'security_driver = "none"' >> /etc/libvirt/qemu.conf \
     && printf '[storage]\ndriver = "vfs"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' > /etc/containers/storage.conf \
     && echo "umask 022" > /etc/profile.d/00-umask.sh \
     && useradd -m -s /bin/bash -G sudo student && echo 'student:student' | chpasswd \
