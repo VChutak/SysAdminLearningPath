@@ -321,3 +321,137 @@
     dnf install nfs-utils, systemctl enable --now autofs, then cd /home/remote/alice to
     trigger the mount and check with mount | grep remote.
   notes: ["NFS, autofs & Samba", Starting - Stopping Services]
+
+- id: logrotate-no-reopen
+  title: The log is rotated, but stays empty
+  area: Logs / processes
+  level: 2
+  host: orders01, Ubuntu 24.04
+  ticket: >-
+    Since we added log rotation for the orders worker, /var/log/orders/app.log has been
+    empty every morning. The worker is clearly running, orders go through. Where are
+    the logs going?
+  fault: >-
+    /etc/logrotate.d/orders rotates app.log daily (rotate 7, create 0640) but has neither
+    copytruncate nor a postrotate. logrotate renames app.log to app.log.1 and creates a
+    new empty app.log. The orders worker (python, orders.service) keeps its file
+    descriptor to the renamed file, same inode, and keeps writing into app.log.1. The
+    worker reopens its log on SIGHUP, but nobody sends it.
+  evidence: >-
+    ls -l /var/log/orders: app.log 0 bytes, app.log.1 growing every second.
+    ls -l /proc/<pid>/fd or lsof -p <pid>: fd 3 -> /var/log/orders/app.log.1.
+    cat /etc/logrotate.d/orders: daily, rotate 7, missingok, notifempty, create 0640 root root.
+    systemctl status orders: active (running). tail -f app.log.1 shows "HH:MM:SS order N processed".
+  fix: >-
+    Add a postrotate that signals the worker (postrotate / systemctl kill -s HUP orders /
+    endscript), or restart it there, or use copytruncate (simpler, may lose a few lines).
+    Send HUP once now. Verify with logrotate -f /etc/logrotate.d/orders that the new
+    app.log keeps growing.
+  notes: [Log Rotation, File Permissions]
+
+- id: prometheus-target-down
+  title: The node dashboard went blank
+  area: Monitoring
+  level: 2
+  host: mon01, Ubuntu 24.04, Prometheus and node exporter on the same host
+  ticket: >-
+    Since yesterday's security review, every CPU, memory and disk graph for mon01 shows
+    "No data". Prometheus itself is up and the exporter service is running. The review
+    says they "only tightened some defaults".
+  fault: >-
+    The review changed /etc/default/prometheus-node-exporter to
+    ARGS="--web.listen-address=127.0.0.1:9187", moving the exporter off port 9100.
+    /etc/prometheus/prometheus.yml still scrapes job node at localhost:9100, so the
+    target is down with connection refused. Both services are active; nothing crashed.
+  evidence: >-
+    curl localhost:9090/api/v1/targets: job node, health down, lastError
+    'Get "http://localhost:9100/metrics": dial tcp 127.0.0.1:9100: connect: connection refused'.
+    ss -ltnp: node exporter listens on 127.0.0.1:9187, nothing on 9100.
+    systemctl cat prometheus-node-exporter: ExecStart=... $ARGS, EnvironmentFile=/etc/default/prometheus-node-exporter.
+    up{job="node"} = 0.
+  fix: >-
+    Either point the scrape target at 127.0.0.1:9187 in prometheus.yml (promtool check
+    config, restart or reload Prometheus) or set the exporter back to :9100 and restart it.
+    Agree with the review which port is the standard. Verify the target is up and
+    node_load1 has data. Lesson: alert on up == 0 so this pages someone.
+  notes: [Monitoring]
+
+- id: restic-backup-failing
+  title: The backups stopped nine days ago
+  area: Backup / systemd
+  level: 2
+  host: shop01, Ubuntu 24.04, restic
+  ticket: >-
+    During a restore test we found the newest snapshot of /srv/shop is nine days old.
+    The nightly backup timer is enabled and list-timers shows it firing every night.
+    Nobody got an error.
+  fault: >-
+    Nine days ago nightly-backup.service was changed to run as User=backup for least
+    privilege. /etc/restic/password is root:root mode 600, so restic running as backup
+    cannot read the password file and exits 1 every night. The timer still fires on
+    schedule; the oneshot service just fails, and nothing alerts on failed units.
+  evidence: >-
+    systemctl list-timers: nightly-backup.timer, last run last night 02:00.
+    systemctl status nightly-backup: failed (Result: exit-code).
+    journalctl -u nightly-backup: "Fatal: Resolving password failed: open /etc/restic/password: permission denied".
+    ls -l /etc/restic/password: -rw------- root root. restic snapshots (as root): one snapshot, 9 days old.
+    /backups/repo is owned by backup.
+  fix: >-
+    Give the backup user read access to the password file only: chgrp backup and chmod
+    640 (or chown backup, mode 600). Do not make it world-readable. Or run the service
+    as root. systemctl start nightly-backup, confirm Result=success and a snapshot from
+    today. Add OnFailure= or monitoring for failed units.
+  notes: [Backups, Cron Jobs, File Permissions]
+
+- id: nft-loopback-drop
+  title: The app broke after the firewall hardening
+  area: Firewall
+  level: 2
+  host: shop02, Ubuntu 24.04, nftables
+  ticket: >-
+    Security rolled out default-deny firewall rules (SEC-114) this morning. Since then the
+    shop page at :8097 says "backend unavailable". SSH and the shop port are open as
+    requested, and both shop services are running.
+  fault: >-
+    /etc/nftables.conf (table inet hardening) has an input chain with policy drop that
+    accepts established/related, tcp 22 and 8097, and ICMP echo, but has no iif lo
+    accept. The front end connects to its stock backend on 127.0.0.1:6390; that new
+    connection arrives on lo and hits the drop policy. The front end times out and
+    returns 502.
+  evidence: >-
+    curl localhost:8097: "backend unavailable: timed out" (HTTP 502).
+    systemctl status shopfront shop-backend: both active. ss -ltn: 127.0.0.1:6390 listening.
+    nc -zv 127.0.0.1 6390: hangs, then times out (a drop, not a refusal).
+    nft list ruleset: chain input { policy drop; ct state established,related accept;
+    tcp dport { 22, 8097 } ct state new accept; icmp type echo-request accept } with no lo rule.
+  fix: >-
+    Add iif lo accept near the top of the input chain in /etc/nftables.conf, apply with
+    nft -f /etc/nftables.conf (check first with nft -c -f), and keep policy drop. Verify
+    the shop returns the stock. Lesson: every default-deny input chain needs a loopback
+    rule; timeouts mean a drop.
+  notes: [Firewall & Packet Filtering, Firewall]
+
+- id: libvirt-disk-moved
+  title: The VM will not start after the storage move
+  area: Virtualization
+  level: 1
+  host: kvm01, Ubuntu 24.04, libvirt/KVM
+  ticket: >-
+    Over the weekend the storage team moved our VM images to the new volume mounted at
+    /srv/vms. Now app01 will not start, and it did not come back after the host reboot
+    either.
+  fault: >-
+    /var/lib/libvirt/images/app01.qcow2 was moved to /srv/vms/app01.qcow2, but the app01
+    domain XML still has <source file="/var/lib/libvirt/images/app01.qcow2"/>. Autostart
+    is still enabled; the start fails on the missing disk.
+  evidence: >-
+    virsh list --all: app01 shut off. virsh start app01: "error: Cannot access storage file
+    '/var/lib/libvirt/images/app01.qcow2' (as uid:64055, gid:994): No such file or directory".
+    virsh domblklist app01: vda /var/lib/libvirt/images/app01.qcow2. ls /srv/vms: app01.qcow2.
+    virsh dominfo app01: Autostart: enable.
+  fix: >-
+    Update the definition rather than copying the image back: virsh edit app01 and change
+    the source file, or virt-xml app01 --edit --disk path=/srv/vms/app01.qcow2. On SELinux
+    hosts also label the new directory (virt_image_t via semanage fcontext + restorecon).
+    virsh start app01, keep autostart. Consider defining /srv/vms as a libvirt storage pool.
+  notes: [Virtualization - KVM & libvirt]
