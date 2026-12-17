@@ -24,6 +24,7 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 
 1. [[Basic Commands]]: Command-line fluency is not about memorizing hundreds of obscure flags—it is about understanding how the shell parses arguments, how paths resolve,
    - [[OS Machine ID]]: When auditing or automating Linux cloud servers, it is important to distinguish between the OS-level installation ID and the cloud provider's
+   - [[tips]]: take a backup, validate the config before reloading (nginx -t, sshd -t, visudo -c), and keep a second session open when you edit anything that can
    - [[tracking original vs. current user]]: When working on Linux servers and switching accounts via sudo or su, your session tracks two distinct identities:
    - [[useful commands]]: MIME type rather than human description:
 1. [[Moving Files / Directories]]: Move and rename files and directories with `mv`
