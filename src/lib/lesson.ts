@@ -74,7 +74,7 @@ if (article) {
       const next = pager.querySelector('[data-next]') as HTMLButtonElement;
       next.textContent = i === lessons.length - 1 ? 'Done' : 'Next';
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
-      if (scroll) (i === 0 ? sw : lessons[i].els[0]).scrollIntoView({ block: 'start' });
+      if (scroll) (i === 0 ? article : lessons[i].els[0]).scrollIntoView({ block: 'start' });
     }
     function apply() {
       pager.hidden = !on.checked;
