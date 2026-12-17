@@ -108,7 +108,13 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         {slug && <button class="icon-btn focus-btn" id="focus-btn" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><span class="fo-on"><Icon name="focus" /></span><span class="fo-off"><Icon name="focusExit" /></span></button>}
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
-        <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme"><span class="sun"><Icon name="light" /></span><span class="moon"><Icon name="dark" /></span></button>
+        <div class="settings">
+          <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu"><Icon name="settings" /></button>
+          <div class="settings-menu" id="settings-menu" role="menu" hidden>
+            <label role="menuitemcheckbox"><span>Dark mode</span><input type="checkbox" role="switch" class="toggle" id="dark-on" /></label>
+            <label role="menuitemcheckbox"><span>Lesson mode</span><input type="checkbox" role="switch" class="toggle" id="lesson-on" /></label>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -208,8 +214,17 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     </script>
     <script>
       const root = document.documentElement;
-      document.getElementById('theme-btn')!.addEventListener('click', () => {
-        const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      // settings menu: dark mode and lesson mode switches
+      const sBtn = document.getElementById('settings-btn')!;
+      const sMenu = document.getElementById('settings-menu')!;
+      const setMenu = (o: boolean) => { sMenu.hidden = !o; sBtn.setAttribute('aria-expanded', String(o)); };
+      sBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(sMenu.hidden); });
+      document.addEventListener('click', (e) => { if (!sMenu.hidden && !sMenu.contains(e.target as Node)) setMenu(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sMenu.hidden) { setMenu(false); sBtn.focus(); } });
+      const dark = document.getElementById('dark-on') as HTMLInputElement;
+      dark.checked = root.dataset.theme !== 'light';
+      dark.addEventListener('change', () => {
+        const t = dark.checked ? 'dark' : 'light';
         root.dataset.theme = t;
         document.querySelector('meta[name=theme-color]')!.setAttribute('content', t === 'dark' ? '#111318' : '#f9f9ff');
         localStorage.setItem('theme', t);

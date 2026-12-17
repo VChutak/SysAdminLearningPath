@@ -7,6 +7,13 @@ import { setPref, getState, update, now, today, logActivity } from './progress-c
 import { schedule, type Grade } from './srs';
 import { syncStatus } from './mastery';
 
+// header settings switch: lesson mode is on by default, stored as a synced preference
+const lessonSwitch = document.getElementById('lesson-on') as HTMLInputElement | null;
+if (lessonSwitch) {
+  lessonSwitch.checked = localStorage.getItem('lesson-mode') !== '0';
+  lessonSwitch.addEventListener('change', () => setPref('lesson-mode', lessonSwitch.checked ? '1' : '0'));
+}
+
 const article = document.querySelector<HTMLElement>('article.note-body[data-lessons]');
 const SKIP = /^(connections|sub-pages)$/i;
 
@@ -33,13 +40,8 @@ if (article) {
     const slug = document.body.dataset.slug || location.pathname.replace(/^\/|\/$/g, '') || 'index';
     const POS = `lesson-pos:${slug}`;
 
-    // switch, above the note
-    const sw = document.createElement('div');
-    sw.className = 'lesson-switch';
-    sw.setAttribute('data-pagefind-ignore', '');
-    sw.innerHTML = `<label><input type="checkbox" role="switch" class="toggle" id="lesson-on" /> Lesson mode</label>`;
-    article.before(sw);
-    const on = sw.querySelector<HTMLInputElement>('#lesson-on')!;
+    // switch, in the header settings menu (on unless turned off)
+    const on = document.getElementById('lesson-on') as HTMLInputElement;
 
     // pager, at the end of the note
     const pager = document.createElement('nav');
@@ -160,11 +162,7 @@ if (article) {
       p.scrollIntoView({ block: 'center' });
       return true;
     }
-    on.checked = localStorage.getItem('lesson-mode') === '1';
-    on.addEventListener('change', () => {
-      setPref('lesson-mode', on.checked ? '1' : '0');
-      apply();
-    });
+    on.addEventListener('change', apply);
 
     // a link, search hit or table-of-contents jump into another lesson opens that lesson
     const lessonOf = (el: Element | null) => {

@@ -144,10 +144,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .can-edit .unlocked { display: inline-flex !important; }
 .can-edit .locked { display: none !important; }
 .can-edit .edit-only:not([hidden]) { display: inline-flex !important; }
-.locked, .unlocked, .sun, .moon { display: inline-flex; }
-.sun { display: none; }
-[data-theme='light'] .sun { display: inline-flex; }
-[data-theme='light'] .moon { display: none; }
+.locked, .unlocked { display: inline-flex; }
+.settings { position: relative; }
+.settings-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 200px; padding: 8px 0; border-radius: 12px; background: var(--md-surface-container); box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
+.settings-menu[hidden] { display: none; }
+.settings-menu label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; cursor: pointer; font-size: 0.9rem; color: var(--md-on-surface); }
+.settings-menu label:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
 .only-mobile { display: none !important; }
 
 /* ---------- top app bar ---------- */
@@ -1477,13 +1479,11 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* lesson mode */
 .lesson-hidden { display: none !important; }
-.lesson-switch { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; font-size: 0.9rem; }
 .toggle { appearance: none; -webkit-appearance: none; width: 32px; height: 18px; margin: 0; border-radius: 9px; background: var(--md-surface-highest); border: 2px solid var(--md-outline); position: relative; cursor: pointer; transition: background .15s, border-color .15s; flex: none; }
 .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--md-outline); transition: transform .15s, background .15s; }
 .toggle:checked { background: var(--md-primary); border-color: var(--md-primary); }
 .toggle:checked::after { transform: translateX(14px); background: var(--md-on-primary); }
 .toggle:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
-.lesson-switch label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; }
 .lesson-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0; padding: 16px; border-radius: 16px; background: var(--md-surface-container); }
 .lesson-pager[hidden] { display: none; }
 .lesson-info { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; flex: 1; min-width: 0; }
