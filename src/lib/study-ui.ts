@@ -126,11 +126,11 @@ if (checkIt && capH && slug) {
   box.innerHTML = `<div class="field compact"><input type="text" id="cap-code" placeholder=" " autocomplete="off" spellcheck="false" /><label for="cap-code">Paste the CAPSTONE line here</label></div>
     <button type="button" class="btn-tonal" id="cap-go">Tick passed tasks</button><p class="muted" id="cap-msg" aria-live="polite"></p>`;
   end.after(box);
-  const code = (slug.match(/^(d?\d{2})-/i) || [])[1]?.toLowerCase();
+  const code = slug === 'homelab-project' ? 'hl' : (slug.match(/^(d?\d{2})-/i) || [])[1]?.toLowerCase();
   box.querySelector('#cap-go')!.addEventListener('click', () => {
     const msg = box.querySelector('#cap-msg')!;
     const v = (box.querySelector('#cap-code') as HTMLInputElement).value.trim();
-    const m = v.match(/CAPSTONE\s+(d?\d{2})\s+PASS\s+([\d,]+|none)\s+FAIL\s+([\d,]+|none)/i);
+    const m = v.match(/CAPSTONE\s+(d?\d{2}|hl)\s+PASS\s+([\d,]+|none)\s+FAIL\s+([\d,]+|none)/i);
     if (!m) return void (msg.textContent = 'That does not look like the last line of the script: CAPSTONE dNN PASS ... FAIL ...');
     if (code && m[1].toLowerCase() !== code) return void (msg.textContent = `That result is for ${m[1]}, this page is ${code}.`);
     const boxes = list ? [...list.querySelectorAll<HTMLInputElement>(':scope > li.task-list-item input[type=checkbox]')] : [];

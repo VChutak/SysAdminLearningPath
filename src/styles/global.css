@@ -1548,3 +1548,20 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .go-next .go-label { font-size: 1.15rem; font-weight: 600; }
 .go-next .go-what { font-size: 0.9rem; opacity: 0.85; text-align: left; }
 .go-next:hover { text-decoration: none; }
+
+/* weak spots */
+.weak-panel { margin: 16px 0 8px; padding: 16px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); }
+.weak-panel h2 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 500; }
+.weak-panel p { margin: 8px 0 0; }
+.weak-list { list-style: none; margin: 0; padding: 0; }
+.weak-list li { padding: 10px 0; border-bottom: 1px solid var(--md-outline-variant); }
+.weak-list li:last-child { border-bottom: 0; }
+.weak-list li.on .weak-name { color: var(--md-primary); }
+.weak-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.weak-name { font-weight: 500; color: var(--md-on-surface); text-decoration: none; }
+.weak-name:hover { text-decoration: underline; }
+.weak-spine { font-size: 0.75rem; color: var(--md-on-surface-variant); }
+.weak-meta { margin-left: auto; font-size: 0.8rem; color: var(--md-on-surface-variant); }
+.weak-go { padding: 4px 14px; min-height: 0; font-size: 0.8rem; }
+.weak-bar { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--md-surface-highest); overflow: hidden; }
+.weak-bar i { display: block; height: 100%; background: var(--md-error); opacity: 0.75; }

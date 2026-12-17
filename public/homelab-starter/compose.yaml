@@ -1,0 +1,26 @@
+# Local run: docker compose up --build, then open http://localhost:8000
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: linkbox
+      POSTGRES_PASSWORD: linkbox   # local only; use a secret on real servers
+      POSTGRES_DB: linkbox
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkbox"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://linkbox:linkbox@db:5432/linkbox
+      APP_VERSION: local
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:

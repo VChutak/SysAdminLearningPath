@@ -16,6 +16,8 @@ import Icon from '../components/Icon.astro';
     Everything that is due, shuffled together: flashcards, commands, options, config blanks and error messages, plus a few new ones from the notes you are learning. Switching between kinds is harder than doing one kind at a time, and that is exactly why it sticks better.
   </p>
 
+  <section class="weak-panel" id="weak-panel" hidden></section>
+
   <div class="review-controls">
     <div class="field compact narrow">
       <select id="len">
@@ -26,7 +28,7 @@ import Icon from '../components/Icon.astro';
       </select>
       <label for="len">Session</label>
     </div>
-    <div class="field compact">
+    <div class="field compact" id="src-field">
       <select id="src">
         <option value="mine">Notes I am learning or have learned</option>
         <option value="all">All notes</option>
@@ -211,6 +213,10 @@ import Icon from '../components/Icon.astro';
     // a ticked task first comes back after 3 days, then on the drill schedule
     const FIRST_RETURN = 3 * 864e5;
     const TASKS_PER_SESSION = 3;
+    // weak-spot mode (?weak=1, optionally &note=<slug>): only items you keep missing
+    const params = new URLSearchParams(location.search);
+    const WEAK = params.has('weak');
+    const FOCUS = params.get('note') || '';
     let queue: Item[] = [];
     let total = 0;
     let last: Snap | null = null; // for Undo
@@ -232,12 +238,74 @@ import Icon from '../components/Icon.astro';
         : x.kind === 'err' ? x.notes[0]?.s || ''
         : slugOfUrl((x.kind === 'fill' ? fillData : cmdData).notes[x.note].u);
 
+    /** How badly an item is going: misses count most, low ease and confident misses add to it. 0 = fine. */
+    function weakness(c: Card | undefined) {
+      if (!c || c.ease === 0) return 0;
+      const score = c.lapses * 2 + (c.cm || 0) * 3 + Math.max(0, 2.5 - c.ease) * 5;
+      return score >= 1 ? score : 0;
+    }
+    const weakPool = (): Item[] => [...cards, ...pools.cmd, ...pools.opt, ...pools.fill, ...pools.err, ...tasks];
+
+    /** Notes ranked by how many of their items you keep missing. */
+    function renderWeakPanel() {
+      const panel = $('weak-panel');
+      const by = new Map<string, { n: number; tot: number; score: number; miss: number; reps: number }>();
+      for (const x of weakPool()) {
+        const c = progressOf(x);
+        if (!c || c.ease === 0) continue;
+        const k = noteSlugOf(x);
+        const e = by.get(k) || { n: 0, tot: 0, score: 0, miss: 0, reps: 0 };
+        const w = weakness(c);
+        e.tot++;
+        e.miss += c.lapses + (c.ivl === 0 && c.reps === 0 ? 1 : 0);
+        e.reps += c.reps + c.lapses;
+        if (w) (e.n++, (e.score += w));
+        by.set(k, e);
+      }
+      const title = new Map(notes.map((n) => [n.slug, n]));
+      const rows = [...by.entries()].filter(([, e]) => e.n).sort((a, b) => b[1].score - a[1].score).slice(0, 12);
+      if (!rows.length) {
+        panel.innerHTML = '<p class="muted">No weak spots yet. They appear once you have missed a few flashcards, drill items or hands-on tasks. Keep reviewing and come back.</p>';
+      } else {
+        const max = rows[0][1].score;
+        panel.innerHTML = `<h2>Where you keep slipping</h2><ol class="weak-list">${rows.map(([slug, e]) => {
+          const n = title.get(slug);
+          const rate = e.reps ? Math.round((100 * e.miss) / e.reps) : 0;
+          const on = slug === FOCUS;
+          return `<li class="${on ? 'on' : ''}"><div class="weak-row"><a class="weak-name" href="${n?.url || '/' + slug + '/'}">${esc(n?.title || slug)}</a>${n?.spine ? `<span class="weak-spine">${esc(n.spine)}</span>` : ''}<span class="weak-meta">${e.n} weak of ${e.tot} · missed ${rate}%</span><a class="btn-tonal weak-go" href="/mix/?weak=1&note=${encodeURIComponent(slug)}">${on ? 'Practising' : 'Practise'}</a></div><div class="weak-bar"><i style="width:${Math.max(6, Math.round((100 * e.score) / max))}%"></i></div></li>`;
+        }).join('')}</ol>${FOCUS ? '<p><a href="/mix/?weak=1">Practise all weak spots together</a></p>' : ''}`;
+      }
+      panel.hidden = false;
+    }
+
     function buildSession() {
       last = null;
       $('undo').hidden = true;
       const s = getState();
       const t = today();
       const len = Number(lenSel.value);
+      if (WEAK) {
+        // the weakest items first, spread so one note does not take the whole session
+        const ranked = weakPool()
+          .filter((x) => (!FOCUS || noteSlugOf(x) === FOCUS) && weakness(progressOf(x)) > 0)
+          .sort((a, b) => weakness(progressOf(b)) - weakness(progressOf(a)));
+        const per = FOCUS ? len : Math.max(3, Math.ceil(len / 4));
+        const used: Record<string, number> = {};
+        const out: Item[] = [];
+        for (const x of ranked) {
+          const k = noteSlugOf(x);
+          if ((used[k] || 0) >= per) continue;
+          used[k] = (used[k] || 0) + 1;
+          out.push(x);
+          if (out.length >= len) break;
+        }
+        queue = out.sort(() => Math.random() - 0.5);
+        total = queue.length;
+        done = {};
+        firstRight = 0;
+        missed.clear();
+        return;
+      }
       const byKind: Record<string, Item[]> = {};
       // due first, most overdue first
       const due = (list: Item[]) => list.filter((x) => { const c = progressOf(x); return c && c.ease !== 0 && c.due <= t; }).sort((a, b) => progressOf(a)!.due - progressOf(b)!.due);
@@ -412,8 +480,8 @@ import Icon from '../components/Icon.astro';
     }
 
     /* ---------- saving and resuming the session ---------- */
-    const SKEY = 'mix';
-    const ctx = () => `${srcSel.value}|${lenSel.value}`;
+    const SKEY = WEAK ? 'weak' : 'mix';
+    const ctx = () => `${WEAK ? 'weak:' + (FOCUS || '*') : srcSel.value}|${lenSel.value}`;
     const keyOf = (x: Item) => (x.kind === 'reread' ? 'reread:' + x.slug : x.kind + ':' + x.id);
     function remember(typed?: string) {
       if (!current) return endSession(SKEY);
@@ -723,7 +791,11 @@ import Icon from '../components/Icon.astro';
       ($('again') as HTMLButtonElement).hidden = !total;
       const noMine = !total && srcSel.value === 'mine' && !Object.values(getState().notes).some((n) => n.s !== 'none');
       ($('use-all') as HTMLButtonElement).hidden = !noMine;
-      if (!total) {
+      if (WEAK) renderWeakPanel();
+      if (!total && WEAK) {
+        $('done-h').textContent = 'No weak spots to practise';
+        $('done-text').textContent = 'Nothing you have studied is going badly right now. Weak spots appear once you miss items in reviews.';
+      } else if (!total) {
         $('done-h').textContent = 'Nothing to review right now';
         $('done-text').textContent = noMine
           ? 'Nothing is due yet, and new items come from the notes you are learning (tick a task in a note to start it). You have not started any, so tick a task in the note you are reading, or take new items from all notes.'
@@ -833,6 +905,13 @@ import Icon from '../components/Icon.astro';
             return { kind: 'task' as const, id: 'task:' + x.id, tid: x.id, slug: x.slug, n: x.n, t: x.t, title: n.title, url: n.url, spine: n.spine };
           });
         $('loading').hidden = true;
+        if (WEAK) {
+          document.querySelector('.page-head h1')!.textContent = 'Weak spots';
+          document.title = document.title.replace('Mixed review', 'Weak spots');
+          document.querySelector('.exam-intro')!.textContent = 'The items you keep missing, grouped by note: flashcards, commands, config blanks, error messages and hands-on tasks. Practise one note or all of them. Grading works as in every review, so an item drops off this list once you get it right a few times.';
+          $('src-field').hidden = true;
+          renderWeakPanel();
+        }
         const host = $('card');
         const saved = loadSession(SKEY, ctx());
         if (saved && resumeFrom(saved)) {
