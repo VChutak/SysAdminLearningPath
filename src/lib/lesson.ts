@@ -4,7 +4,6 @@
 // ticks, flashcards and search work as before. Turned on or off for all notes
 // with one switch (synced preference "lesson-mode").
 import { setPref } from './progress-client';
-import { MIN_PER_TASK } from './effort.mjs';
 
 const article = document.querySelector<HTMLElement>('article.note-body[data-lessons]');
 const SKIP = /^(connections|sub-pages)$/i;
@@ -31,22 +30,12 @@ if (article) {
   if (lessons.length >= 3) {
     const slug = location.pathname.replace(/^\/|\/$/g, '') || 'index';
     const POS = `lesson-pos:${slug}`;
-    const minutes = (els: HTMLElement[]) => {
-      let words = 0, tasks = 0;
-      for (const e of els) {
-        const code = [...e.querySelectorAll('pre')].reduce((n, p) => n + (p.textContent || '').split(/\s+/).length, 0);
-        words += (e.textContent || '').split(/\s+/).filter(Boolean).length - code / 2;
-        tasks += e.querySelectorAll('input[type=checkbox]').length;
-      }
-      return Math.max(1, Math.round(words / 200 + tasks * MIN_PER_TASK));
-    };
-    const mins = lessons.map((l, i) => minutes(i === 0 ? [...intro, ...l.els] : l.els));
 
     // switch, above the note
     const sw = document.createElement('div');
     sw.className = 'lesson-switch';
     sw.setAttribute('data-pagefind-ignore', '');
-    sw.innerHTML = `<label><input type="checkbox" id="lesson-on" /> Lesson mode</label><span class="muted">${lessons.length} lessons, one at a time</span>`;
+    sw.innerHTML = `<label><input type="checkbox" role="switch" class="toggle" id="lesson-on" /> Lesson mode</label>`;
     article.before(sw);
     const on = sw.querySelector<HTMLInputElement>('#lesson-on')!;
 
@@ -55,7 +44,7 @@ if (article) {
     pager.className = 'lesson-pager';
     pager.setAttribute('aria-label', 'Lessons');
     pager.setAttribute('data-pagefind-ignore', '');
-    pager.innerHTML = `<button type="button" class="btn-tonal" data-back>Back</button><div class="lesson-info"><b></b><span class="muted"></span><span class="lesson-dots"></span></div><button type="button" class="btn-filled" data-next>Next</button>`;
+    pager.innerHTML = `<button type="button" class="btn-tonal" data-back>Back</button><div class="lesson-info"><b></b><span class="lesson-dots"></span></div><button type="button" class="btn-filled" data-next>Next</button>`;
     article.after(pager);
     const dots = pager.querySelector('.lesson-dots')!;
     lessons.forEach((l, i) => {
@@ -75,8 +64,7 @@ if (article) {
       const visible = new Set<HTMLElement>([...(i === 0 ? intro : []), ...lessons[i].els, ...(i === lessons.length - 1 ? tail : [])]);
       for (const e of all) e.classList.toggle('lesson-hidden', !visible.has(e));
       pager.querySelector('b')!.textContent = `Lesson ${i + 1} of ${lessons.length}: ${lessons[i].title}`;
-      const left = mins.slice(i).reduce((a, b) => a + b, 0);
-      pager.querySelector('.lesson-info .muted')!.textContent = `about ${mins[i]} min · ${left} min left in this note`;
+
       (pager.querySelector('[data-back]') as HTMLButtonElement).disabled = i === 0;
       const next = pager.querySelector('[data-next]') as HTMLButtonElement;
       next.textContent = i === lessons.length - 1 ? 'Done' : 'Next';

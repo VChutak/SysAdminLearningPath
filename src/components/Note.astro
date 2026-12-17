@@ -67,8 +67,6 @@ const next = pos >= 0 ? order.slice(pos + 1).find((n: any) => !n.mine) || null :
 const spine = site.spineOf(title);
 const slug = note?.slug || 'index';
 const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
-// reading time from the words in the note (about 200 a minute for technical text)
-const { words, read: minutes } = noteEffort(entry.body || '');
 // "where am I": this note's place in its spine and the time left in the spine
 const isMine = !!note?.mine;
 const spineNotes = spine ? site.reading.filter((n: any) => !site.isSpine(n.title) && !n.runbook && !n.mine && site.spineOf(n.title) === spine) : [];
@@ -158,11 +156,6 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   {
     studyable && (
       <div class="study-bar" data-pagefind-ignore>
-        <div class="segmented small" id="note-status" role="group" aria-label="Your status for this note">
-          <button type="button" data-status="none">Not started</button>
-          <button type="button" data-status="learning">Learning</button>
-          <button type="button" data-status="learned"><Icon name="check" size={16} /> Learned</button>
-        </div>
         {study && study.cards > 0 && (
           <a class="chip" href={`/review/?note=${slug}`}>
             <Icon name="cards" size={18} /> {study.cards}<span class="lbl-long"> flashcards</span>
@@ -171,11 +164,8 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
         <button type="button" class="chip" data-explain-back title="Explain this note from memory and get it graded">
           <Icon name="edit" size={18} /> <span class="lbl-long">Explain it back</span><span class="lbl-short">Explain</span> <span data-exp-score hidden></span>
         </button>
-        <button type="button" class="chip" data-tutor-toggle><Icon name="school" size={18} /> <span class="lbl-long">Ask the tutor</span><span class="lbl-short">Tutor</span></button>
         <span class="muted exp-nudge" data-exp-nudge hidden>Marked Learned: check it with Explain it back.</span>
         {study && study.checks > 0 && <Verify title={title} slug={slug} tasks={study.checks} />}
-        {study && study.checks > 0 && <span class="muted lbl-long">{study.checks} hands-on tasks: tick them off as you go</span>}
-        <span class="read-time" title={`About ${words} words`}><Icon name="book" size={16} /> {minutes} min read</span>
       </div>
     )
   }

@@ -72,8 +72,13 @@ if (body && slug) {
       update((s) => {
         s.checks[id] = { d: input.checked ? 1 : 0, u: now() };
         if (input.checked) logActivity(s);
-        // ticking something off means you're working on this note
-        if (input.checked && (!s.notes[slug] || s.notes[slug].s === 'none')) s.notes[slug] = { s: 'learning', u: now() };
+        // status follows the ticks: one ticked = learning, all ticked = learned
+        const ids = [...body.querySelectorAll<HTMLInputElement>('input[data-check]')].map((i) => i.dataset.check!);
+        const done = ids.filter((c) => s.checks[c]?.d).length;
+        const cur = s.notes[slug]?.s || 'none';
+        const want = done === ids.length ? 'learned' : done > 0 ? 'learning' : cur;
+        if (want === 'learned' && cur !== 'learned') logActivity(s);
+        if (want !== cur) s.notes[slug] = { s: want as any, u: now() };
       }),
     );
   });

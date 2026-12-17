@@ -289,6 +289,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .astro-code span { color: var(--shiki-dark); }
 [data-theme='light'] .astro-code span { color: var(--shiki-light); }
+/* comments: the theme's grey is too dim to read */
+.astro-code span[style*='--shiki-dark-font-style:italic'] { color: #69718c; }
+[data-theme='light'] .astro-code span[style*='--shiki-light-font-style:italic'] { color: #607078; }
 :is(.note-body, .run-body) table {
   border-collapse: separate; border-spacing: 0; display: block; overflow-x: auto; margin: 1.2em 0; font-size: 0.92rem;
   border: 1px solid var(--md-outline-variant); border-radius: var(--shape-m); width: fit-content; max-width: 100%;
@@ -1476,6 +1479,11 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 /* lesson mode */
 .lesson-hidden { display: none !important; }
 .lesson-switch { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; font-size: 0.9rem; }
+.toggle { appearance: none; -webkit-appearance: none; width: 32px; height: 18px; margin: 0; border-radius: 9px; background: var(--md-surface-highest); border: 2px solid var(--md-outline); position: relative; cursor: pointer; transition: background .15s, border-color .15s; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--md-outline); transition: transform .15s, background .15s; }
+.toggle:checked { background: var(--md-primary); border-color: var(--md-primary); }
+.toggle:checked::after { transform: translateX(14px); background: var(--md-on-primary); }
+.toggle:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 .lesson-switch label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; }
 .lesson-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0; padding: 16px; border-radius: 16px; background: var(--md-surface-container); }
 .lesson-pager[hidden] { display: none; }
