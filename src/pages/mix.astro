@@ -723,7 +723,7 @@ import Icon from '../components/Icon.astro';
       if (!total) {
         $('done-h').textContent = 'Nothing to review right now';
         $('done-text').textContent = noMine
-          ? 'Nothing is due yet, and new items come from the notes you mark Learning (the bar at the top of each note). You have not marked any, so mark the note you are reading, or take new items from all notes.'
+          ? 'Nothing is due yet, and new items come from the notes you are learning (tick a task in a note to start it). You have not started any, so tick a task in the note you are reading, or take new items from all notes.'
           : 'Nothing is due, and there is nothing new left for today. Come back tomorrow.';
       } else {
         $('done-h').textContent = 'Session done';

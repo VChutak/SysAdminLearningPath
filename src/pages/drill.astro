@@ -264,7 +264,7 @@ const site = getSite();
         let msg = doneCount ? `You practised ${doneCount} and got ${rightCount} right first time.` : 'Nothing is due right now.';
         const noMine = !pool.length && srcSel.value === 'mine';
         if (noMine)
-          msg = 'This drills the notes you mark Learning or Learned (the bar at the top of each note), and none of yours have any of these yet. Start with the first spine, or drill everything.';
+          msg = 'This drills the notes you are learning or have learned (tick a task in a note to start it), and none of yours have any of these yet. Start with the first spine, or drill everything.';
         else if (unseen) msg += ` ${unseen} in this set are still new.`;
         $('done-text').textContent = msg;
         ($('more-new') as HTMLButtonElement).hidden = !unseen || noMine;
