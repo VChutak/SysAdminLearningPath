@@ -88,6 +88,10 @@ I ran this exact pair of commands. The first created the directory (`"changed": 
 > [!failure] `shell`/`command` are NOT idempotent by default
 > `ansible web -m command -a "whoami"` just **runs a command** — it reports `changed` every single time (there's no "desired state" concept for an arbitrary shell command). Prefer a purpose-built module (`file`, `copy`, `template`, `package`, `service`, `user`, `lineinfile`, …) whenever one exists; they each know how to check current state first. Reach for `command`/`shell` only when no module covers what you need, and consider adding `changed_when:`/`creates:`/`removes:` to make that task honest about whether it actually changed anything.
 
+**Practice:**
+
+- [ ] Run an ad-hoc `file` module command twice and confirm `changed: true` then `changed: false`
+
 ---
 
 ## 2. Ad-Hoc Commands: One-Off Tasks Without a Playbook
@@ -115,6 +119,10 @@ localhost | SUCCESS => {
         ...
 ```
 **Ad-hoc commands are for one-off checks and quick fixes** ("is everything in group `web` actually up? what distro is it?"). Anything you'd want to **repeat** or **keep** belongs in a playbook (Section 4).
+
+**Practice:**
+
+- [ ] Build a one-host local inventory and run `-m ping`
 
 ---
 
@@ -301,6 +309,14 @@ Only one syntax may be used.
 ```
 I deliberately broke indentation on a `debug: msg=hi` line with an extra key below it at the wrong indent level, and got this message — Ansible is good at naming the **specific** YAML mistake, not just "syntax error." Always run `--syntax-check` (Section 4.1) before `--check` or a real run; it catches this class of error without needing any inventory connectivity at all.
 
+**Practice:**
+
+- [ ] Write a playbook with a `template` task and a `handler`; run it, then run it again and confirm the handler doesn't re-fire
+- [ ] Run the same playbook with `--check --diff` against an undone change and read the diff output
+- [ ] Deliberately write an undefined-variable task and read Ansible's error message
+- [ ] Deliberately break the YAML (mix shorthand/full syntax) and read that error too
+- [ ] Write one playbook with a conditional (`when: ansible_os_family == ...`) that would behave correctly on both a RHEL and an Ubuntu host, even though you can only test one here
+
 ---
 
 ## 5. Protecting Secrets: `ansible-vault`
@@ -387,6 +403,11 @@ Paste that block directly into a regular (unencrypted) YAML file — everything 
 >
 > - [ ] Lab `ansible-local` passed
 
+**Practice:**
+
+- [ ] Encrypt a file with `ansible-vault encrypt`, view it with the right password, then try the wrong password
+- [ ] Use that vaulted file as a `vars_files:` source in a playbook, both with and without `--vault-password-file`
+
 ## 6. RHEL vs Ubuntu in the Same Playbook
 
 Ansible's whole value proposition is **one playbook, many distros** — done by using the right **module** (which abstracts the difference) instead of hardcoding a package manager:
@@ -442,6 +463,10 @@ Using it in a playbook:
 ```
 Roles are how teams **share** automation (`ansible-galaxy install geerlingguy.mysql` pulls a community role) and how a single company's playbooks stay organized once they cover dozens of services instead of one.
 
+**Practice:**
+
+- [ ] Generate a role skeleton with `ansible-galaxy init` and move a task into it
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -478,22 +503,7 @@ Roles are how teams **share** automation (`ansible-galaxy install geerlingguy.my
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] Build a one-host local inventory and run `-m ping`
-- [ ] Run an ad-hoc `file` module command twice and confirm `changed: true` then `changed: false`
-- [ ] Write a playbook with a `template` task and a `handler`; run it, then run it again and confirm the handler doesn't re-fire
-- [ ] Run the same playbook with `--check --diff` against an undone change and read the diff output
-- [ ] Deliberately write an undefined-variable task and read Ansible's error message
-- [ ] Deliberately break the YAML (mix shorthand/full syntax) and read that error too
-- [ ] Encrypt a file with `ansible-vault encrypt`, view it with the right password, then try the wrong password
-- [ ] Use that vaulted file as a `vars_files:` source in a playbook, both with and without `--vault-password-file`
-- [ ] Generate a role skeleton with `ansible-galaxy init` and move a task into it
-- [ ] Write one playbook with a conditional (`when: ansible_os_family == ...`) that would behave correctly on both a RHEL and an Ubuntu host, even though you can only test one here
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- What does "idempotent" mean in Ansible's context, and how would you prove it?
 > Running the same task repeatedly only changes the system the first time (until it's in the desired state); afterward it reports `changed: false`. Proof: run the same `file`/`package`/`template` task twice and compare the `changed` field between runs.

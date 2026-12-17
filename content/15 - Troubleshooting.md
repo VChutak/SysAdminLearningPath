@@ -74,6 +74,11 @@ ss -tin dst :443
 | **Thousands of `CLOSE-WAIT`** | **Application bug:** remote client closed the connection, but your local app forgot to close its socket file descriptor! |
 | **Thousands of `TIME-WAIT`** | High connection churn without HTTP `Keep-Alive` connection pooling (may exhaust ephemeral ports) |
 
+**Practice:**
+
+- [ ] Run `sudo ss -tulpn` and `ss -s` to audit every listening port and TCP state summary on a Linux host
+- [ ] Use `mtr` or `sudo traceroute -T -p 443` to trace the network path to an external endpoint
+
 ---
 
 ## 2. Packet Analysis (`tcpdump` & Wireshark)
@@ -97,11 +102,8 @@ sudo tcpdump -i any -s 0 -nn port 5432 -w /tmp/db-capture.pcap
 - **`[R.]` (`RST-ACK`):** Target actively rejected connection (`Connection refused` — nothing listening on that port)
 - *(Repeated `[S]` with zero `[S.]` replies)*: Packet silently dropped by [[Firewall]], Security Group, or blackhole route (`Connection timed out`)
 
----
+**Practice:**
 
-## 3. Hands-On Checklist
-- [ ] Run `sudo ss -tulpn` and `ss -s` to audit every listening port and TCP state summary on a Linux host
-- [ ] Use `mtr` or `sudo traceroute -T -p 443` to trace the network path to an external endpoint
 - [ ] Capture traffic with `sudo tcpdump -i any -nn port 80 -w /tmp/test.pcap` while running `curl`, then inspect the three-way handshake (`[S]`, `[S.]`, `[.]`)
 
 ---

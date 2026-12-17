@@ -114,6 +114,10 @@ resource "aws_launch_template" "app" {
 - **Instance profile**: the IAM role the instance's software gets credentials from. Never put access keys on an instance.
 - **IMDSv2** (`http_tokens = "required"`): the instance metadata service, which hands out those role credentials, then requires a session token obtained with a PUT request. This blocks the classic attack where a server-side request forgery bug makes the app fetch `http://169.254.169.254/...` and leak its credentials.
 
+**Practice:**
+
+- [ ] Write a launch template with an AMI lookup, an instance profile, user data and IMDSv2 required
+
 ---
 
 ## 3. Auto Scaling Group
@@ -177,6 +181,12 @@ Key ideas:
 - **Instance refresh** replaces instances in batches after the launch template changes, keeping at least 50% healthy: the rolling update of the VM world.
 - **Lifecycle hooks** pause an instance on launch or termination so a script can finish (register, drain, upload logs).
 
+**Practice:**
+
+- [ ] Create an ASG over two private subnets with ELB health checks and a target tracking policy
+- [ ] Terminate an instance and watch the group replace it
+- [ ] Put an ALB in the public subnets with a target group and health check
+
 ---
 
 ## 4. Load Balancers
@@ -219,6 +229,10 @@ Point your domain at the load balancer's DNS name (a Route 53 alias record), nev
 > [!warning] Not run in the lab
 > Listeners, ACM certificates and real health checks were not tested: moto does not run the instances or terminate TLS.
 
+**Practice:**
+
+- [ ] Read three instance type names and say what each letter means
+
 ---
 
 ## 5. Reaching Instances Without SSH
@@ -233,6 +247,10 @@ No inbound port, no SSH keys to rotate, access controlled by IAM, and sessions c
 
 > [!warning] Not run in the lab
 > Session Manager needs a running SSM agent; it could not be tested against the emulator.
+
+**Practice:**
+
+- [ ] Explain how you would reach an instance with no public IP and no SSH
 
 ---
 
@@ -256,17 +274,6 @@ Many teams run new services on containers and keep EC2 for what does not fit ([[
 - **Pet instances**: one hand-configured server with years of changes and no way to rebuild it. Capture it in an AMI and user data, then put it in an ASG of one.
 - **SSH keys shared by the whole team** in a wiki. Move to Session Manager.
 - **Spot interruptions** that kill long jobs; use them only for work that can restart.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Read three instance type names and say what each letter means
-- [ ] Write a launch template with an AMI lookup, an instance profile, user data and IMDSv2 required
-- [ ] Create an ASG over two private subnets with ELB health checks and a target tracking policy
-- [ ] Terminate an instance and watch the group replace it
-- [ ] Put an ALB in the public subnets with a target group and health check
-- [ ] Explain how you would reach an instance with no public IP and no SSH
 
 ---
 

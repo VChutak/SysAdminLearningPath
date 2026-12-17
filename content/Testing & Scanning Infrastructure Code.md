@@ -88,6 +88,10 @@ module.
 
 `-backend=false` lets CI validate without access to the state.
 
+**Practice:**
+
+- [ ] Break formatting and a reference on purpose; see `fmt -check` and `validate` fail
+
 ---
 
 ## 3. Lint with `tflint`
@@ -122,6 +126,10 @@ With an untyped variable added on purpose, it also reported:
 ```text
 Warning: `unused` variable has no type (terraform_typed_variables)
 ```
+
+**Practice:**
+
+- [ ] Add `.tflint.hcl`, run `tflint --recursive`, and fix the findings
 
 ---
 
@@ -210,6 +218,11 @@ Success! 2 passed, 0 failed.
 
 Plan-only tests are fast and free; keep apply tests for the few behaviours that matter, and run them in a sandbox account. `mock_provider` blocks let plan tests run without any cloud credentials. Terratest (Go) is the older alternative for complex end-to-end tests.
 
+**Practice:**
+
+- [ ] Write a plan-only test, an `expect_failures` test and one apply test, and run `terraform test`
+- [ ] Write the plan and apply pipeline for one of your environments and lint it with `actionlint`
+
 ---
 
 ## 5. Security Scanning with Checkov
@@ -261,6 +274,10 @@ resource "aws_s3_bucket" "logs" {
 ```
 
 `--skip-download` stops Checkov from contacting its vendor's API for guideline links; the checks themselves run offline. `trivy config .` is a popular alternative with similar rules. Organisations add **policy as code** on top: Open Policy Agent (Rego, through Conftest) or HCP Terraform's Sentinel, evaluated against the plan, for rules like "only these regions" or "every resource has a cost-centre tag".
+
+**Practice:**
+
+- [ ] Scan a small AWS file with Checkov and suppress one finding with a written reason
 
 ---
 
@@ -329,16 +346,6 @@ Rules that matter more than the YAML: apply only from the main branch, never fro
 - **Tests that create real cloud resources and never clean up** after a crash. Run them in a sandbox account with a scheduled clean-up.
 - **"Works on my machine"** because a laptop has a different Terraform version. Pin it with `required_version` and in CI.
 - **Applies from laptops** with personal admin credentials. Move apply into the pipeline.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Break formatting and a reference on purpose; see `fmt -check` and `validate` fail
-- [ ] Add `.tflint.hcl`, run `tflint --recursive`, and fix the findings
-- [ ] Write a plan-only test, an `expect_failures` test and one apply test, and run `terraform test`
-- [ ] Scan a small AWS file with Checkov and suppress one finding with a written reason
-- [ ] Write the plan and apply pipeline for one of your environments and lint it with `actionlint`
 
 ---
 

@@ -113,6 +113,15 @@ kill %1 %2
 > - It doesn't stop a process from using memory or filling a disk.
 > - **Across different services and sessions**, cgroups and autogroups can override it (Section 3).
 
+**Practice:**
+
+- [ ] `nice`, `nice -n 5 nice`, `nice -n 5 bash -c 'nice'`: see the increment and the inheritance
+- [ ] Run the two-hogs demonstration (Section 1) and watch ≈ 98% vs. ≈ 1.5% in `top`; then `renice -n 0 -p` the nice one and watch it become equal; try to lower the *other* one as a normal user and read the error
+- [ ] `ps -eo pid,ni,cls,comm --sort=ni | head` and `ps -eo pid,ni,cls,comm --sort=-ni | head`: who runs with unusual priorities?
+- [ ] In `top`: `r`, enter a PID and a nice value; observe `NI` and `PR`
+- [ ] Create `batch.service` + `batch.timer` with `Nice=19`, `IOSchedulingClass=idle`; start it and check `ps -o pid,ni,cmd`, `ionice -p PID`
+- [ ] **Do not** run an unlimited fork bomb on a machine you care about
+
 ---
 
 ## 2. Disk I/O Priorities (`ionice`)
@@ -163,6 +172,11 @@ sudo chrt -f -p 50 PID         # SCHED_FIFO real-time: DANGEROUS, can lock up a 
 >
 > - [ ] Lab `nice-renice` passed
 
+**Practice:**
+
+- [ ] `cat /sys/block/*/queue/scheduler` on both distros; `ionice -p $$`; `ionice -c 3 -p $$` and read it back
+- [ ] On a lab VM with BFQ available: switch the scheduler, run a big `dd if=/dev/zero of=/var/tmp/x bs=1M count=2000 oflag=direct` as idle class and a normal one, and compare with `iostat -xz 1`; switch back and compare
+
 ## 3. The Modern Way: systemd & cgroups v2 Resource Control
 
 `nice` works **per process**. A web server with 50 worker processes at nice 0 competes against a single-process service at nice 0 as 50 vs. 1, if they're scheduled together. Modern systemd puts each **service in its own cgroup**, and the kernel first shares CPU **between cgroups by weight**, and only then between processes **inside** a cgroup. So a service's weight counts once, whatever its number of children, and `nice` only matters among processes of the **same** service.
@@ -211,6 +225,12 @@ Container runtimes use the same cgroup files: `podman run --cpu-shares 512` / `-
 > [!note] Autogroup (desktop-style fairness)
 > Many kernels also group processes by **terminal session** ("autogroup", `sysctl kernel.sched_autogroup_enabled`). Nice values between processes in **different** autogroups then compete only through the group's own weight (`/proc/PID/autogroup` shows it; `echo 5 > /proc/PID/autogroup` adjusts it). That's why `nice` sometimes appears to "do nothing" between two different SSH sessions, while it works between jobs started from the **same** shell (as in the demonstration above). On servers, prefer cgroup weights.
 
+**Practice:**
+
+- [ ] `sudo systemd-run --unit=hog1 -p CPUWeight=10 sha256sum /dev/zero` and `sudo systemd-run --unit=hog2 -p CPUWeight=1000 sha256sum /dev/zero` (use `-p AllowedCPUs=0` on both to force sharing); compare in `systemd-cgtop`; stop both
+- [ ] `sudo systemd-run --unit=capped -p CPUQuota=20% sha256sum /dev/zero`: watch it stay near 20% while the CPU is otherwise idle; look at `cpu.stat` for throttling
+- [ ] `sudo systemctl set-property --runtime SERVICE CPUWeight=50`, check with `systemctl show -p CPUWeight SERVICE`, `cat /sys/fs/cgroup/system.slice/SERVICE.service/cpu.weight`
+
 ---
 
 ## 4. How Linux Creates Processes: `fork()`, Copy-on-Write & `exec()`
@@ -254,6 +274,28 @@ pstree -ap $$                                      # your shell and its children
 3. **Fork bombs and process limits.** A runaway loop that forks without end (`:(){ :|:& };:`) fills the process table and freezes the host. Linux limits this at several levels: `ulimit -u` / `nproc` per user, systemd **`TasksMax=`** per service, cgroup **`pids.max`**, and system-wide `kernel.pid_max`/`kernel.threads-max` (Section 6).
 4. **Zombies and reaping.** A parent that doesn't `wait()` for its children leaves zombies (see [[Services Running]] Section 4). Every `fork()` should be matched by a `wait()`.
 
+**Practice:**
+
+- [ ] Run the `strace -f -e trace=clone,clone3,execve` command from Section 4 and find the `clone` and `execve` calls for `ls` and `wc`
+- [ ] Compare `bash -c 'echo $$; exec sleep 3'` with the same without `exec`
+- [ ] CoW demonstration (Python, ≈ 400 MiB):
+  ```bash
+  python3 - <<'EOF'
+  import os, time
+  big = bytearray(400*1024*1024)             # parent allocates (and zero-fills) memory
+  pid = os.fork()
+  if pid == 0:                                # child
+      time.sleep(5)                           # (1) just shares pages
+      for i in range(0, len(big), 4096): big[i] = 1   # (2) WRITES: pages get copied
+      time.sleep(10); os._exit(0)
+  time.sleep(30)
+  EOF
+  # In another terminal, every few seconds:
+  #   grep -E 'Rss|Pss|Shared_Dirty|Private_Dirty' /proc/$(pgrep -n python3)/smaps_rollup     (child)
+  #   free -m        → "used" jumps by ~400 MiB when the child starts writing
+  ```
+- [ ] Zombie reminder: `(sleep 1 & exec sleep 60) &`, find `Z` in `ps -eo pid,ppid,stat,cmd`, kill the parent
+
 ---
 
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -270,6 +312,10 @@ pstree -ap $$                                      # your shell and its children
 | Redis/DB sysctl drop-ins | `/etc/sysctl.d/*.conf` → `sudo sysctl --system` | same |
 | Cockpit | Shows CPU/memory/disk graphs and services | Optional |
 | SELinux | `fork`/`exec` transitions between domains (e.g. `init_t` → `httpd_t`): why a binary in the wrong place runs in the wrong domain (see [[Listing / Finding Processes]] Advanced A5) | AppArmor profiles apply on `exec` |
+
+**Practice:**
+
+- [ ] RHEL: `tuned-adm active`, `tuned-adm list`, `tuned-adm recommend`; change profile and read `/etc/tuned/` and the profile's settings (RHCSA)
 
 ---
 
@@ -311,6 +357,12 @@ systemctl show -p DefaultTasksMax                             # the default for 
 > ```
 >
 > - [ ] Lab `cgroup-limits` passed
+
+**Practice:**
+
+- [ ] `ulimit -e`, then add `yourtestuser  -  nice  -5` in `/etc/security/limits.d/`, log in again, and see whether that user can lower niceness (PAM-based; log out/in)
+- [ ] `ulimit -u`; `systemctl show -p DefaultTasksMax`; `cat /proc/sys/kernel/pid_max`
+- [ ] Safe fork-limit test: `sudo systemd-run --scope -p TasksMax=20 bash -c 'for i in $(seq 1 60); do sleep 60 & done; wait'`; read the `fork: retry: Resource temporarily unavailable` messages; check `journalctl -k | grep -i pids`; kill the leftovers with `pkill sleep`
 
 ## 7. What You Will Stumble Upon at Work
 
@@ -358,55 +410,7 @@ systemctl show -p DefaultTasksMax                             # the default for 
 
 ---
 
-## 10. Hands-On Checklist
-
-**nice / renice**
-- [ ] `nice`, `nice -n 5 nice`, `nice -n 5 bash -c 'nice'`: see the increment and the inheritance
-- [ ] Run the two-hogs demonstration (Section 1) and watch ≈ 98% vs. ≈ 1.5% in `top`; then `renice -n 0 -p` the nice one and watch it become equal; try to lower the *other* one as a normal user and read the error
-- [ ] `ps -eo pid,ni,cls,comm --sort=ni | head` and `ps -eo pid,ni,cls,comm --sort=-ni | head`: who runs with unusual priorities?
-- [ ] In `top`: `r`, enter a PID and a nice value; observe `NI` and `PR`
-- [ ] `ulimit -e`, then add `yourtestuser  -  nice  -5` in `/etc/security/limits.d/`, log in again, and see whether that user can lower niceness (PAM-based; log out/in)
-
-**ionice and schedulers**
-- [ ] `cat /sys/block/*/queue/scheduler` on both distros; `ionice -p $$`; `ionice -c 3 -p $$` and read it back
-- [ ] On a lab VM with BFQ available: switch the scheduler, run a big `dd if=/dev/zero of=/var/tmp/x bs=1M count=2000 oflag=direct` as idle class and a normal one, and compare with `iostat -xz 1`; switch back and compare
-
-**systemd / cgroups**
-- [ ] `sudo systemd-run --unit=hog1 -p CPUWeight=10 sha256sum /dev/zero` and `sudo systemd-run --unit=hog2 -p CPUWeight=1000 sha256sum /dev/zero` (use `-p AllowedCPUs=0` on both to force sharing); compare in `systemd-cgtop`; stop both
-- [ ] `sudo systemd-run --unit=capped -p CPUQuota=20% sha256sum /dev/zero`: watch it stay near 20% while the CPU is otherwise idle; look at `cpu.stat` for throttling
-- [ ] `sudo systemctl set-property --runtime SERVICE CPUWeight=50`, check with `systemctl show -p CPUWeight SERVICE`, `cat /sys/fs/cgroup/system.slice/SERVICE.service/cpu.weight`
-- [ ] Create `batch.service` + `batch.timer` with `Nice=19`, `IOSchedulingClass=idle`; start it and check `ps -o pid,ni,cmd`, `ionice -p PID`
-- [ ] RHEL: `tuned-adm active`, `tuned-adm list`, `tuned-adm recommend`; change profile and read `/etc/tuned/` and the profile's settings (RHCSA)
-
-**fork / exec**
-- [ ] Run the `strace -f -e trace=clone,clone3,execve` command from Section 4 and find the `clone` and `execve` calls for `ls` and `wc`
-- [ ] Compare `bash -c 'echo $$; exec sleep 3'` with the same without `exec`
-- [ ] CoW demonstration (Python, ≈ 400 MiB):
-  ```bash
-  python3 - <<'EOF'
-  import os, time
-  big = bytearray(400*1024*1024)             # parent allocates (and zero-fills) memory
-  pid = os.fork()
-  if pid == 0:                                # child
-      time.sleep(5)                           # (1) just shares pages
-      for i in range(0, len(big), 4096): big[i] = 1   # (2) WRITES: pages get copied
-      time.sleep(10); os._exit(0)
-  time.sleep(30)
-  EOF
-  # In another terminal, every few seconds:
-  #   grep -E 'Rss|Pss|Shared_Dirty|Private_Dirty' /proc/$(pgrep -n python3)/smaps_rollup     (child)
-  #   free -m        → "used" jumps by ~400 MiB when the child starts writing
-  ```
-- [ ] Zombie reminder: `(sleep 1 & exec sleep 60) &`, find `Z` in `ps -eo pid,ppid,stat,cmd`, kill the parent
-
-**Limits (on a snapshot VM)**
-- [ ] `ulimit -u`; `systemctl show -p DefaultTasksMax`; `cat /proc/sys/kernel/pid_max`
-- [ ] Safe fork-limit test: `sudo systemd-run --scope -p TasksMax=20 bash -c 'for i in $(seq 1 60); do sleep 60 & done; wait'`; read the `fork: retry: Resource temporarily unavailable` messages; check `journalctl -k | grep -i pids`; kill the leftovers with `pkill sleep`
-- [ ] **Do not** run an unlimited fork bomb on a machine you care about
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What is the range and default of the nice value, and which direction means higher priority?
 > −20 to +19, default 0. Lower numbers mean higher priority.
@@ -452,7 +456,7 @@ systemctl show -p DefaultTasksMax                             # the default for 
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Scheduling policies, real-time risks, cgroup files, affinity and NUMA, and process creation internals.

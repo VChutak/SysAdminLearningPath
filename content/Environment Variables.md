@@ -89,6 +89,15 @@ KERNEL=$(uname -r)
 echo "Backup for $TODAY on kernel $KERNEL"
 ```
 
+**Practice:**
+
+Do these in `~/lab/env` on **both** VMs.
+
+- [ ] Create, print, change, and `unset` a variable. Then try `VAR = x` and read the error
+- [ ] Practice `${VAR:-default}`, `${VAR:=default}`, `${VAR:?msg}`, and `${#VAR}`
+- [ ] Compare `echo "$HOME"` with `echo '$HOME'`
+- [ ] Create `/etc/profile.d/lab.sh` with `export ORG_VAR=hello`, log in again, and check it. Remove it afterwards
+
 ---
 
 ## 2. Shell Variables vs. Exported Environment Variables
@@ -161,6 +170,13 @@ echo "$APP_ENV"      # staging
 >
 > That's why you run `source ~/.bashrc` after editing it, and `source venv/bin/activate` for Python virtualenvs.
 
+**Practice:**
+
+- [ ] Run `./showvar.sh` with `GREETING` unexported, then exported. Compare the output
+- [ ] Run `GREETING=Inline ./showvar.sh`, then `echo "$GREETING"` (unchanged)
+- [ ] Run `./setvar.sh` vs. `source ./setvar.sh`, and check `$APP_ENV` after each
+- [ ] Run `env -i bash --noprofile --norc`, then `env` inside it (almost empty). Type `exit`
+
 ---
 
 ## 3. Variables Every Admin Should Know
@@ -200,6 +216,10 @@ These are **not exported**, so child programs don't see them unless you export t
 | `$$` | PID of the current shell |
 | `$!` | PID of the last background job |
 | `$0`, `$1`…`$9`, `$#`, `$@` | Script name, arguments, argument count, all arguments (scripting notes) |
+
+**Practice:**
+
+- [ ] Store `$(date +%F)` and `$(hostname)` in variables and print a sentence with them
 
 ---
 
@@ -254,6 +274,11 @@ echo 'export TZ=Europe/Chisinau' | sudo tee /etc/profile.d/company-tz.sh
 > ```
 >
 > - [ ] Lab `env-permanent` passed
+
+**Practice:**
+
+- [ ] Add `export LAB_VAR=from_bashrc` to `~/.bashrc`. Check it in the current shell (missing), after `source` (present), in a new SSH login (present), and with `ssh localhost 'echo $LAB_VAR'`
+- [ ] Run `shopt -q login_shell && echo login || echo non-login` in an SSH session and in a `bash` subshell
 
 ## 5. Variables Outside Your Shell: systemd, cron, sudo, SSH, Containers
 
@@ -351,6 +376,12 @@ podman inspect <container> --format '{{.Config.Env}}'          # (!) anyone who 
 >
 > - [ ] Lab `env-systemd` passed
 
+**Practice:**
+
+- [ ] Run `export DEMO=1; sudo printenv DEMO; sudo -E printenv DEMO; sudo DEMO=1 printenv DEMO`
+- [ ] Create a test service that prints its environment:
+  `sudo systemd-run --unit=envtest -p Environment=APP_ENV=prod /usr/bin/env`, then `journalctl -u envtest --no-pager`
+
 ## 6. Proxy Variables (Corporate and Enterprise Networks)
 
 In many companies, servers reach the internet only through a proxy. You'll configure this constantly.
@@ -379,6 +410,11 @@ export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy" NO_PROXY="$no_proxy"
 > | systemd services | `Environment=` / `EnvironmentFile=` per unit |
 >
 > 5. **Credentials in proxy URLs** (`http://user:pass@proxy:3128`) end up in history, `env`, and `/proc`. Prefer proxies that authenticate by IP or Kerberos, or keep the URL in a root-only file.
+
+**Practice:**
+
+- [ ] Set `http_proxy` to a bogus address and run `curl -I http://example.com` (it fails), then `env -u http_proxy curl -I http://example.com`. Unset it afterwards
+- [ ] Write a correct `NO_PROXY` value for your environment, including `169.254.169.254`
 
 ---
 
@@ -416,6 +452,11 @@ Use **`timedatectl`** for the system time zone (an RHCSA-relevant tool). The `TZ
 
 > [!tip] Scripts: pin the locale
 > Output of `sort`, `ls`, `date`, decimal separators (`3.14` vs. `3,14`), and some error messages **change with the locale**. Scripts that parse command output should start with `export LC_ALL=C` (or `C.UTF-8` if you need Unicode) to behave the same on every server.
+
+**Practice:**
+
+- [ ] Run `locale`, `locale -a | head`, `LANG=C date`, and `TZ=Asia/Tokyo date`
+- [ ] Run `localectl` and `timedatectl` and find where each distro stores the locale
 
 ---
 
@@ -464,6 +505,11 @@ systemd's `EnvironmentFile=` and `--env-file` in Podman/Docker also treat the fi
 - **`/etc/environment` changes need a new login**, and they don't apply to system services.
 - **Variables that change program behavior unexpectedly:** `LD_PRELOAD`, `LD_LIBRARY_PATH` (library loading), `PYTHONPATH`, `GIT_*`, `AWS_*`, `KUBECONFIG`. A leftover `AWS_PROFILE=prod` in your shell is how people accidentally deploy to production.
 
+**Practice:**
+
+- [ ] Inspect `/proc/$$/environ` with `tr '\0' '\n' < /proc/$$/environ`
+- [ ] Use `read -rs SECRET_DEMO` to set a value without it appearing in history. Then check with `history | tail`
+
 ---
 
 ## 9. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -483,6 +529,12 @@ systemd's `EnvironmentFile=` and `--env-file` in Podman/Docker also treat the fi
 | `sudo` default `env_keep` | Keeps a list (`LANG`, `LC_*`, `DISPLAY`, `HOSTNAME`, …) | Minimal |
 | Root shell | `su -` or `sudo -i` | `sudo -i` (root locked by default) |
 
+**Practice:**
+
+- [ ] Read `~/.bash_profile` (RHEL) and `~/.profile` (Ubuntu), and find the line that sources `~/.bashrc`
+- [ ] Compare `sudo -i env | wc -l`, `su - -c env | wc -l` (RHEL), and `env | wc -l`
+- [ ] Add `* * * * * env > /tmp/cron-env.txt` with `crontab -e`, wait a minute, read the file, then **remove the job**
+
 ---
 
 ## 10. Legacy vs. Modern Patterns You Will Encounter at Work
@@ -497,6 +549,10 @@ systemd's `EnvironmentFile=` and `--env-file` in Podman/Docker also treat the fi
 | Config only in files | **12-Factor** config: the same image or binary, configured by env per environment (dev/stage/prod) | Standard in containers and Kubernetes |
 | `printenv` debugging in CI logs | Masked or protected variables in CI (GitHub Actions secrets, GitLab masked variables) | Prevents leaking tokens into logs |
 | `ifconfig`-era proxies set by hand per user | Central proxy config: `/etc/profile.d/proxy.sh` + `dnf.conf` / `apt.conf.d` + systemd drop-ins (managed with Ansible) | Consistent across shells, package managers, and daemons |
+
+**Practice:**
+
+- [ ] Use the safe `.env` parser from section 8.2 on a test file containing `EVIL=$(echo pwned)`, and confirm the command was **not** executed
 
 ---
 
@@ -516,51 +572,7 @@ systemd's `EnvironmentFile=` and `--env-file` in Podman/Docker also treat the fi
 
 ---
 
-## 12. Hands-On Checklist
-
-Do these in `~/lab/env` on **both** VMs.
-
-**Basics**
-- [ ] Create, print, change, and `unset` a variable. Then try `VAR = x` and read the error
-- [ ] Practice `${VAR:-default}`, `${VAR:=default}`, `${VAR:?msg}`, and `${#VAR}`
-- [ ] Store `$(date +%F)` and `$(hostname)` in variables and print a sentence with them
-- [ ] Compare `echo "$HOME"` with `echo '$HOME'`
-
-**Export and inheritance**
-- [ ] Run `./showvar.sh` with `GREETING` unexported, then exported. Compare the output
-- [ ] Run `GREETING=Inline ./showvar.sh`, then `echo "$GREETING"` (unchanged)
-- [ ] Run `./setvar.sh` vs. `source ./setvar.sh`, and check `$APP_ENV` after each
-- [ ] Compare `env | wc -l` with `set | wc -l`. Find your variable in `set` but not in `env`
-- [ ] Inspect `/proc/$$/environ` with `tr '\0' '\n' < /proc/$$/environ`
-- [ ] Run `env -i bash --noprofile --norc`, then `env` inside it (almost empty). Type `exit`
-
-**Startup files**
-- [ ] List the startup files in your home: `ls -la ~ | grep -E 'bash|profile'`. Which exist on RHEL vs. Ubuntu?
-- [ ] Read `~/.bash_profile` (RHEL) and `~/.profile` (Ubuntu), and find the line that sources `~/.bashrc`
-- [ ] Add `export LAB_VAR=from_bashrc` to `~/.bashrc`. Check it in the current shell (missing), after `source` (present), in a new SSH login (present), and with `ssh localhost 'echo $LAB_VAR'`
-- [ ] Create `/etc/profile.d/lab.sh` with `export ORG_VAR=hello`, log in again, and check it. Remove it afterwards
-- [ ] Run `shopt -q login_shell && echo login || echo non-login` in an SSH session and in a `bash` subshell
-
-**sudo, cron, systemd**
-- [ ] Run `export DEMO=1; sudo printenv DEMO; sudo -E printenv DEMO; sudo DEMO=1 printenv DEMO`
-- [ ] Compare `sudo -i env | wc -l`, `su - -c env | wc -l` (RHEL), and `env | wc -l`
-- [ ] Add `* * * * * env > /tmp/cron-env.txt` with `crontab -e`, wait a minute, read the file, then **remove the job**
-- [ ] Create a test service that prints its environment:
-  `sudo systemd-run --unit=envtest -p Environment=APP_ENV=prod /usr/bin/env`, then `journalctl -u envtest --no-pager`
-
-**Proxy, locale, time**
-- [ ] Set `http_proxy` to a bogus address and run `curl -I http://example.com` (it fails), then `env -u http_proxy curl -I http://example.com`. Unset it afterwards
-- [ ] Write a correct `NO_PROXY` value for your environment, including `169.254.169.254`
-- [ ] Run `locale`, `locale -a | head`, `LANG=C date`, and `TZ=Asia/Tokyo date`
-- [ ] Run `localectl` and `timedatectl` and find where each distro stores the locale
-
-**Secrets**
-- [ ] Use `read -rs SECRET_DEMO` to set a value without it appearing in history. Then check with `history | tail`
-- [ ] Use the safe `.env` parser from section 8.2 on a test file containing `EVIL=$(echo pwned)`, and confirm the command was **not** executed
-
----
-
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. What's the difference between a shell variable and an environment variable?
 > A shell variable exists only in the current shell. An environment variable (one that has been `export`ed) is copied into every child process that shell starts.
@@ -603,7 +615,7 @@ Do these in `~/lab/env` on **both** VMs.
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > These are the internals and edge cases behind environment handling.
@@ -678,6 +690,11 @@ grep -rn 'MYVAR' /etc/environment /etc/profile /etc/profile.d/ /etc/bashrc /etc/
   ~/.bash_profile ~/.profile ~/.bashrc ~/.bashrc.d/ 2>/dev/null
 bash -lixc exit 2>&1 | grep MYVAR      # trace a login shell's startup and look for the assignment
 ```
+
+**Practice:**
+
+- [ ] Compare `env | wc -l` with `set | wc -l`. Find your variable in `set` but not in `env`
+- [ ] List the startup files in your home: `ls -la ~ | grep -E 'bash|profile'`. Which exist on RHEL vs. Ubuntu?
 
 ---
 

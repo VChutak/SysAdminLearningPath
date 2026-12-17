@@ -84,6 +84,11 @@ awk 'END{print NR}' access.log              # number of lines (8)
 | `RS` / `ORS` | Input / output **record** separator (default: newline) |
 | `FILENAME` | Current file name |
 
+**Practice:**
+
+- [ ] Print fields 1 and 9 of `access.log`, the last field, and the number of fields per line
+- [ ] Select lines by number, range, regex, and numeric condition (`$9 >= 400`)
+
 ---
 
 ## 2. Field Separators: `-F`
@@ -102,6 +107,11 @@ awk 'BEGIN{FS=":"} {print $1}' passwd.copy            # setting FS in BEGIN is t
 - The **default separator** (a single space) means *any run of spaces or tabs*, ignoring leading blanks: perfect for `ps`, `df`, `ls -l`, `free` (where `cut -d' '` fails: [[cut]]).
 - A single-character `-F` (except space) is used literally; longer ones are **regular expressions**.
 
+**Practice:**
+
+- [ ] Parse `/etc/passwd` with `-F:`: users with UID ≥ 1000, users with a real shell
+- [ ] Extract the request path with `-F'"'` and the `split()` function; build the top-paths list
+
 ---
 
 ## 3. `BEGIN`, `END`, Counting, and Summing
@@ -117,6 +127,10 @@ awk -F: '$3 >= 1000 {print $1}' passwd.copy                   # regular (non-sys
 awk -F: '$7 !~ /nologin|false/ {print $1}' passwd.copy        # users with a real login shell
 ```
 `BEGIN` runs **once before** the first line (set `FS`, print headers); `END` runs **once after** the last (print totals). Uninitialized variables are `0` or `""` automatically.
+
+**Practice:**
+
+- [ ] Sum the bytes column (4059), compute the average, and the maximum
 
 ---
 
@@ -141,6 +155,11 @@ awk '!seen[$1]++' access.log            # first line for each distinct IP
 ```
 How it works: `seen[$0]++` returns the old count (0 the first time → `!0` = true → print), then increments.
 
+**Practice:**
+
+- [ ] Count requests per IP and per status with associative arrays; sort the result
+- [ ] Deduplicate with `awk '!seen[$0]++'` and compare with `sort -u`
+
 ---
 
 ## 5. Formatting Output: `print`, `printf`, `OFS`
@@ -155,6 +174,10 @@ awk '{print NR": "$0}' file                                   # number lines
 awk '{print length($0)}' file                                 # line length
 ```
 `print` adds a newline (`ORS`); `printf` does **not**: add `\n`. Always give `printf` a format string; never `printf $0` (a `%` in the data would be interpreted).
+
+**Practice:**
+
+- [ ] Format a report with `printf` and `OFS`; produce CSV from `access.log`
 
 ---
 
@@ -198,6 +221,10 @@ awk '{print ENVIRON["HOME"]; exit}' file                      # environment vari
 ```
 **Never** put `$var` inside a single-quoted awk program expecting the shell to substitute: inside `'…'` the shell does nothing, and inside `"…"` the shell expands `$1` (usually to nothing) **before awk runs**.
 
+**Practice:**
+
+- [ ] Use `-v` to pass a shell variable; show what breaks with double quotes
+
 ---
 
 ## 9. Two Files at Once: `NR==FNR`
@@ -207,6 +234,10 @@ awk 'NR==FNR {name[$1]=$2; next} $1 in name {print $0, name[$1]}' ip-names.txt a
 awk 'NR==FNR {a[$1]; next} !($1 in a)' blocklist.txt access.log                                # lines whose IP is NOT in the blocklist
 ```
 `NR==FNR` is true only while reading the **first** file, so you load it into an array, `next` skips the rest of the program, and the second file is looked up in the array. This is a join that needs **no sorting** (compare [[join]]).
+
+**Practice:**
+
+- [ ] Join two files with `NR==FNR` and compare with `join`
 
 ---
 
@@ -228,6 +259,11 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head   
 sudo awk '/Failed password/ {c[$(NF-3)]++} END{for(i in c) print c[i], i}' /var/log/secure | sort -rn | head    # failed SSH logins per IP ("… from IP port N ssh2": IP is 4th from the end)
 last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c[u], u}' | sort -rn
 ```
+
+**Practice:**
+
+- [ ] `df -h` filesystems over a threshold; the top memory processes from `ps`
+- [ ] Failed SSH logins per IP from `/var/log/secure` (RHEL) or `/var/log/auth.log` (Ubuntu)
 
 ---
 
@@ -268,6 +304,10 @@ last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c
 > ```
 >
 > - [ ] Lab `awk-bytes` passed
+
+**Practice:**
+
+- [ ] Check which awk you have on RHEL and Ubuntu; run `awk 'BEGIN{print gensub(/a/,"b","g","aaa")}'` on each
 
 ## 12. What You Will Stumble Upon at Work (Real-World Traps)
 
@@ -325,26 +365,7 @@ last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c
 
 ---
 
-## 15. Hands-On Checklist
-
-- [ ] Print fields 1 and 9 of `access.log`, the last field, and the number of fields per line
-- [ ] Select lines by number, range, regex, and numeric condition (`$9 >= 400`)
-- [ ] Parse `/etc/passwd` with `-F:`: users with UID ≥ 1000, users with a real shell
-- [ ] Sum the bytes column (4059), compute the average, and the maximum
-- [ ] Count requests per IP and per status with associative arrays; sort the result
-- [ ] Deduplicate with `awk '!seen[$0]++'` and compare with `sort -u`
-- [ ] Format a report with `printf` and `OFS`; produce CSV from `access.log`
-- [ ] Extract the request path with `-F'"'` and the `split()` function; build the top-paths list
-- [ ] Use `-v` to pass a shell variable; show what breaks with double quotes
-- [ ] Join two files with `NR==FNR` and compare with `join`
-- [ ] `df -h` filesystems over a threshold; the top memory processes from `ps`
-- [ ] Check which awk you have on RHEL and Ubuntu; run `awk 'BEGIN{print gensub(/a/,"b","g","aaa")}'` on each
-- [ ] Failed SSH logins per IP from `/var/log/secure` (RHEL) or `/var/log/auth.log` (Ubuntu)
-- [ ] Write an executable `report.awk` with a shebang and run it with `-f` and directly
-
----
-
-## 16. Self-Check Questions
+## 15. Self-Check Questions
 
 > [!question]- 1. What do `$0`, `$1`, `$NF`, `NF`, `NR` mean?
 > Whole line, first field, last field, number of fields, current line number.
@@ -378,7 +399,7 @@ last -w | awk 'NF>=3 && $1 !~ /^(reboot|wtmp)/ {c[$1]++} END{for(u in c) print c
 
 ---
 
-## 17. Advanced (Read After You're Comfortable With Sections 1–16)
+## 16. Advanced (Read After You're Comfortable With Sections 1–16)
 
 > [!info] This section is optional for now
 > gawk-only features, multi-line records, reports, and when to stop using awk.
@@ -429,6 +450,10 @@ awk '{ print > ("status_" $9 ".log") }' access.log                              
 
 ### A6. When to stop using awk
 Use **`jq`** for JSON, **`yq`**/Python for YAML, **`mlr`/`csvkit`/`duckdb`** for CSV and tabular analytics, **`python3`** when the script grows beyond ~20 lines or needs dates, HTTP, or tests, and **Prometheus/Loki/ELK** for ongoing log analysis and alerting.
+
+**Practice:**
+
+- [ ] Write an executable `report.awk` with a shebang and run it with `-f` and directly
 
 ---
 

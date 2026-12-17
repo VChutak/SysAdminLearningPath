@@ -66,6 +66,11 @@ uniq -c dups.txt              # counts RUNS of adjacent lines:  2 a / 1 b / 1 a
 | `-w N` | Compare at most the first **N characters** |
 | `-z` | NUL-separated records |
 
+**Practice:**
+
+- [ ] `uniq dups.txt` vs `sort dups.txt | uniq` vs `sort -u dups.txt`
+- [ ] `uniq -c`, `-d`, `-u`, `-D` on `mixed.txt`
+
 ---
 
 ## 2. The Frequency Table (the Pattern You Will Use Most)
@@ -88,6 +93,13 @@ journalctl -p err -b -o cat | sort | uniq -c | sort -rn | head  # most frequent 
 last -w | awk '{print $1}' | sort | uniq -c | sort -rn | head   # logins per user
 ```
 Ties (`3 203.0.113.5` and `3 198.51.100.7`) come out in whatever order `sort` chooses; add a key if you need a stable order: `sort -k1,1nr -k2`.
+
+**Practice:**
+
+- [ ] Build the top-IP, status-code and top-path reports from `access.log`
+- [ ] Check `/etc/passwd` for duplicate UIDs (`cut -d: -f3 | sort | uniq -d`)
+- [ ] Count the most frequent messages in `journalctl -p warning -b -o cat`
+- [ ] Use `uniq -w` or `-f` to collapse lines that differ only in an ID
 
 ---
 
@@ -115,6 +127,10 @@ printf 'id1 same\nid2 same\n' | uniq -f1 -c         # skip the ID field, compare
 ```
 `-f` fields are separated by **blanks** (no `-d` option like `cut`). For anything more selective use `sort -u -k` or `awk '!seen[$1]++'`.
 
+**Practice:**
+
+- [ ] Show the `sort -f | uniq` vs `sort -f | uniq -i` difference with `printf 'a\nA\na\n'`
+
 ---
 
 ## 5. Alternatives (Often Better)
@@ -140,6 +156,10 @@ printf 'id1 same\nid2 same\n' | uniq -f1 -c         # skip the ID field, compare
 > ```
 >
 > - [ ] Lab `uniq-freq` passed
+
+**Practice:**
+
+- [ ] Remove duplicates while keeping order using `awk '!seen[$0]++'`
 
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -191,21 +211,7 @@ printf 'id1 same\nid2 same\n' | uniq -f1 -c         # skip the ID field, compare
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] `uniq dups.txt` vs `sort dups.txt | uniq` vs `sort -u dups.txt`
-- [ ] `uniq -c`, `-d`, `-u`, `-D` on `mixed.txt`
-- [ ] Build the top-IP, status-code and top-path reports from `access.log`
-- [ ] Check `/etc/passwd` for duplicate UIDs (`cut -d: -f3 | sort | uniq -d`)
-- [ ] Show the `sort -f | uniq` vs `sort -f | uniq -i` difference with `printf 'a\nA\na\n'`
-- [ ] Count the most frequent messages in `journalctl -p warning -b -o cat`
-- [ ] Remove duplicates while keeping order using `awk '!seen[$0]++'`
-- [ ] Compare two lists with `comm -12` and `comm -23`
-- [ ] Use `uniq -w` or `-f` to collapse lines that differ only in an ID
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. Why must the input of `uniq` be sorted?
 > `uniq` only compares adjacent lines.
@@ -230,7 +236,7 @@ printf 'id1 same\nid2 same\n' | uniq -f1 -c         # skip the ID field, compare
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Normalizing before counting, set operations, and scale.
@@ -262,6 +268,10 @@ awk '{print substr($4,2,14)}' access.log | sort | uniq -c       # requests per h
 
 ### A5. Scale
 For large logs: `LC_ALL=C sort -S 50% | uniq -c`, `awk` counters, `sqlite`/`duckdb` (`duckdb -c "select ip,count(*) from read_csv(...) group by 1"`), or ship logs to a log system.
+
+**Practice:**
+
+- [ ] Compare two lists with `comm -12` and `comm -23`
 
 ---
 

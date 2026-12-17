@@ -69,6 +69,10 @@ Your server's certificate (example.com)
 
 A server is responsible for presenting the **full chain** (its own cert plus the intermediate) during the TLS handshake — a surprisingly common real misconfiguration is a server serving only its own leaf certificate, which works fine in some browsers that cache the intermediate separately but fails for other clients (command-line tools, older browsers, some mobile apps) that don't have it cached, producing the confusing "works in my browser but not from `curl`" symptom.
 
+**Practice:**
+
+- [ ] Deliberately let a test certificate's chain be incomplete (serve only the leaf, not the intermediate) and observe how different tools (a browser vs. `curl`) react differently to the same misconfiguration
+
 ---
 
 ## 4. Self-Signed Certificates — Encryption Without Trust
@@ -129,6 +133,11 @@ A **CSR (Certificate Signing Request)** is the file sent *to* a CA when requesti
 >
 > - [ ] Lab `tls-chain` passed
 
+**Practice:**
+
+- [ ] Generate a private key and a self-signed certificate locally, then inspect it fully with `openssl x509 -noout -text`
+- [ ] Run `openssl s_client -connect <any real site>:443 -showcerts` and identify the leaf certificate, the intermediate, and the Subject Alternative Names in the output
+
 ## 6. Let's Encrypt and Certbot — How Nearly Everyone Gets Real Certificates Today
 
 Historically, a real CA-signed certificate cost money and required manual renewal. **Let's Encrypt** changed this by offering free, automated, short-lived (90-day) certificates via the **ACME protocol**. On RHEL, `certbot` comes from EPEL; on Ubuntu, from the archive or a snap — and **Certbot** is the most common client implementing that protocol on Linux.
@@ -158,6 +167,11 @@ systemctl list-timers | grep certbot
 > [!warning] Lifetimes are getting shorter
 > The CA/Browser Forum has voted to cut the maximum public certificate lifetime in steps: 200 days from March 2026, 100 days from March 2027, 47 days from March 2029. Let's Encrypt has announced a move from 90-day to 45-day certificates by 2028, and it stopped sending expiry reminder emails in 2025. Manual renewal is no longer a workable plan; monitor expiry yourself (for example with `openssl x509 -checkend`).
 This is precisely the same operational pattern as [[Patch Management]]'s `dnf-automatic`/`unattended-upgrades` timers — a background, unattended, scheduled task whose entire job is to prevent a human from having to remember a recurring maintenance task, with real consequences (an expired certificate breaks the site entirely, the same way an unpatched CVE sits exposed) if it silently fails and nobody notices.
+
+**Practice:**
+
+- [ ] Obtain a real Let's Encrypt certificate via Certbot for a domain you control, using either the `--nginx` or `--standalone` mode
+- [ ] Run `certbot renew --dry-run` and confirm the automatic renewal timer exists (`systemctl list-timers | grep certbot`)
 
 ---
 
@@ -228,15 +242,6 @@ This is also exactly why a certificate alone being "valid" doesn't guarantee a s
 | Trust a CA (Ubuntu) | copy `.crt` to `/usr/local/share/ca-certificates/`, `update-ca-certificates` |
 | Crypto policy (RHEL) | `update-crypto-policies --show` |
 | Renewal test | `certbot renew --dry-run` |
-
----
-
-## Hands-On Checklist
-- [ ] Generate a private key and a self-signed certificate locally, then inspect it fully with `openssl x509 -noout -text`
-- [ ] Run `openssl s_client -connect <any real site>:443 -showcerts` and identify the leaf certificate, the intermediate, and the Subject Alternative Names in the output
-- [ ] Obtain a real Let's Encrypt certificate via Certbot for a domain you control, using either the `--nginx` or `--standalone` mode
-- [ ] Run `certbot renew --dry-run` and confirm the automatic renewal timer exists (`systemctl list-timers | grep certbot`)
-- [ ] Deliberately let a test certificate's chain be incomplete (serve only the leaf, not the intermediate) and observe how different tools (a browser vs. `curl`) react differently to the same misconfiguration
 
 ---
 

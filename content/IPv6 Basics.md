@@ -84,6 +84,10 @@ Eight groups of four hex digits, separated by colons — compare IPv4's four dec
 >
 > - [ ] Lab `ipv6-compress` passed
 
+**Practice:**
+
+- [ ] Practice compressing and expanding an IPv6 address by hand using both shorthand rules from Section 2
+
 ## 3. "Subnetting" in IPv6: Simpler, by Design
 
 [[Subnetting]] covered IPv4's VLSM in detail — carefully carving blocks into `/26`s, `/28`s, `/30`s to avoid wasting scarce addresses. IPv6 largely sidesteps that entire exercise:
@@ -114,6 +118,10 @@ ip -6 addr show                            # see both the "stable" and any tempo
 > [!note] DHCPv6 still exists, for when SLAAC alone isn't enough
 > SLAAC hands out an address and the default route, but it has no native mechanism for things like DNS server assignment in its most basic form (though RA extensions have partially addressed this over time) or precise, centrally-tracked address management. **DHCPv6** exists for environments that need that — centrally managed, auditable address assignment, or extra configuration options SLAAC doesn't carry — meaning "does this network use DHCP" is a more nuanced question under IPv6 than it ever was under IPv4, exactly as flagged in [[DHCP]] Section 6.
 
+**Practice:**
+
+- [ ] Explain, without looking it up, why `/64` is the standard subnet size in IPv6 rather than something smaller or larger
+
 ---
 
 ## 5. Link-Local Addresses: Every Interface Has One, Always
@@ -124,6 +132,10 @@ ip -6 addr show eth0
 Every IPv6-capable interface automatically gets a `fe80::/10` **link-local** address the moment it comes up — with no router, no DHCP, no configuration at all required. This address is only ever usable for communication with other devices on the exact same physical segment, and is never forwarded by any router — conceptually similar to why [[Ethernet & ARP/RARP|Ethernet and ARP]] described ARP traffic as never crossing a router, except link-local addresses are a first-class, permanent part of every IPv6 interface's configuration rather than a background protocol detail.
 
 This matters practically because a host can have **multiple IPv6 addresses on the same interface simultaneously** — a link-local address, one or more SLAAC/DHCPv6-assigned global addresses, and possibly a temporary privacy address too — all legitimately active at once, which looks unusual to anyone used to IPv4's typical "one interface, one address" mental model.
+
+**Practice:**
+
+- [ ] Run `ip -6 addr show` on a real host and identify the link-local, SLAAC, and (if present) temporary privacy addresses separately
 
 ---
 
@@ -143,6 +155,10 @@ ip -6 neigh show    # IPv6's equivalent of 'ip neigh show' for ARP -- same conce
 
 > [!failure] This is exactly why blocking ICMPv6 wholesale is dangerous — already flagged in [[ICMP]]
 > Since NDP (address resolution **and** router discovery) rides entirely on ICMPv6, a firewall rule that blocks all ICMPv6 "for security," copied habitually from IPv4 ICMP-blocking practices, can break basic IPv6 connectivity entirely — not just diagnostics, as blocking ICMPv4 might. This is one of the most consequential IPv4-habit-doesn't-transfer mistakes a sysadmin can make when a network first gains IPv6 connectivity.
+
+**Practice:**
+
+- [ ] Capture Router Advertisement and Neighbor Discovery traffic with `tcpdump -i <iface> icmp6` on a real IPv6-enabled network
 
 ---
 
@@ -180,6 +196,10 @@ ping -6 -c2 2001:db8:10::1
 - NetworkManager builds SLAAC interface IDs with `ipv6.addr-gen-mode stable-privacy` (RFC 7217) by default, so the address is stable per network but not derived from the MAC. Use `eui64` only when something requires MAC-based addresses.
 - The same profile syntax was checked with `nmcli --offline` (see [[Network Configuration]]); it writes `address1=2001:db8:10::50/64,2001:db8:10::1` under `[ipv6]`.
 
+**Practice:**
+
+- [ ] Explicitly test a dual-stack service with both `-4` and `-6` flags and confirm whether it behaves identically over both protocols
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -200,15 +220,9 @@ ping -6 -c2 2001:db8:10::1
 - **Extension headers**: IPv6 moves optional header information (fragmentation details, security options) into a chain of extension headers after the fixed main header, rather than IPv4's variable-length options field — this flexibility is also a known source of middlebox/firewall compatibility issues, since some older network equipment doesn't correctly parse or pass through packets with certain extension headers present.
 - **Firewalls must cover both protocols**: with the legacy tools, `iptables` rules do **not** apply to IPv6; `ip6tables` needs its own, parallel ruleset, and forgetting it is a frequent and consequential oversight. Current tools avoid the trap: an nftables table of family **`inet`** filters IPv4 and IPv6 with one ruleset, and **firewalld** (RHEL, optional on Ubuntu) applies each zone to both. Still check: `ufw` needs `IPV6=yes` in `/etc/default/ufw` (the default), and hand-written `ip`-family nftables tables cover IPv4 only.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Practice compressing and expanding an IPv6 address by hand using both shorthand rules from Section 2
-- [ ] Run `ip -6 addr show` on a real host and identify the link-local, SLAAC, and (if present) temporary privacy addresses separately
-- [ ] Capture Router Advertisement and Neighbor Discovery traffic with `tcpdump -i <iface> icmp6` on a real IPv6-enabled network
-- [ ] Explicitly test a dual-stack service with both `-4` and `-6` flags and confirm whether it behaves identically over both protocols
 - [ ] Check that a host's firewall covers IPv6 as well as IPv4 (`nft list ruleset`: look for `inet` tables; or `firewall-cmd --list-all`), and test an allowed and a blocked port with `-6`
-- [ ] Explain, without looking it up, why `/64` is the standard subnet size in IPv6 rather than something smaller or larger
 
 ---
 

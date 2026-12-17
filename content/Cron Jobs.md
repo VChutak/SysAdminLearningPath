@@ -89,6 +89,10 @@ If `crontab -l` says `no crontab for <user>`, you simply have none yet. That is 
 > | There is no systemd (containers, BSD, old appliances) | You need dependencies (network, mounts), resource limits or sandboxing |
 > | A user needs a quick personal job and has no linger set up | Many servers share a schedule and need jitter (`RandomizedDelaySec=`) |
 
+**Practice:**
+
+- [ ] Convert one of your cron jobs into a timer and compare: where its output goes, and what `systemctl list-timers` shows
+
 ---
 
 ## 2. Reading a Crontab Line
@@ -238,6 +242,10 @@ cat /etc/anacrontab
 ```
 Good for laptops and desktops. On always-on servers you mostly see it as the thing that triggers `cron.daily` on RHEL.
 
+**Practice:**
+
+- [ ] Create `/etc/cron.d/myjob` with a user field; then prove a file named `my.job` is ignored
+
 ---
 
 ## 4. The Environment Cron Gives You (Why Jobs "Work in My Shell, Fail in Cron")
@@ -304,6 +312,13 @@ Note that `%%` is **not** an escape. Only `\%` is. Best practice: **put anything
 >
 > - [ ] Lab `cron-env` passed
 
+**Practice:**
+
+- [ ] Add a job with `crontab -e` that appends `date` to a file every minute; confirm it grows
+- [ ] Reproduce the `%` bug, then fix it with `\%`
+- [ ] Capture a cron job's `env` output and compare it with your shell's
+- [ ] Make a job fail with `command not found` and read exit code 127 from your log
+
 ## 5. Output, Mail and Logging (Where Did My Job's Output Go?)
 
 By default cron **mails** anything the job prints (stdout and stderr) to the crontab owner. On modern servers usually **no mail system is installed**, so the output is **silently thrown away**. In my sandbox `/var/mail` was empty even though jobs had printed output.
@@ -335,6 +350,10 @@ A line like `(root) CMD (/usr/local/bin/backup.sh)` proves cron **started** the 
 
 > [!note] My sandbox had no `/var/log/syslog` or journal
 > The container I tested in has no syslog daemon, so I could not capture those log lines. The paths above are the standard ones on a normal install.
+
+**Practice:**
+
+- [ ] Start the cron service and confirm it is active (`cron` or `crond`)
 
 ---
 
@@ -381,6 +400,10 @@ MAILTO=""                                   # no mail; we log to files instead
 ```
 `$HOME` in a crontab **command** is expanded by the shell that runs the line, so it works there (it would not work in a `KEY=value` assignment line on every implementation).
 
+**Practice:**
+
+- [ ] Back up your crontab, run `crontab -r`, restore it from the backup
+
 ---
 
 ## 7. `at`: Run Something Once, Later
@@ -416,6 +439,10 @@ Time formats it understands: `noon`, `midnight`, `teatime`, `now + 30 minutes`, 
 
 > [!tip] A real use
 > Applying a risky firewall change over SSH? Schedule the undo first (Firewall note, rollback timer idea): `echo 'nft flush ruleset' | sudo at now + 5 minutes`. If you lock yourself out, the job rescues you. Cancel it with `atrm` once you are sure.
+
+**Practice:**
+
+- [ ] Schedule an `at` job for one minute from now; list it with `atq`, read it with `at -c`, remove another with `atrm`
 
 ---
 
@@ -648,6 +675,13 @@ sudo atq ; sudo at -c <job-number> | tail -3
 >
 > - [ ] Lab `timer-backup` passed
 
+**Practice:**
+
+- [ ] Build a `.service` + `.timer` pair, run `systemd-analyze verify`, enable the timer, and find it in `systemctl list-timers`
+- [ ] Check three `OnCalendar=` expressions with `systemd-analyze calendar`
+- [ ] Use `systemd-run --on-active=1m` to run a command once
+- [ ] Do the four exam-style tasks in Section 8.8 from memory, reboot, and verify each one
+
 ## 9. RHEL vs Ubuntu Differences
 
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |
@@ -676,6 +710,10 @@ echo alice | sudo tee -a /etc/cron.allow       # whitelist model: more secure
 sudo -u bob crontab -e                          # now fails if bob is not listed
 ```
 The same logic applies to `at` with `/etc/at.allow` and `/etc/at.deny`. For CIS-style hardening, create `cron.allow` and `at.allow` containing only the users who need them.
+
+**Practice:**
+
+- [ ] Create `/etc/cron.allow`, test with a non-listed user, then remove it
 
 ---
 
@@ -720,26 +758,7 @@ The same logic applies to `at` with `/etc/at.allow` and `/etc/at.deny`. For CIS-
 
 ---
 
-## 11. Hands-On Checklist
-
-- [ ] Start the cron service and confirm it is active (`cron` or `crond`)
-- [ ] Add a job with `crontab -e` that appends `date` to a file every minute; confirm it grows
-- [ ] Reproduce the `%` bug, then fix it with `\%`
-- [ ] Capture a cron job's `env` output and compare it with your shell's
-- [ ] Make a job fail with `command not found` and read exit code 127 from your log
-- [ ] Back up your crontab, run `crontab -r`, restore it from the backup
-- [ ] Create `/etc/cron.d/myjob` with a user field; then prove a file named `my.job` is ignored
-- [ ] Schedule an `at` job for one minute from now; list it with `atq`, read it with `at -c`, remove another with `atrm`
-- [ ] Build a `.service` + `.timer` pair, run `systemd-analyze verify`, enable the timer, and find it in `systemctl list-timers`
-- [ ] Check three `OnCalendar=` expressions with `systemd-analyze calendar`
-- [ ] Use `systemd-run --on-active=1m` to run a command once
-- [ ] Do the four exam-style tasks in Section 8.8 from memory, reboot, and verify each one
-- [ ] Convert one of your cron jobs into a timer and compare: where its output goes, and what `systemctl list-timers` shows
-- [ ] Create `/etc/cron.allow`, test with a non-listed user, then remove it
-
----
-
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- What are the five fields of a crontab line, in order?
 > Minute, hour, day of month, month, day of week. A system crontab (`/etc/crontab`, `/etc/cron.d/*`) adds the **user** between the time fields and the command.

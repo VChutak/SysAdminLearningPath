@@ -99,6 +99,13 @@ image: registry.example.com/team/app:1.4.2@sha256:<digest>   # Kubernetes uses t
 
 Many registries can also make tags **immutable** (ECR, Harbor, Artifact Registry, GitHub with rulesets), which stops the overwrite above.
 
+**Practice:**
+
+- [ ] Run `registry:3`, push an image, and list the catalog and tags with `curl`
+- [ ] Overwrite a tag and show that the old digest is still pullable
+- [ ] Pin a base image by digest in a Dockerfile
+- [ ] Copy an image between registries with `skopeo copy` without `docker pull`
+
 ---
 
 ## 2. What Is Inside: The OCI Image Format
@@ -118,6 +125,10 @@ skopeo inspect --config docker://localhost:5000/hello:1.0 | jq .config   # User,
 ```
 
 Layers are shared: ten images on the same base image store the base once in the registry and once on each host. That is another reason to standardise on a few base images.
+
+**Practice:**
+
+- [ ] Read a manifest and a config with `skopeo inspect --raw` and `--config`
 
 ---
 
@@ -181,6 +192,11 @@ Interpreted languages (Python, Node) need the right base image per platform and 
 
 A multi-platform build with the default `docker` driver can only be pushed, or loaded with the containerd image store enabled; `--load` into the classic store takes one platform.
 
+**Practice:**
+
+- [ ] Build the Go image for `amd64` and `arm64` with cross-compilation and inspect the index
+- [ ] Try to run the `arm64` variant on an `amd64` machine and read the error
+
 ---
 
 ## 4. Working With Registries
@@ -216,6 +232,10 @@ Docker Hub limits anonymous and free-plan pulls per IP. Shared CI runners and NA
 
 Registries grow forever unless told otherwise. Set retention rules (keep the last N tags, delete untagged images after a number of days) in the registry, and remember that deleting a tag does not free space until garbage collection removes unreferenced blobs (`registry garbage-collect` for the CNCF registry, automatic in cloud registries).
 
+**Practice:**
+
+- [ ] Look at `~/.docker/config.json` after `docker login` and decode the `auth` field
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -226,19 +246,6 @@ Registries grow forever unless told otherwise. Set retention rules (keep the las
 - **`ImagePullBackOff`** in Kubernetes: wrong name, missing tag, missing pull secret, or a private registry the node cannot reach. `kubectl describe pod` shows the registry's error.
 - **`x509: certificate signed by unknown authority`** pulling from an internal registry: install the company CA on the host (`/etc/docker/certs.d/<registry>/ca.crt`) or in the build tool.
 - **A full registry disk** with thousands of CI tags; add a retention policy.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Run `registry:3`, push an image, and list the catalog and tags with `curl`
-- [ ] Overwrite a tag and show that the old digest is still pullable
-- [ ] Pin a base image by digest in a Dockerfile
-- [ ] Read a manifest and a config with `skopeo inspect --raw` and `--config`
-- [ ] Build the Go image for `amd64` and `arm64` with cross-compilation and inspect the index
-- [ ] Try to run the `arm64` variant on an `amd64` machine and read the error
-- [ ] Copy an image between registries with `skopeo copy` without `docker pull`
-- [ ] Look at `~/.docker/config.json` after `docker login` and decode the `auth` field
 
 ---
 

@@ -86,6 +86,11 @@ pipelining = True
 
 Making staging the default means production needs an explicit `-i inventories/production`, which is the kind of friction you want.
 
+**Practice:**
+
+- [ ] Create the layout with `ansible.cfg`, two inventories and two roles
+- [ ] Write `requirements.yml` with pinned versions
+
 ---
 
 ## 2. Anatomy of a Role
@@ -190,6 +195,10 @@ web-stg-1                  : ok=12   changed=5    unreachable=0    failed=0    s
 
 and the second run with `changed=0`: nothing to do, which is what idempotent means.
 
+**Practice:**
+
+- [ ] Run the site playbook twice; the second recap shows `changed=0`
+
 ---
 
 ## 3. `validate`: The Failure That Saved Production
@@ -205,6 +214,10 @@ nginx: configuration file /root/.ansible/tmp/.../.source.conf test failed\n"}
 ```
 
 The new `nginx.conf` includes `sites-enabled/*`, which still held Ubuntu's stock site listening on IPv6 (`[::]:80`), and the host had no IPv6. Because of `validate`, the broken file was never written: the live config stayed intact. Deploying the site file first fixed the order. Use `validate` with every config that has a checker: `visudo -cf %s`, `sshd -t -f %s`, `nginx -t -c %s`, `named-checkconf %s`.
+
+**Practice:**
+
+- [ ] Write a template with `validate`, break it, and see the live file survive
 
 ---
 
@@ -277,6 +290,10 @@ The minimal container image had no `sudo` package, so there was no `/etc/sudoers
 > [!warning] Not run in the lab
 > Rocky's package mirrors were blocked in the lab, so package installs on the Rocky node were not run. Its facts, and the failure above, are real.
 
+**Practice:**
+
+- [ ] Add a vars file per OS family
+
 ---
 
 ## 6. Collections and Dependencies
@@ -313,16 +330,6 @@ Role dependencies in `meta/main.yml` run the dependency first. The lab's first v
 - **`shell` and `command` everywhere**, copied from a runbook. Use modules; they know whether a change is needed.
 - **Config files edited by hand** on servers that Ansible also manages; the next run reverts them. The `ansible_managed` header warns people.
 - **Short module names** in old code. `ansible-lint` flags them.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Create the layout with `ansible.cfg`, two inventories and two roles
-- [ ] Write a template with `validate`, break it, and see the live file survive
-- [ ] Run the site playbook twice; the second recap shows `changed=0`
-- [ ] Add a vars file per OS family
-- [ ] Write `requirements.yml` with pinned versions
 
 ---
 

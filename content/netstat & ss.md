@@ -70,6 +70,11 @@ Both report the identical PID and port, confirming they read the same kernel soc
 | Show process/PID | `-p` | `-p` | same (needs root/sudo to see other users' process names) |
 | All sockets | `-a` | `-a` | same |
 
+**Practice:**
+
+- [ ] Run `ss -tlnp` and identify every listening service on a box you administer, cross-checking PIDs against `ps`
+- [ ] Start a throwaway listener (`python3 -m http.server`), confirm it with both `ss` and `netstat` if installed, then stop it and confirm it disappears from both
+
 ---
 
 ## 2. Established Connections: "Who's Actually Talking to What"
@@ -106,6 +111,11 @@ Tested: `ss -tn state time-wait` on this host returned real `TIME_WAIT` entries 
 
 > [!note] `netstat` has no equivalent expression filter
 > With `netstat`, isolating "just TIME_WAIT connections on port 8766" means `netstat -tn | grep 8766 | grep TIME_WAIT` — functional, but slower on a host with tens of thousands of sockets, and fragile (a grep on a port number can accidentally match an IP address containing the same digits). `ss`'s built-in filter expressions are a real, not cosmetic, improvement.
+
+**Practice:**
+
+- [ ] Use `ss`'s filter expression syntax to isolate connections to one specific port or remote address
+- [ ] Run `ss -s` and explain what each number in the summary means
 
 ---
 
@@ -145,6 +155,11 @@ Tested: `ss -xlnp` lists the Unix domain sockets in use for local inter-process 
 >
 > - [ ] Lab `ss-who` passed
 
+**Practice:**
+
+- [ ] Open a deliberate long-lived connection and find both of its endpoint rows in `ss -tn`
+- [ ] Find a `CLOSE_WAIT` or `TIME_WAIT` buildup on a real system (or simulate one) and reason through whether it points to an application bug or just high connection churn
+
 ## 6. What You Will Stumble Upon at Work
 
 - **A script from an old runbook calls `netstat` and fails on a fresh box.** Expected on current RHEL/Ubuntu — either install `net-tools`, or (better) rewrite the script around `ss`, since that's the tool that will actually be there going forward.
@@ -161,16 +176,6 @@ Tested: `ss -xlnp` lists the Unix domain sockets in use for local inter-process 
 - **`ss -p` without root**: only shows your own processes' sockets; seeing another user's process name/PID on their sockets requires root — a common point of confusion when a `ss -tlnp` run as a normal user shows blank process names for system services.
 - **`/proc/net/tcp` and `/proc/net/udp`**: the raw kernel source both `ss` and `netstat` ultimately read (or, for `ss`, the netlink socket diagnostics interface instead, which is why it's faster) — useful to know for extremely minimal containers where neither tool is installed and can't be: `cat /proc/net/tcp` is parseable by hand in a pinch (ports and addresses are hex-encoded).
 - **`conntrack -L`** (from `conntrack-tools`): shows the **firewall's** connection-tracking table rather than the kernel's socket table — a different, complementary view, useful when `iptables`/`nftables` NAT or stateful rules are suspected of interfering with a connection that `ss` shows as perfectly healthy on this host.
-
----
-
-## Hands-On Checklist
-- [ ] Run `ss -tlnp` and identify every listening service on a box you administer, cross-checking PIDs against `ps`
-- [ ] Start a throwaway listener (`python3 -m http.server`), confirm it with both `ss` and `netstat` if installed, then stop it and confirm it disappears from both
-- [ ] Open a deliberate long-lived connection and find both of its endpoint rows in `ss -tn`
-- [ ] Use `ss`'s filter expression syntax to isolate connections to one specific port or remote address
-- [ ] Run `ss -s` and explain what each number in the summary means
-- [ ] Find a `CLOSE_WAIT` or `TIME_WAIT` buildup on a real system (or simulate one) and reason through whether it points to an application bug or just high connection churn
 
 ---
 

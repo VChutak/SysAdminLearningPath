@@ -53,6 +53,10 @@ Disaster occurs ─────────────────────�
 > [!warning] RTO and RPO pull in different directions and both cost money
 > A very low RPO (near-zero data loss) and a very low RTO (near-zero downtime) together typically require continuously-replicated, already-running standby infrastructure — which is expensive to build and operate continuously, whether or not disaster ever actually strikes. A realistic DR plan explicitly trades these against actual business cost tolerance — not every system in an organization needs (or can justify the cost of) the same RTO/RPO targets, and treating all systems identically is itself usually a planning mistake, not a safe default.
 
+**Practice:**
+
+- [ ] Compare that honest number against what the business would actually say it needs, and identify any gap
+
 ---
 
 ## 4. Tiering Systems by Actual Criticality
@@ -66,6 +70,10 @@ A mature DR plan doesn't apply one blanket RTO/RPO to everything — it explicit
 | **Tier 3 — Low priority** | Internal wikis, archived/historical data, dev/test environments | Days | A day or more |
 
 This tiering is precisely what justifies spending disproportionately more engineering effort and infrastructure cost on the genuinely critical systems, while deliberately accepting simpler (and cheaper) backup/recovery approaches for everything else — a defensible, explicit decision rather than either over-spending uniformly or, worse, discovering during an actual disaster that an uncritical assumption was made about something that turned out to matter a great deal.
+
+**Practice:**
+
+- [ ] Tier at least three systems you know by criticality (Section 4) and justify each tier assignment in a sentence
 
 ---
 
@@ -93,6 +101,10 @@ A real DR plan is a specific, concrete document — not a vague intention — ty
 - **Communication plan**: who informs customers/stakeholders, and through what channel, during a DR event specifically
 - **Contact information and access procedures** that don't themselves depend on the systems that just went down (a DR plan stored *only* on the internal wiki that's hosted in the now-unavailable primary datacenter is a real, embarrassingly common planning failure)
 
+**Practice:**
+
+- [ ] Write a short DR plan section for one system, including who is authorized to declare a disaster for it
+
 ---
 
 ## 7. DR Drills — Why "We Have a Plan" Isn't Enough
@@ -115,6 +127,10 @@ Real organizations vary in how far they take this: some perform a full, genuine 
 >
 > - [ ] Lab `dr-restore` passed
 
+**Practice:**
+
+- [ ] Participate in or simulate a tabletop DR drill — walk through the written plan step by step without executing it, and note any gap, stale reference, or missing step it surfaces
+
 ## 8. What You Will Actually Encounter at Work
 
 - **Being asked "what's our RTO/RPO for this system" and not having a confident answer.** This is a genuinely common, revealing moment — it usually means the actual backup/DR architecture was built based on technical convenience or habit rather than an explicitly stated business requirement, and it's a strong, concrete prompt to go get that requirement properly defined rather than guessing or assuming the existing setup already happens to satisfy it.
@@ -122,6 +138,10 @@ Real organizations vary in how far they take this: some perform a full, genuine 
 - **Leadership wanting "zero downtime, zero data loss" for everything, without wanting to fund the hot-standby architecture that actually requires.** A very real, recurring conversation — the practical skill is translating the cost/complexity tradeoff from Section 3/5 into terms a non-technical stakeholder can make an informed decision from, rather than either silently over-building (wasting budget) or silently under-building (creating false confidence) based on an unstated assumption.
 - **A DR drill revealing that restoring one specific critical system takes far longer than its stated RTO.** Exactly the outcome a drill exists to catch — the correct response is adjusting either the architecture (invest in a faster recovery pattern) or the stated RTO itself (if the business genuinely can tolerate the longer, actual recovery time) — not simply hoping the next real disaster goes faster than the drill did.
 - **Ransomware specifically forcing a DR scenario** even though the primary infrastructure is technically still physically intact and running — a modern, increasingly common disaster category where the "disaster" is an adversary rather than a physical failure, and where [[Snapshots & Restore Testing]]'s point about immutable/WORM backup storage becomes directly, practically relevant to whether a real restore is even possible at all.
+
+**Practice:**
+
+- [ ] For one real system you're responsible for, write down its actual, honest current RTO and RPO based on how backups/restores currently work — not an aspirational number
 
 ---
 
@@ -132,15 +152,6 @@ Real organizations vary in how far they take this: some perform a full, genuine 
 - **Testing partial failure, not just total failure**: a mature DR practice tests not only "the entire primary site is gone" but also partial/degraded scenarios (a single critical dependency is unreachable while everything else still works) — these partial scenarios are statistically far more common in practice than a full site loss, and a plan built only around the dramatic, total-loss scenario can leave these messier, more common partial failures underprepared for.
 - **Compliance-driven DR requirements**: certain regulatory frameworks mandate specific, documented DR testing cadence and evidence (tying back to [[CIS Baselines & OpenSCAP]]'s broader compliance theme) — in those environments, DR drills aren't just good practice, they're an auditable requirement with real consequences for skipping them.
 - **The business continuity plan vs. the DR plan**: DR specifically concerns IT/infrastructure recovery; a broader **business continuity plan (BCP)** covers the entire organization's ability to keep functioning during a disaster (alternate physical workspaces, staff communication trees, non-IT operational continuity) — DR is properly one component nested inside this larger organizational plan, not a synonym for it.
-
----
-
-## Hands-On Checklist
-- [ ] For one real system you're responsible for, write down its actual, honest current RTO and RPO based on how backups/restores currently work — not an aspirational number
-- [ ] Compare that honest number against what the business would actually say it needs, and identify any gap
-- [ ] Tier at least three systems you know by criticality (Section 4) and justify each tier assignment in a sentence
-- [ ] Write a short DR plan section for one system, including who is authorized to declare a disaster for it
-- [ ] Participate in or simulate a tabletop DR drill — walk through the written plan step by step without executing it, and note any gap, stale reference, or missing step it surfaces
 
 ---
 

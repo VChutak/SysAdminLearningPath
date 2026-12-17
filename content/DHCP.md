@@ -81,6 +81,10 @@ The full process has four phases, traditionally remembered as **DORA**:
 > [!note] Why DHCPREQUEST is broadcast too, not sent directly to the chosen server
 > On a network with more than one DHCP server (common in larger environments, sometimes accidentally in smaller ones — see Section 5), a client might receive multiple competing Offers. Broadcasting the Request, naming which server's offer it accepted, lets **every** DHCP server on the segment see the decision — the ones not chosen release the address they'd tentatively reserved back into their own pool.
 
+**Practice:**
+
+- [ ] Capture a real DHCP handshake end to end on a network with a working DHCP server (a home router is usually enough) and identify all four DORA phases
+
 ---
 
 ## 2. What a Lease Actually Contains
@@ -125,6 +129,10 @@ This is why a DHCP server going down for a few minutes is usually invisible to c
 
 DHCPDISCOVER is a broadcast, and broadcasts don't cross routers/subnets by default. So how does a client on VLAN 20 reach a DHCP server that lives on VLAN 10? A **DHCP relay agent** — usually the router or switch itself — listens for DHCP broadcasts on its local segment and forwards them as **unicast** to a configured DHCP server address on another subnet, then relays the response back. This is why a router or switch config with a `ip helper-address` (Cisco terminology) or `dhcp-relay` directive is normal and necessary in any network with more than one subnet needing DHCP — without it, only clients on the same physical segment as the DHCP server itself could ever get a lease.
 
+**Practice:**
+
+- [ ] Set up a DHCP reservation for one device on a home router/lab environment and confirm it gets the same address across multiple reboots
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -145,13 +153,10 @@ DHCPDISCOVER is a broadcast, and broadcasts don't cross routers/subnets by defau
 - **IPv6 and DHCPv6 vs. SLAAC**: IPv6 hosts often self-configure addresses entirely via **SLAAC** (Stateless Address Autoconfiguration, using router advertisements) without any DHCP server at all — DHCPv6 still exists for environments that need centrally managed addressing or extra options (like DNS servers) that SLAAC alone doesn't carry, so "does this network use DHCP" is a more nuanced question on IPv6 than it ever was on IPv4.
 - **systemd-networkd and NetworkManager as DHCP clients**: `dhclient` is the classic standalone ISC tool, but most modern distributions' own network management daemons (`systemd-networkd`, `NetworkManager`) have their own built-in DHCP client implementations and don't necessarily shell out to `dhclient` at all — `nmcli device show <iface>` or `networkctl status <iface>` are the modern ways to check lease details on a system using those instead.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Capture a real DHCP handshake end to end on a network with a working DHCP server (a home router is usually enough) and identify all four DORA phases
 - [ ] Find and read your own system's current lease file or equivalent (`networkctl status` / `nmcli device show`) and note its actual expiry time
 - [ ] Force a fresh lease (`nmcli device disconnect`/`connect`, or `networkctl renew`) while `tcpdump -n port 67 or port 68` runs, and watch the negotiation
-- [ ] Set up a DHCP reservation for one device on a home router/lab environment and confirm it gets the same address across multiple reboots
 - [ ] Find and read your router's or lab DHCP server's configured lease time and pool range
 
 ---

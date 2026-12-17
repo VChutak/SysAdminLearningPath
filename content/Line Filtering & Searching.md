@@ -47,6 +47,10 @@ grep -rl "tls_cert_path" /etc/nginx/
 > [!tip] Performance Boost on Multi-Gigabyte Logs (`LC_ALL=C grep`)
 > By default, `grep` parses UTF-8 multi-byte character tables on every line. Prefixing **`LC_ALL=C grep -F "trace_id_9812"`** forces single-byte ASCII matching and routinely accelerates searches across multi-gigabyte log files by **5x–15x**.
 
+**Practice:**
+
+- [ ] Strip all comments and blank lines from `/etc/ssh/sshd_config` using `grep -Ev '^\s*(#|$)'`
+
 ---
 
 ## 2. `head` & `tail`: Slicing Top/Bottom Boundaries & Live Log Streaming
@@ -69,6 +73,10 @@ ps aux | tail -n +2 | wc -l
 tail -n +100 /etc/nginx/nginx.conf | head -n 21
 ```
 
+**Practice:**
+
+- [ ] Compare `tail -f` vs. `tail -F` by moving/recreating a test log file while streaming it in another terminal
+
 ---
 
 ## 3. `wc` & `nl`: Counting Metrics & Numbering Lines
@@ -84,6 +92,10 @@ tail -n 10000 /var/log/nginx/access.log | grep -c '"status":5'
 nl -ba /etc/systemd/system/orders-api.service | sed -n '15,30p'
 ```
 
+**Practice:**
+
+- [ ] Slice lines `50` to `75` of a system config file using `nl -ba` and `tail -n +50 | head -n 26`
+
 ---
 
 ## 4. Legacy vs. Modern Patterns You Will Stumble Upon at Work
@@ -92,12 +104,8 @@ nl -ba /etc/systemd/system/orders-api.service | sed -n '15,30p'
 - **Modern Rust Alternative — Ripgrep (`rg`):** On developer laptops, CI runners, and modern bastion hosts, **`rg "pattern"`** is ubiquitous because it automatically respects `.gitignore`, skips binary files, and parallelizes directory traversal across all CPU cores. Keep using POSIX `grep -E` inside portable server scripts, and `rg` for fast interactive searches where installed.
 - **`zgrep` for Rotated Logs:** Never forget that `/var/log/` rotates older logs to `.gz`—`zgrep -E "OOM|OutOfMemory" /var/log/syslog*` searches both uncompressed current logs and `.gz` archives seamlessly.
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-- [ ] Strip all comments and blank lines from `/etc/ssh/sshd_config` using `grep -Ev '^\s*(#|$)'`
-- [ ] Compare `tail -f` vs. `tail -F` by moving/recreating a test log file while streaming it in another terminal
-- [ ] Slice lines `50` to `75` of a system config file using `nl -ba` and `tail -n +50 | head -n 26`
 - [ ] Benchmark `grep` vs. `LC_ALL=C grep -F` on a large log file in `/var/log/`
 
 ---

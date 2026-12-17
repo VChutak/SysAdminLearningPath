@@ -66,6 +66,10 @@ Tested: a capture was started on the loopback interface, filtered to port 8777, 
 
 This single capture **is** the three-way handshake ([[Network Troubleshooting]] and [[netstat & ss|netstat]] both reference it) actually happening, byte-visible, rather than inferred from a `ss` state column.
 
+**Practice:**
+
+- [ ] Capture a real HTTP request end to end and identify each TCP flag (`[S]`, `[S.]`, `[P.]`, `[F.]`) in the output
+
 ---
 
 ## 2. Saving and Replaying Captures: `-w` and `-r`
@@ -78,6 +82,10 @@ Tested: a capture was written to `/tmp/capture.pcap`, confirmed as a genuine `pc
 
 > [!note] Why capture to a file instead of just watching the terminal
 > A live terminal capture scrolls past and is gone. A saved `.pcap` file can be filtered, re-filtered, and inspected with different flags after the fact — exactly the discipline that separates "I saw something weird once" from an actual reproducible finding you can show someone else.
+
+**Practice:**
+
+- [ ] Save a capture to a `.pcap` file with `-w`, then read it back with `-r` and confirm it matches
 
 ---
 
@@ -101,6 +109,10 @@ Accept: */*
 tcpdump -r /tmp/capture.pcap -n -X -c 1   # hex + ASCII side by side, for the first packet only
 ```
 Tested: `-X` showed the same SYN packet from Section 1 as a raw hex/ASCII dump — useful when you need to inspect something `-A`'s plain-ASCII view garbles (binary protocols, TLS handshakes before encryption kicks in, non-printable bytes) or when you're learning to read raw IP/TCP headers byte-for-byte rather than trusting tcpdump's own decode.
+
+**Practice:**
+
+- [ ] Use `-A` on an unencrypted HTTP capture and locate the plaintext headers — then try the same against an HTTPS capture and confirm the payload is unreadable
 
 ---
 
@@ -138,6 +150,11 @@ Tested: filtering a saved capture down to just SYN packets (`tcp[tcpflags] & tcp
 >
 > - [ ] Lab `tcpdump-capture` passed
 
+**Practice:**
+
+- [ ] Write a BPF filter expression that isolates only SYN packets, and a second that isolates only traffic to/from one specific port
+- [ ] Deliberately connect to a closed port and capture the resulting RST packet
+
 ## 5. DNS: a Second Real, Worked Example
 
 ```bash
@@ -154,6 +171,10 @@ The matching transaction ID (`22027`, then `5055`) between each query and its re
 
 > [!note] `-i any` uses a different link-layer format
 > Tested: capturing on `any` (every interface at once) switched tcpdump's reported link-type to `LINUX_SLL2` ("Linux cooked capture v2") instead of `EN10MB` (Ethernet) — a Linux-specific pseudo-protocol that lets one capture span multiple interfaces, visible directly in the `In`/`Out` direction markers tcpdump added to each line. Capturing on a single named interface (`-i eth0`) instead gives a normal Ethernet-framed capture.
+
+**Practice:**
+
+- [ ] Capture a DNS lookup and match a query to its response by transaction ID
 
 ---
 
@@ -175,16 +196,6 @@ The matching transaction ID (`22027`, then `5055`) between each query and its re
 - **Capturing on a specific interface vs. `any`**: `-i any` (Section 5) is convenient for not having to guess which interface matters, but loses full Ethernet framing detail (`LINUX_SLL2` instead of `EN10MB`) — for the most complete low-level capture, target the specific interface by name.
 - **Rotating capture files on a long-running tap**: `-w capture.pcap -C 100 -W 10` writes 100 MB files, rotating through 10 of them, so a multi-day capture doesn't silently fill the disk — essential for any capture left running unattended.
 - **Reading a capture non-interactively in scripts**: `tcpdump -r file.pcap -n -tt` (`-tt` gives Unix epoch timestamps instead of wall-clock) is the standard way to feed capture data into further automated processing.
-
----
-
-## Hands-On Checklist
-- [ ] Capture a real HTTP request end to end and identify each TCP flag (`[S]`, `[S.]`, `[P.]`, `[F.]`) in the output
-- [ ] Save a capture to a `.pcap` file with `-w`, then read it back with `-r` and confirm it matches
-- [ ] Use `-A` on an unencrypted HTTP capture and locate the plaintext headers — then try the same against an HTTPS capture and confirm the payload is unreadable
-- [ ] Write a BPF filter expression that isolates only SYN packets, and a second that isolates only traffic to/from one specific port
-- [ ] Capture a DNS lookup and match a query to its response by transaction ID
-- [ ] Deliberately connect to a closed port and capture the resulting RST packet
 
 ---
 

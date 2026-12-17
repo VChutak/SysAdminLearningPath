@@ -48,6 +48,10 @@ Two entries, two very different purposes:
 > [!note] The core principle: longest prefix match
 > When a packet's destination matches more than one routing table entry, the kernel always picks the **most specific** one (the longest prefix / smallest matching subnet) — never the default route, if anything more specific exists. This single rule is responsible for almost all routing behavior that looks "smart": a specific `/24` route to a subnet you have special handling for always wins over the `/0` catch-all default route, even if both technically match the destination.
 
+**Practice:**
+
+- [ ] Read your own host's routing table with `ip route show` and explain what each entry means, including scope and proto fields
+
 ---
 
 ## 2. Watching the Kernel Actually Choose: `ip route get`
@@ -77,6 +81,11 @@ Tested — three different destinations, three different outcomes, all explainab
 > ```
 >
 > - [ ] Lab `route-read` passed
+
+**Practice:**
+
+- [ ] Use `ip route get` against three different real destinations and predict the outcome before running it
+- [ ] Add a temporary static route to a documentation test-net range, confirm it with `ip route get`, then remove it and confirm it's gone
 
 ## 3. Adding and Removing Static Routes
 
@@ -127,6 +136,10 @@ Tested: both routes coexisted simultaneously in the table —
 ```
 — and `ip route get 198.51.100.5` confirmed the kernel chose the **metric 50** route (via `lo`) over the metric 100 route, exactly as the lower-metric-wins rule predicts. This is the real mechanism behind "multiple network interfaces, which one does traffic actually use" questions — a host with both Wi-Fi and Ethernet connected typically has two default routes with different metrics, and the lower one wins unless it goes down, at which point the higher-metric one takes over automatically.
 
+**Practice:**
+
+- [ ] Add two routes to the same destination with different metrics and confirm which one the kernel actually picks
+
 ---
 
 ## 5. Multiple Routing Tables: `ip rule` and Policy Routing
@@ -153,6 +166,11 @@ Tested — the default policy on this (and essentially every) Linux host:
 
 Full **policy routing** (different routing behavior for different source addresses, marks, or other criteria, via custom `ip rule` entries and extra tables) is a real, advanced capability — see Section 7 — but 95% of day-to-day sysadmin work never leaves the `main` table.
 
+**Practice:**
+
+- [ ] Check `ip rule show` and `ip route show table local` on a real host and identify at least one entry you didn't expect
+- [ ] Check and explain the current value of `net.ipv4.ip_forward` on a host and when it should ever be changed from the default
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -177,16 +195,6 @@ Full **policy routing** (different routing behavior for different source address
 - **`traceroute`/`mtr`** (covered from the ICMP side in [[ICMP]] Section 2): shows the *actual path across the network*, hop by hop — complementary to `ip route`, which only shows this **one host's own** next-hop decision, not the full multi-router path a packet actually takes once it leaves.
 - **BGP, OSPF and dynamic routing protocols**: everything in this note is **static** routing — manually configured entries. Real ISP and large-enterprise networks mostly use dynamic routing protocols (routers automatically exchanging reachability information and adjusting routes as the network changes) — a large enough topic to be its own specialization, but worth knowing by name, since "why did the route change on its own" on a managed network device almost always traces back to one of these.
 - **`ip route flush cache`**: you will see this in old guides. The IPv4 routing cache was removed from the kernel in version 3.6 (2012), so on any current system the command has nothing to flush; route changes take effect immediately. (IPv6 still keeps per-destination exceptions such as learned path MTUs, and `ip -6 route flush cache` clears those.)
-
----
-
-## Hands-On Checklist
-- [ ] Read your own host's routing table with `ip route show` and explain what each entry means, including scope and proto fields
-- [ ] Use `ip route get` against three different real destinations and predict the outcome before running it
-- [ ] Add a temporary static route to a documentation test-net range, confirm it with `ip route get`, then remove it and confirm it's gone
-- [ ] Add two routes to the same destination with different metrics and confirm which one the kernel actually picks
-- [ ] Check `ip rule show` and `ip route show table local` on a real host and identify at least one entry you didn't expect
-- [ ] Check and explain the current value of `net.ipv4.ip_forward` on a host and when it should ever be changed from the default
 
 ---
 

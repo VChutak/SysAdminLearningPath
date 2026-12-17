@@ -69,6 +69,10 @@ db_password: "{{ vault_db_password }}"
 
 Separate directories mean one command can only ever touch one environment, and each environment's variables sit next to its hosts. `group_vars/all/` can be a directory: every file in it is loaded, which is how the encrypted `vault.yml` sits beside `main.yml`.
 
+**Practice:**
+
+- [ ] Split the project into staging and production inventories
+
 ---
 
 ## 2. Dynamic Inventory
@@ -134,6 +138,10 @@ compose:
 
 Combine a dynamic source with static group variables by pointing `-i` at a directory that holds both, or by passing `-i` twice.
 
+**Practice:**
+
+- [ ] Build an inventory from labels or tags and view it with `--graph`
+
 ---
 
 ## 3. Variable Precedence
@@ -174,6 +182,10 @@ When a value surprises you:
 ```bash
 ansible-inventory -i inventories/production --host web-prd-1 --vars   # variables from the inventory for one host
 ```
+
+**Practice:**
+
+- [ ] Show the precedence levels with `debug` and `-e`, and notice the string type
 
 ---
 
@@ -229,6 +241,11 @@ Day-to-day commands: `ansible-vault view`, `edit`, `rekey` (change the password)
 
 Vault is fine for a handful of secrets. With many teams and rotation requirements, read secrets at run time from a secrets manager instead (HashiCorp Vault, AWS Secrets Manager) with a lookup plugin; see [[D13 - Secrets and Supply-Chain Security]].
 
+**Practice:**
+
+- [ ] Encrypt a vars file with a Vault ID and use it through a `vault_` mapping
+- [ ] Run once without the password and read the error
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -238,16 +255,6 @@ Vault is fine for a handful of secrets. With many teams and rotation requirement
 - **A vault password in the repository**, next to the vault. Add the password file to `.gitignore` before the first commit.
 - **Decrypted secrets in job logs** because a task printed them. Use `no_log: true`.
 - **Stale static inventories** listing servers that were deleted months ago. Use an inventory plugin.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Split the project into staging and production inventories
-- [ ] Build an inventory from labels or tags and view it with `--graph`
-- [ ] Show the precedence levels with `debug` and `-e`, and notice the string type
-- [ ] Encrypt a vars file with a Vault ID and use it through a `vault_` mapping
-- [ ] Run once without the password and read the error
 
 ---
 

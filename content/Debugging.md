@@ -126,6 +126,12 @@ exec {BASH_XTRACEFD}>/tmp/trace.$$.log ; set -x
 > [!warning] Traces can leak secrets
 > `set -x` prints every expanded command, **including passwords and tokens** in variables. Turn it off (`set +x`) around sensitive lines, and never leave trace logs in `/tmp` or CI output.
 
+**Practice:**
+
+- [ ] Trace with `bash -x`; find the line where `mkdir -p my backups` shows two arguments
+- [ ] Set a `PS4` with file, line, and function name; trace a script with a function
+- [ ] Redirect the trace to a file with `2> trace.log` and with `BASH_XTRACEFD`
+
 ---
 
 ## 3. Strict Mode, and What It Does *Not* Do
@@ -188,6 +194,12 @@ false | true; echo "${PIPESTATUS[@]}"          # 1 0
 ```
 `kill -9` cannot be trapped: the `EXIT` trap will not run. That is why leftover lock files need a staleness check.
 
+**Practice:**
+
+- [ ] Prove `set -e` doesn't fire in `if false; then`, in `false && true`, and does fire on `((i++))` with `i=0`
+- [ ] Write the `trap … ERR` and `trap … EXIT` handlers and see them run on a failing command and on Ctrl+C
+- [ ] Use `PIPESTATUS` and `pipefail` on `false | true`
+
 ---
 
 ## 5. Decoding Common Error Messages
@@ -225,6 +237,12 @@ false | true; echo "${PIPESTATUS[@]}"          # 1 0
 > ```
 >
 > - [ ] Lab `debug-script` passed
+
+**Practice:**
+
+- [ ] Break a script on purpose in six ways: missing `fi`, unclosed quote, unquoted variable, typo'd command, `chmod 644`, CRLF line endings; match each error to Section 5
+- [ ] Add `set -u` and trigger `unbound variable`; fix with `${var:-}`
+- [ ] On RHEL, trigger an SELinux denial (script in `/home` run by a service), find it with `ausearch -m avc -ts recent`, and fix the label
 
 ## 6. "It Works in My Terminal but Not in cron / systemd / sudo"
 
@@ -269,6 +287,12 @@ Inside the script, set `PATH` explicitly, use **absolute paths**, `cd` to a know
 
 > [!note] SELinux makes "permission denied" confusing on RHEL
 > A script with `rwx` permissions can still be blocked by **SELinux** (for example a service reading a file labeled for another type). Symptoms: *Permission denied* with correct modes, and `AVC` lines in the audit log. **Temporarily** test with `sudo setenforce 0` (never leave it off), and fix the label with `restorecon -Rv /path` or `semanage fcontext`. See [[File Permissions]].
+
+**Practice:**
+
+- [ ] Create a cron job that fails (uses `date +%F` unescaped, and a command not in cron's `PATH`); debug it using `journalctl`/`/var/log/cron`/`syslog`
+- [ ] Reproduce the cron environment with `env -i … /bin/sh -c`; run the same script with `sh` on Ubuntu to see a bashism fail
+- [ ] Write a systemd service that runs a script; read its output with `journalctl -u`; use `systemd-run --pty` to test it
 
 ---
 
@@ -351,6 +375,11 @@ main "$@"
 ```
 **What the skeleton gives you:** a strict mode; usage and option parsing; `log`/`die`; a dry-run; a temp dir that is always cleaned up; validation of inputs before doing anything; a clear failure line with line number and command. Run `shellcheck` and `bash -n` on it, then **test the failure paths** (missing arguments, bad directory, read-only destination).
 
+**Practice:**
+
+- [ ] `cp buggy.sh buggy-safe.sh` and **replace `rm -rf *` with `echo rm -rf *`** in the copy; `bash -n buggy-safe.sh`
+- [ ] Type in the skeleton from Section 8; run it with `-n`, with bad arguments, and on a read-only destination; run `shellcheck` on it
+
 ---
 
 ## 9. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -366,6 +395,10 @@ main "$@"
 | Default shell for scripts started by `systemd` | None (direct exec) | None (direct exec) |
 | Bash version | 4.4 (RHEL 8) / 5.1 (RHEL 9) | 5.0 – 5.2 |
 | Core dumps from crashing helpers | `coredumpctl` | `coredumpctl` (if `systemd-coredump` installed) |
+
+**Practice:**
+
+- [ ] Install ShellCheck on both Ubuntu and RHEL (EPEL); run it on the copy and fix each finding
 
 ---
 
@@ -420,27 +453,7 @@ main "$@"
 
 ---
 
-## 13. Hands-On Checklist
-
-- [ ] `cp buggy.sh buggy-safe.sh` and **replace `rm -rf *` with `echo rm -rf *`** in the copy; `bash -n buggy-safe.sh`
-- [ ] Install ShellCheck on both Ubuntu and RHEL (EPEL); run it on the copy and fix each finding
-- [ ] Trace with `bash -x`; find the line where `mkdir -p my backups` shows two arguments
-- [ ] Set a `PS4` with file, line, and function name; trace a script with a function
-- [ ] Redirect the trace to a file with `2> trace.log` and with `BASH_XTRACEFD`
-- [ ] Break a script on purpose in six ways: missing `fi`, unclosed quote, unquoted variable, typo'd command, `chmod 644`, CRLF line endings; match each error to Section 5
-- [ ] Prove `set -e` doesn't fire in `if false; then`, in `false && true`, and does fire on `((i++))` with `i=0`
-- [ ] Add `set -u` and trigger `unbound variable`; fix with `${var:-}`
-- [ ] Write the `trap … ERR` and `trap … EXIT` handlers and see them run on a failing command and on Ctrl+C
-- [ ] Use `PIPESTATUS` and `pipefail` on `false | true`
-- [ ] Create a cron job that fails (uses `date +%F` unescaped, and a command not in cron's `PATH`); debug it using `journalctl`/`/var/log/cron`/`syslog`
-- [ ] Reproduce the cron environment with `env -i … /bin/sh -c`; run the same script with `sh` on Ubuntu to see a bashism fail
-- [ ] Write a systemd service that runs a script; read its output with `journalctl -u`; use `systemd-run --pty` to test it
-- [ ] On RHEL, trigger an SELinux denial (script in `/home` run by a service), find it with `ausearch -m avc -ts recent`, and fix the label
-- [ ] Type in the skeleton from Section 8; run it with `-n`, with bad arguments, and on a read-only destination; run `shellcheck` on it
-
----
-
-## 14. Self-Check Questions
+## 13. Self-Check Questions
 
 > [!question]- 1. How do you check a script's syntax without running it?
 > `bash -n script.sh` (exit 0 if it parses).
@@ -483,7 +496,7 @@ main "$@"
 
 ---
 
-## 15. Advanced (Read After You're Comfortable With Sections 1–14)
+## 14. Advanced (Read After You're Comfortable With Sections 1–14)
 
 > [!info] This section is optional for now
 > System-call tracing, interactive debugging, testing frameworks, and CI.

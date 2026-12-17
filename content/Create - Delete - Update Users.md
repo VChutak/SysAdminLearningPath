@@ -47,6 +47,13 @@ sudo groupdel labteam 2>/dev/null
 ```
 Keep a second root session open (`sudo -i`) while experimenting with locking and groups that affect **your own** account (see [[Super User]]).
 
+**Practice:**
+
+Do these on **both** VMs and note the differences.
+
+- [ ] Set up SSH key login for `labuser` (section 2.5) and test `ssh labuser@localhost`
+- [ ] Run the full offboarding sequence (section 5.2) against a test user with an active session in another terminal
+
 ---
 
 ## 1. Where Accounts Live
@@ -211,6 +218,18 @@ Or, from the user's own machine: `ssh-copy-id deploy@server` (which needs passwo
 >
 > - [ ] Lab `user-create` passed
 
+**Practice:**
+
+- [ ] Run `sudo useradd labuser` with **no options** on both distros and compare `getent passwd labuser` and `ls -ld /home/labuser`. Delete it with `userdel -r`
+- [ ] Create it properly: `sudo useradd -m -s /bin/bash -c "Lab User" labuser`, `sudo passwd labuser`, then `su - labuser`
+- [ ] Check `useradd -D`, `/etc/login.defs`, `/etc/default/useradd`, and `ls -la /etc/skel`
+- [ ] Add a file to `/etc/skel` (e.g. `README-company.txt`), create a new user, and confirm it was copied. Remove the file afterwards
+- [ ] Create a system account: `sudo useradd -r -M -s /usr/sbin/nologin labsvc`, then `id labsvc` (UID < 1000) and `sudo su - labsvc` ("account is currently not available")
+- [ ] Create a user with UID `2001`, primary group `appgroup` (GID `1050`), and supplementary group `labteam`; verify with `id`
+- [ ] Create `labcontractor` with `-e` set to **yesterday's** date and try `su - labcontractor` (refused: account expired)
+- [ ] Change `PASS_MAX_DAYS` in `/etc/login.defs` (lab only), create a new user, and compare `chage -l` for the old and new users. Revert it afterwards
+- [ ] Create a new user, check whether it received the freed UID, and look at the orphaned file's owner now (`ls -l`): that's the UID-reuse problem
+
 ## 3. Passwords
 
 ### 3.1 Setting and changing passwords
@@ -296,6 +315,11 @@ sudo faillock --user alice --reset    # unlock after too many failures
 >
 > - [ ] Lab `user-expiry` passed
 
+**Practice:**
+
+- [ ] Run `sudo chage -M 90 -m 1 -W 14 -I 7 labuser`, then `chage -l labuser`, then inspect the line in `sudo getent shadow labuser` and map each field
+- [ ] **RHEL:** make 3+ wrong password attempts with `su - labuser`, then check and reset with `faillock`
+
 ## 4. Modifying Users: `usermod`
 
 ```bash
@@ -338,6 +362,13 @@ sudo usermod -U alice     # unlock
 
 > [!note] `usermod` refuses to change a logged-in user
 > Renaming, changing the UID, or moving the home fails with `user alice is currently used by process 1234`. Ask the user to log out, or end their session (section 5), first.
+
+**Practice:**
+
+- [ ] Use `sudo passwd -S labuser` before and after setting a password
+- [ ] Run `sudo chage -d 0 labuser`, then `su - labuser`: you're forced to change the password
+- [ ] Add `labuser` to two groups with `-aG`, then **demonstrate the `-G` trap** with one group, and check `id`
+- [ ] Undo it: `sudo usermod -U -e "" -s /bin/bash labuser` (or `chage -E -1`)
 
 ---
 
@@ -417,6 +448,12 @@ If a **new** user later gets the **same UID** (e.g. 1001 is free again, and user
 >
 > - [ ] Lab `user-offboard` passed
 
+**Practice:**
+
+- [ ] Change a UID with `usermod -u`, create a file outside the home first, and find the orphan with `find / -xdev -nouser`
+- [ ] `sudo usermod -L labuser` → is key login **still** possible? (yes, with `UsePAM yes`). Check `sudo sshd -T | grep usepam`
+- [ ] Create a file owned by `labuser` in `/tmp`, then `sudo userdel -r labuser`, and find the orphan with `find / -xdev \( -nouser -o -nogroup \)`
+
 ## 6. Groups (the Commands You Need)
 
 ```bash
@@ -434,6 +471,10 @@ getent group sysadmins                    # members
 groups alice                              # alice's groups
 ```
 Primary vs. supplementary groups, `newgrp`, and how group membership affects file access are covered in [[Users and Groups]] and [[File Permissions]].
+
+**Practice:**
+
+- [ ] `groupadd`, `groupmod -n`, `gpasswd -a/-d/-M`, `groupdel`; try deleting a group that's someone's primary group
 
 ---
 
@@ -455,6 +496,12 @@ Primary vs. supplementary groups, `newgrp`, and how group membership affects fil
 | nologin shell | `/sbin/nologin` (= `/usr/sbin/nologin`) | `/usr/sbin/nologin` |
 | Auth log | `/var/log/secure` | `/var/log/auth.log` |
 | Central identity | **SSSD + IdM/FreeIPA** or AD (`realm join`) | SSSD + AD/LDAP (`realm join`) |
+
+**Practice:**
+
+- [ ] **Ubuntu:** try `sudo adduser labuser2` (interactive), and compare it with `useradd`
+- [ ] Change the shell to `/usr/sbin/nologin` and back
+- [ ] `sudo usermod -e 1 labuser` → try key login again (refused). Read the reason in `/var/log/secure` / `/var/log/auth.log`
 
 ---
 
@@ -500,53 +547,14 @@ Primary vs. supplementary groups, `newgrp`, and how group membership affects fil
 > 11. **`grep /etc/passwd` instead of `getent passwd`** on SSSD/LDAP systems.
 > 12. **Not verifying** after each change (`id`, `getent`, `chage -l`).
 
----
+**Practice:**
 
-## 11. Hands-On Checklist
-
-Do these on **both** VMs and note the differences.
-
-**Creating**
-- [ ] Run `sudo useradd labuser` with **no options** on both distros and compare `getent passwd labuser` and `ls -ld /home/labuser`. Delete it with `userdel -r`
-- [ ] Create it properly: `sudo useradd -m -s /bin/bash -c "Lab User" labuser`, `sudo passwd labuser`, then `su - labuser`
-- [ ] Check `useradd -D`, `/etc/login.defs`, `/etc/default/useradd`, and `ls -la /etc/skel`
-- [ ] Add a file to `/etc/skel` (e.g. `README-company.txt`), create a new user, and confirm it was copied. Remove the file afterwards
-- [ ] Create a system account: `sudo useradd -r -M -s /usr/sbin/nologin labsvc`, then `id labsvc` (UID < 1000) and `sudo su - labsvc` ("account is currently not available")
-- [ ] Create a user with UID `2001`, primary group `appgroup` (GID `1050`), and supplementary group `labteam`; verify with `id`
-- [ ] **Ubuntu:** try `sudo adduser labuser2` (interactive), and compare it with `useradd`
-
-**Passwords and aging**
-- [ ] Use `sudo passwd -S labuser` before and after setting a password
 - [ ] Use `chpasswd` to set a password, then look at `history | tail` and see why that's a risk
-- [ ] Run `sudo chage -M 90 -m 1 -W 14 -I 7 labuser`, then `chage -l labuser`, then inspect the line in `sudo getent shadow labuser` and map each field
-- [ ] Run `sudo chage -d 0 labuser`, then `su - labuser`: you're forced to change the password
-- [ ] Create `labcontractor` with `-e` set to **yesterday's** date and try `su - labcontractor` (refused: account expired)
-- [ ] Change `PASS_MAX_DAYS` in `/etc/login.defs` (lab only), create a new user, and compare `chage -l` for the old and new users. Revert it afterwards
-- [ ] **RHEL:** make 3+ wrong password attempts with `su - labuser`, then check and reset with `faillock`
-
-**Modifying**
-- [ ] Add `labuser` to two groups with `-aG`, then **demonstrate the `-G` trap** with one group, and check `id`
-- [ ] Change the shell to `/usr/sbin/nologin` and back
 - [ ] Rename `labuser` → `labren` including home and group (`usermod -l ... -d ... -m` + `groupmod -n`), then verify everything with `id`, `getent`, and `ls -ld /home/*`
-- [ ] Change a UID with `usermod -u`, create a file outside the home first, and find the orphan with `find / -xdev -nouser`
-
-**Locking and offboarding (needs SSH)**
-- [ ] Set up SSH key login for `labuser` (section 2.5) and test `ssh labuser@localhost`
-- [ ] `sudo usermod -L labuser` → is key login **still** possible? (yes, with `UsePAM yes`). Check `sudo sshd -T | grep usepam`
-- [ ] `sudo usermod -e 1 labuser` → try key login again (refused). Read the reason in `/var/log/secure` / `/var/log/auth.log`
-- [ ] Undo it: `sudo usermod -U -e "" -s /bin/bash labuser` (or `chage -E -1`)
-- [ ] Run the full offboarding sequence (section 5.2) against a test user with an active session in another terminal
-
-**Deleting**
-- [ ] Create a file owned by `labuser` in `/tmp`, then `sudo userdel -r labuser`, and find the orphan with `find / -xdev \( -nouser -o -nogroup \)`
-- [ ] Create a new user, check whether it received the freed UID, and look at the orphaned file's owner now (`ls -l`): that's the UID-reuse problem
-
-**Groups**
-- [ ] `groupadd`, `groupmod -n`, `gpasswd -a/-d/-M`, `groupdel`; try deleting a group that's someone's primary group
 
 ---
 
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. What does each field in `/etc/passwd` mean?
 > name : x (password in shadow) : UID : primary GID : comment (GECOS) : home directory : login shell.
@@ -592,7 +600,7 @@ Do these on **both** VMs and note the differences.
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > Hashing, bulk operations, declarative service users, and integration details.

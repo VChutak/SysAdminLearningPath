@@ -75,6 +75,12 @@ Nano displays its most useful shortcuts across the **bottom two rows** of the te
 > [!note] Bottom-bar labels vary by version
 > Older versions (2.x) show `^_ Go To Line` and `^T To Spell`. Newer ones (5.x+) show `^/ Go To Line` and `^T Execute`. The keys below work on both unless noted.
 
+**Practice:**
+
+- [ ] Read the bottom bar; press `^G` to see the help; press `^C` to see your position
+- [ ] Jump to a line: `nano +20 sshd_config.practice`, then `M-G` / `^_`
+- [ ] Indent a block with `M-}`, unindent with `M-{`
+
 ---
 
 ## 2. Essential Nano Operations Cheat Sheet
@@ -172,6 +178,13 @@ include "/usr/share/nano/*.nanorc"    # syntax highlighting: usually ALREADY inc
 - **System-wide config:** `/etc/nanorc` (both RHEL and Ubuntu). Per user: `~/.nanorc` (newer versions also read `~/.config/nano/nanorc`). `sudo nano` reads **root's** config, which may differ from yours; `sudoedit` uses **yours**.
 - **`set tabstospaces` is global.** That's right for YAML but wrong for **Makefiles**, which need real tabs: use `M-V` then `Tab`, or toggle with `M-O`.
 
+**Practice:**
+
+- [ ] Open the file read-only with `nano -v sshd_config.practice`; try to type (you can't)
+- [ ] Toggle line numbers (`M-N`), whitespace (`M-P`), soft-wrap (`M-S`), auto-indent (`M-I`)
+- [ ] Insert a real tab into a file with `M-V` then `Tab`; see it with `M-P`
+- [ ] Write the `~/.nanorc` from Section 3 and check that `Tab` inserts spaces
+
 ---
 
 ## 4. Editing System Files Safely with Nano
@@ -238,6 +251,14 @@ diff -u /etc/ssh/sshd_config.bak.* /etc/ssh/sshd_config                     # 4.
 >
 > - [ ] Lab `nano-sshd-dropin` passed
 
+**Practice:**
+
+- [ ] Verify `visudo`, `crontab -e`, `systemctl edit sshd`, and `git commit` open the editor you expect
+- [ ] `sudoedit /etc/motd`: change it, save, check ownership with `ls -l`
+- [ ] Open `/etc/hosts` **without** `sudo`, edit, and save elsewhere (`^O` → `/tmp/hosts.new`), then install it with `sudo install`
+- [ ] Practice the safe-edit routine from 4.3 on `sshd_config` on a lab VM: backup → edit → `sshd -t` → reload → test from a second SSH session
+- [ ] On Ubuntu, edit a Netplan file and test with `netplan try`
+
 ## 5. Versions: Why Nano Behaves Differently on Different Servers
 
 Nano changed a lot over the years. **Check `nano --version` on any unfamiliar server** before you trust a shortcut.
@@ -253,6 +274,11 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 | **Ubuntu 22.04 / 24.04, Debian 12** | **6.2 / 7.2 / 7.2** | Current: bracketed paste, `^/` for goto, minibar option |
 
 *Rule of thumb:* **2.x** = assume hard-wrap, use `-w`; **4.x+** = no hard-wrap by default. In nanorc, old versions used `set nowrap`; newer ones use `set breaklonglines` to **enable** wrapping (off by default). Features I mention as "newer" (comment toggle `M-3`, bracketed paste, `^/`, `^T Execute`) may be missing on older systems: check `^G` help.
+
+**Practice:**
+
+- [ ] Comment and uncomment a block with `M-3` (if your version has it), or by hand
+- [ ] Check `nano --version` on your Ubuntu and RHEL VMs; note the differences
 
 ---
 
@@ -294,6 +320,11 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 >
 > - [ ] Lab `nano-paste` passed
 
+**Practice:**
+
+- [ ] Launch with `-B` and confirm `file~` appears; delete it afterwards
+- [ ] Simulate a crash: edit a file, `kill -HUP` the nano process from another terminal, and find the `.save` file
+
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
@@ -306,6 +337,10 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 | Syntax files | `/usr/share/nano/*.nanorc` (included by `/etc/nanorc`) | `/usr/share/nano/*.nanorc` (check that `/etc/nanorc` includes them) |
 | Rescue / initramfs shell | `vi` only, usually no Nano | BusyBox `vi`, usually no Nano |
 | After saving a **new** file in a labelled directory | **SELinux:** run `restorecon -Rv path` if the label is wrong (see [[File Permissions]]) | AppArmor does not label files |
+
+**Practice:**
+
+- [ ] Ubuntu: run `select-editor`, then `update-alternatives --display editor`. RHEL: `echo $EDITOR`, then set `EDITOR=nano` and test `crontab -e`
 
 ---
 
@@ -340,6 +375,10 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 | Plain `crontab` edits | Ubuntu `select-editor` once; or `systemd` timers | Fewer surprises |
 | Heavy per-user `.nanorc` | Keep it minimal on servers; extra setup only on your workstation | Servers are shared and ephemeral |
 
+**Practice:**
+
+- [ ] Mark a block with `M-A`, copy with `M-6`, paste with `^U`, undo with `M-U`, redo with `M-E`
+
 ---
 
 ## 10. Vim vs. Nano: When Sysadmins Use Each
@@ -352,6 +391,10 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 | **Pasting a block of text** | **Either**, if you handle auto-indent | Nano: `M-I` off. Vim: press `i` first (or bracketed paste). See [[Vim]] Section 6 |
 | **Exam** (RHCSA, LFCS) | **The one you know best** | Speed and validation matter more than the editor |
 | **Editing over a flaky connection** | **Either**; edit a local copy and copy it back for big changes | Fewer round-trips |
+
+**Practice:**
+
+- [ ] Search with `^W`, repeat with `M-W`; replace with `^\` and answer `Y`, `N`, and `A`
 
 ---
 
@@ -373,44 +416,15 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 > 13. **Leaving the `file~` backup** in a directory whose files are all loaded.
 > 14. **Using Nano's search for text with special characters in regex mode** (`M-R` toggled on) without escaping: `.` matches anything.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-**Survive**
 - [ ] Open `app.yaml`, change a value, save with `^O` `Enter`, exit with `^X`
 - [ ] Make a change and exit with `^X` → `N`; confirm the file is unchanged
-- [ ] Open the file read-only with `nano -v sshd_config.practice`; try to type (you can't)
-- [ ] Read the bottom bar; press `^G` to see the help; press `^C` to see your position
-
-**Edit**
-- [ ] Jump to a line: `nano +20 sshd_config.practice`, then `M-G` / `^_`
-- [ ] Search with `^W`, repeat with `M-W`; replace with `^\` and answer `Y`, `N`, and `A`
 - [ ] Cut a line (`^K`), paste it elsewhere (`^U`); cut three lines with three `^K`s and paste them together
-- [ ] Mark a block with `M-A`, copy with `M-6`, paste with `^U`, undo with `M-U`, redo with `M-E`
-- [ ] Indent a block with `M-}`, unindent with `M-{`
-- [ ] Comment and uncomment a block with `M-3` (if your version has it), or by hand
-- [ ] Insert another file with `^R`; then with `M-F` into a new buffer, and switch with `M-<` / `M->`
-- [ ] Toggle line numbers (`M-N`), whitespace (`M-P`), soft-wrap (`M-S`), auto-indent (`M-I`)
-- [ ] Insert a real tab into a file with `M-V` then `Tab`; see it with `M-P`
-
-**Environment**
-- [ ] Check `nano --version` on your Ubuntu and RHEL VMs; note the differences
-- [ ] Write the `~/.nanorc` from Section 3 and check that `Tab` inserts spaces
-- [ ] Launch with `-B` and confirm `file~` appears; delete it afterwards
-- [ ] Ubuntu: run `select-editor`, then `update-alternatives --display editor`. RHEL: `echo $EDITOR`, then set `EDITOR=nano` and test `crontab -e`
-- [ ] Verify `visudo`, `crontab -e`, `systemctl edit sshd`, and `git commit` open the editor you expect
-
-**Root and safety**
-- [ ] `sudoedit /etc/motd`: change it, save, check ownership with `ls -l`
-- [ ] Open `/etc/hosts` **without** `sudo`, edit, and save elsewhere (`^O` → `/tmp/hosts.new`), then install it with `sudo install`
-- [ ] Practice the safe-edit routine from 4.3 on `sshd_config` on a lab VM: backup → edit → `sshd -t` → reload → test from a second SSH session
-- [ ] On Ubuntu, edit a Netplan file and test with `netplan try`
-- [ ] Simulate a crash: edit a file, `kill -HUP` the nano process from another terminal, and find the `.save` file
 
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. How do you save and exit in Nano? Exit and discard changes?
 > `^O`, `Enter`, then `^X`. For discard: `^X`, then **`N`**.
@@ -453,7 +467,7 @@ Nano changed a lot over the years. **Check `nano --version` on any unfamiliar se
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Customization, macros, linters, multiple buffers, and security.
@@ -494,6 +508,10 @@ echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/10-hardening.conf >/
 sudo sshd -t && sudo systemctl reload sshd        # always validate
 ```
 In real environments use **Ansible** (`lineinfile`, `blockinfile`, `template`) so the change is repeatable and reviewable.
+
+**Practice:**
+
+- [ ] Insert another file with `^R`; then with `M-F` into a new buffer, and switch with `M-<` / `M->`
 
 ---
 

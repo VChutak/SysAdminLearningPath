@@ -94,6 +94,12 @@ set | head                            # all shell variables and functions
 
 ![](https://www.youtube.com/watch?v=h36Xc38SDHg)
 
+**Practice:**
+
+- [ ] Compare `whoami`, `id -un`, `logname`, and `echo "$SUDO_USER"` in a normal shell, under `sudo -i`, and under `sudo -u nobody`; explain which answer each gives
+- [ ] Run `hostnamectl status` and `cat /etc/machine-id`; explain why the machine-id, not the hostname, is the stable identifier
+- [ ] Run `echo "$SSH_CONNECTION"` in an SSH session and in a local console; explain why it is empty in one of them
+
 ---
 
 ## 2. Directory Traversal (`cd`, `pushd`, `popd`)
@@ -158,6 +164,10 @@ dirs -c                     # clear the stack when done
 > ```
 >
 > - [ ] Lab `basic-commands-find` passed
+
+**Practice:**
+
+- [ ] Practice `pushd`, `dirs -v`, and `popd` across three different directories (`/etc`, `/var/log`, `/tmp`)
 
 ## 3. Listing & Inspecting Directory Contents (`ls`, `stat`, `file`, `tree`)
 
@@ -269,6 +279,11 @@ file vendor-installer.tar.gz
 >
 > - [ ] Lab `basic-commands-inspect` passed
 
+**Practice:**
+
+- [ ] Use `stat --printf='%n %i %a %U:%G %s %y\n'` on three files and read each field; identify which timestamp is `mtime` and which is `ctime`
+- [ ] Demonstrate the `relatime` behavior: `cat` a file, run `stat` on it immediately, and show that `atime` did not change
+
 ## 4. Command Discovery & Shell Precedence (`type`, `which`, `command`)
 
 When debugging why a command behaves unexpectedly (e.g., `rm` prompting interactively or `python` pointing to an unexpected virtualenv), check **shell execution order**:
@@ -362,6 +377,11 @@ declare -F | grep . # list all defined functions in the current shell
 >
 > - [ ] Lab `basic-commands-which` passed
 
+**Practice:**
+
+- [ ] Use `type -a` and `\ls` to inspect and bypass shell aliases on your system
+- [ ] Install or create a dummy binary in a directory already in `$PATH`, run `type -a <name>`, then `hash -r`, then `type -a <name>` again, and explain the difference
+
 ## 5. Exit Status, Pipelines & Argument Parsing
 
 Every command returns an integer to its parent. `0` means success; anything else means failure, with a small set of conventional meanings worth memorizing (`1` general error, `2` misuse of shell builtin, `126` found but not executable, `127` command not found, `128+n` killed by signal *n*).
@@ -445,6 +465,13 @@ For anything written to a file, parsed by another tool, or shipped in a script t
 >
 > - [ ] Lab `basic-commands-exit` passed
 
+**Practice:**
+
+- [ ] Show `false | true; echo $?` returning `0`, then repeat with `set -o pipefail` and `echo "${PIPESTATUS[@]}"`
+- [ ] Reproduce `Argument list too long` in a scratch directory with ~200k empty files, then fix it with `find -delete`
+- [ ] Create a file named `-rf` in a scratch directory and delete it with `rm -- -rf`; explain why `rm -rf` is wrong there
+- [ ] Compare `echo -e "a\tb"` under `bash` and under `dash` (`dash -c 'echo -e "a\tb"'`), then show `printf 'a\tb\n'` producing identical output in both
+
 ## 6. Legacy vs. Modern Tools You Will Encounter at Work
 
 | Legacy / Classic Tool | Modern Replacement / Evolution | What You Will See in Production |
@@ -475,6 +502,11 @@ pwd -P    # /usr/bin
 
 This is exactly the symlink trap from §1, and it is the most common place it bites: a script that hardcodes `/bin/tool` still works (the symlink resolves), but a script that compares `pwd` output to `/bin` may not, because `pwd -P` reports `/usr/bin`.
 
+**Practice:**
+
+- [ ] Run `pwd -P` inside a symlinked directory (`/bin` or `/var/run`) to observe logical vs. physical path resolution
+- [ ] Run `stat` and `file` on a binary (`/usr/bin/ssh`), a symlink (`/bin/sh`), and a config file (`/etc/hosts`) to compare Inodes and magic-byte detection
+
 ---
 
 ## 7. What You Will Stumble Upon at Work (Real-World Traps)
@@ -487,24 +519,6 @@ This is exactly the symlink trap from §1, and it is the most common place it bi
 6. **`echo` behaving differently under `/bin/sh`.** `dash` and `busybox ash` do not support `echo -e` the way Bash does. Any script with a `#!/bin/sh` shebang that relies on `echo -e` is a portability bug waiting for the wrong base image.
 7. **`atime` used as evidence.** Covered in §3: `relatime` makes `atime` unreliable for "was this read." Use `auditd` if that question actually matters.
 8. **`ls -l` output parsed by a script.** Filenames can contain spaces, newlines, and control characters; the long format's columns are not stable across locales. For scripts, use `find -print0` + `xargs -0`, or `stat --printf`. `ls` is for humans.
-
----
-
-## 8. Hands-On Checklist
-- [ ] Run `pwd -P` inside a symlinked directory (`/bin` or `/var/run`) to observe logical vs. physical path resolution
-- [ ] Use `type -a` and `\ls` to inspect and bypass shell aliases on your system
-- [ ] Run `stat` and `file` on a binary (`/usr/bin/ssh`), a symlink (`/bin/sh`), and a config file (`/etc/hosts`) to compare Inodes and magic-byte detection
-- [ ] Practice `pushd`, `dirs -v`, and `popd` across three different directories (`/etc`, `/var/log`, `/tmp`)
-- [ ] Compare `whoami`, `id -un`, `logname`, and `echo "$SUDO_USER"` in a normal shell, under `sudo -i`, and under `sudo -u nobody`; explain which answer each gives
-- [ ] Run `hostnamectl status` and `cat /etc/machine-id`; explain why the machine-id, not the hostname, is the stable identifier
-- [ ] Run `echo "$SSH_CONNECTION"` in an SSH session and in a local console; explain why it is empty in one of them
-- [ ] Use `stat --printf='%n %i %a %U:%G %s %y\n'` on three files and read each field; identify which timestamp is `mtime` and which is `ctime`
-- [ ] Demonstrate the `relatime` behavior: `cat` a file, run `stat` on it immediately, and show that `atime` did not change
-- [ ] Install or create a dummy binary in a directory already in `$PATH`, run `type -a <name>`, then `hash -r`, then `type -a <name>` again, and explain the difference
-- [ ] Show `false | true; echo $?` returning `0`, then repeat with `set -o pipefail` and `echo "${PIPESTATUS[@]}"`
-- [ ] Reproduce `Argument list too long` in a scratch directory with ~200k empty files, then fix it with `find -delete`
-- [ ] Create a file named `-rf` in a scratch directory and delete it with `rm -- -rf`; explain why `rm -rf` is wrong there
-- [ ] Compare `echo -e "a\tb"` under `bash` and under `dash` (`dash -c 'echo -e "a\tb"'`), then show `printf 'a\tb\n'` producing identical output in both
 
 ---
 

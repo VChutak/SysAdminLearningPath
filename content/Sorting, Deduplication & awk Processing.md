@@ -47,6 +47,11 @@ awk '!seen[$0]++' unsorted-paths.txt
 - **`uniq -u`:** Print **only unique** lines (appearing exactly once).
 - **`uniq -i`:** Case-insensitive comparison.
 
+**Practice:**
+
+- [ ] Aggregate the top 10 most frequent HTTP status codes or client IPs from an access log using `awk`, `sort`, and `uniq -c`
+- [ ] Practice deduplicating an unsorted file **without changing line order** using `awk '!seen[$0]++'`
+
 ---
 
 ## 2. `awk`: Programmable Field Processing & Aggregation
@@ -82,6 +87,10 @@ THRESHOLD=1000
 awk -v min_uid="$THRESHOLD" -F ':' '$3 >= min_uid {print $1}' /etc/passwd
 ```
 
+**Practice:**
+
+- [ ] Sum total memory (`rss`) consumed by a multi-process service (e.g., `sshd` or `systemd`) using `ps` and `awk 'END {print sum}'`
+
 ---
 
 ## 3. Production Pitfalls & Legacy Quirks You Will Stumble Upon at Work
@@ -98,12 +107,8 @@ awk -v min_uid="$THRESHOLD" -F ':' '$3 >= min_uid {print $1}' /etc/passwd
 ### 3. `sort -u` vs. `sort | uniq`
 - `sort -u` deduplicates directly during the sort pass without spawning a second `uniq` process—use `sort -u` whenever you don't need `-c` counts!
 
----
+**Practice:**
 
-## 4. Hands-On Checklist
-- [ ] Aggregate the top 10 most frequent HTTP status codes or client IPs from an access log using `awk`, `sort`, and `uniq -c`
-- [ ] Sum total memory (`rss`) consumed by a multi-process service (e.g., `sshd` or `systemd`) using `ps` and `awk 'END {print sum}'`
-- [ ] Practice deduplicating an unsorted file **without changing line order** using `awk '!seen[$0]++'`
 - [ ] Compare `sort` vs. `LC_ALL=C sort` on mixed-case and dotfile filenames to observe UTF-8 collation vs. ASCII byte order
 
 ---

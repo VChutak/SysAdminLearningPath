@@ -88,6 +88,10 @@ Interrupt the GRUB menu on the VM serial/VNC console and press **`e`** to edit t
 
 Rescue and emergency targets ask for the **root password**, so they don't help when it's lost. Full details in [[GRUB]] and [[systemd Targets]].
 
+**Practice:**
+
+- [ ] Inspect `/boot` (`vmlinuz-*`, `initrd.img-*`) and `/etc/default/grub` to trace which kernel image boots by default
+
 ---
 
 ## 3. Inspecting Boot & Kernel Logs (`dmesg`, `journalctl -b`, `systemd-analyze`)
@@ -100,12 +104,10 @@ Rescue and emergency targets ask for the **root password**, so they don't help w
 | **`systemd-analyze blame`** | Ranks every systemd service by how many seconds it took to start during boot |
 | **`uname -r`** | Displays the currently booted Linux kernel version (`6.8.0-48-generic`) |
 
----
+**Practice:**
 
-## 4. Hands-On Checklist
 - [ ] Run `systemd-analyze` and `systemd-analyze blame` on a Linux VM to identify the slowest-starting boot services
 - [ ] Inspect kernel ring buffer messages with `sudo dmesg -T | head -n 30` and view previous-boot logs with `sudo journalctl -b -1`
-- [ ] Inspect `/boot` (`vmlinuz-*`, `initrd.img-*`) and `/etc/default/grub` to trace which kernel image boots by default
 
 ---
 

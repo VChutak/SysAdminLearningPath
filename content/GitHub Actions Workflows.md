@@ -103,6 +103,10 @@ jobs:
 
 Actions are pinned to a full commit SHA with the version as a comment. Why, and how to keep them updated, is in [[Securing CI-CD Pipelines]].
 
+**Practice:**
+
+- [ ] Write `ci.yml` for your project with a two-version matrix, pip caching, `concurrency` and a timeout
+
 ---
 
 ## 2. Lint Before You Push
@@ -123,6 +127,10 @@ No output and exit code 0 means no problems. It also flags dangerous patterns:
 ```
 
 Run it in an editor plugin, a pre-commit hook, and as the first job of CI.
+
+**Practice:**
+
+- [ ] Run `actionlint` and fix everything it reports
 
 ---
 
@@ -182,6 +190,11 @@ Files go between jobs as artifacts (`actions/upload-artifact` and `actions/downl
 
 On a step, `if: failure()` runs only when an earlier step failed (useful to upload logs); `if: always()` runs regardless; `if: success()` is the default.
 
+**Practice:**
+
+- [ ] Add a step that writes a line to `$GITHUB_STEP_SUMMARY`
+- [ ] Pass a value from one job to another with job outputs
+
 ---
 
 ## 4. Triggers You Will Use
@@ -204,6 +217,10 @@ on:
 
 > [!warning] Required checks and path filters
 > If a branch protection rule requires the `ci` check and a pull request changes only Markdown, a `paths-ignore` filter means the check never runs, and the pull request waits forever. Either do not filter required workflows, or filter inside the job.
+
+**Practice:**
+
+- [ ] Add a `workflow_dispatch` trigger with a choice input
 
 ---
 
@@ -246,6 +263,10 @@ jobs:
 
 A **composite action** (`action.yml` with `runs: using: composite`) bundles *steps* that you use inside your own jobs. Rule of thumb: share a whole pipeline across many repositories with a reusable workflow; share a few steps with a composite action.
 
+**Practice:**
+
+- [ ] Move the test job into a reusable workflow and call it
+
 ---
 
 ## 6. Run It Locally with `act`
@@ -274,6 +295,10 @@ The lab ran a container-job version of the workflow (`container: python:${{ matr
 
 `act` copies your working directory instead of cloning for `actions/checkout`, so uncommitted changes are included. Its default images are small: pass a larger one with `-P ubuntu-latest=<image>` when a step needs tools the small image lacks.
 
+**Practice:**
+
+- [ ] Run the workflow with `act` and read each step's output
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -284,18 +309,6 @@ The lab ran a container-job version of the workflow (`container: python:${{ matr
 - **`ubuntu-latest` moved** to a new Ubuntu release and a tool disappeared. Pin `ubuntu-24.04` when a job depends on the image's contents.
 - **Matrix explosions**: 3 OS × 4 versions × 2 databases = 24 jobs per push. Use `include`/`exclude`, or run the full matrix only nightly.
 - **Billing surprises** from macOS runners and missing timeouts.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Write `ci.yml` for your project with a two-version matrix, pip caching, `concurrency` and a timeout
-- [ ] Run `actionlint` and fix everything it reports
-- [ ] Run the workflow with `act` and read each step's output
-- [ ] Add a step that writes a line to `$GITHUB_STEP_SUMMARY`
-- [ ] Pass a value from one job to another with job outputs
-- [ ] Move the test job into a reusable workflow and call it
-- [ ] Add a `workflow_dispatch` trigger with a choice input
 
 ---
 

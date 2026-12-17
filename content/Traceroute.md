@@ -79,6 +79,11 @@ traceroute -T -p 443 8.8.8.8           # force TCP SYN probes to a specific port
 > [!tip] Day-to-day takeaway
 > If a plain `traceroute` dies with `* * *` all the way to the end but the service is clearly reachable in a browser, that's a strong sign a firewall is blocking the probe type (usually UDP), not that the network path is actually broken. Re-running with `-T -p 443` against a web server is one of the most useful single troubleshooting substitutions a sysadmin makes in practice.
 
+**Practice:**
+
+- [ ] Run a plain `traceroute` to a real external host and identify which hops (if any) show `* * *`
+- [ ] Re-run the same trace with `-I` and then `-T -p 443` and compare which succeeds further
+
 ---
 
 ## 4. The Multi-Path Lie: Why Hops Can Look Inconsistent or Backtrack
@@ -103,6 +108,10 @@ None of this means the tool is broken or lying about the forward path — it mea
 > ```
 >
 > - [ ] Lab `trace-read` passed
+
+**Practice:**
+
+- [ ] Trace the same destination twice a few seconds apart and look for any hop whose address changes — evidence of ECMP multi-pathing
 
 ## 5. `tracepath`: No Root, and It Shows the MTU
 
@@ -134,6 +143,10 @@ Host                              Loss%   Snt   Last   Avg  Best  Wrst StDev
 ```
 The crucial advantage over a single `traceroute` run: **loss percentage per hop, sampled over many packets instead of just three.** A hop showing `100.0%` loss but with later hops showing `0%` loss (exactly like hop 3 and hop 4 here) is the single clearest real-world confirmation of Section 2's warning — that router simply doesn't answer ICMP, it isn't dropping actual traffic, because packets are visibly still getting past it to reach hop 4 and the destination with low loss. A hop showing sustained loss **and every hop after it also showing that same or higher loss** is a much stronger signal of a genuine problem at or before that point in the path.
 
+**Practice:**
+
+- [ ] Run `mtr -rwc 20 <host>` and practice distinguishing "this one hop doesn't reply but later hops do" from genuine sustained loss
+
 ---
 
 ## 7. What You Will Actually Use This For, Day to Day
@@ -143,6 +156,10 @@ The crucial advantage over a single `traceroute` run: **loss percentage per hop,
 - **Distinguishing "slow DNS" from "slow network path."** If a hostname takes a long time to resolve before the trace even starts, that's a DNS problem, not a network-path problem — worth tracing by IP directly (skipping the resolution) to isolate which one is actually responsible.
 - **Explaining to a user/ticket "why is the remote site slow"** — showing a trace with sudden latency jumping at one specific hop (and staying elevated at every hop after it) is often the clearest evidence to escalate to a network team or ISP, rather than a vague "it's slow" report.
 - **Firewall troubleshooting** — reaching for `-T -p 443` (Section 3) when default UDP/ICMP traces die early is a genuinely common real fix, not just textbook trivia.
+
+**Practice:**
+
+- [ ] Deliberately add or remove a static route (see [[IP Routing]]) and confirm the change is visible in a fresh trace's early hops
 
 ---
 
@@ -154,15 +171,6 @@ The crucial advantage over a single `traceroute` run: **loss percentage per hop,
 - **Source-based routing artifacts**: on a multi-homed host with [[IP Routing|policy routing]] rules, a trace can appear to leave via an unexpected interface entirely — worth checking `ip rule` and `ip route get <dest>` directly rather than assuming traceroute itself is behaving incorrectly.
 - **Traceroute across NAT boundaries**: hops inside someone else's NAT'd private network (home routers, carrier-grade NAT) may show private RFC 1918 addresses that are meaningless outside that specific network — a legitimate dead end in the readable hop list, not a sign of a broken trace.
 - **ICMP rate limiting masking real problems**: many routers deliberately rate-limit how many TTL-exceeded replies they generate per second (to avoid becoming an ICMP-generation DoS vector themselves) — at high trace frequency or from automated monitoring tools running constant traces, this can produce false-looking intermittent loss at a hop that isn't actually dropping real traffic, only throttling how fast it replies to diagnostic probes specifically.
-
----
-
-## Hands-On Checklist
-- [ ] Run a plain `traceroute` to a real external host and identify which hops (if any) show `* * *`
-- [ ] Re-run the same trace with `-I` and then `-T -p 443` and compare which succeeds further
-- [ ] Run `mtr -rwc 20 <host>` and practice distinguishing "this one hop doesn't reply but later hops do" from genuine sustained loss
-- [ ] Trace the same destination twice a few seconds apart and look for any hop whose address changes — evidence of ECMP multi-pathing
-- [ ] Deliberately add or remove a static route (see [[IP Routing]]) and confirm the change is visible in a fresh trace's early hops
 
 ---
 

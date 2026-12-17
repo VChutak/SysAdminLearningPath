@@ -81,6 +81,10 @@ cat out.txt                               # /etc/hostname
 ```
 Behind the numbers: a **file descriptor** is a small integer a process uses to refer to an open file, pipe, terminal, or socket. `0`, `1`, `2` are just the first three the shell opens for you. A program that opens another file gets `3`, then `4`, and so on.
 
+**Practice:**
+
+- [ ] Run Section 0; then `ls /etc/hostname /nonexistent` and say which line is stdout and which is stderr
+
 ---
 
 ## 2. Redirection Operators
@@ -118,6 +122,11 @@ Behind the numbers: a **file descriptor** is a small integer a process uses to r
 | `/dev/stdin` `/dev/stdout` `/dev/stderr` | Aliases to fds 0, 1, 2 (via `/proc/self/fd/N`) | Tools that need a file name: `tee /dev/stderr` |
 | `-` as a file name | Many tools treat `-` as "stdin/stdout" | `tar -cf - dir \| ssh host 'tar -xf - -C /dst'`, `diff - file` |
 
+**Practice:**
+
+- [ ] Prove the order rule: run both `2>&1` variants and compare the files
+- [ ] `echo test > /dev/tty` while redirecting stdout of the same command to a file
+
 ---
 
 ## 3. Reading from stdin
@@ -132,6 +141,12 @@ wc -l access.log                   # prints: 8 access.log   (it knows the file n
 wc -l < access.log                 # prints: 8              (stdin has no name)
 ```
 **Ctrl+D** sends "end of file", **Ctrl+C** kills the program. A command that seems to **hang** is often waiting on stdin: you forgot the file name or a pipe.
+
+**Practice:**
+
+- [ ] Redirect stdout only, stderr only, both to one file, and each to its own file; `cat` each file
+- [ ] Run `sort` with no argument, type three lines, press `Ctrl+D`
+- [ ] `wc -l access.log` vs `wc -l < access.log`: explain the difference
 
 ---
 
@@ -152,6 +167,11 @@ echo "error: disk full" >&2                             # a script reporting a p
 - **systemd services:** stdout and stderr of a unit go to the **journal** by default (`journalctl -u name`). Change with `StandardOutput=`/`StandardError=` (`journal`, `file:/path`, `append:/path`, `null`) in the unit ([[Checking Service Logs]]).
 - **Exit status is separate.** Redirecting doesn't change `$?`. In a pipeline `cmd | tee log`, the status you get is `tee`'s ([[Conditionals]]).
 
+**Practice:**
+
+- [ ] `find / -name '*.conf' 2>/dev/null | head`; then repeat with `2> errors.txt` and count the errors with `wc -l`
+- [ ] Write a three-line script that prints a result to stdout and a warning to stderr; capture them separately
+
 ---
 
 ## 5. Buffering: Why Output Arrives Late or Out of Order
@@ -171,6 +191,10 @@ python3 -u script.py                             # Python: unbuffered
 sed -u 's/a/b/'     tr …                         # sed -u (unbuffered); many tools have a similar option
 ```
 Also, stdout and stderr are **separate streams** with different buffering, so in `cmd > log 2>&1` the **order of lines can differ** from what you saw on the screen.
+
+**Practice:**
+
+- [ ] Reproduce the pipeline buffering delay with `(while true; do echo hi; sleep 1; done) | grep hi | cat` vs `--line-buffered`
 
 ---
 
@@ -196,6 +220,11 @@ sudo lsof -p "$(pgrep -n sshd)" | head       # all open files, pipes, sockets of
 > ```
 >
 > - [ ] Lab `streams-errors-only` passed
+
+**Practice:**
+
+- [ ] `ls -l /proc/$$/fd`; then `ls -l /proc/$(pgrep -n sshd)/fd`
+- [ ] Try `sudo echo x > /etc/testfile` (fails) and `echo x | sudo tee /etc/testfile` (works)
 
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -236,6 +265,10 @@ sudo lsof -p "$(pgrep -n sshd)" | head       # all open files, pipes, sockets of
 | Daemon redirecting to its own log file | Write to stdout/stderr and let **systemd/journald** (or the container runtime) collect it | Twelve-factor logging; rotation handled |
 | `script` to record a session | `tee`, `ts` (moreutils), `journalctl`, or `script -c` for exact terminal capture | Pick per need |
 
+**Practice:**
+
+- [ ] Create a cron job (or systemd timer) that logs to a file with `>> … 2>&1` and read the log
+
 ---
 
 ## 10. Common Beginner Mistakes
@@ -254,24 +287,7 @@ sudo lsof -p "$(pgrep -n sshd)" | head       # all open files, pipes, sockets of
 
 ---
 
-## 11. Hands-On Checklist
-
-- [ ] Run Section 0; then `ls /etc/hostname /nonexistent` and say which line is stdout and which is stderr
-- [ ] Redirect stdout only, stderr only, both to one file, and each to its own file; `cat` each file
-- [ ] Prove the order rule: run both `2>&1` variants and compare the files
-- [ ] `find / -name '*.conf' 2>/dev/null | head`; then repeat with `2> errors.txt` and count the errors with `wc -l`
-- [ ] Run `sort` with no argument, type three lines, press `Ctrl+D`
-- [ ] `wc -l access.log` vs `wc -l < access.log`: explain the difference
-- [ ] `echo test > /dev/tty` while redirecting stdout of the same command to a file
-- [ ] Write a three-line script that prints a result to stdout and a warning to stderr; capture them separately
-- [ ] `ls -l /proc/$$/fd`; then `ls -l /proc/$(pgrep -n sshd)/fd`
-- [ ] Reproduce the pipeline buffering delay with `(while true; do echo hi; sleep 1; done) | grep hi | cat` vs `--line-buffered`
-- [ ] Create a cron job (or systemd timer) that logs to a file with `>> … 2>&1` and read the log
-- [ ] Try `sudo echo x > /etc/testfile` (fails) and `echo x | sudo tee /etc/testfile` (works)
-
----
-
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. What are the file descriptor numbers of stdin, stdout, stderr?
 > 0, 1, 2.
@@ -305,7 +321,7 @@ sudo lsof -p "$(pgrep -n sshd)" | head       # all open files, pipes, sockets of
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > Custom file descriptors, swapping streams, logging a whole script, and process substitution.

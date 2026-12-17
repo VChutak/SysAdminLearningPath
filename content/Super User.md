@@ -76,6 +76,12 @@ whoami            # your username;  'sudo whoami' → root
 > [!warning] A root *shell* weakens sudo's audit trail too
 > `sudo systemctl restart nginx` is logged in full. But `sudo -i` (or `sudo su -`) is logged only as "opened a shell". The commands you type inside that shell are **not** recorded by sudo (unless I/O logging or `auditd` is configured; see Advanced). Prefer **single `sudo` commands** for routine work.
 
+**Practice:**
+
+**Warning:** Lab VMs only. Take a snapshot first. Keep a second `sudo -i` terminal open while editing sudoers or SSH config.
+
+- [ ] Run a command, then `sudo !!`
+
 ---
 
 ## 3. Essential `sudo` Commands
@@ -113,6 +119,14 @@ sudoedit /etc/ssh/sshd_config      # edit a root-owned file safely (same as sudo
 > [!note] Redirections and sudo
 > `sudo echo x > /etc/file` fails because the redirect isn't run as root. Use `echo x | sudo tee /etc/file`. See [[Redirects]].
 
+**Practice:**
+
+- [ ] Use `sudo -k`, then `sudo -v` (password asked again)
+- [ ] Compare `sudo -i` and `sudo -s` with `pwd; echo $HOME; echo $PATH` in each, then `exit`
+- [ ] Run `sudo -u nobody whoami`, plus `sudo -u apache id` (RHEL, if httpd is installed) or `sudo -u www-data id` (Ubuntu)
+- [ ] **Ubuntu:** try `su -` (fails, root is locked) and check `sudo passwd -S root` (shows `L`). **Don't** set a root password unless you have a reason
+- [ ] Create `/etc/sudoers.d/lab.conf` with a rule and prove it's ignored (`sudo -l -U labadmin`). Then rename it to `lab-rule`
+
 ---
 
 ## 4. `su`, `su -`, and `runuser`
@@ -139,6 +153,11 @@ exit                 # (or Ctrl+D) go back to your own user
 > [!example] `sudo su -`: you'll see it everywhere
 > People type `sudo su -` out of habit. It works, but it's two privilege tools stacked. **`sudo -i`** does the same thing more cleanly.
 
+**Practice:**
+
+- [ ] **RHEL:** `su -` (root password), then `exit`. Compare `su` vs. `su -` with `pwd; echo $PATH`
+- [ ] As root: `runuser -u nobody -- whoami`
+
 ---
 
 ## 5. RHEL vs. Ubuntu: Root and Admin Defaults
@@ -156,6 +175,10 @@ exit                 # (or Ctrl+D) go back to your own user
 | Cloud sudo rule file | `/etc/sudoers.d/90-cloud-init-users` | `/etc/sudoers.d/90-cloud-init-users` |
 | GUI/systemctl prompts | **polkit** may ask for your password on `systemctl restart` without sudo (wheel members) | same polkit mechanism |
 | sudo implementation | Classic `sudo` | Recent Ubuntu releases ship **`sudo-rs`** (a Rust rewrite) by default; same usage, small differences |
+
+**Practice:**
+
+- [ ] Check the effective setting: `sudo sshd -T | grep -i permitrootlogin`
 
 ---
 
@@ -181,6 +204,12 @@ Removing admin rights:
 sudo gpasswd -d alice wheel     # RHEL
 sudo gpasswd -d alice sudo      # Ubuntu
 ```
+
+**Practice:**
+
+- [ ] Run `id`, `id root`, `whoami`, and `sudo whoami`. Note your admin group (`wheel` on RHEL, `sudo` on Ubuntu)
+- [ ] Give admin rights: `sudo usermod -aG wheel labadmin` (RHEL) / `sudo usermod -aG sudo labadmin` (Ubuntu), then `su - labadmin` and `sudo -l`
+- [ ] Remove it with `gpasswd -d` and verify that sudo is denied. Find the denial in `/var/log/secure` / `/var/log/auth.log`
 
 ---
 
@@ -265,6 +294,14 @@ Check which full path to use with `command -v systemctl`. On UsrMerge systems, `
 >
 > - [ ] Lab `sudo-limited` passed
 
+**Practice:**
+
+- [ ] Create `/etc/sudoers.d/20-labadmin` with `sudo visudo -f`, granting only `/usr/bin/systemctl status *` and `/usr/bin/journalctl`. Test it as `labadmin`
+- [ ] Deliberately introduce a syntax error inside `visudo` and see it refuse (press `e` to fix)
+- [ ] Run `sudo visudo -c` and check permissions with `ls -l /etc/sudoers.d/`
+- [ ] Grant `labadmin` sudo on `less` **in the lab**, run `sudo less /etc/hosts`, type `!bash`, and see that you're root. Then **remove the rule**
+- [ ] Grant `sudoedit /etc/motd` instead and test it
+
 ## 8. Auditing Who Ran What as Root
 
 ```bash
@@ -289,6 +326,11 @@ alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl res
 
 > [!tip] Day-to-day
 > When something breaks after "nobody changed anything", the sudo log is your first stop: it shows **who** ran **what**, **when**, and **from where**.
+
+**Practice:**
+
+- [ ] Run `sudo journalctl _COMM=sudo -n 10` and `sudo grep sudo: /var/log/secure` (RHEL) / `/var/log/auth.log` (Ubuntu)
+- [ ] Run `last -n 5`, `w`, and `sudo lastb -n 5`
 
 ---
 
@@ -335,6 +377,12 @@ No SELinux relabel is needed (Ubuntu uses AppArmor).
 > [!warning] Why this matters for security
 > Anyone with console access can do this. Protect it with a **GRUB password**, **disk encryption (LUKS)**, and physical/console access controls (data center, hypervisor, or cloud console permissions). Hardening baselines (CIS) require these.
 
+**Practice:**
+
+- [ ] **RHEL:** reset the root password with `rd.break` → `mount -o remount,rw /sysroot` → `chroot /sysroot` → `passwd root` → `touch /.autorelabel` → `exit` twice. Practice until you can do it from memory in under 5 minutes
+- [ ] **Ubuntu:** reset a user's password via `init=/bin/bash`
+- [ ] **RHEL:** repeat the recovery but **skip** `/.autorelabel`, observe the login failure, then fix it by doing the recovery again with the relabel
+
 ---
 
 ## 10. Distro & Enterprise Realities You Will Run Into at Work
@@ -353,6 +401,10 @@ Hardened servers set **`PermitRootLogin no`** in `/etc/ssh/sshd_config` (or a dr
 
 ### 10.5 Root can still be denied
 On RHEL, **SELinux** can block root (e.g. a service running as root still can't read files with the wrong label), and immutable files (`chattr +i`) resist even root (see [[Creating & Deleting Files / Dirs]]). "Permission denied as root" on RHEL → check `sudo ausearch -m AVC -ts recent` (SELinux denials).
+
+**Practice:**
+
+- [ ] Run `sudo -l` and read your privileges
 
 ---
 
@@ -385,55 +437,13 @@ For the RHCSA and most jobs, **classic `sudo` + `sudoers` is what you need to kn
 > 10. **Sharing the root password** across a team instead of giving everyone personal sudo.
 > 11. **Typing your password into the wrong window** (e.g. a chat) when sudo prompts. Watch where the cursor is; if it happens, change the password.
 
----
+**Practice:**
 
-## 13. Hands-On Checklist
-
-**Warning:** Lab VMs only. Take a snapshot first. Keep a second `sudo -i` terminal open while editing sudoers or SSH config.
-
-**Basics**
-- [ ] Run `id`, `id root`, `whoami`, and `sudo whoami`. Note your admin group (`wheel` on RHEL, `sudo` on Ubuntu)
-- [ ] Run `sudo -l` and read your privileges
-- [ ] Run a command, then `sudo !!`
-- [ ] Use `sudo -k`, then `sudo -v` (password asked again)
-- [ ] Compare `sudo -i` and `sudo -s` with `pwd; echo $HOME; echo $PATH` in each, then `exit`
-- [ ] Run `sudo -u nobody whoami`, plus `sudo -u apache id` (RHEL, if httpd is installed) or `sudo -u www-data id` (Ubuntu)
-
-**su**
-- [ ] **RHEL:** `su -` (root password), then `exit`. Compare `su` vs. `su -` with `pwd; echo $PATH`
-- [ ] **Ubuntu:** try `su -` (fails, root is locked) and check `sudo passwd -S root` (shows `L`). **Don't** set a root password unless you have a reason
-- [ ] As root: `runuser -u nobody -- whoami`
-
-**Users and admin rights**
-- [ ] Create a test user: `sudo useradd -m labadmin && sudo passwd labadmin`
-- [ ] Give admin rights: `sudo usermod -aG wheel labadmin` (RHEL) / `sudo usermod -aG sudo labadmin` (Ubuntu), then `su - labadmin` and `sudo -l`
-- [ ] Remove it with `gpasswd -d` and verify that sudo is denied. Find the denial in `/var/log/secure` / `/var/log/auth.log`
 - [ ] Demonstrate the `-G` trap: add `labadmin` to two groups with `-aG`, then run `usermod -G` with one group and check `id labadmin`
 
-**sudoers**
-- [ ] Create `/etc/sudoers.d/20-labadmin` with `sudo visudo -f`, granting only `/usr/bin/systemctl status *` and `/usr/bin/journalctl`. Test it as `labadmin`
-- [ ] Deliberately introduce a syntax error inside `visudo` and see it refuse (press `e` to fix)
-- [ ] Create `/etc/sudoers.d/lab.conf` with a rule and prove it's ignored (`sudo -l -U labadmin`). Then rename it to `lab-rule`
-- [ ] Run `sudo visudo -c` and check permissions with `ls -l /etc/sudoers.d/`
-- [ ] Grant `labadmin` sudo on `less` **in the lab**, run `sudo less /etc/hosts`, type `!bash`, and see that you're root. Then **remove the rule**
-- [ ] Grant `sudoedit /etc/motd` instead and test it
-
-**Auditing**
-- [ ] Run `sudo journalctl _COMM=sudo -n 10` and `sudo grep sudo: /var/log/secure` (RHEL) / `/var/log/auth.log` (Ubuntu)
-- [ ] Run `last -n 5`, `w`, and `sudo lastb -n 5`
-
-**Recovery (snapshot first!)**
-- [ ] **RHEL:** reset the root password with `rd.break` → `mount -o remount,rw /sysroot` → `chroot /sysroot` → `passwd root` → `touch /.autorelabel` → `exit` twice. Practice until you can do it from memory in under 5 minutes
-- [ ] **Ubuntu:** reset a user's password via `init=/bin/bash`
-- [ ] **RHEL:** repeat the recovery but **skip** `/.autorelabel`, observe the login failure, then fix it by doing the recovery again with the relabel
-
-**SSH (keep a second session open!)**
-- [ ] Check the effective setting: `sudo sshd -T | grep -i permitrootlogin`
-- [ ] Set `PermitRootLogin no` in a drop-in such as `/etc/ssh/sshd_config.d/50-noroot.conf`, then `sudo sshd -t && sudo systemctl reload sshd` (Ubuntu: `ssh`). Test from a new session that root can't log in but your user can
-
 ---
 
-## 14. Self-Check Questions
+## 13. Self-Check Questions
 
 > [!question]- 1. What makes an account "root"?
 > UID 0. The name is just a convention.
@@ -479,7 +489,7 @@ For the RHCSA and most jobs, **classic `sudo` + `sudoers` is what you need to kn
 
 ---
 
-## 15. Advanced (Read After You're Comfortable With Sections 1–14)
+## 14. Advanced (Read After You're Comfortable With Sections 1–14)
 
 > [!info] This section is optional for now
 > How sudo works internally, plus deeper hardening and auditing.
@@ -555,6 +565,11 @@ Make rules persistent in `/etc/audit/rules.d/*.rules` (then `augenrules --load`)
 - [ ] Root password stored in a vault (break-glass), rotated, and its use alerted
 - [ ] `auditd` rules on sudoers, passwd, shadow, and sudo/su executions
 - [ ] Regular review of `getent group wheel` / `getent group sudo` membership
+
+**Practice:**
+
+- [ ] Create a test user: `sudo useradd -m labadmin && sudo passwd labadmin`
+- [ ] Set `PermitRootLogin no` in a drop-in such as `/etc/ssh/sshd_config.d/50-noroot.conf`, then `sudo sshd -t && sudo systemctl reload sshd` (Ubuntu: `ssh`). Test from a new session that root can't log in but your user can
 
 ---
 

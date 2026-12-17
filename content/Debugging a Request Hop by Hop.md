@@ -69,6 +69,10 @@ client --DNS--> name resolves? --route--> path to the IP? --TCP--> port open?
 
 Go **in order**, and stop at the first hop that fails: everything after it is a symptom. Skipping ahead is how people spend an hour reading application logs for a request that never got past DNS.
 
+**Practice:**
+
+- [ ] Ask a colleague (or yourself, later) to break one hop of the lab secretly; find it with this note's order and write the one-line-per-hop summary
+
 ---
 
 ## 2. Let `curl` Tell You the Hop
@@ -104,6 +108,11 @@ curl -sS -o /dev/null --cacert ca.crt --resolve wrong.lab.test:8443:127.0.0.1 ht
 > [!tip] Refused or timed out?
 > **Refused** is fast and means a host answered "nothing here": the service is down, listening on another address (`127.0.0.1` instead of `0.0.0.0`), or a firewall rejected it. **Timed out** means nothing answered at all: a firewall or security group dropped the packets, the IP is wrong, or the route goes nowhere. The two lead to different places, so always note which one you got.
 
+**Practice:**
+
+- [ ] Produce curl exit codes 6, 7 and 60 (both kinds) in the lab and name the hop for each
+- [ ] Block port 8080 with an nftables `drop` rule, then with a `reject` rule; compare what `curl` and `tcpdump` show; remove the rules
+
 ---
 
 ## 3. Where Does the Time Go?
@@ -130,6 +139,10 @@ The values are **cumulative** seconds from the start, so subtract:
 Most "slow site" reports end in the server think time. If DNS, connect and TLS are small, the network is not the problem, and the next step is the application's own metrics and traces ([[D12 - Observability]]).
 
 Run the same command several times, and from more than one place (your laptop, a server in the same network, a monitoring probe). A problem seen from one location only points to the path, not the service.
+
+**Practice:**
+
+- [ ] Measure the `curl -w` phases against the lab and against two public websites; compute each phase
 
 ---
 
@@ -160,6 +173,11 @@ For `5xx` from a proxy, check its view first:
 echo "show stat" | socat stdio ~/lab-lb/haproxy.sock | cut -d, -f1,2,18 | grep '^app'   # backends UP/DOWN
 sudo tail -n 20 /var/log/nginx/error.log      # "connect() failed (111: Connection refused) while connecting to upstream"
 ```
+
+**Practice:**
+
+- [ ] Stop nginx and compare the error from `curl` with the error through HAProxy pointing at it
+- [ ] Use `--connect-to` to send a request for `app.lab.test` to a specific port while keeping the name
 
 ---
 
@@ -199,6 +217,10 @@ Capture on **both** ends when you can: if the client sends a SYN and the server 
 
 For the path itself, `mtr -n -r -c 20 IP` shows loss and latency per hop. Loss at one hop that does **not** continue to later hops is usually just a router that deprioritises answering `mtr`, not real loss.
 
+**Practice:**
+
+- [ ] Capture one request with `tcpdump` and label every packet
+
 ---
 
 ## 6. Write It Down
@@ -227,18 +249,6 @@ One line per hop, each with the evidence. It doubles as the timeline for the pos
 - **`curl` works, the application does not**: the application uses a proxy setting (`HTTPS_PROXY`), its own CA bundle, its own DNS cache, or IPv6 first while `curl` used IPv4 (`curl -4` / `-6` to compare).
 - **Intermittent failures**: one bad backend of several, one bad resolver of two, one AZ or node. Repeat the request 20 times and count, or check per-backend status.
 - **Time-based failures**: expired certificates, clock skew breaking TLS or tokens (`timedatectl`), cron-driven load.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Produce curl exit codes 6, 7 and 60 (both kinds) in the lab and name the hop for each
-- [ ] Stop nginx and compare the error from `curl` with the error through HAProxy pointing at it
-- [ ] Measure the `curl -w` phases against the lab and against two public websites; compute each phase
-- [ ] Use `--connect-to` to send a request for `app.lab.test` to a specific port while keeping the name
-- [ ] Capture one request with `tcpdump` and label every packet
-- [ ] Block port 8080 with an nftables `drop` rule, then with a `reject` rule; compare what `curl` and `tcpdump` show; remove the rules
-- [ ] Ask a colleague (or yourself, later) to break one hop of the lab secretly; find it with this note's order and write the one-line-per-hop summary
 
 ---
 

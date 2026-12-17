@@ -87,6 +87,11 @@ systemctl status unattended-upgrades.timer    # confirm the systemd timer drivin
 cat /var/log/unattended-upgrades/unattended-upgrades.log   # history of what was actually applied and when
 ```
 
+**Practice:**
+
+- [ ] Run a dry-run (`unattended-upgrade --dry-run --debug` or `dnf-automatic --timer`) and understand exactly what it would and wouldn't apply
+- [ ] Deliberately exclude a package (like the kernel) from automatic patching and confirm it's genuinely skipped on the next cycle
+
 ---
 
 ## 3. RHEL/Fedora Family: `dnf-automatic`
@@ -130,6 +135,11 @@ sudo dnf needs-restarting -r     # RHEL's equivalent check (exit 1 = reboot need
 ```
 `needs-restarting -r` (part of the `dnf-utils`/`yum-utils` package) is functionally equivalent to Ubuntu's `/var/run/reboot-required` check, but goes further — it can also identify individual **running processes** still using now-replaced shared libraries, even when a full reboot isn't strictly required, which ties directly into the live-patching discussion in Section 4.
 
+**Practice:**
+
+- [ ] Install `unattended-upgrades` (Ubuntu) or `dnf-automatic` (RHEL-family) and read through its default configuration file line by line
+- [ ] Check for a pending reboot using the correct method for your distribution (`/var/run/reboot-required` vs. `needs-restarting -r`)
+
 ---
 
 ## 4. Live Patching: Patching the Kernel Without Rebooting
@@ -158,6 +168,10 @@ sudo kpatch list                              # show loaded live-patch kernel mo
 > [!failure] Live patching is a narrow tool, not a reboot-avoidance strategy
 > Live patching can only apply a **limited category of fixes** — typically security patches to specific, well-isolated kernel functions. It explicitly **cannot** apply a full kernel version upgrade, structural changes to kernel data layouts, or most non-security bugfixes. The practical pattern in real environments: live patching buys time between **planned** reboot windows by closing the security gap immediately, while the actual full kernel upgrade still happens during a scheduled maintenance window — it is a bridge, not a replacement, for eventually rebooting.
 
+**Practice:**
+
+- [ ] Research your distribution's live-patching option (Canonical Livepatch or `kpatch`) and identify specifically what categories of fix it can and cannot apply without a reboot
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -177,14 +191,8 @@ sudo kpatch list                              # show loaded live-patch kernel mo
 - **Patch management as part of a broader compliance framework**: many regulatory frameworks don't just require patching, they require **documented evidence** of a patch cadence (how fast critical vulnerabilities get remediated) — the logs this note's tools already produce are frequently the actual audit artifact requested during a compliance review, which is worth knowing even as a novice, since "where's the proof we patched this" is a question that comes up far more often in real work than "is this patched."
 - **Container image patching is a related but distinct problem**: patching a running container's base OS packages in place is generally considered an anti-pattern — the standard practice instead is rebuilding the container image from an updated base image and redeploying, which shifts "patch management" for containerized workloads toward CI/CD pipeline discipline rather than anything in this note's tools directly.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Install `unattended-upgrades` (Ubuntu) or `dnf-automatic` (RHEL-family) and read through its default configuration file line by line
-- [ ] Run a dry-run (`unattended-upgrade --dry-run --debug` or `dnf-automatic --timer`) and understand exactly what it would and wouldn't apply
-- [ ] Check for a pending reboot using the correct method for your distribution (`/var/run/reboot-required` vs. `needs-restarting -r`)
-- [ ] Deliberately exclude a package (like the kernel) from automatic patching and confirm it's genuinely skipped on the next cycle
-- [ ] Research your distribution's live-patching option (Canonical Livepatch or `kpatch`) and identify specifically what categories of fix it can and cannot apply without a reboot
 - [ ] Design, on paper, a staged rollout plan for applying patches to a 20-host fleet without risking a simultaneous outage
 
 ---

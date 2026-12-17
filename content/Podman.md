@@ -135,6 +135,11 @@ podman system df                # disk usage of containers/images
 > [!note] Containers are disposable
 > The container's own filesystem is thrown away on `podman rm`. Config goes into **environment variables or mounted files**, data into **volumes**, and the image stays immutable.
 
+**Practice:**
+
+- [ ] Search, pull, inspect (`podman inspect`, `skopeo inspect`), run, stop, and remove an image/container; clean up with `podman system prune`
+- [ ] Create a named volume, run a database with it, remove and recreate the container, and confirm the data survived
+
 ---
 
 ## 4. Configuring Container Registries (`/etc/containers/registries.conf`)
@@ -164,6 +169,10 @@ Rootless credentials are stored in `${XDG_RUNTIME_DIR}/containers/auth.json`, a 
 
 **Verify images:** `skopeo inspect`, signature policy in `/etc/containers/policy.json`, `podman image trust`. Red Hat's registries serve signed images; with the default policy Podman checks them.
 
+**Practice:**
+
+- [ ] Configure `/etc/containers/registries.conf` and verify search registries with `podman info`
+
 ---
 
 ## 5. Rootless Podman Architecture (`/etc/subuid`, `/etc/subgid` & Storage Paths)
@@ -181,6 +190,11 @@ Inside a rootless container, if a directory on the host is owned by `deploy:depl
 - Use **`podman unshare chown -R 1000:1000 ~/app-data`** on the host to set ownership matching the container's internal UID without needing `sudo`!
 - See the mapping: `podman unshare cat /proc/self/uid_map`, and `grep deploy /etc/subuid`.
 - Shortcuts: **`-v ~/data:/data:Z,U`** (the `:U` option chowns the mount to the container's user) and **`--userns=keep-id`** (your UID appears as the same UID inside, ideal for development containers).
+
+**Practice:**
+
+- [ ] Practice `podman unshare chown` on a host directory mapped to a non-root container UID
+- [ ] Publish a port (`-p 8080:80`), test with `curl`, open it in `firewalld` for a remote test, and try `-p 80:80` rootless to see the error; then fix it with the sysctl
 
 ---
 
@@ -207,6 +221,11 @@ Inside a rootless container, if a directory on the host is owned by `deploy:depl
 - **`:ro`** mounts read-only (`-v ~/conf:/etc/app:ro,Z`).
 - **Ubuntu (AppArmor, no SELinux):** `:Z` is harmless but has no effect; permissions problems there come from UID mapping instead.
 
+**Practice:**
+
+- [ ] Run a **rootless** container as a standard non-root user with a host bind mount labeled **`:Z`**, and verify read/write access under `SELinux Enforcing` (`getenforce`)
+- [ ] Reproduce the SELinux failure: bind mount a home directory **without** `:Z`, read the denial with `ausearch -m avc`, then fix it with `:Z`, and again with `semanage fcontext` + `restorecon`
+
 ---
 
 ## 7. Building Your Own Image (`Containerfile`)
@@ -232,6 +251,10 @@ podman push registry.lab.example.com:5000/myweb:1.0        # (needs login / regi
 podman save -o myweb.tar localhost/myweb:1.0               # export to a file;  podman load -i myweb.tar
 ```
 Key instructions: `FROM` (base), `RUN` (build-time commands, each makes a layer), `COPY`/`ADD` (files), `ENV`, `WORKDIR`, `USER`, `EXPOSE` (documentation only), `ENTRYPOINT`/`CMD` (the command to run). Services must run in the **foreground**: a container ends when its main process ends (no `systemd`, no `service start`). Prefer a **non-root `USER`**, one process per container, small base images, and pinned versions. Red Hat also publishes ready-made app images (`ubi9/httpd-24`, `ubi9/nginx-124`, `ubi9/python-312`, …) that already run as non-root on port 8080.
+
+**Practice:**
+
+- [ ] Build an image from a `Containerfile` based on UBI, run it, and tag/push it to a local registry (or `podman save`/`load` it)
 
 ---
 
@@ -348,6 +371,14 @@ No lingering is needed for system services.
 >
 > - [ ] Lab `podman-quadlet` passed
 
+**Practice:**
+
+- [ ] Enable user lingering (`sudo loginctl enable-linger $USER`), configure a rootless container via **Podman Quadlet (`~/.config/containers/systemd/app.container`)** (and practice `podman generate systemd --new --files`), reboot the VM, and confirm the container starts automatically without logging in!
+- [ ] Make a **rootful** container start at boot as a system service as well, and compare with the rootless setup
+- [ ] Break a Quadlet on purpose (typo), find the error with `/usr/libexec/podman/quadlet -dryrun -user` and the journal, and fix it
+- [ ] Use `ssh user@localhost` (or `machinectl shell`) to run `systemctl --user` commands; reproduce and explain the "No medium found" error
+- [ ] Enable `podman-auto-update.timer` for a container with `AutoUpdate=registry` and run `podman auto-update --dry-run`
+
 ## 9. Multi-Container Podman Pods (`podman pod`) & Essential CLI Reference
 
 A **Podman Pod** groups multiple containers into a shared `net`, `ipc`, and `uts` namespace (managed by an ultra-lightweight infra "pause" container that uses `catatonit` as its init)—allowing an `app` container and a `redis`/`sidecar` container to talk over **`localhost`** while publishing only one port to the host:
@@ -367,6 +398,10 @@ podman logs -f orders-web
 podman exec -it orders-web /bin/sh
 ```
 **Notes:** ports are published **on the pod** (at creation), not on the containers inside it; two containers in one pod can't listen on the same port; `podman pod stop|start|rm orders-pod` acts on all of them. Export a pod to Kubernetes YAML with **`podman generate kube orders-pod > orders.yaml`**, and run YAML again with **`podman kube play orders.yaml`** (`podman kube down`). That is the bridge to [[Kubernetes Basics|Kubernetes]]. For multi-container apps with separate networks, use **`podman network create`** and give containers names that resolve via the network's DNS (`--network lab`), or **`podman-compose`**/`docker-compose` with the Podman socket (`systemctl --user enable --now podman.socket`).
+
+**Practice:**
+
+- [ ] Create a pod with two containers talking over `localhost`; export it with `podman generate kube`; run it again with `podman kube play`
 
 ---
 
@@ -447,25 +482,7 @@ podman exec -it orders-web /bin/sh
 
 ---
 
-## 14. Hands-On Checklist (RHEL 9 RHCSA, EX188 and Work)
-- [ ] Configure `/etc/containers/registries.conf` and verify search registries with `podman info`
-- [ ] Run a **rootless** container as a standard non-root user with a host bind mount labeled **`:Z`**, and verify read/write access under `SELinux Enforcing` (`getenforce`)
-- [ ] Enable user lingering (`sudo loginctl enable-linger $USER`), configure a rootless container via **Podman Quadlet (`~/.config/containers/systemd/app.container`)** (and practice `podman generate systemd --new --files`), reboot the VM, and confirm the container starts automatically without logging in!
-- [ ] Practice `podman unshare chown` on a host directory mapped to a non-root container UID
-- [ ] Search, pull, inspect (`podman inspect`, `skopeo inspect`), run, stop, and remove an image/container; clean up with `podman system prune`
-- [ ] Publish a port (`-p 8080:80`), test with `curl`, open it in `firewalld` for a remote test, and try `-p 80:80` rootless to see the error; then fix it with the sysctl
-- [ ] Reproduce the SELinux failure: bind mount a home directory **without** `:Z`, read the denial with `ausearch -m avc`, then fix it with `:Z`, and again with `semanage fcontext` + `restorecon`
-- [ ] Build an image from a `Containerfile` based on UBI, run it, and tag/push it to a local registry (or `podman save`/`load` it)
-- [ ] Create a named volume, run a database with it, remove and recreate the container, and confirm the data survived
-- [ ] Create a pod with two containers talking over `localhost`; export it with `podman generate kube`; run it again with `podman kube play`
-- [ ] Make a **rootful** container start at boot as a system service as well, and compare with the rootless setup
-- [ ] Break a Quadlet on purpose (typo), find the error with `/usr/libexec/podman/quadlet -dryrun -user` and the journal, and fix it
-- [ ] Use `ssh user@localhost` (or `machinectl shell`) to run `systemctl --user` commands; reproduce and explain the "No medium found" error
-- [ ] Enable `podman-auto-update.timer` for a container with `AutoUpdate=registry` and run `podman auto-update --dry-run`
-
----
-
-## 15. Self-Check Questions
+## 14. Self-Check Questions
 
 > [!question]- 1. What are the roles of Podman, Buildah and Skopeo?
 > Podman runs and manages containers/pods; Buildah builds images; Skopeo inspects and copies images between registries without pulling them.
@@ -511,7 +528,7 @@ podman exec -it orders-web /bin/sh
 
 ---
 
-## 16. Advanced (Read After You're Comfortable With Sections 1–15)
+## 15. Advanced (Read After You're Comfortable With Sections 1–15)
 
 > [!info] This section is optional for now
 > Hardening, resource control, secrets, health checks, networks, and moving toward Kubernetes.

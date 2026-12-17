@@ -135,6 +135,10 @@ metadata:
 
 Always render before installing: `helm template` shows exactly what will reach the cluster, and feeding its output to `kubectl apply --dry-run=server` validates it against the real API.
 
+**Practice:**
+
+- [ ] Write a small chart, lint it, and render it with a production values file
+
 ---
 
 ## 2. Releases: Install, Upgrade, Roll Back
@@ -198,6 +202,10 @@ helm show values oci://docker.io/envoyproxy/gateway-helm --version v1.10.1 > def
 ```
 
 Pin chart versions, keep your overrides in a values file in Git, and read `helm show values` before installing. Many projects now publish charts to OCI registries. The lab installed Envoy Gateway from its chart source, because the registry was blocked; see [[Services, DNS & Gateway API]].
+
+**Practice:**
+
+- [ ] Install, upgrade, break an upgrade with `--rollback-on-failure`, and read the history
 
 ---
 
@@ -293,6 +301,11 @@ kubectl kustomize overlay | grep image:
 
 `kubectl kustomize` also printed `Warning: 'commonLabels' is deprecated. Please use 'labels' instead.` for the upstream file: `labels` (as above) replaces it.
 
+**Practice:**
+
+- [ ] Build a base and two overlays with a generator, an image override and a patch
+- [ ] Change a generated ConfigMap and read the `kubectl diff -k` output
+
 ---
 
 ## 4. Helm or Kustomize?
@@ -372,6 +385,10 @@ You already used operators in this spine: the Gateway API resources are CRDs, an
 > [!warning] Not run in the lab
 > No controller was written for the `Backup` resource; the lab shows the CRD, defaults and validation only.
 
+**Practice:**
+
+- [ ] Create a CRD with a schema and trigger a validation error
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -382,16 +399,6 @@ You already used operators in this spine: the Gateway API resources are CRDs, an
 - **Huge values files** copied from upstream. Keep only what you change.
 - **Kustomize overrides that match nothing.** Render and grep before applying.
 - **CRDs deleted with a chart uninstall**, taking every custom resource with them. Treat CRDs as cluster infrastructure.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Write a small chart, lint it, and render it with a production values file
-- [ ] Install, upgrade, break an upgrade with `--rollback-on-failure`, and read the history
-- [ ] Build a base and two overlays with a generator, an image override and a patch
-- [ ] Change a generated ConfigMap and read the `kubectl diff -k` output
-- [ ] Create a CRD with a schema and trigger a validation error
 
 ---
 

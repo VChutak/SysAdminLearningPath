@@ -55,6 +55,10 @@ echo '<h1>baked by packer</h1>' > files/index.html
 
 Most teams mix both: bake everything that is the same on every server (packages, hardening, the app), and use cloud-init at boot only for what differs (hostname, keys, which environment). Servers built this way are never patched in place; they are replaced. That is **immutable infrastructure**, the same idea as container images in [[D05 - Containers in Depth]].
 
+**Practice:**
+
+- [ ] Break the config on purpose and see that no image is created
+
 ---
 
 ## 2. The Template
@@ -119,6 +123,11 @@ build {
 | `post-processor` | Steps after the image exists: tag, push, write a manifest |
 
 For a cloud image, only the `source` changes; for example `amazon-ebs` with a `source_ami_filter` that picks the newest Ubuntu image from Canonical's account.
+
+**Practice:**
+
+- [ ] Build the nginx image with a version variable and check the label and the `Server` header
+- [ ] Add a `manifest` post-processor and read the file it writes
 
 ---
 
@@ -206,6 +215,10 @@ resource "aws_launch_template" "web" {
 
 A new image then rolls out by replacing servers (a rolling update of an auto-scaling group, or `create_before_destroy`), and rolls back by pointing at the previous image name.
 
+**Practice:**
+
+- [ ] Sketch which settings of one of your servers belong in the image and which in cloud-init
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -215,15 +228,6 @@ A new image then rolls out by replacing servers (a rolling update of an auto-sca
 - **Hundreds of old images** costing storage. Keep the last few per line, and delete the rest automatically.
 - **Builds that work only on one person's laptop** because the base image floats (`latest`). Pin the base image, or filter by name and owner and record the ID in a manifest (`post-processor "manifest"`).
 - **Long Ansible runs at every boot.** Move them into the Packer build with the `ansible` provisioner.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Build the nginx image with a version variable and check the label and the `Server` header
-- [ ] Break the config on purpose and see that no image is created
-- [ ] Add a `manifest` post-processor and read the file it writes
-- [ ] Sketch which settings of one of your servers belong in the image and which in cloud-init
 
 ---
 

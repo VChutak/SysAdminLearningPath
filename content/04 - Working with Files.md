@@ -63,6 +63,10 @@ umask
 - **Sticky Bit (`1777` / `t` on `/tmp`):** Everyone can create files in `/tmp`, but users can only delete files *they own*.
 - **SGID (`2775` / `s` on shared directories):** New files created inside the directory automatically inherit the directory's **group** rather than the creator's primary group.
 
+**Practice:**
+
+- [ ] Practice setting `600`, `644`, `700`, and `755` permissions and verify access behavior as a non-owner user
+
 ---
 
 ## 2. Archiving and Compressing (`tar`, `gzip`, `xz`, `zstd`)
@@ -83,6 +87,10 @@ tar -tvf backup-2026-11-19.tar.gz
 mkdir -p /tmp/restore
 tar -xzvf backup-2026-11-19.tar.gz -C /tmp/restore
 ```
+
+**Practice:**
+
+- [ ] Bundle `/etc` into a `.tar.gz` archive, inspect its contents with `tar -tvf`, and extract it to `/tmp/test-restore`
 
 ---
 
@@ -122,7 +130,6 @@ readlink -f /var/www/current
 
 ---
 
-
 > [!example] RHCSA (RHEL 10) file tasks, in exam form
 > ```bash
 > # Archive, compress, unpack, uncompress (tar, star, gzip, bzip2)
@@ -137,11 +144,8 @@ readlink -f /var/www/current
 > ```
 > Tested on a test system: the link count went to 2, `ls -ld` showed `drwxr-x---` and `drwxr-sr-x`, and both archives listed and extracted. `star` usage is in [[Archiving and Compressing]].
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-- [ ] Practice setting `600`, `644`, `700`, and `755` permissions and verify access behavior as a non-owner user
-- [ ] Bundle `/etc` into a `.tar.gz` archive, inspect its contents with `tar -tvf`, and extract it to `/tmp/test-restore`
 - [ ] Create both a hard link (`ln`) and a soft link (`ln -s`) to a test file, delete the original file, and inspect `ls -li` to see what happens to each
 
 ---

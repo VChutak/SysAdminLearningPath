@@ -117,6 +117,13 @@ ssh web01 'sudo journalctl -u nginx -n 200' | grep -c 502            # run remot
 dd if=/dev/sda bs=4M status=progress | gzip > disk.img.gz            # image a disk (careful!)
 ```
 
+**Practice:**
+
+- [ ] `cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -3`; then run it without the first `sort` and explain the difference
+- [ ] Run the status-code distribution and the top-paths pipelines from Section 2
+- [ ] `ps aux --sort=-%mem | head -n 6`; `ps -eo pid,comm,%cpu --sort=-%cpu | head -n 6`
+- [ ] Stream a directory over SSH with `tar -czf - dir | ssh host 'cat > dir.tgz'` (or to localhost)
+
 ---
 
 ## 3. Exit Status of a Pipeline, and SIGPIPE
@@ -135,6 +142,13 @@ When the **reader exits early** (`head` has what it needs), the next write by th
 yes | head -n 1; echo "${PIPESTATUS[@]}"       # y   then   141 0
 ```
 This is normal and efficient (it stops `yes` from running forever), but under `pipefail` + `set -e` a harmless `… | head -n 1` can make a script fail with 141. Handle with `|| true` where you expect early exit, or avoid `head` after a command that writes a lot.
+
+**Practice:**
+
+- [ ] Build the same pipeline step by step, running it after each added `|`
+- [ ] Show `false | true; echo $?`, then with `set -o pipefail`, then `${PIPESTATUS[@]}`
+- [ ] `yes | head -n 1; echo "${PIPESTATUS[@]}"` and explain 141
+- [ ] Capture only the errors of a command in a pipeline using `2>&1 >/dev/null | …`
 
 ---
 
@@ -159,6 +173,10 @@ Used by some logging daemons and for connecting programs that insist on a file n
 > ```
 >
 > - [ ] Lab `pipe-pipefail` passed
+
+**Practice:**
+
+- [ ] Make and use a named pipe between two terminals
 
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -202,6 +220,10 @@ Used by some logging daemons and for connecting programs that insist on a file n
 | Text-parsing JSON/YAML with `grep`/`awk` | **`jq`**, `yq`, `--output json` options | Structure-aware |
 | Parsing `ls -l`, `ps`, `df` for scripts | `stat -c`, `ps -o … --no-headers`, `df --output=`, `findmnt -n -o`, `/proc` | Stable output |
 
+**Practice:**
+
+- [ ] Use `find … -print0 | xargs -0` on a directory containing a file with a space in its name; then break it by removing `-print0`/`-0`
+
 ---
 
 ## 8. Common Beginner Mistakes
@@ -218,25 +240,13 @@ Used by some logging daemons and for connecting programs that insist on a file n
 > 9. **Parsing human-formatted tool output that changes between versions or locales** (set `LC_ALL=C`).
 > 10. **Not quoting patterns** (`grep *.log` is expanded by the shell before grep sees it).
 
----
+**Practice:**
 
-## 9. Hands-On Checklist
-
-- [ ] `cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -3`; then run it without the first `sort` and explain the difference
-- [ ] Run the status-code distribution and the top-paths pipelines from Section 2
-- [ ] Build the same pipeline step by step, running it after each added `|`
-- [ ] `ps aux --sort=-%mem | head -n 6`; `ps -eo pid,comm,%cpu --sort=-%cpu | head -n 6`
-- [ ] Use `find … -print0 | xargs -0` on a directory containing a file with a space in its name; then break it by removing `-print0`/`-0`
-- [ ] Show `false | true; echo $?`, then with `set -o pipefail`, then `${PIPESTATUS[@]}`
-- [ ] `yes | head -n 1; echo "${PIPESTATUS[@]}"` and explain 141
-- [ ] Make and use a named pipe between two terminals
-- [ ] Stream a directory over SSH with `tar -czf - dir | ssh host 'cat > dir.tgz'` (or to localhost)
-- [ ] Capture only the errors of a command in a pipeline using `2>&1 >/dev/null | …`
 - [ ] Reproduce the lost-variable bug in a `while read` fed by a pipe and fix it with `< <(…)`
 
 ---
 
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. What does `|` connect?
 > The stdout of the left command to the stdin of the right command (not stderr).
@@ -270,7 +280,7 @@ Used by some logging daemons and for connecting programs that insist on a file n
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Parallelism, pipe sizes, `pv`, and structured data.

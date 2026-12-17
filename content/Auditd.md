@@ -81,6 +81,10 @@ auditctl -a always,exit -F arch=b64 -S execve -F auid>=1000 -k user_exec
 -w /etc/sudoers -p wa -k sudoers_changes
 ```
 
+**Practice:**
+
+- [ ] Confirm `auditd` is running and add a file watch rule on `/etc/passwd` with `auditctl -w`
+
 ---
 
 ## 4. Reading Audit Records
@@ -103,6 +107,10 @@ type=SYSCALL msg=audit(1670419200.123:456): arch=c000003e syscall=59 success=yes
 
 > [!tip] `auid` is why auditd remains useful even when someone uses `sudo`
 > This is precisely the accountability payoff mentioned in [[Sudoers & PAM]] — sudo's own logs already record who ran what, but `auid` provides an independent, kernel-level confirmation of the same chain, tracking the real original login identity through privilege escalation. An attacker who successfully gains root still can't erase the fact that `auid` shows which original account that privilege escalation traces back to.
+
+**Practice:**
+
+- [ ] Deliberately `sudo` to another user and perform an action, then confirm `auid` in the resulting audit record still shows your original login identity, not the user you switched to
 
 ---
 
@@ -135,6 +143,11 @@ aureport --failed                       # summary of just the failed events acro
 >
 > - [ ] Lab `audit-read` passed
 
+**Practice:**
+
+- [ ] Trigger a matching event (edit the watched file) and find it with `ausearch -k <your key>`
+- [ ] Run `aureport --summary` and `aureport --failed` on a system that's been running a while, and interpret the output
+
 ## 6. Where This Fits RHCSA / Linux+ / Compliance Work
 
 > [!warning] Scope check for certification prep
@@ -151,6 +164,10 @@ Beyond certification, `auditd` is frequently a hard **compliance requirement** i
 - **Being handed a STIG/CIS hardening checklist that includes a specific list of required audit rules.** These standardized rule sets are commonly distributed as ready-made `.rules` files to drop into `/etc/audit/rules.d/` rather than written from scratch — recognizing this pattern (and knowing `augenrules --load` applies them) is the practical, expected skill, more than memorizing the specific rule syntax for dozens of individual STIG requirements.
 - **auditd itself failing to start, or rules failing to load**, often due to a syntax error in a rules file — `auditctl -l` lists currently loaded rules, a quick way to confirm whether a rules file actually took effect after an edit and `augenrules --load`.
 - **Investigating after a security incident** — correlating `auid` (Section 4) across many records is frequently the concrete first step in reconstructing what a compromised or malicious account actually did, especially when combined with timestamps to build a timeline.
+
+**Practice:**
+
+- [ ] Move the same rule into a persistent file under `/etc/audit/rules.d/`, reload with `augenrules --load`, and confirm with `auditctl -l` that it survives
 
 ---
 
@@ -192,15 +209,6 @@ Beyond certification, `auditd` is frequently a hard **compliance requirement** i
 | Summary report | `aureport --summary` |
 | Restart the daemon (RHEL) | `service auditd restart` |
 | Lock rules until reboot | `-e 2` as the last line of the rules |
-
----
-
-## Hands-On Checklist
-- [ ] Confirm `auditd` is running and add a file watch rule on `/etc/passwd` with `auditctl -w`
-- [ ] Trigger a matching event (edit the watched file) and find it with `ausearch -k <your key>`
-- [ ] Move the same rule into a persistent file under `/etc/audit/rules.d/`, reload with `augenrules --load`, and confirm with `auditctl -l` that it survives
-- [ ] Run `aureport --summary` and `aureport --failed` on a system that's been running a while, and interpret the output
-- [ ] Deliberately `sudo` to another user and perform an action, then confirm `auid` in the resulting audit record still shows your original login identity, not the user you switched to
 
 ---
 

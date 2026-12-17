@@ -46,6 +46,10 @@ Vim separates **navigating/manipulating text** from **typing text** via modes—
 | **Search & Replace** | `/pattern` (`n` next, `N` previous), `:%s/old/new/g` (replace all in file), `:noh` (clear highlight) |
 | **Show Line Numbers & Paste Mode** | `:set number`, `:set paste` (prevents auto-indent mangling when pasting YAML!) |
 
+**Practice:**
+
+- [ ] Practice pasting multi-line YAML into Vim using `:set paste` without broken indentation
+
 ---
 
 ## 2. Nano (Beginner-Friendly & Straightforward)
@@ -74,15 +78,12 @@ export VISUAL=vim
 
 ---
 
-
 > [!example] RHCSA (RHEL 10): "Create and edit text files"
 > Any editor is allowed. With `vim`: `vim /etc/hosts`, `i` to insert, `Esc`, `:wq` to save and quit (`:q!` to discard); `/word` searches, `dd` deletes a line, `u` undoes. `nano` is often installed too (`Ctrl+O` save, `Ctrl+X` exit). For one-line changes, `sed -i 's/^old/new/' file` or `echo 'line' >> file` is faster and harder to get wrong under time pressure.
 
----
+**Practice:**
 
-## 4. Hands-On Checklist
 - [ ] Run `vimtutor` in your terminal and complete Lessons 1–4
-- [ ] Practice pasting multi-line YAML into Vim using `:set paste` without broken indentation
 - [ ] Configure `export EDITOR=vim` in `~/.bashrc` and test `crontab -e` or `git commit`
 
 ---

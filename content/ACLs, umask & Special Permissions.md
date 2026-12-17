@@ -198,6 +198,14 @@ ACLs **can** work over NFSv4 (NFSv3 needs a separate protocol extension and ofte
 >
 > - [ ] Lab `acl-grant` passed
 
+**Practice:**
+
+- [ ] `setfacl -m u:USER:rwx` a file, confirm with `getfacl`, and notice the trailing `+` in `ls -l`
+- [ ] Reproduce the mask-shrinking surprise: add an ACL entry, then `chmod` the file, and see `#effective:` appear
+- [ ] Set a **default ACL** on a directory with `-d -m`, create a new file inside, and confirm it inherited the entry
+- [ ] Remove one ACL entry with `-x`, then wipe all of them with `-b`
+- [ ] Back up a directory's ACLs with `getfacl -R` and restore with `setfacl --restore`
+
 ## 2. `umask`: What Permissions New Files Get
 
 `umask` is a **per-process mask that subtracts** from the maximum a new file/directory can be created with. It does not apply to existing files — only to the moment of creation.
@@ -260,6 +268,10 @@ $ ( umask 077; touch newfile077 ); ls -l newfile077
 > ```
 >
 > - [ ] Lab `umask-user` passed
+
+**Practice:**
+
+- [ ] Check your shell's umask with both `umask` and `umask -S`; create a file and directory under `022` and under `077` and compare
 
 ## 3. Special Permissions: SUID, SGID, Sticky Bit
 
@@ -382,6 +394,13 @@ sudo find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -exec ls -l {} \;
 ```
 `-xdev` stays on one filesystem (don't descend into mounted network shares etc.); compare the result against your distro's known baseline (CIS benchmarks publish an expected SUID/SGID list) and investigate anything extra.
 
+**Practice:**
+
+- [ ] Create a SUID binary (`chmod 4755` on a copy of a real binary) and a SUID **script**, and show only the binary actually changes the effective user
+- [ ] Create an SGID directory for a test group, and prove a non-member still can't write to it
+- [ ] Create a sticky directory, and prove one user can't delete another's file inside it even with directory write access
+- [ ] Run `find / -perm -4000` and `find / -perm -2000` and identify two or three SUID/SGID binaries you recognize (`passwd`, `sudo`, `mount`…)
+
 ---
 
 ## 4. RHEL vs Ubuntu Differences
@@ -430,22 +449,7 @@ sudo find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -exec ls -l {} \;
 
 ---
 
-## 6. Hands-On Checklist
-
-- [ ] `setfacl -m u:USER:rwx` a file, confirm with `getfacl`, and notice the trailing `+` in `ls -l`
-- [ ] Reproduce the mask-shrinking surprise: add an ACL entry, then `chmod` the file, and see `#effective:` appear
-- [ ] Set a **default ACL** on a directory with `-d -m`, create a new file inside, and confirm it inherited the entry
-- [ ] Remove one ACL entry with `-x`, then wipe all of them with `-b`
-- [ ] Back up a directory's ACLs with `getfacl -R` and restore with `setfacl --restore`
-- [ ] Check your shell's umask with both `umask` and `umask -S`; create a file and directory under `022` and under `077` and compare
-- [ ] Create a SUID binary (`chmod 4755` on a copy of a real binary) and a SUID **script**, and show only the binary actually changes the effective user
-- [ ] Create an SGID directory for a test group, and prove a non-member still can't write to it
-- [ ] Create a sticky directory, and prove one user can't delete another's file inside it even with directory write access
-- [ ] Run `find / -perm -4000` and `find / -perm -2000` and identify two or three SUID/SGID binaries you recognize (`passwd`, `sudo`, `mount`…)
-
----
-
-## 7. Self-Check Questions
+## 6. Self-Check Questions
 
 > [!question]- You set `setfacl -m u:alice:rwx file`, then run `chmod 640 file`. What happens to alice's ACL entry?
 > The entry still *says* `rwx`, but `chmod`'s group-field (`4`) rewrites the ACL **mask** to `r--`, so alice's *effective* permission drops to `r--`. `getfacl` shows this as `user:alice:rwx #effective:r--`.

@@ -65,6 +65,11 @@ Output order is always **lines, words, characters, bytes, max line length**, wha
 | `-L` | Longest line | Find unusually long lines in configs/logs |
 | `--files0-from=F` | Read NUL-separated file names from `F` (`-` = stdin) | Huge file lists: `find … -print0 \| wc -l --files0-from=-` |
 
+**Practice:**
+
+- [ ] Run `wc`, `wc -l`, `wc -w`, `wc -c`, `wc -m`, `wc -L` on `access.log`
+- [ ] Compare `wc -l access.log` with `wc -l < access.log`; capture the number into a variable
+
 ---
 
 ## 2. Everyday Counting Patterns
@@ -91,6 +96,13 @@ if [ "$(grep -c ERROR app.log)" -gt 0 ]; then echo "errors found"; fi
 ```
 `grep -c` **exits 1 when the count is 0** (no match), which can trigger `set -e`: `count=$(grep -c x f || true)`.
 
+**Practice:**
+
+- [ ] Count users logged in, files in `/etc` (with and without hidden), and installed packages on RHEL and Ubuntu
+- [ ] Count active (non-comment, non-blank) lines in `/etc/ssh/sshd_config`
+- [ ] Find the longest line in `/etc/passwd` with `wc -L`
+- [ ] Write a script that warns if `/var/log/messages` (or `syslog`) has more than N lines today
+
 ---
 
 ## 3. The Gotchas (Why Counts Look Wrong)
@@ -106,6 +118,10 @@ if [ "$(grep -c ERROR app.log)" -gt 0 ]; then echo "errors found"; fi
 | `wc -w` count differs from what you expect | Words are runs of non-space; punctuation attached to words counts as part of them | Use `grep -o` / `tr` first ([[tr]]) |
 | `grep -c` with several files prints one count per file | `grep -c` counts per file | `cat files \| grep -c pat`, or `grep -h pat files \| wc -l` |
 | `wc -l` on a binary file | Counts `\n` bytes | Meaningless; use `wc -c` |
+
+**Practice:**
+
+- [ ] Compare `wc -l` and `awk 'END{print NR}'` on `no-eol.txt`
 
 ---
 
@@ -146,6 +162,10 @@ if [ "$(grep -c ERROR app.log)" -gt 0 ]; then echo "errors found"; fi
 | Parsing `wc` output with `awk '{print $1}'` | `wc -l < file` | Simpler |
 | Counting log events with `wc` | `journalctl … \| wc -l`, or metrics and monitoring (Prometheus, `node_exporter`) | Counts over time, alerting |
 
+**Practice:**
+
+- [ ] Create a file named `a b` and one containing a newline in its name (`touch $'x\ny'`); compare `ls | wc -l` with the `-printf '.'` method
+
 ---
 
 ## 7. Common Beginner Mistakes
@@ -161,22 +181,7 @@ if [ "$(grep -c ERROR app.log)" -gt 0 ]; then echo "errors found"; fi
 
 ---
 
-## 8. Hands-On Checklist
-
-- [ ] Run `wc`, `wc -l`, `wc -w`, `wc -c`, `wc -m`, `wc -L` on `access.log`
-- [ ] Compare `wc -l access.log` with `wc -l < access.log`; capture the number into a variable
-- [ ] Compare `wc -l` and `awk 'END{print NR}'` on `no-eol.txt`
-- [ ] Count users logged in, files in `/etc` (with and without hidden), and installed packages on RHEL and Ubuntu
-- [ ] Count active (non-comment, non-blank) lines in `/etc/ssh/sshd_config`
-- [ ] `grep -c ' 200 ' access.log` vs `grep ' 200 ' access.log | wc -l`
-- [ ] Create a file named `a b` and one containing a newline in its name (`touch $'x\ny'`); compare `ls | wc -l` with the `-printf '.'` method
-- [ ] Count lines in a rotated, compressed log with `zcat … | wc -l`
-- [ ] Find the longest line in `/etc/passwd` with `wc -L`
-- [ ] Write a script that warns if `/var/log/messages` (or `syslog`) has more than N lines today
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. Which option counts lines? Words? Bytes? Characters?
 > `-l`, `-w`, `-c`, `-m`.
@@ -201,7 +206,7 @@ if [ "$(grep -c ERROR app.log)" -gt 0 ]; then echo "errors found"; fi
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > Counting structured things and large sets.
@@ -229,6 +234,11 @@ ssh host 'wc -l /var/log/app.log'
 
 ### A5. Use counts for monitoring
 Simple checks in cron or a monitoring agent: `[ "$(find /var/spool/mail -type f | wc -l)" -lt 100 ] || alert`. For trends, expose real metrics (`node_exporter` textfile collector, Prometheus) rather than parsing counts.
+
+**Practice:**
+
+- [ ] `grep -c ' 200 ' access.log` vs `grep ' 200 ' access.log | wc -l`
+- [ ] Count lines in a rotated, compressed log with `zcat … | wc -l`
 
 ---
 

@@ -88,6 +88,15 @@ Nov 27 19:40:12 rhel9 logdemo[2841]: ERROR: item 10 failed (timeout)
 ```
 Error-level and worse messages are shown in **red/bold** in the terminal; warnings in yellow/bold.
 
+**Practice:**
+
+Do these on **both** VMs (use the lab from section 0).
+
+- [ ] Run `journalctl -u logdemo` with `-e`, `-n 20`, `-r`, `-f`, and `--no-pager`
+- [ ] Run `journalctl -xeu` on a service you deliberately broke in [[Creating New Services]]
+- [ ] As a normal user, run `journalctl -n 5` and read the hint. Add yourself to `systemd-journal`, log in again, and compare
+- [ ] Follow two units at once (`-u logdemo -u sshd -f`, or `-u ssh` on Ubuntu) and log in via SSH from another terminal
+
 ---
 
 ## 2. Filtering: The Queries You'll Use Daily
@@ -182,6 +191,13 @@ dmesg -T | tail                        # the classic tool, current boot only
 >
 > - [ ] Lab `journal-query` passed
 
+**Practice:**
+
+- [ ] Use `-p err`, `-p warning`, and `-p warning..err` on `logdemo`
+- [ ] Use `-g "timeout|failed"` and compare it with `| grep`
+- [ ] Filter with `_COMM=sshd`, `_UID=$(id -u)`, `-t labtest`, and `_SYSTEMD_UNIT=... + _COMM=...`
+- [ ] Use `journalctl -F _SYSTEMD_UNIT | sort | head -30` to see which units have logged
+
 ## 3. Boot-by-Boot Forensics
 
 Every journal entry is tagged with the **boot ID** it belongs to. That makes "what happened just before the server rebooted at 03:14?" easy to answer, **provided the journal is persistent** (section 5).
@@ -204,6 +220,11 @@ journalctl -b -1 -u postgresql
 > - **Clean reboot/shutdown**: you'll see `Stopping ...`, `Reached target shutdown`, `Shutting down.`
 > - **Crash, power loss, or hard reset**: the log just **stops** mid-activity, with no shutdown messages. Look at the last messages for hints (OOM kills, hardware errors, kernel warnings), and check `last -x reboot shutdown`.
 > - **Kernel panic**: often not in the journal at all (the system died before writing). Use `kdump`/`/var/crash` (RHEL) or a serial/VM console log.
+
+**Practice:**
+
+- [ ] Look at the previous boot's end with `journalctl -b -1 -e`: a clean shutdown sequence?
+- [ ] Simulate a crash in your VM (a hard reset/power-off from the hypervisor), boot, and compare the end of `-b -1`
 
 ---
 
@@ -228,6 +249,12 @@ journalctl -u orders-api --since "2026-11-27 18:00" --until "2026-11-27 19:00" -
 `-o verbose` shows the two kinds of fields:
 - **Trusted fields** (start with `_`): added by **journald itself** from the kernel (`_PID`, `_UID`, `_COMM`, `_EXE`, `_SYSTEMD_UNIT`, `_BOOT_ID`, `_HOSTNAME`, `_TRANSPORT`). A program can't fake them.
 - **User fields**: sent by the program (`MESSAGE`, `PRIORITY`, `SYSLOG_IDENTIFIER`, `CODE_FILE`, custom fields). Applications can log structured data this way.
+
+**Practice:**
+
+- [ ] Use `--since "10 minutes ago"`, `--since today`, and an exact `--since/--until` window
+- [ ] Compare `-o short-iso`, `-o cat`, `-o verbose`, and `-o json-pretty` on one entry; identify trusted `_` fields vs. user fields
+- [ ] Use `-o json | jq -r '.MESSAGE'` (install `jq` if needed)
 
 ---
 
@@ -314,6 +341,12 @@ The default limit is 10% of the filesystem (max 4 GB) for `SystemMaxUse`. On sma
 > [!warning] "Suppressed N messages" means rate limiting
 > `systemd-journald[...]: Suppressed 12345 messages from orders-api.service` means the service logged faster than the rate limit allows, and **those messages are gone**. That's usually a crash loop or debug logging left on. Fix the noise, or raise the limit for that unit only: `LogRateLimitIntervalSec=` / `LogRateLimitBurst=` in the service (via `systemctl edit`).
 
+**Practice:**
+
+- [ ] On RHEL, check whether `/var/log/journal` exists and what `journalctl --list-boots` shows
+- [ ] Make the journal persistent (method A or B), restart journald, **reboot**, and confirm `--list-boots` now shows `-1`
+- [ ] Set `SystemMaxUse=200M` in a drop-in, restart, then run `--disk-usage`, `--rotate`, and `--vacuum-size=100M`
+
 ---
 
 ## 6. Classic Log Files: What's NOT in the Journal
@@ -360,6 +393,12 @@ sudo aureport --failed --summary
 sudo sealert -a /var/log/audit/audit.log     # human-readable SELinux advice (package setroubleshoot-server)
 ```
 
+**Practice:**
+
+- [ ] RHEL: `sudo tail /var/log/messages /var/log/secure /var/log/cron`; Ubuntu: `sudo tail /var/log/syslog /var/log/auth.log`
+- [ ] Install nginx, request a non-existent page, find the 404 in `/var/log/nginx/access.log`, and confirm it's **not** in `journalctl -u nginx`
+- [ ] **RHEL:** trigger an SELinux denial (e.g. from [[File Permissions]]) and find it with `ausearch -m AVC -ts recent`
+
 ---
 
 ## 7. Writing to the Journal
@@ -383,6 +422,11 @@ systemd-cat -t nightly /usr/local/bin/nightly.sh  # run a command; its output go
 journalctl -t backup -t myscript -t nightly --since today
 ```
 This is perfect for cron jobs and scripts: no log files to rotate, and the messages show up in central log collection. See [[Redirects]] for `exec > >(logger -t name) 2>&1`.
+
+**Practice:**
+
+- [ ] Use `logger -t lab -p user.warning "..."` and `echo ... | systemd-cat -t lab`, then find them with `-t lab`
+- [ ] Make a script that logs via `logger`, run it from cron, and find its output in the journal
 
 ---
 
@@ -424,6 +468,11 @@ journalctl -k -g "I/O error|ata[0-9]|nvme|xfs|ext4-fs error"
 # "What did a deployment change at 14:05?"
 journalctl --since "14:00" --until "14:15" -o short-iso --no-pager
 ```
+
+**Practice:**
+
+- [ ] Export one hour of logs to a file with `--no-pager >`
+- [ ] Trigger a controlled OOM kill: a transient unit with a tiny `MemoryMax=` that allocates memory, e.g. `sudo systemd-run -p MemoryMax=20M --unit=oomtest python3 -c "x = b'a' * (100*1024*1024)"`. Then find it with `journalctl -u oomtest` and `-k -g oom`
 
 ---
 
@@ -477,51 +526,7 @@ journalctl --since "14:00" --until "14:15" -o short-iso --no-pager
 
 ---
 
-## 12. Hands-On Checklist
-
-Do these on **both** VMs (use the lab from section 0).
-
-**Basics**
-- [ ] Run `journalctl -u logdemo` with `-e`, `-n 20`, `-r`, `-f`, and `--no-pager`
-- [ ] Run `journalctl -xeu` on a service you deliberately broke in [[Creating New Services]]
-- [ ] As a normal user, run `journalctl -n 5` and read the hint. Add yourself to `systemd-journal`, log in again, and compare
-
-**Filtering**
-- [ ] Use `-p err`, `-p warning`, and `-p warning..err` on `logdemo`
-- [ ] Use `-g "timeout|failed"` and compare it with `| grep`
-- [ ] Use `--since "10 minutes ago"`, `--since today`, and an exact `--since/--until` window
-- [ ] Filter with `_COMM=sshd`, `_UID=$(id -u)`, `-t labtest`, and `_SYSTEMD_UNIT=... + _COMM=...`
-- [ ] Use `journalctl -F _SYSTEMD_UNIT | sort | head -30` to see which units have logged
-- [ ] Follow two units at once (`-u logdemo -u sshd -f`, or `-u ssh` on Ubuntu) and log in via SSH from another terminal
-
-**Formats**
-- [ ] Compare `-o short-iso`, `-o cat`, `-o verbose`, and `-o json-pretty` on one entry; identify trusted `_` fields vs. user fields
-- [ ] Use `-o json | jq -r '.MESSAGE'` (install `jq` if needed)
-- [ ] Export one hour of logs to a file with `--no-pager >`
-
-**Persistence (RHCSA)**
-- [ ] On RHEL, check whether `/var/log/journal` exists and what `journalctl --list-boots` shows
-- [ ] Make the journal persistent (method A or B), restart journald, **reboot**, and confirm `--list-boots` now shows `-1`
-- [ ] Look at the previous boot's end with `journalctl -b -1 -e`: a clean shutdown sequence?
-- [ ] Simulate a crash in your VM (a hard reset/power-off from the hypervisor), boot, and compare the end of `-b -1`
-- [ ] Set `SystemMaxUse=200M` in a drop-in, restart, then run `--disk-usage`, `--rotate`, and `--vacuum-size=100M`
-
-**Classic logs**
-- [ ] RHEL: `sudo tail /var/log/messages /var/log/secure /var/log/cron`; Ubuntu: `sudo tail /var/log/syslog /var/log/auth.log`
-- [ ] Install nginx, request a non-existent page, find the 404 in `/var/log/nginx/access.log`, and confirm it's **not** in `journalctl -u nginx`
-- [ ] **RHEL:** trigger an SELinux denial (e.g. from [[File Permissions]]) and find it with `ausearch -m AVC -ts recent`
-
-**Writing logs**
-- [ ] Use `logger -t lab -p user.warning "..."` and `echo ... | systemd-cat -t lab`, then find them with `-t lab`
-- [ ] Make a script that logs via `logger`, run it from cron, and find its output in the journal
-
-**Investigations**
-- [ ] Run each recipe in section 8 on your VMs and note what you find
-- [ ] Trigger a controlled OOM kill: a transient unit with a tiny `MemoryMax=` that allocates memory, e.g. `sudo systemd-run -p MemoryMax=20M --unit=oomtest python3 -c "x = b'a' * (100*1024*1024)"`. Then find it with `journalctl -u oomtest` and `-k -g oom`
-
----
-
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. How do you see the most recent log lines of a service, with explanations?
 > `journalctl -xeu SERVICE` (or `journalctl -u SERVICE -n 50`).
@@ -567,7 +572,7 @@ Do these on **both** VMs (use the lab from section 0).
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Journal internals, integrity, remote logs, and structured logging.
@@ -627,6 +632,10 @@ LogNamespace=payments
 - `--no-pager --quiet` in scripts. `-n` bounds the output.
 - `--cursor`, `--after-cursor`, and `--show-cursor` let scripts process new entries incrementally ("everything since the last run").
 - Very high log volume (thousands of lines per second) costs CPU and I/O. Rate limits, `LogLevelMax=`, and shipping to a central system with sampling or aggregation are the fixes.
+
+**Practice:**
+
+- [ ] Run each recipe in section 8 on your VMs and note what you find
 
 ---
 

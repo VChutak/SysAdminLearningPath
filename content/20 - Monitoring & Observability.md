@@ -65,6 +65,14 @@ curl -G http://localhost:9090/api/v1/query --data-urlencode 'query=up'
 > [!warning] Exam/interview-relevant distinction
 > The `for:` duration exists specifically to avoid paging someone over a one-second blip. A dashboard with "no data" is almost always a **failed scrape** (`up == 0`), not a broken query — check that first.
 
+**Practice:**
+
+- [ ] Run `node_exporter`, `curl` its `/metrics`, and find one counter and one gauge
+- [ ] Write a scrape config, validate with `promtool check config`, confirm the target is `up`
+- [ ] Run one `rate()` query and one direct gauge query via the HTTP API
+- [ ] Write an alert rule with a `for:` duration and make it genuinely transition `pending` → `firing`
+- [ ] Explain, out loud, why `rate()` matters and why a dashboard's "no data" usually isn't a query problem
+
 ---
 
 ## 3. Where This Fits With Everything Else in the Vault
@@ -73,16 +81,6 @@ curl -G http://localhost:9090/api/v1/query --data-urlencode 'query=up'
 - [[Cron Jobs]] and [[Time, Hostname & Locale]] matter directly here: scrape/evaluation intervals and alert timestamps depend on a correct, synced clock.
 - [[Firewall]] has to allow the scrape port (commonly 9100) **only** from the Prometheus server, never the whole network.
 - [[Ansible Basics]] is how this entire stack gets deployed and kept consistent across a fleet, not configured by hand on each host.
-
----
-
-## 4. Hands-On Checklist
-
-- [ ] Run `node_exporter`, `curl` its `/metrics`, and find one counter and one gauge
-- [ ] Write a scrape config, validate with `promtool check config`, confirm the target is `up`
-- [ ] Run one `rate()` query and one direct gauge query via the HTTP API
-- [ ] Write an alert rule with a `for:` duration and make it genuinely transition `pending` → `firing`
-- [ ] Explain, out loud, why `rate()` matters and why a dashboard's "no data" usually isn't a query problem
 
 ---
 

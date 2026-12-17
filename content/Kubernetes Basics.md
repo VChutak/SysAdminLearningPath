@@ -119,6 +119,13 @@ Notice the `selector`/`labels` pairing: the Service doesn't point at specific Po
 >
 > - [ ] Lab `k8s-manifest` passed
 
+**Practice:**
+
+- [ ] Install a single-node local cluster (`minikube`, `kind`, or `k3s`) purely to run real `kubectl` commands without needing a multi-host setup
+- [ ] Deploy the minimal example in Section 4 and confirm `kubectl get pods` shows 3 running replicas
+- [ ] Delete one Pod manually (`kubectl delete pod <name>`) and watch the Deployment controller automatically replace it — the clearest possible demonstration of Section 2's reconciliation loop
+- [ ] Scale the Deployment up/down (`kubectl scale deployment web-app --replicas=5`) and watch Pods appear/disappear accordingly
+
 ## 5. How It Actually Works Under the Hood (High Level)
 
 ```
@@ -168,13 +175,8 @@ In day-to-day work, a Linux sysadmin is far more likely to be:
 - **StatefulSets vs Deployments**: Deployments assume replicas are interchangeable and stateless; StatefulSets exist for workloads (databases, for instance) that need a stable, predictable identity and storage per replica — worth knowing the distinction exists even without deep StatefulSet experience yet.
 - **Ingress**: a Service (Section 3) only handles traffic *within* the cluster by default; an Ingress is the object that actually exposes HTTP(S) routing rules to the outside world, conceptually playing a very similar role to the [[Web Servers & Reverse Proxy|nginx/HAProxy reverse-proxy]] material already covered, just implemented as a native cluster object rather than a hand-configured server.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Install a single-node local cluster (`minikube`, `kind`, or `k3s`) purely to run real `kubectl` commands without needing a multi-host setup
-- [ ] Deploy the minimal example in Section 4 and confirm `kubectl get pods` shows 3 running replicas
-- [ ] Delete one Pod manually (`kubectl delete pod <name>`) and watch the Deployment controller automatically replace it — the clearest possible demonstration of Section 2's reconciliation loop
-- [ ] Scale the Deployment up/down (`kubectl scale deployment web-app --replicas=5`) and watch Pods appear/disappear accordingly
 - [ ] Deliberately break something (typo an image name) and practice using `kubectl describe pod` to diagnose it, rather than `kubectl logs`
 
 ---

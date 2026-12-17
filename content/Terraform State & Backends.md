@@ -116,6 +116,11 @@ terraform {
 > [!warning] Not run in the lab
 > The S3 example was not run, because the lab has no AWS account. The PostgreSQL backend above was run for real.
 
+**Practice:**
+
+- [ ] Start the PostgreSQL container, add the `pg` backend, and migrate the state
+- [ ] Query the state row in PostgreSQL, then delete the leftover local state file
+
 ---
 
 ## 3. Locking
@@ -146,6 +151,10 @@ terraform force-unlock 5d3da8a4-a6af-4438-279a-97df728d9bd7
 ```
 
 Never force-unlock while another apply might still be running: that is exactly the corruption the lock prevents. Use `-lock-timeout=5m` in CI so short overlaps wait instead of failing.
+
+**Practice:**
+
+- [ ] Hold the lock with a waiting `apply` and trigger the lock error from a second terminal
 
 ---
 
@@ -201,6 +210,10 @@ Apply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.
 
 Clean up the generated file (remove defaults you do not care about, move it into `main.tf`) and delete the `import` block afterwards. Import blocks are reviewed in a plan like any change, which makes them safer than the older `terraform import` command.
 
+**Practice:**
+
+- [ ] Create a network by hand and import it with an `import` block and `-generate-config-out`
+
 ---
 
 ## 5. Rename Without Destroying: `moved`
@@ -232,6 +245,10 @@ Plan: 0 to add, 0 to change, 0 to destroy.
 
 Keep `moved` blocks in the code for a while (especially in shared modules) so that every copy of the state gets migrated, then remove them. They also work for moving resources into a module (`to = module.web.docker_network.this`) and for switching from `count` to `for_each`.
 
+**Practice:**
+
+- [ ] Rename a resource, see the destructive plan, then fix it with a `moved` block
+
 ---
 
 ## 6. Drift: When Reality Changes Behind Terraform's Back
@@ -260,6 +277,11 @@ Every plan refreshes the state from reality first, notices the container is gone
 
 A scheduled pipeline that runs `terraform plan -detailed-exitcode` (exit code 2 means changes) is a simple drift detector.
 
+**Practice:**
+
+- [ ] Delete a container by hand and compare `plan` with `plan -refresh-only`
+- [ ] Remove one resource from the state with `state rm` and confirm the real object still exists
+
 ---
 
 ## 7. Split the State
@@ -276,18 +298,6 @@ One state file for everything means every plan touches everything, everyone need
 - **A refactor that wants to destroy production** because someone moved resources into a module without `moved` blocks.
 - **The same resource in two states**, managed by two teams who keep reverting each other.
 - **Huge, slow plans** of one giant state. Split it.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Start the PostgreSQL container, add the `pg` backend, and migrate the state
-- [ ] Query the state row in PostgreSQL, then delete the leftover local state file
-- [ ] Hold the lock with a waiting `apply` and trigger the lock error from a second terminal
-- [ ] Create a network by hand and import it with an `import` block and `-generate-config-out`
-- [ ] Rename a resource, see the destructive plan, then fix it with a `moved` block
-- [ ] Delete a container by hand and compare `plan` with `plan -refresh-only`
-- [ ] Remove one resource from the state with `state rm` and confirm the real object still exists
 
 ---
 

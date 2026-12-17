@@ -95,6 +95,11 @@ Make autosquash the default with `git config --global rebase.autoSquash true`. I
 > [!note] Changing the last commit
 > `git commit --amend` replaces the most recent commit: add forgotten files or fix the message. It is a rewrite too, so only for commits you have not shared (or your own branch, followed by a safe force push: [[Branching Workflows & Pull Requests]]).
 
+**Practice:**
+
+- [ ] Build the practice area and make a `--fixup` commit, then fold it in with `rebase -i --autosquash`
+- [ ] Use `reword` and `drop` in an interactive rebase, then `git rebase --abort` one halfway through
+
 ---
 
 ## 2. The Three `reset` Modes
@@ -117,6 +122,10 @@ rm bad.txt
 | `--hard` | yes | cleared | **overwritten** | throw local work away completely |
 
 `git restore <file>` (discard changes in a file) and `git restore --staged <file>` (unstage) cover the everyday cases without moving the branch; `git switch` changes branches. Both arrived in Git 2.23 to split up what `git checkout` used to do.
+
+**Practice:**
+
+- [ ] Undo a commit with each of `--soft`, `--mixed` and `--hard`, and compare `git status`
 
 ---
 
@@ -144,6 +153,10 @@ The same works after a rebase that went wrong (`git reset --hard ORIG_HEAD` righ
 > - Entries older than the expiry: 90 days for reachable commits, 30 days for unreachable ones by default; `git gc` then removes them.
 > - Another clone's history: the reflog is local. A server like GitHub does not give you one.
 
+**Practice:**
+
+- [ ] "Lose" three commits with `reset --hard` and get them back from the reflog
+
 ---
 
 ## 4. Copying One Fix: `cherry-pick -x`
@@ -164,6 +177,10 @@ git log -1 --format=%B
 
 In trunk-based teams the direction is from `main` to the release branch: fix on `main` first, then cherry-pick, so the fix cannot be forgotten in the next release. A range works too: `git cherry-pick A..B` picks the commits after A up to B.
 
+**Practice:**
+
+- [ ] Cherry-pick a fix from one branch to another with `-x` and read the message
+
 ---
 
 ## 5. Undoing a Merge: `revert -m 1`
@@ -182,6 +199,10 @@ git revert --no-edit -m 1 HEAD
 > [!warning] Re-merging after a reverted merge
 > Git remembers that the branch's commits are already merged. Merging the same branch again later brings in **only newer commits**, not the reverted ones. To bring the feature back, revert the revert (`git revert <revert-commit>`), then merge the fixes. With squash merges this problem does not arise: reverting and re-applying are both single commits.
 
+**Practice:**
+
+- [ ] Revert a merge commit, first without `-m` to see the error
+
 ---
 
 ## 6. Finding the Commit That Broke It: `git bisect`
@@ -197,6 +218,10 @@ git bisect reset                                  # back to where you started
 
 The test command can be anything: a test suite (`make test`), a script that builds and curls the service, or `nginx -t -c ...`. Exit code **125** tells bisect to skip a commit that cannot be tested (for example, it does not build). Without `run`, mark each step yourself with `git bisect good` or `git bisect bad`.
 
+**Practice:**
+
+- [ ] Find a bad commit with `git bisect run` and a one-line test
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -206,18 +231,6 @@ The test command can be anything: a test suite (`make test`), a script that buil
 - **The same conflict, again and again**, during a long rebase. Turn on `git config --global rerere.enabled true`: Git records how you resolved a conflict and reuses the resolution.
 - **A secret in an old commit.** Rewriting history to remove it is possible but not enough: the secret must be rotated. See [[Signed Commits & Secret Scanning]].
 - **Detached HEAD.** You checked out a commit or tag instead of a branch. Commits made here are reachable only through the reflog once you switch away; `git switch -c new-branch` keeps them.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Build the practice area and make a `--fixup` commit, then fold it in with `rebase -i --autosquash`
-- [ ] Use `reword` and `drop` in an interactive rebase, then `git rebase --abort` one halfway through
-- [ ] Undo a commit with each of `--soft`, `--mixed` and `--hard`, and compare `git status`
-- [ ] "Lose" three commits with `reset --hard` and get them back from the reflog
-- [ ] Cherry-pick a fix from one branch to another with `-x` and read the message
-- [ ] Revert a merge commit, first without `-m` to see the error
-- [ ] Find a bad commit with `git bisect run` and a one-line test
 
 ---
 

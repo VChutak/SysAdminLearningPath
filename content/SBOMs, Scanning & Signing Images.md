@@ -78,6 +78,10 @@ What an SBOM is for:
 
 `docker buildx build --sbom=true` (or `--attest type=sbom`) makes BuildKit generate an SBOM and attach it to the image in the registry.
 
+**Practice:**
+
+- [ ] Generate SPDX and CycloneDX SBOMs for one of your images and find your own dependencies in them
+
 ---
 
 ## 2. Scanning for Known Vulnerabilities
@@ -134,6 +138,13 @@ The number differs from the image scan (38 versus 264) because Trivy uses differ
 Other scanners: Grype (Anchore), Docker Scout, the scanning built into registries (Harbor uses Trivy, ECR, Artifact Registry, GitHub). Results differ between scanners because databases differ; pick one and be consistent.
 
 Trivy also scans filesystems, Git repositories, Kubernetes clusters, IaC files for misconfigurations, and secrets: `trivy fs --scanners vuln,secret,misconfig .`
+
+**Practice:**
+
+- [ ] Scan the image with Trivy and split the findings by `Status` and `Class`
+- [ ] Rebuild on the newest base image and update one dependency; scan again and compare
+- [ ] Scan a distroless image and a full image of the same app and compare counts
+- [ ] Add a Trivy step to a CI pipeline that fails only on fixable HIGH and CRITICAL findings
 
 ---
 
@@ -201,6 +212,12 @@ Signatures matter only if something checks them before running the image:
 - **Podman and CRI-O**: `/etc/containers/policy.json` can require sigstore signatures per registry.
 - **CI**: verify base images before building on them.
 
+**Practice:**
+
+- [ ] Generate a cosign key pair, sign an image by digest, verify it, then overwrite the tag and verify again
+- [ ] Attach the SBOM as an attestation and read it back
+- [ ] Read the Sigstore documentation on keyless signing in your CI system
+
 ---
 
 ## 4. What You Will Stumble Upon at Work
@@ -211,19 +228,6 @@ Signatures matter only if something checks them before running the image:
 - **An image nobody can trace**: no labels, no provenance, built on a laptop. Signed provenance from CI prevents that.
 - **A leaked signing key**: rotate the key and re-sign, or move to keyless signing so there is no key to leak.
 - **AI-assisted triage**: asking an assistant to explain a CVE and whether your use is affected is useful, but the CVE record and the vendor's advisory are the source of truth; do not mark findings "not affected" on a model's word alone.
-
----
-
-## 5. Hands-On Checklist
-
-- [ ] Generate SPDX and CycloneDX SBOMs for one of your images and find your own dependencies in them
-- [ ] Scan the image with Trivy and split the findings by `Status` and `Class`
-- [ ] Rebuild on the newest base image and update one dependency; scan again and compare
-- [ ] Scan a distroless image and a full image of the same app and compare counts
-- [ ] Add a Trivy step to a CI pipeline that fails only on fixable HIGH and CRITICAL findings
-- [ ] Generate a cosign key pair, sign an image by digest, verify it, then overwrite the tag and verify again
-- [ ] Attach the SBOM as an attestation and read it back
-- [ ] Read the Sigstore documentation on keyless signing in your CI system
 
 ---
 

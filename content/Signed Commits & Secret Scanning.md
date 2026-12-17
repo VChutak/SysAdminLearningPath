@@ -103,6 +103,12 @@ git log --format='%h %G? %s' -4
 > [!note] Signing in CI and for releases
 > Pipelines that commit (version bumps, changelogs) sign with a bot's key or use the platform's own signing. Release artifacts and container images are signed separately, with tools like Sigstore `cosign`: see [[D13 - Secrets and Supply-Chain Security]].
 
+**Practice:**
+
+- [ ] Configure SSH signing, make a signed commit, and see `N` before and `G` after setting up allowed signers
+- [ ] Sign a commit with a second key and see `U`
+- [ ] Sign and verify an annotated tag with `git tag -v`
+
 ---
 
 ## 3. The pre-commit Framework
@@ -153,6 +159,10 @@ Detect hardcoded secrets.................................................Failed
 
 The commit is not made. The whitespace hook fixed the file for you (stage it again); the secret you have to remove yourself. Hooks for other jobs plug in the same way: `shellcheck`, `yamllint`, `terraform fmt`, `ansible-lint`, `hadolint`.
 
+**Practice:**
+
+- [ ] Add the pre-commit configuration above to a repository and run `pre-commit run --all-files`
+
 ---
 
 ## 4. gitleaks: Scanning Changes, Files and History
@@ -184,6 +194,11 @@ WRN leaks found: 1
 > - **The platform**: GitHub secret scanning with push protection and GitLab secret push protection (where your plan includes them) reject a push that contains a known secret format, and alert the issuer of many token types
 > - **Not having long-lived secrets** to leak at all: short-lived credentials through OIDC, covered in [[D13 - Secrets and Supply-Chain Security]]
 
+**Practice:**
+
+- [ ] Try to commit a fake token and watch the hook block it; then mark a test value with `gitleaks:allow`
+- [ ] Commit a fake token with `--no-verify` and find it with `gitleaks git .`
+
 ---
 
 ## 5. A Secret Was Pushed: What to Do, in Order
@@ -204,6 +219,10 @@ gitleaks git .                                    # no leaks found
 
 Tested: every commit from the one that added the secret onward gets a **new hash**, and filter-repo **removes the `origin` remote** so you cannot push the rewrite by accident. Pushing it means a force push of every branch and tag, everyone re-cloning, and on GitHub or GitLab a support request to purge cached views of old commits. That cost is why rotation, not rewriting, is the real fix.
 
+**Practice:**
+
+- [ ] Remove a fake token from history with `git filter-repo --replace-text` on a fresh clone
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -213,18 +232,6 @@ Tested: every commit from the one that added the secret onward gets a **new hash
 - **`.env` committed "just for a minute".** Add `.env` to `.gitignore` in the first commit of every project, and commit an `.env.example` with placeholder values instead.
 - **A secret in a container image or CI log**, not in Git. gitleaks scans files and Git; image scanners and log masking cover the rest ([[D13 - Secrets and Supply-Chain Security]]).
 - **An AI assistant pasted a key into a file.** Assistants copy whatever is in their context. Keep secrets out of files they read, and let the hook and the CI scan catch the rest.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Configure SSH signing, make a signed commit, and see `N` before and `G` after setting up allowed signers
-- [ ] Sign a commit with a second key and see `U`
-- [ ] Sign and verify an annotated tag with `git tag -v`
-- [ ] Add the pre-commit configuration above to a repository and run `pre-commit run --all-files`
-- [ ] Try to commit a fake token and watch the hook block it; then mark a test value with `gitleaks:allow`
-- [ ] Commit a fake token with `--no-verify` and find it with `gitleaks git .`
-- [ ] Remove a fake token from history with `git filter-repo --replace-text` on a fresh clone
 
 ---
 

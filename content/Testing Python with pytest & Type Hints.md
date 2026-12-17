@@ -58,7 +58,6 @@ from pathlib import Path
 
 import diskcheck
 
-
 def test_load_config(tmp_path: Path) -> None:
     cfg = tmp_path / "diskcheck.yaml"
     cfg.write_text("mounts:\n  /: 80\n  /var: 50\n")
@@ -95,6 +94,10 @@ pytest rewrites `assert` so the failure shows both values and the difference. Pu
 | `uv run pytest -s` | Show `print` output |
 | `uv run pytest --pdb` | Open the debugger at the failure |
 
+**Practice:**
+
+- [ ] Write the first test, run it, break the code on purpose, read the failure, fix it
+
 ---
 
 ## 2. Fixtures, Expected Errors and Parametrize
@@ -104,17 +107,14 @@ A **fixture** is a function that prepares something a test needs. A test asks fo
 ```python
 import pytest
 
-
 @pytest.fixture
 def config(tmp_path):
     path = tmp_path / "diskcheck.yaml"
     path.write_text("mounts:\n  /: 80\n  /var: 50\n")
     return path
 
-
 def test_load_config(config):
     assert diskcheck.load_config(config) == {"/": 80, "/var": 50}
-
 
 def test_load_config_rejects_bad_file(tmp_path):
     bad = tmp_path / "bad.yaml"
@@ -140,6 +140,11 @@ def test_threshold(used, limit, ok):
     assert diskcheck.Result("/", used, limit).ok is ok
 ```
 
+**Practice:**
+
+- [ ] Add the `config` fixture and the `pytest.raises` test for a bad file
+- [ ] Parametrize the threshold test with the edge case at exactly the limit
+
 ---
 
 ## 3. Replacing the Outside World: `monkeypatch`
@@ -151,13 +156,11 @@ from collections import namedtuple
 
 Usage = namedtuple("Usage", "total used free")
 
-
 def test_check_uses_disk_usage(monkeypatch):
     monkeypatch.setattr(diskcheck.shutil, "disk_usage", lambda mount: Usage(100, 91, 9))
     result = diskcheck.check("/var", 90)
     assert result.used_pct == 91.0
     assert not result.ok
-
 
 def test_exit_codes(monkeypatch, config, capsys):
     monkeypatch.setattr(diskcheck.shutil, "disk_usage", lambda m: Usage(100, 60, 40))
@@ -177,6 +180,10 @@ def test_exit_codes(monkeypatch, config, capsys):
 > [!tip] Patch where it is used
 > `monkeypatch.setattr(diskcheck.shutil, "disk_usage", ...)` patches the name `diskcheck` looks up. If a module did `from shutil import disk_usage`, you would patch `diskcheck.disk_usage` instead. The rule: patch the name in the module that calls it.
 
+**Practice:**
+
+- [ ] Patch `shutil.disk_usage` and test `main()` exit codes `0`, `1` and `2`
+
 ---
 
 ## 4. Testing HTTP Without a Network
@@ -187,7 +194,6 @@ Because `post()` receives its `httpx.Client` as a parameter, a test can give it 
 import json
 
 import httpx
-
 
 def test_post_sends_only_failures(monkeypatch):
     monkeypatch.setattr(diskcheck, "kernel", lambda: "6.8.0-test")
@@ -208,7 +214,6 @@ def test_post_sends_only_failures(monkeypatch):
         "failed": [{"mount": "/var", "used_pct": 90, "limit": 80}],
     }
 
-
 def test_post_raises_on_server_error(monkeypatch):
     monkeypatch.setattr(diskcheck, "kernel", lambda: "x")
     client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(500)))
@@ -224,6 +229,10 @@ uv run pytest -q
 # 10 passed in 0.10s
 ```
 
+**Practice:**
+
+- [ ] Test `post()` with `httpx.MockTransport`, for both a `204` and a `500`
+
 ---
 
 ## 5. Coverage: What Did the Tests Run?
@@ -235,6 +244,10 @@ uv run pytest --cov=diskcheck --cov-report=term-missing
 ```
 
 The `Missing` column lists line numbers no test executed. Read it as a to-do list, not a score: 100% coverage does not mean the tests check the right things, but a branch that never ran has certainly never been tested. The error-handling branches (bad YAML, webhook failure) are usually what is missing, and they are worth a test each.
+
+**Practice:**
+
+- [ ] Run `pytest --cov=diskcheck --cov-report=term-missing` and add one test for a missing line
 
 ---
 
@@ -268,6 +281,10 @@ Third-party packages without built-in hints need a stub package: if mypy says `L
 [tool.mypy]
 strict = true
 ```
+
+**Practice:**
+
+- [ ] Run `mypy src`, install `types-PyYAML`, then try `strict = true` and fix what it reports
 
 ---
 
@@ -305,6 +322,10 @@ repos:
 
 Keep the slow test suite for CI if it takes more than a few seconds; fast hooks keep people from skipping them with `--no-verify`. In CI ([[D06 - CI-CD]]) the job is the same line, after `uv sync --locked`.
 
+**Practice:**
+
+- [ ] Add the pre-commit hooks and make a commit that fails ruff on purpose
+
 ---
 
 ## 8. When Should a Shell Script Become a Program?
@@ -326,6 +347,10 @@ Signs that Bash is still right: it mostly runs other commands in sequence, it fi
 > [!example] A middle path
 > Keep the shell for gluing commands, and move the one hard part into a small Python script or a `jq` expression. And whatever the language: put the script in git, run `shellcheck` or `ruff` on it, and give it `--help`.
 
+**Practice:**
+
+- [ ] Pick one of your Bash scripts and decide, using the table in section 8, whether it should stay in Bash
+
 ---
 
 ## 9. What You Will Stumble Upon at Work
@@ -336,20 +361,6 @@ Signs that Bash is still right: it mostly runs other commands in sequence, it fi
 - **Mocks that test the mock**: a test that patches so much that it only checks the fake. Patch the edges (disk, network, clock, commands), not your own logic.
 - **`# type: ignore` everywhere** after someone switched mypy on. Remove them one at a time; each is usually a real `None` case.
 - **Ansible modules and Salt states written in Python** follow the same rules: logic in functions, outside world passed in, tested with pytest.
-
----
-
-## 10. Hands-On Checklist
-
-- [ ] Write the first test, run it, break the code on purpose, read the failure, fix it
-- [ ] Add the `config` fixture and the `pytest.raises` test for a bad file
-- [ ] Parametrize the threshold test with the edge case at exactly the limit
-- [ ] Patch `shutil.disk_usage` and test `main()` exit codes `0`, `1` and `2`
-- [ ] Test `post()` with `httpx.MockTransport`, for both a `204` and a `500`
-- [ ] Run `pytest --cov=diskcheck --cov-report=term-missing` and add one test for a missing line
-- [ ] Run `mypy src`, install `types-PyYAML`, then try `strict = true` and fix what it reports
-- [ ] Add the pre-commit hooks and make a commit that fails ruff on purpose
-- [ ] Pick one of your Bash scripts and decide, using the table in section 8, whether it should stay in Bash
 
 ---
 

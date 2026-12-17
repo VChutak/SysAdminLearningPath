@@ -96,6 +96,10 @@ The user waited 6 seconds because nginx tried both backends for 3 seconds each (
 | `status` 502 or 504 with `upstream_addr` empty or `-` | No backend was tried: "no live upstreams" or a config issue |
 | `status` 499 | The client closed the connection before nginx answered (nginx-specific code) |
 
+**Practice:**
+
+- [ ] Find a retried request and read its `upstream_addr`, `upstream_status` and `upstream_response_time`
+
 ---
 
 ## 2. Questions `jq` Answers During an Incident
@@ -128,6 +132,12 @@ tail -F "$LOG" | jq -c 'select(.status >= 500) | {time, status, uri, upstream_ad
 `jq -s` loads the whole input into memory; use it with `tail -n` on large files. For days of logs, a log system ([[D12 - Observability]]) is the right tool; JSON makes shipping there trivial because no parsing rules are needed.
 
 Asking an AI assistant to write a `jq` filter works well; give it one real line of your log (with personal data removed) and check the result on a small sample before trusting the numbers.
+
+**Practice:**
+
+- [ ] Add the JSON `log_format` and check that every line parses: `jq -c . lab.json > /dev/null`
+- [ ] Generate a mix of 200, 404 and 504 responses and count them with `jq`
+- [ ] Run the 400-requests-during-reloads test and confirm zero errors
 
 ---
 
@@ -176,6 +186,11 @@ Long-lived connections (WebSockets, streaming) keep old workers alive after a re
 
 The other proxies follow the same idea: HAProxy's master starts new workers on `USR2` ([[Caddy, HAProxy & Envoy]]), Caddy swaps configuration in-process on `caddy reload`, and Envoy receives updates over its API without any reload.
 
+**Practice:**
+
+- [ ] Watch `ps` during a reload while a slow request is running
+- [ ] Break the configuration, run `nginx -t`, and confirm the old configuration still serves
+
 ---
 
 ## 4. Log Rotation
@@ -210,6 +225,10 @@ Two things to notice:
 
 Test a rotation without waiting a day: `sudo logrotate -f /etc/logrotate.d/nginx`, then check that new lines go to the new file. See [[Log Rotation]] for the general mechanics.
 
+**Practice:**
+
+- [ ] Make your JSON log match the logrotate pattern, force a rotation, and confirm nginx writes to the new file
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -220,18 +239,6 @@ Test a rotation without waiting a day: `sudo logrotate -f /etc/logrotate.d/nginx
 - **A "harmless" restart** that cut every WebSocket connection, or that left nginx down because of a typo.
 - **Personal data in logs**: full query strings with tokens or e-mail addresses. Log `$uri` instead of `$request_uri` where query strings carry secrets, and set a retention period.
 - **Logs that cannot be correlated** across proxy and application: pass `X-Request-ID` along and log it in both places.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Add the JSON `log_format` and check that every line parses: `jq -c . lab.json > /dev/null`
-- [ ] Generate a mix of 200, 404 and 504 responses and count them with `jq`
-- [ ] Find a retried request and read its `upstream_addr`, `upstream_status` and `upstream_response_time`
-- [ ] Run the 400-requests-during-reloads test and confirm zero errors
-- [ ] Watch `ps` during a reload while a slow request is running
-- [ ] Break the configuration, run `nginx -t`, and confirm the old configuration still serves
-- [ ] Make your JSON log match the logrotate pattern, force a rotation, and confirm nginx writes to the new file
 
 ---
 

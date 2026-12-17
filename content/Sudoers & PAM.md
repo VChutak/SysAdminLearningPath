@@ -58,6 +58,10 @@ visudo                      # the ONLY safe way to edit sudoers
 > [!danger] Real-world day-to-day scenario
 > This is one of the most common "I locked myself out" stories in sysadmin work: someone edits `/etc/sudoers` with `vim` directly (bypassing `visudo`), makes a typo, saves, and now `sudo` is broken system-wide with no safe way to fix it except from a root shell gained another way (single-user/rescue mode, or a root session that was already open before the mistake). Always `visudo`. Always.
 
+**Practice:**
+
+- [ ] Deliberately misspell a directive while in `visudo` and confirm it refuses to save and reopens for correction
+
 ---
 
 ## 3. Reading a Sudoers Line
@@ -97,6 +101,10 @@ Rather than editing the single monolithic `/etc/sudoers` file for every new rule
 visudo -f /etc/sudoers.d/bob-nginx
 ```
 This directory is included automatically by a standard `#includedir /etc/sudoers.d` line near the bottom of `/etc/sudoers`. The real advantage: each addition is isolated in its own file, which makes config management (Ansible, Puppet — see [[19 - Automation & Config Management]]) and version-tracking individual grants far cleaner than repeatedly patching one shared file, and reduces the blast radius if any single file is wrong (a broken file in `sudoers.d` is still caught by `visudo`'s syntax check, but it's immediately obvious *which* addition was the problem).
+
+**Practice:**
+
+- [ ] Add a new user and grant them scoped sudo access to exactly one command via a new file in `/etc/sudoers.d/`, using `visudo -f`
 
 ---
 
@@ -165,6 +173,10 @@ auth    optional    pam_mail.so
 
 Notice the earlier `/etc/pam.d/sudo` example barely has any real logic of its own — it mostly just says `include system-auth`. This is deliberate and extremely common in real configurations: rather than repeating the same password-complexity/lockout/second-factor logic in every single service's PAM file, that shared logic lives once in a common file (`system-auth` on RHEL-family systems, `common-auth`/`common-password`/etc. on Debian/Ubuntu), and individual service files just pull it in with `include` or `substack`. This means a single change to the shared file (tightening password complexity rules, for instance) automatically applies to every service that includes it — `sudo`, `login`, `sshd`, `su` — without having to hunt down and edit each one individually.
 
+**Practice:**
+
+- [ ] Read `/etc/pam.d/sudo` (or `login`/`sshd`) and trace which lines are direct rules vs. `include`d from a shared file
+
 ---
 
 ## 10. Common Real Modules You'll Actually Encounter
@@ -198,6 +210,11 @@ Notice the earlier `/etc/pam.d/sudo` example barely has any real logic of its ow
 - **Account lockouts after too many failed attempts, and how to clear them.** `pam_faillock.so` is commonly configured in hardened environments; `faillock --user <name>` shows the current failure count, and `faillock --user <name> --reset` clears it — a routine real support request in any environment with a lockout policy enabled.
 - **Being asked to grant a contractor/junior admin "some" sudo access, not full root.** The scoped command-list pattern from Section 3/5 (a specific, narrow set of commands, ideally with `NOPASSWD` reserved only for genuinely unattended automation) is the correct, expected real-world answer — not adding them to `wheel`/`sudo` wholesale.
 - **Auditing sudo usage after an incident.** `sudo` logs every invocation (to `/var/log/secure` on RHEL-family, `/var/log/auth.log` on Debian/Ubuntu — see [[Logs Location]]) — this audit trail is the concrete, practical payoff of using individual named sudo access instead of a shared root password in the first place.
+
+**Practice:**
+
+- [ ] Lock an account with `passwd -l`, attempt to log in, and observe which PAM management group (Section 7) is actually responsible for the denial
+- [ ] Review `/var/log/secure` or `/var/log/auth.log` after running a few sudo commands and confirm each is logged with the invoking user and full command
 
 ---
 
@@ -268,15 +285,6 @@ Password **aging** is separate from PAM: `chage -M 90 -W 7 alice` for one accoun
 
 > [!question]- Which command shows what a given user may run with sudo, without their password?
 > `sudo -l -U username`, run as root.
-
----
-
-## Hands-On Checklist
-- [ ] Add a new user and grant them scoped sudo access to exactly one command via a new file in `/etc/sudoers.d/`, using `visudo -f`
-- [ ] Deliberately misspell a directive while in `visudo` and confirm it refuses to save and reopens for correction
-- [ ] Read `/etc/pam.d/sudo` (or `login`/`sshd`) and trace which lines are direct rules vs. `include`d from a shared file
-- [ ] Lock an account with `passwd -l`, attempt to log in, and observe which PAM management group (Section 7) is actually responsible for the denial
-- [ ] Review `/var/log/secure` or `/var/log/auth.log` after running a few sudo commands and confirm each is logged with the invoking user and full command
 
 ---
 

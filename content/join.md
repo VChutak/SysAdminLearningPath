@@ -72,6 +72,11 @@ Output format: **join field first, then the rest of file 1, then the rest of fil
 | `--header` | Treat the first line of each file as a header and print it first (GNU 8.x+) |
 | `-z` | NUL-separated lines |
 
+**Practice:**
+
+- [ ] `join A B`, then with `-a1`, `-a2`, both, `-v1`, `-v2`
+- [ ] Add a duplicate key to one file and observe the combinations
+
 ---
 
 ## 2. Sort First: the Rule That Matters
@@ -86,6 +91,11 @@ Three rules to avoid silent errors:
 2. Use the **same locale** for `sort` and `join`: `export LC_ALL=C` for both. A mismatch between the order `sort` produced and what `join` expects breaks matching.
 3. If you use `join -i`, sort with `-f`.
 
+**Practice:**
+
+- [ ] Break it on purpose: join unsorted input and read the error and exit status
+- [ ] Join two CSVs on the first column with `-t,` and sorted process substitutions
+
 ---
 
 ## 3. Choose the Output Columns: `-o` and `-e`
@@ -97,6 +107,12 @@ join -a1 -e '-' -o 0,1.2,2.2 A B            # '0' is the join field
 join -1 2 -2 1 file1 file2                  # key is field 2 in file1 and field 1 in file2
 ```
 `-e` only has an effect when `-o` (or `-o auto`) is also given.
+
+**Practice:**
+
+- [ ] Join on different key columns (`-1 2 -2 1`)
+- [ ] Use `-o 1.1,1.2,2.2` and `-e NONE -o auto -a1`
+- [ ] Add a `\r` to a key and see why nothing matches
 
 ---
 
@@ -120,6 +136,11 @@ join -t, <(sort -t, -k1,1 ips.csv) <(sort -t, -k1,1 owners.csv)
 ```bash
 awk '{print $1, $9}' access.log | sort -k1,1 | join - <(sort -k1,1 ip-names.txt)       # IP status name
 ```
+
+**Practice:**
+
+- [ ] Find users in `/etc/passwd` that are not in `/etc/shadow` (usually none)
+- [ ] Compare package lists of two hosts (or two files) with `join -v1` and `comm`
 
 ---
 
@@ -152,6 +173,10 @@ awk 'NR==FNR {b[$1]=$2; next} $1 in b {print $1, $2, b[$1]}' B A
 > ```
 >
 > - [ ] Lab `join-dept` passed
+
+**Practice:**
+
+- [ ] Reproduce the same inner join with `awk 'NR==FNR…'`
 
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -205,22 +230,7 @@ awk 'NR==FNR {b[$1]=$2; next} $1 in b {print $1, $2, b[$1]}' B A
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] `join A B`, then with `-a1`, `-a2`, both, `-v1`, `-v2`
-- [ ] Break it on purpose: join unsorted input and read the error and exit status
-- [ ] Join two CSVs on the first column with `-t,` and sorted process substitutions
-- [ ] Join on different key columns (`-1 2 -2 1`)
-- [ ] Use `-o 1.1,1.2,2.2` and `-e NONE -o auto -a1`
-- [ ] Add a duplicate key to one file and observe the combinations
-- [ ] Reproduce the same inner join with `awk 'NR==FNR…'`
-- [ ] Find users in `/etc/passwd` that are not in `/etc/shadow` (usually none)
-- [ ] Compare package lists of two hosts (or two files) with `join -v1` and `comm`
-- [ ] Add a `\r` to a key and see why nothing matches
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What must be true about the inputs of `join`?
 > Both must be sorted on the join field (with the same order rules and locale).
@@ -245,7 +255,7 @@ awk 'NR==FNR {b[$1]=$2; next} $1 in b {print $1, $2, b[$1]}' B A
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Multi-key lookups, headers, and moving to a real query engine.

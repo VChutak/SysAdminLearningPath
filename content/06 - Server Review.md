@@ -62,6 +62,10 @@ sudo grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | u
 sudo journalctl _COMM=sudo -n 30 --no-pager
 ```
 
+**Practice:**
+
+- [ ] Inspect `/var/log/auth.log` (or `/var/log/secure`) to verify recent SSH logins and `sudo` invocations
+
 ---
 
 ## 3. Services Running & Listening Sockets (`systemctl`, `ss`)
@@ -76,6 +80,10 @@ systemctl --failed
 # Check every process actively listening on TCP/UDP ports
 sudo ss -tulpn
 ```
+
+**Practice:**
+
+- [ ] Run the full 60-second triage sequence (`uptime`, `nproc`, `free -h`, `df -hT`, `df -i`, `systemctl --failed`, `sudo ss -tulpn`) on a Linux VM
 
 ---
 
@@ -106,11 +114,8 @@ sudo du -h --max-depth=1 /var 2>/dev/null | sort -hr | head -n 10
 > [!warning] The "Deleted File Still Held Open" Disk Trap
 > If `df -h` shows `/` is 100% full, yet `du -sh /*` only accounts for 40% of the disk, a running process (like Nginx or Java) still holds an open file descriptor to a deleted log file. Locate it with `sudo lsof +L1` and reload/restart that service to release the blocks.
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-- [ ] Run the full 60-second triage sequence (`uptime`, `nproc`, `free -h`, `df -hT`, `df -i`, `systemctl --failed`, `sudo ss -tulpn`) on a Linux VM
-- [ ] Inspect `/var/log/auth.log` (or `/var/log/secure`) to verify recent SSH logins and `sudo` invocations
 - [ ] Practice finding large files with `du -h --max-depth=2` and checking `dmesg -T` for kernel errors
 
 ---

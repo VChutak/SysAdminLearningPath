@@ -153,6 +153,12 @@ Events:
 
 The pod requested 64 CPUs. Of three nodes, the control plane has a taint the pod does not tolerate, and the two workers have only 4 allocatable CPUs each (`kubectl describe node` shows `Allocatable: cpu: 4`). Requests count against allocatable capacity even when nodes are idle, which is why oversized requests waste clusters. A cluster autoscaler (or Karpenter on AWS) adds nodes when pods are Pending for lack of capacity.
 
+**Practice:**
+
+- [ ] Set requests and limits and read the QoS class
+- [ ] Push a container past its memory limit and read `OOMKilled` and exit code 137
+- [ ] Request more than any node has and read the `FailedScheduling` event
+
 ---
 
 ## 3. Probes
@@ -186,6 +192,10 @@ Rules that prevent outages:
 - **Liveness must not check dependencies.** If the database is down and every pod's liveness probe fails, Kubernetes restarts every pod, which fixes nothing and adds a restart storm. Liveness checks only "is this process alive"; readiness may check what the pod needs to serve.
 - **Use a startup probe for slow starters** instead of a long `initialDelaySeconds` on liveness.
 - **Shut down gracefully.** On delete, the pod is removed from endpoints and gets SIGTERM; after `terminationGracePeriodSeconds` (30 s) it gets SIGKILL. The lab app ignored SIGTERM, so every old pod hung in `Terminating` for the full 30 seconds. Handle SIGTERM, and add a short `preStop` sleep so load balancers notice the pod is gone before it stops accepting connections.
+
+**Practice:**
+
+- [ ] Add a readiness probe with a warm-up and watch the EndpointSlice during a rollout
 
 ---
 
@@ -242,6 +252,10 @@ Other scalers:
 - **Vertical Pod Autoscaler** recommends or sets requests from observed use; useful for right-sizing, but do not let it and the HPA both act on CPU.
 - **Cluster autoscaler / Karpenter** add and remove nodes.
 
+**Practice:**
+
+- [ ] Install metrics-server, create an HPA, generate load, and watch it scale up and down
+
 ---
 
 ## 5. Placement
@@ -280,16 +294,6 @@ Other scalers:
 - **Java or Node apps OOM-killed** because the runtime's heap is sized for the node, not the container limit. Set heap from the limit.
 - **`replicas:` in Git fighting the HPA.**
 - **Pods `Pending`** after someone added a taint or a required affinity nobody can satisfy.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Set requests and limits and read the QoS class
-- [ ] Push a container past its memory limit and read `OOMKilled` and exit code 137
-- [ ] Request more than any node has and read the `FailedScheduling` event
-- [ ] Add a readiness probe with a warm-up and watch the EndpointSlice during a rollout
-- [ ] Install metrics-server, create an HPA, generate load, and watch it scale up and down
 
 ---
 

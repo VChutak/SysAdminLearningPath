@@ -59,6 +59,11 @@ paste <(cut -d: -f1 /etc/passwd) <(cut -d: -f7 /etc/passwd) | head -3     # equi
 - `-d LIST` takes a list of delimiter characters used **in turn**: `-d,;` with three files gives `a,b;c`. Escapes: `\t` `\n` `\\` `\0` (empty delimiter).
 - Use `-` for stdin (see Section 3).
 
+**Practice:**
+
+- [ ] `paste hosts.txt ips.txt`; with `-d' '`, `-d,`; pipe through `column -t`
+- [ ] Add a fourth line to `hosts.txt` only and observe the padding
+
 ---
 
 ## 2. Serial Mode: `-s` (Many Lines → One Line)
@@ -78,6 +83,12 @@ echo "SELECT * FROM t WHERE id IN ($ids);"
 sudo kill $(pgrep -f myjob | paste -sd' ')                   # (pgrep -f myjob already gives one per line)
 ```
 
+**Practice:**
+
+- [ ] `paste -s hosts.txt`, `paste -sd, hosts.txt`
+- [ ] Sum `numbers.txt` with `paste -sd+ | bc` and with `awk`
+- [ ] Build the list of the first five UIDs from `/etc/passwd` as `0,1,2,3,4` using `cut | head | paste -sd,`
+
 ---
 
 ## 3. Reshaping with `-`: Rows from a Column
@@ -91,6 +102,10 @@ cat hosts.txt ips.txt | paste - - -     # NOT pairing: it just wraps 6 lines int
 ```
 Pairing "name line, value line" output into rows (for example `ip -o`-less outputs, or `systemctl show` multi-line outputs): `command | paste - -`.
 
+**Practice:**
+
+- [ ] `seq 1 9 | paste - - -`; and with `-d,`
+
 ---
 
 ## 4. Combining Command Output (Process Substitution)
@@ -101,6 +116,11 @@ paste -d' ' <(cut -d' ' -f1 access.log) <(cut -d' ' -f9 access.log) | sort | uni
 paste <(seq 3) <(printf '%s\n' a b c)                                   # 1 a / 2 b / 3 c
 ```
 All the inputs must produce lines **in the same order and count**, since `paste` doesn't look at content. For deliberate key matching, use `join` ([[join]]).
+
+**Practice:**
+
+- [ ] Merge three `lsblk -ndo` outputs with process substitution
+- [ ] Turn a multi-line `command` output into pairs with `paste - -`
 
 ---
 
@@ -129,6 +149,11 @@ All the inputs must produce lines **in the same order and count**, since `paste`
 > ```
 >
 > - [ ] Lab `paste-csv` passed
+
+**Practice:**
+
+- [ ] Demonstrate a mismatch by sorting only one input, then fix it using `join` ([[join]])
+- [ ] Interleave two files with `paste -d'\n' a b`
 
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -179,22 +204,7 @@ All the inputs must produce lines **in the same order and count**, since `paste`
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] `paste hosts.txt ips.txt`; with `-d' '`, `-d,`; pipe through `column -t`
-- [ ] Add a fourth line to `hosts.txt` only and observe the padding
-- [ ] `paste -s hosts.txt`, `paste -sd, hosts.txt`
-- [ ] Sum `numbers.txt` with `paste -sd+ | bc` and with `awk`
-- [ ] `seq 1 9 | paste - - -`; and with `-d,`
-- [ ] Build the list of the first five UIDs from `/etc/passwd` as `0,1,2,3,4` using `cut | head | paste -sd,`
-- [ ] Merge three `lsblk -ndo` outputs with process substitution
-- [ ] Demonstrate a mismatch by sorting only one input, then fix it using `join` ([[join]])
-- [ ] Interleave two files with `paste -d'\n' a b`
-- [ ] Turn a multi-line `command` output into pairs with `paste - -`
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What does `paste a b` do?
 > Joins line 1 of `a` with line 1 of `b` (tab-separated), line 2 with line 2, and so on.
@@ -219,7 +229,7 @@ All the inputs must produce lines **in the same order and count**, since `paste`
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Interleaving, matrix transposition, and multi-character delimiters.

@@ -87,6 +87,11 @@ grep -r --exclude-dir=.git 'TODO' .
 | `-z` | NUL-separated input |
 | `--line-buffered` | Flush after each line (live pipelines: [[tail]]) |
 
+**Practice:**
+
+- [ ] Search `access.log` with `-i`, `-v`, `-n`, `-c`, `-o`, `-w`, `-x`, `-m`
+- [ ] Use `-r --include` to find which file under `/etc` sets `PasswordAuthentication`
+
 ---
 
 ## 2. Context and Whole-Word Matching
@@ -100,6 +105,10 @@ grep -x 'Port 22' conf/sshd_config       # the WHOLE line must equal this
 grep -w 'root' /etc/passwd               # "root" but not "rootless"
 ```
 `-w` considers letters, digits and `_` as word characters, so `/login` matches `-w login` (the slash is a separator). `-x` and `-w` also work with `-F`.
+
+**Practice:**
+
+- [ ] Show context: `-A1`, `-B1`, `-C1` around the 500 error
 
 ---
 
@@ -147,6 +156,12 @@ grep -F 'a.b*c' file                              # or use -F: everything is lit
 > [!important] Regex is not a glob
 > Shell globs (`*.txt`, `?`) and regex are different languages. In regex, `*` means "repeat the previous item", so `grep '*.log'` is wrong; **`.*`** means "anything". And `.` matches any character, not just a dot: escape it (`\.`) when you mean a literal dot.
 
+**Practice:**
+
+- [ ] List non-comment, non-blank lines of `/etc/ssh/sshd_config` with `grep -v -e '^\s*#' -e '^\s*$'`
+- [ ] Find every 4xx/5xx request with `grep -E ' (4|5)[0-9]{2} '` and count them
+- [ ] Demonstrate BRE vs ERE: `grep 'cat|dog'` vs `grep -E 'cat|dog'` vs `grep 'cat\|dog'`
+
 ---
 
 ## 4. Exit Status: How Scripts Use `grep`
@@ -164,6 +179,10 @@ grep -q "$user:" /etc/passwd && echo "exists"
 count=$(grep -c ERROR app.log || true)          # grep -c exits 1 when the count is 0: protect it under set -e
 ```
 Use **`-q`** in conditions (it stops at the first match and prints nothing). In a pipeline under `set -o pipefail`, a `grep` that finds nothing makes the whole pipeline "fail": add `|| true` where "no match" is normal.
+
+**Practice:**
+
+- [ ] Prove `grep` exit codes 0, 1, 2 (`grep root /etc/passwd`, `grep zzzz /etc/passwd`, `grep root /nonexistent`) and use `-q` in an `if`
 
 ---
 
@@ -213,6 +232,13 @@ grep '^wheel' /etc/group                                 # RHEL admin group;   U
 > ```
 >
 > - [ ] Lab `grep-failed` passed
+
+**Practice:**
+
+- [ ] Extract the unique IP addresses with `grep -oE … | sort -u`
+- [ ] Compare `ps aux | grep sshd` with `grep '[s]shd'` and `pgrep -a sshd`
+- [ ] Search a rotated log with `zgrep`; search the journal with `journalctl -g`
+- [ ] On RHEL find failed SSH logins in `/var/log/secure`; on Ubuntu in `/var/log/auth.log`
 
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -284,25 +310,7 @@ grep '^wheel' /etc/group                                 # RHEL admin group;   U
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] Search `access.log` with `-i`, `-v`, `-n`, `-c`, `-o`, `-w`, `-x`, `-m`
-- [ ] Show context: `-A1`, `-B1`, `-C1` around the 500 error
-- [ ] List non-comment, non-blank lines of `/etc/ssh/sshd_config` with `grep -v -e '^\s*#' -e '^\s*$'`
-- [ ] Find every 4xx/5xx request with `grep -E ' (4|5)[0-9]{2} '` and count them
-- [ ] Extract the unique IP addresses with `grep -oE … | sort -u`
-- [ ] Use `-r --include` to find which file under `/etc` sets `PasswordAuthentication`
-- [ ] Prove `grep` exit codes 0, 1, 2 (`grep root /etc/passwd`, `grep zzzz /etc/passwd`, `grep root /nonexistent`) and use `-q` in an `if`
-- [ ] Compare `ps aux | grep sshd` with `grep '[s]shd'` and `pgrep -a sshd`
-- [ ] Search a rotated log with `zgrep`; search the journal with `journalctl -g`
-- [ ] Demonstrate BRE vs ERE: `grep 'cat|dog'` vs `grep -E 'cat|dog'` vs `grep 'cat\|dog'`
-- [ ] Use `-F -f` with a list of IPs to filter a log
-- [ ] On RHEL find failed SSH logins in `/var/log/secure`; on Ubuntu in `/var/log/auth.log`
-- [ ] Time `grep` on a big file with and without `LC_ALL=C`
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What do `-i`, `-v`, `-n`, `-c`, `-l`, `-r` do?
 > Ignore case, invert, line numbers, count of matching lines, list file names, recurse into directories.
@@ -336,7 +344,7 @@ grep '^wheel' /etc/group                                 # RHEL admin group;   U
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Perl regexes, lookarounds, validation, performance and better tools.
@@ -385,6 +393,11 @@ For ongoing protection use **fail2ban**, **sshd hardening** (keys only, `Passwor
 grep -qxF -- "$line" file || printf '%s\n' "$line" >> file        # append only if the exact line is absent (idempotent edit)
 ```
 `-q` quiet, `-x` whole line, `-F` literal, `--` end of options. For anything bigger, use Ansible's `lineinfile`.
+
+**Practice:**
+
+- [ ] Use `-F -f` with a list of IPs to filter a log
+- [ ] Time `grep` on a big file with and without `LC_ALL=C`
 
 ---
 

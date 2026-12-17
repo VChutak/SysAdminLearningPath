@@ -53,6 +53,11 @@ A VM's **virtual disk** is usually a single file (`qcow2` format — copy-on-wri
 > [!warning] Exam/interview-relevant distinction
 > A **snapshot** (`virsh snapshot-create-as`) is fast, cheap, and point-in-time — not a backup on its own, same caution as an LVM snapshot ([[LVM]], [[Backups]]). A real backup still needs the guest's data copied **out** to somewhere else.
 
+**Practice:**
+
+- [ ] Create a local KVM VM with `virt-install`, confirm it with `virsh list`
+- [ ] Take a `virsh` snapshot, make a change, revert, and confirm the change is gone
+
 ---
 
 ## 2. Cloud Fundamentals: Same Linux, Different Front Door
@@ -78,6 +83,12 @@ Almost every official cloud Linux image ships with **cloud-init** pre-installed 
 > [!failure] "The shared responsibility model" is not optional reading
 > The cloud provider secures the **hypervisor and physical facility**. **You** still own: the guest OS's patches ([[Install / Remove / Upgrade Packages]]), its users and SSH keys ([[Users and Groups]], [[SSH & Tunneling]]), its firewall rules (**in addition to** the security group), and its application-level security ([[SELinux]]/[[AppArmor]], [[Firewall]]). A security group that's wide open is exactly as dangerous as a misconfigured host firewall — the cloud doesn't fix bad host-level security, it just adds a second layer you also have to get right.
 
+**Practice:**
+
+- [ ] Spin up one free-tier cloud instance and inspect `cloud-init status` + its injected SSH key
+- [ ] Deliberately misconfigure a security group/NSG and observe the exact "connection timed out" vs "connection refused" difference ([[Firewall]], [[Network Troubleshooting]])
+- [ ] Attach and detach a cloud block storage volume from a running instance without rebooting it
+
 ---
 
 ## 3. What You Will Stumble Upon at Work
@@ -95,16 +106,6 @@ Almost every official cloud Linux image ships with **cloud-init** pre-installed 
 - **Cloud-init & First-Boot Provisioning** — writing user-data, debugging a cloud-init failure
 - **AWS/Azure/GCP CLI Fundamentals** — `aws`/`az`/`gcloud` basics, instance metadata service, IAM roles vs host users
 - **Infrastructure as Code (Terraform basics)** — the cloud-side counterpart to [[Ansible Basics]]
-
----
-
-## 5. Hands-On Checklist
-
-- [ ] Create a local KVM VM with `virt-install`, confirm it with `virsh list`
-- [ ] Take a `virsh` snapshot, make a change, revert, and confirm the change is gone
-- [ ] Spin up one free-tier cloud instance and inspect `cloud-init status` + its injected SSH key
-- [ ] Deliberately misconfigure a security group/NSG and observe the exact "connection timed out" vs "connection refused" difference ([[Firewall]], [[Network Troubleshooting]])
-- [ ] Attach and detach a cloud block storage volume from a running instance without rebooting it
 
 ---
 

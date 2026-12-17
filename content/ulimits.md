@@ -37,6 +37,10 @@ Tested live in a root shell with soft and hard both at 20000: lowering the soft 
 > [!warning] This is where people get confused
 > `ulimit -n 4096` in your **current shell** only ever affects that shell and whatever it forks afterward. It does nothing to a service already running, a login that already happened, or any process in a different session. Every limit is inherited at **fork time** and frozen into that process tree from then on.
 
+**Practice:**
+
+- [ ] Check your current soft and hard `nofile` limit with `ulimit -Sn` / `ulimit -Hn`
+
 ---
 
 ## 2. Proving the Limit Actually Bites
@@ -52,6 +56,10 @@ for i in range(100):
 )
 ```
 Tested: with the soft limit set to 50 in a subshell, Python opened file descriptor **#47** before failing with `OSError: [Errno 24] Too many open files` — a handful below 50 because the shell, Python's own interpreter, and stdin/stdout/stderr were already consuming file descriptors out of that same budget. This is the exact failure mode behind the classic "too many open files" crash in a web server or database under load — the fix is almost never "there's a bug," it's "the process's `nofile` limit is too low for its real concurrency."
+
+**Practice:**
+
+- [ ] Deliberately lower a limit in a subshell and prove it bites (open files until it fails)
 
 ---
 
@@ -128,6 +136,12 @@ There's also a **system-wide default** for everything systemd manages, in `/etc/
 >
 > - [ ] Lab `ulimit-nofile` passed
 
+**Practice:**
+
+- [ ] Try to raise a soft limit above the hard limit and confirm it's refused
+- [ ] Add a `limits.conf` entry for a test user and confirm it applies on `su - testuser` but not to an already-running process owned by that user
+- [ ] Set `LimitNOFILE=` in a real systemd unit file (on a systemd host) and confirm with `systemctl show <unit> -p LimitNOFILE`
+
 ## 6. Containers: Where Ulimits Actually Bite Hardest
 
 A container process gets limits from **two separate, stacked systems**, and conflating them is the single biggest source of confusion:
@@ -141,6 +155,10 @@ A container process gets limits from **two separate, stacked systems**, and conf
 docker run --ulimit nofile=65536:65536 --memory=512m myimage
 ```
 A container hitting its **cgroup memory limit** gets OOM-killed by the kernel (`exit code 137`) — that's not a ulimit at all, it's the kernel enforcing the cgroup ceiling. A container's process hitting its **ulimit nofile** instead gets an ordinary `EMFILE`/"too many open files" error from the application itself, which it may or may not handle gracefully. When triaging "why did this container die," the exit code and the kernel log (`dmesg`, or `journalctl -k` on a systemd host) tell you which of the two actually fired — don't guess.
+
+**Practice:**
+
+- [ ] Run `docker run --ulimit nofile=200:200` against a small test image and trigger an `EMFILE` deliberately, then compare against a `--memory` limit triggering an OOM-kill (exit 137) instead
 
 ---
 
@@ -160,16 +178,6 @@ A container hitting its **cgroup memory limit** gets OOM-killed by the kernel (`
 - **`prlimit`**: can both read and, for some limits, change the limits of an already-running process without restarting it: `prlimit --pid 1234 --nofile=65536:65536`.
 - **`nproc` vs. thread-heavy workloads**: `nproc` counts threads too, not just processes — a Java or Go service spawning hundreds of threads can hit a `nproc` ceiling that looks like a process-count problem but is really a threading one.
 - **Why raising `nofile` very high isn't free**: each open file descriptor costs kernel memory; setting every service to `1048576` "just in case" is a common cargo-cult practice that wastes memory and can mask a real file-descriptor leak that should have been caught early.
-
----
-
-## Hands-On Checklist
-- [ ] Check your current soft and hard `nofile` limit with `ulimit -Sn` / `ulimit -Hn`
-- [ ] Deliberately lower a limit in a subshell and prove it bites (open files until it fails)
-- [ ] Try to raise a soft limit above the hard limit and confirm it's refused
-- [ ] Add a `limits.conf` entry for a test user and confirm it applies on `su - testuser` but not to an already-running process owned by that user
-- [ ] Set `LimitNOFILE=` in a real systemd unit file (on a systemd host) and confirm with `systemctl show <unit> -p LimitNOFILE`
-- [ ] Run `docker run --ulimit nofile=200:200` against a small test image and trigger an `EMFILE` deliberately, then compare against a `--memory` limit triggering an OOM-kill (exit 137) instead
 
 ---
 

@@ -124,6 +124,13 @@ curl -s --cacert ca.crt --resolve app.lab.test:8443:127.0.0.1 https://app.lab.te
 
 Use it before every DNS cutover or certificate change: it tests the new server with the real name, without touching DNS or `/etc/hosts`.
 
+**Practice:**
+
+- [ ] Set up the lab nginx and get both `site A` and `site B` from the same IP by changing only `Host`
+- [ ] Type an HTTP/1.1 request by hand with `nc` and label every line of the response
+- [ ] Find the ALPN lines in `curl -v` and see the connection re-used for a second URL
+- [ ] Look at your browser's developer tools (Network tab, "Protocol" column) on three big sites and note which use `h2` and `h3`
+
 ---
 
 ## 2. Methods and Status Codes
@@ -248,6 +255,13 @@ Edit `/srv/lab/index.html` and run it again: the ETag changes and you get `200` 
 > [!danger] Caching personal pages
 > A `Cache-Control: public` on a page that contains a user's data lets a CDN serve one user's page to another. Responses that depend on cookies or authorization should be `private` or `no-store`. The `Vary` header (for example `Vary: Accept-Encoding`) tells caches which request headers change the response.
 
+**Practice:**
+
+- [ ] Use `--resolve` to fetch `https://app.lab.test:8443/` with certificate verification on
+- [ ] Compare `--http1.1` with the default, and check whether your `curl` supports `--http3`
+- [ ] Get a `304` with `If-None-Match`, then change the file and get a `200`
+- [ ] Change `Cache-Control` to `no-store`, reload nginx and see the header change
+
 ---
 
 ## 5. Headers Proxies Add
@@ -278,19 +292,6 @@ Other headers worth recognising in an incident: `Strict-Transport-Security` (HST
 - **A CDN serving old content after a release**: long `max-age` on file names that do not change. Use content hashes in file names, or purge the CDN.
 - **Every log line shows the load balancer's IP** as the client: the real IP is in `X-Forwarded-For` and the web server is not configured to use it.
 - **HTTP/3 working for some users only**: UDP 443 blocked somewhere on their path; the browser falls back to HTTP/2.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Set up the lab nginx and get both `site A` and `site B` from the same IP by changing only `Host`
-- [ ] Type an HTTP/1.1 request by hand with `nc` and label every line of the response
-- [ ] Use `--resolve` to fetch `https://app.lab.test:8443/` with certificate verification on
-- [ ] Find the ALPN lines in `curl -v` and see the connection re-used for a second URL
-- [ ] Compare `--http1.1` with the default, and check whether your `curl` supports `--http3`
-- [ ] Get a `304` with `If-None-Match`, then change the file and get a `200`
-- [ ] Change `Cache-Control` to `no-store`, reload nginx and see the header change
-- [ ] Look at your browser's developer tools (Network tab, "Protocol" column) on three big sites and note which use `h2` and `h3`
 
 ---
 

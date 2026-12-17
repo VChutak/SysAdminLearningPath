@@ -29,6 +29,10 @@ systemctl enable --now cockpit.socket     # enable and start, listening on-deman
 > [!note] Cockpit doesn't do anything a terminal couldn't already do
 > This is worth stating plainly, since it's easy to mistake Cockpit for a replacement for command-line skill: everything Cockpit's UI does, it does by calling the exact same underlying tools and APIs already covered throughout this roadmap — `systemctl`, `journalctl`, `nmcli`/NetworkManager, LVM tools, libvirt. Cockpit is a *convenience layer* on top of skills that still need to exist independently (a server with no GUI reachable, or Cockpit itself down, still needs to be managed via SSH and the command line) — not a substitute for the underlying knowledge this entire roadmap otherwise builds.
 
+**Practice:**
+
+- [ ] Enable Cockpit on a test VM and reach its web UI from a browser on the same network
+
 ---
 
 ## 2. What's Actually in the UI
@@ -47,6 +51,11 @@ systemctl enable --now cockpit.socket     # enable and start, listening on-deman
 
 That last row is worth calling out specifically: Cockpit includes an actual in-browser terminal, which means it never fully locks an administrator out of the command line even while using the GUI for everything else — a deliberate design choice recognizing that the GUI is a convenience, not a cage.
 
+**Practice:**
+
+- [ ] Walk through each major panel (Storage, Networking, Services, Logs) and identify the exact command-line equivalent for at least three of them
+- [ ] Use Cockpit's in-browser terminal to run a command, confirming it behaves identically to a normal SSH session
+
 ---
 
 ## 3. Why This Matters Specifically for KVM/libvirt VM Management
@@ -59,6 +68,10 @@ dnf install cockpit-machines    # RHEL
 apt install cockpit-machines    # Ubuntu
 ```
 A VM created through Cockpit's UI is fully visible to and manageable via `virsh` afterward, and vice versa — both are simply different clients talking to the same underlying libvirt daemon, exactly the same "one source of truth, multiple interfaces to it" relationship already seen between `virt-install` and libvirt's own stored XML configuration.
+
+**Practice:**
+
+- [ ] Install `cockpit-machines` and create or manage a KVM VM through the UI, then confirm it's visible via `virsh list --all` from the terminal
 
 ---
 
@@ -87,6 +100,10 @@ Cockpit supports adding other remote machines to a single Cockpit session (Dashb
 - **Using Cockpit's in-browser terminal when SSH itself is temporarily unavailable** for some other reason, but Cockpit's web port is still reachable — a genuinely useful fallback access path in certain failure scenarios, directly relevant to [[Incident Response & Runbooks]]'s broader point about having more than one way to reach a system during an incident.
 - **Confusion between "Cockpit is down" and "the server is down."** Since Cockpit is its own separate service, it can fail or be stopped independently of the rest of the system still running perfectly fine — a real, sometimes-confusing troubleshooting moment for someone who's only ever interacted with a given server through Cockpit and loses that access without the system itself actually having a problem.
 
+**Practice:**
+
+- [ ] Consider (and decide, with reasoning) whether Cockpit should remain enabled and reachable on a server you're responsible for, given your actual network/security posture
+
 ---
 
 ## 6. Where This Fits RHCSA / Linux+ / Real Work
@@ -102,15 +119,6 @@ Cockpit supports adding other remote machines to a single Cockpit session (Dashb
 - **Running Cockpit behind a reverse proxy**: in environments wanting one consistent external hostname/TLS certificate rather than exposing each server's own port 9090 directly, Cockpit can be placed behind an nginx/HAProxy reverse proxy (see [[Web Servers & Reverse Proxy]]) — the same TLS-termination pattern already covered, applied to this specific admin interface.
 - **Cockpit's own authentication**: by default, Cockpit authenticates using the same local system accounts (and PAM — see [[Sudoers & PAM]]) already in use for SSH/console login — it doesn't introduce a separate, parallel user database to manage, which is a deliberate design choice keeping it consistent with the rest of the system's access control.
 - **SELinux and Cockpit**: like most RHEL services, Cockpit's own operations are subject to SELinux policy — an action that mysteriously fails only through Cockpit's UI while the equivalent raw command works fine from the terminal is a reasonable prompt to check `ausearch -m avc` (see [[Auditd|Auditing with auditd]]) for a Cockpit-related SELinux denial specifically.
-
----
-
-## Hands-On Checklist
-- [ ] Enable Cockpit on a test VM and reach its web UI from a browser on the same network
-- [ ] Walk through each major panel (Storage, Networking, Services, Logs) and identify the exact command-line equivalent for at least three of them
-- [ ] Install `cockpit-machines` and create or manage a KVM VM through the UI, then confirm it's visible via `virsh list --all` from the terminal
-- [ ] Use Cockpit's in-browser terminal to run a command, confirming it behaves identically to a normal SSH session
-- [ ] Consider (and decide, with reasoning) whether Cockpit should remain enabled and reachable on a server you're responsible for, given your actual network/security posture
 
 ---
 

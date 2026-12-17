@@ -136,6 +136,10 @@ kill %1
 > [!warning] Flags go before the arguments
 > Go's `flag` package stops at the first argument that is not a flag. `portcheck 127.0.0.1:1 -timeout 1s` treats `-timeout` and `1s` as two more addresses. Many Go tools use other flag libraries (`cobra`, `kingpin`) that accept flags anywhere, so this differs from tool to tool.
 
+**Practice:**
+
+- [ ] Time a run against 20 addresses that do not answer (for example `10.255.255.1:80`, which usually drops packets on a home network) with `-timeout 1s`; then remove the `go` keyword, time it again, and put it back
+
 ---
 
 ## 2. Reading the Syntax
@@ -222,6 +226,12 @@ go test ./...
 
 Tests are functions named `TestXxx(t *testing.T)`; `t.Error` records a failure and continues, `t.Fatal` stops the test. Like `tmp_path` in pytest, the test makes its own listener instead of depending on what runs on the machine.
 
+**Practice:**
+
+- [ ] Run `portcheck` against one open and one closed port and check `$?`
+- [ ] Break formatting on purpose and run `gofmt -l .`; use the wrong `Printf` verb and run `go vet`
+- [ ] Write `main_test.go` and run `go test ./...`
+
 ---
 
 ## 4. One Static Binary, Any Linux, Any CPU
@@ -261,6 +271,12 @@ go mod tidy                                         # removes unused, adds missi
 go install github.com/some/tool/cmd/tool@latest     # builds a tool into ~/go/bin
 ```
 
+**Practice:**
+
+- [ ] Install Go and create the `portcheck` module
+- [ ] Build a static binary, check it with `file` and `ldd`, and copy it to another machine or container
+- [ ] Cross-compile for `arm64` and check the result with `file`
+
 ---
 
 ## 5. Reading a Big Go Code Base
@@ -290,6 +306,10 @@ Search tools: `grep -rn` works; `git grep` is faster inside a repository; on Git
 > [!note] Go or Python for your own tools?
 > Python is faster to write and has a library for everything; it suits scripts that run where Python is installed and change often. Go suits tools that must be one file, start instantly, run on many machines or architectures, or do lots of network work in parallel. Many teams use both: Python for glue and automation, Go for agents, exporters and Kubernetes operators.
 
+**Practice:**
+
+- [ ] Clone `node_exporter` and find the default of one flag by searching the source
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -299,19 +319,6 @@ Search tools: `grep -rn` works; `git grep` is faster inside a repository; on Git
 - **DNS that behaves differently** in a Go binary than in `dig`: Go has its own resolver when built with `CGO_ENABLED=0`, which reads `/etc/resolv.conf` and `/etc/hosts` but not NSS modules such as `sss` or `mdns`.
 - **Environment variables like `GOMAXPROCS`, `GOMEMLIMIT` and `GODEBUG`** in container specs. They tune the Go runtime (CPU threads, memory target, debug switches) of tools like Prometheus.
 - **Prometheus exporters and Kubernetes operators** are the most common internal Go projects; they use `client_golang` and `controller-runtime`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Install Go and create the `portcheck` module
-- [ ] Run `portcheck` against one open and one closed port and check `$?`
-- [ ] Time a run against 20 addresses that do not answer (for example `10.255.255.1:80`, which usually drops packets on a home network) with `-timeout 1s`; then remove the `go` keyword, time it again, and put it back
-- [ ] Break formatting on purpose and run `gofmt -l .`; use the wrong `Printf` verb and run `go vet`
-- [ ] Write `main_test.go` and run `go test ./...`
-- [ ] Build a static binary, check it with `file` and `ldd`, and copy it to another machine or container
-- [ ] Cross-compile for `arm64` and check the result with `file`
-- [ ] Clone `node_exporter` and find the default of one flag by searching the source
 
 ---
 

@@ -88,6 +88,10 @@ On Ubuntu, the **first user created at install is in `adm`**, so it can read `au
 | `CRON` / `crond` | `pam_unix(cron:session): session opened for user root` every time a job runs (lots of noise!) |
 | `polkitd` | Privilege requests from `systemctl`, `pkexec`, desktop tools |
 
+**Practice:**
+
+- [ ] Run `sudo journalctl SYSLOG_FACILITY=4 SYSLOG_FACILITY=10 --since "1 hour ago"` and compare with the text log
+
 ---
 
 ## 2. Reading the Logs (Text Files and Journal)
@@ -129,6 +133,12 @@ sudo journalctl -u sshd --since '2026-11-27 22:00' --until '2026-11-27 23:30'
 | `alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx` | sudo command that ran |
 | `alice : user NOT in sudoers ; TTY=pts/0 ; …` / `alice is not in the sudoers file` | Denied sudo (wording varies by version) |
 | `pam_sss(sshd:auth): authentication failure` / `Permission denied` from sssd | Domain account problem (wrong password, expired, access rules) |
+
+**Practice:**
+
+- [ ] Generate the events from Section 0; find each one (`Accepted`, `Failed password`, `Invalid user`) in the journal and in the text log
+- [ ] Set `LogLevel VERBOSE` in sshd (drop-in in `/etc/ssh/sshd_config.d/`), `sshd -t`, reload, and compare the log detail
+- [ ] Run a few `sudo` commands and a denied one (as `authtest`); find them with `journalctl _COMM=sudo`
 
 ---
 
@@ -185,6 +195,13 @@ sudo loginctl terminate-session 42  # kick a session (or: sudo pkill -KILL -u al
 > ```
 >
 > - [ ] Lab `auth-bruteforce` passed
+
+**Practice:**
+
+- [ ] Log in with a key, then match the logged `SHA256:` fingerprint with `ssh-keygen -lf ~/.ssh/authorized_keys`
+- [ ] Run the top-IP and top-username one-liners against your lab logs
+- [ ] Find your active session with `w`, `loginctl list-sessions`, and `ss -tnp`; terminate a test session
+- [ ] Install fail2ban with an `sshd` jail on a lab VM; trigger a ban from another VM; check `fail2ban-client status sshd`; unban
 
 ## 4. Auditing `sudo` Escalations & Account Lockouts (`faillock`)
 
@@ -257,6 +274,13 @@ sudo authselect enable-feature with-faillock
 >
 > - [ ] Lab `auth-sudo-audit` passed
 
+**Practice:**
+
+- [ ] Break `~/.ssh` permissions (`chmod 777 ~/.ssh`), try a key login, find `bad ownership or modes` in the log, and fix it
+- [ ] `last -ai -n 10`, `sudo lastb -ai -n 10`, `lastlog -b 30`
+- [ ] RHEL: `authselect enable-feature with-faillock`, set `deny = 3` in `/etc/security/faillock.conf`, fail three times as `authtest`, see the lock in `faillock --user authtest` and in the log, then reset it (keep a root session open!)
+- [ ] Lock the account in other ways (`passwd -l`, `chage -E 0`, `usermod -s /sbin/nologin`) and find how each shows up in the logs; undo them
+
 ## 5. auditd: The Security Audit Trail (RHEL)
 
 RHEL installs and enables **`auditd`** by default. It records security events (logins, authentication, privilege changes, SELinux denials, file watches) in **`/var/log/audit/audit.log`**, independently of the journal.
@@ -273,6 +297,15 @@ sudo ausearch -m AVC -ts recent          # SELinux denials (also: login problems
 - Custom rules (watch a file, log every `sudo` or `passwd` execution): `sudo auditctl -w /etc/sudoers -p wa -k sudoers` (temporary), or a file in `/etc/audit/rules.d/*.rules` then `sudo augenrules --load` (persistent). Search with `ausearch -k sudoers`.
 - **Ubuntu:** not installed by default (`sudo apt install auditd`); same commands afterwards.
 - Restart auditd with `sudo service auditd restart`, **not** `systemctl restart auditd` (the unit refuses manual restarts by design, so the audit trail can't be stopped casually).
+
+**Practice:**
+
+- [ ] On both distros: check whether rsyslog is installed (`systemctl status rsyslog`), find the auth text log, and check its owner and mode (`ls -l`)
+- [ ] Check whether the journal is persistent (`ls /var/log/journal`); if not, make it persistent and verify with `journalctl --list-boots` after a reboot
+- [ ] Run `sudo -i`, type commands, and see that only the shell start is logged
+- [ ] `aureport -au`, `aureport -l --failed`, `ausearch -m USER_LOGIN -ts today -i`
+- [ ] `sudo -i` as a normal user, run a command, and find it attributed to your login UID with `ausearch -ua YOURUSER -i`
+- [ ] Add a persistent watch on `/etc/sudoers` (`/etc/audit/rules.d/`), `augenrules --load`, edit with `visudo`, find it with `ausearch -k`
 
 ---
 
@@ -304,6 +337,10 @@ sudo ausearch -m AVC -ts recent          # SELinux denials (also: login problems
 | Session recording | `tlog` + Cockpit session recording | Third-party / sudo I/O logging |
 | fail2ban | EPEL | Main repos |
 | Domain logins | `sssd` (FreeIPA/AD via `realm join`) | `sssd` (`realm join`) |
+
+**Practice:**
+
+- [ ] Check which groups can read the journal (`getent group wheel adm systemd-journal`)
 
 ---
 
@@ -353,42 +390,7 @@ sudo ausearch -m AVC -ts recent          # SELinux denials (also: login problems
 
 ---
 
-## 11. Hands-On Checklist
-
-**Finding the logs**
-- [ ] On both distros: check whether rsyslog is installed (`systemctl status rsyslog`), find the auth text log, and check its owner and mode (`ls -l`)
-- [ ] Run `sudo journalctl SYSLOG_FACILITY=4 SYSLOG_FACILITY=10 --since "1 hour ago"` and compare with the text log
-- [ ] Check whether the journal is persistent (`ls /var/log/journal`); if not, make it persistent and verify with `journalctl --list-boots` after a reboot
-- [ ] Check which groups can read the journal (`getent group wheel adm systemd-journal`)
-
-**SSH**
-- [ ] Generate the events from Section 0; find each one (`Accepted`, `Failed password`, `Invalid user`) in the journal and in the text log
-- [ ] Log in with a key, then match the logged `SHA256:` fingerprint with `ssh-keygen -lf ~/.ssh/authorized_keys`
-- [ ] Run the top-IP and top-username one-liners against your lab logs
-- [ ] Set `LogLevel VERBOSE` in sshd (drop-in in `/etc/ssh/sshd_config.d/`), `sshd -t`, reload, and compare the log detail
-- [ ] Break `~/.ssh` permissions (`chmod 777 ~/.ssh`), try a key login, find `bad ownership or modes` in the log, and fix it
-- [ ] Find your active session with `w`, `loginctl list-sessions`, and `ss -tnp`; terminate a test session
-
-**sudo & su**
-- [ ] Run a few `sudo` commands and a denied one (as `authtest`); find them with `journalctl _COMM=sudo`
-- [ ] Run `sudo -i`, type commands, and see that only the shell start is logged
-
-**Login records & lockouts**
-- [ ] `last -ai -n 10`, `sudo lastb -ai -n 10`, `lastlog -b 30`
-- [ ] RHEL: `authselect enable-feature with-faillock`, set `deny = 3` in `/etc/security/faillock.conf`, fail three times as `authtest`, see the lock in `faillock --user authtest` and in the log, then reset it (keep a root session open!)
-- [ ] Lock the account in other ways (`passwd -l`, `chage -E 0`, `usermod -s /sbin/nologin`) and find how each shows up in the logs; undo them
-
-**auditd (RHEL; Ubuntu after `apt install auditd`)**
-- [ ] `aureport -au`, `aureport -l --failed`, `ausearch -m USER_LOGIN -ts today -i`
-- [ ] `sudo -i` as a normal user, run a command, and find it attributed to your login UID with `ausearch -ua YOURUSER -i`
-- [ ] Add a persistent watch on `/etc/sudoers` (`/etc/audit/rules.d/`), `augenrules --load`, edit with `visudo`, find it with `ausearch -k`
-
-**Hardening (optional)**
-- [ ] Install fail2ban with an `sshd` jail on a lab VM; trigger a ban from another VM; check `fail2ban-client status sshd`; unban
-
----
-
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. Where are authentication logs on RHEL and on Ubuntu?
 > RHEL: `/var/log/secure`. Ubuntu: `/var/log/auth.log`. Both also in the journal, and RHEL's audit trail in `/var/log/audit/audit.log`.
@@ -431,7 +433,7 @@ sudo ausearch -m AVC -ts recent          # SELinux denials (also: login problems
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > PAM internals, structured log forwarding, detection rules, and forensics.

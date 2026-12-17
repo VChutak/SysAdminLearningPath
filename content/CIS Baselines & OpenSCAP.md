@@ -78,6 +78,12 @@ The resulting HTML report lists every single check from the chosen profile, mark
 > [!tip] `scap-security-guide` is the actual content, `openscap-scanner` is the engine
 > On RHEL-family systems, the `scap-security-guide` package provides the actual pre-built SCAP content (CIS, STIG, and other profiles already translated into machine-checkable form) — `openscap-scanner` (or the `oscap` command) is just the engine that evaluates that content against the running system. Understanding this split matters because keeping the content package itself up to date (new CVEs, revised guidance) matters just as much as having the scanning tool installed.
 
+**Practice:**
+
+- [ ] Install `openscap-scanner` and `scap-security-guide`, and list the profiles available for your specific OS/version with `oscap info`
+- [ ] Run a report-only scan (no `--remediate`) against a CIS profile and open the resulting HTML report
+- [ ] Compare the same system's results against a STIG profile instead of CIS, and note which checks differ in strictness between the two
+
 ---
 
 ## 4. Remediation — Not Just Reporting, Fixing
@@ -105,6 +111,11 @@ oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
 > ```
 >
 > - [ ] Lab `cis-fix` passed
+
+**Practice:**
+
+- [ ] Pick 3 failing checks from that report and manually research and apply the fix for one of them by hand, then re-scan to confirm it now passes
+- [ ] Generate (but don't apply) a remediation script/Ansible playbook from the scan results, and read through what it would actually change
 
 ## 5. STIG — The Government/Defense Counterpart to CIS
 
@@ -147,15 +158,6 @@ In real day-to-day work, this entire area shows up constantly in regulated or se
 - **Container/image-level scanning**: the same CIS-benchmark concept extends beyond traditional servers — CIS publishes Docker/Kubernetes benchmarks too, and tools exist to scan container images and [[Kubernetes Basics|Kubernetes]] cluster configurations against them, applying the identical checklist philosophy one layer up the stack.
 - **SCAP Workbench**: a GUI front-end to the same underlying `oscap` engine, useful for interactively exploring available profiles/checks and building a tailored profile visually, rather than hand-editing SCAP's underlying XML content directly.
 - **Continuous compliance vs. point-in-time scanning**: increasingly, organizations run OpenSCAP-style checks continuously (as part of a CI/CD pipeline, or integrated into [[Monitoring]]'s alerting) rather than treating compliance as a once-a-quarter audit event — catching configuration drift (Section 7) within hours rather than discovering it at the next scheduled audit, months later.
-
----
-
-## Hands-On Checklist
-- [ ] Install `openscap-scanner` and `scap-security-guide`, and list the profiles available for your specific OS/version with `oscap info`
-- [ ] Run a report-only scan (no `--remediate`) against a CIS profile and open the resulting HTML report
-- [ ] Pick 3 failing checks from that report and manually research and apply the fix for one of them by hand, then re-scan to confirm it now passes
-- [ ] Generate (but don't apply) a remediation script/Ansible playbook from the scan results, and read through what it would actually change
-- [ ] Compare the same system's results against a STIG profile instead of CIS, and note which checks differ in strictness between the two
 
 ---
 

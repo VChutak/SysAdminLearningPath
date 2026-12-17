@@ -91,6 +91,10 @@ flux bootstrap git \
 
 (The real output uses different symbols; they were replaced here.) On GitHub or GitLab use `flux bootstrap github` or `flux bootstrap gitlab`, which also create the repository and a deploy key. Plain HTTP and a password were only acceptable because the Git server was inside the lab.
 
+**Practice:**
+
+- [ ] Bootstrap Flux against your own repository and find the files it committed
+
 ---
 
 ## 3. Deploy an App
@@ -140,6 +144,11 @@ shop-staging    main@sha1:45bb1ae5  False      True   Applied revision: main@sha
 
 Every resource shows the Git commit it was built from. That is the answer to "what is running": a commit you can look up.
 
+**Practice:**
+
+- [ ] Deploy one app to two environments with a `dependsOn` between them
+- [ ] Delete a resource from Git and confirm that pruning removed it
+
 ---
 
 ## 4. Drift Is Reverted
@@ -176,6 +185,10 @@ identified at least one change, exiting with non-zero exit code
 At the next interval (or `flux reconcile kustomization shop-staging`), Flux applied Git again: 2 replicas, `shop/api:1.0.0`. The exit code 1 makes `flux diff` usable in CI as a check on a pull request.
 
 A field Flux never set stays as it is: Flux applies server-side and owns only the fields in Git. If an HPA manages replicas, leave `replicas` out of Git so Flux and the HPA do not fight.
+
+**Practice:**
+
+- [ ] Change something by hand, see it in `flux diff`, and watch it be reverted
 
 ---
 
@@ -216,6 +229,10 @@ Warning  HealthCheckFailed  Kustomization/shop-staging  health check failed afte
 ```
 
 The rollback was `git revert` and a push. After `flux reconcile`, all three Kustomizations were Ready at `main@sha1:c1b0e176`, and staging was back to two pods on `1.0.0`.
+
+**Practice:**
+
+- [ ] Push a broken image tag, confirm production stays on the old revision, then `git revert`
 
 ---
 
@@ -301,6 +318,10 @@ The cluster runs the last good version, but `READY False` says Git and the clust
 
 Revision 2 ("Upgrade complete") came from an earlier commit that did not touch the chart: with `reconcileStrategy: Revision` and the chart in the same repository, every commit is a new chart version, so every commit upgrades the release. Use `ChartVersion` (the default) to upgrade only when `Chart.yaml`'s version changes.
 
+**Practice:**
+
+- [ ] Deploy a chart with a `HelmRelease` and watch a failed upgrade roll back
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -310,17 +331,6 @@ Revision 2 ("Upgrade complete") came from an earlier commit that did not touch t
 - **Webhook receivers** so a push reconciles at once instead of within the interval.
 - **Alerts** from notification-controller to chat for every `HealthCheckFailed` and to Git commit statuses, so the commit shows whether it was deployed.
 - **Multi-tenancy**: each team's Kustomizations run with their own service account (`spec.serviceAccountName`) so one team cannot apply to another team's namespace.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Bootstrap Flux against your own repository and find the files it committed
-- [ ] Deploy one app to two environments with a `dependsOn` between them
-- [ ] Change something by hand, see it in `flux diff`, and watch it be reverted
-- [ ] Push a broken image tag, confirm production stays on the old revision, then `git revert`
-- [ ] Delete a resource from Git and confirm that pruning removed it
-- [ ] Deploy a chart with a `HelmRelease` and watch a failed upgrade roll back
 
 ---
 

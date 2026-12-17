@@ -44,6 +44,10 @@ export PATH="$HOME/.local/bin:$PATH"
 which -a python3
 ```
 
+**Practice:**
+
+- [ ] Add `$HOME/.local/bin` to your `$PATH` in `~/.bashrc` and verify with `echo $PATH`
+
 ---
 
 ## 2. Environment Variables (`env`, `export`, `.bashrc`)
@@ -106,6 +110,10 @@ LOG_LEVEL=info
 EOF
 ```
 
+**Practice:**
+
+- [ ] Run a command that produces both output and errors, splitting `stdout` and `stderr` into two separate files and then merging them with `2>&1`
+
 ---
 
 ## 5. Super User (`root`, `su`, `sudo`)
@@ -121,7 +129,6 @@ sudo visudo                          # Safely edit /etc/sudoers with syntax vali
 
 ---
 
-
 > [!example] RHCSA (RHEL 10) essential-tools tasks covered by this spine
 > ```bash
 > # Locate, read and use system documentation
@@ -134,11 +141,8 @@ sudo visudo                          # Safely edit /etc/sudoers with syntax vali
 > ```
 > If `man -k` finds nothing, rebuild the index with `mandb`.
 
----
+**Practice:**
 
-## 6. Hands-On Checklist
-- [ ] Add `$HOME/.local/bin` to your `$PATH` in `~/.bashrc` and verify with `echo $PATH`
-- [ ] Run a command that produces both output and errors, splitting `stdout` and `stderr` into two separate files and then merging them with `2>&1`
 - [ ] Use `man 5 fstab` and `man 5 sshd_config` to inspect file-format manual pages
 
 ---

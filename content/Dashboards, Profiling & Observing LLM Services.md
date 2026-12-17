@@ -72,6 +72,10 @@ curl -s 'localhost:3000/api/search?query=shop'
 
 Give every dashboard a fixed `uid` so links in runbooks and alerts keep working. With `allowUiUpdates: false`, Grafana refuses to save UI edits to it: changes go through Git.
 
+**Practice:**
+
+- [ ] Provision datasources and one dashboard from files; confirm it appears in a folder with a fixed `uid`
+
 ---
 
 ## 2. A Service Dashboard
@@ -94,6 +98,11 @@ Guidelines:
 - Link to the runbook, the trace search and the logs from the dashboard.
 - Use recording rules so a 30-day view loads.
 
+**Practice:**
+
+- [ ] Build a RED dashboard with a `$route` variable from recording rules
+- [ ] Add an error-budget panel and a logs panel
+
 ---
 
 ## 3. Continuous Profiling
@@ -112,6 +121,10 @@ A **flame graph** shows the samples: the x-axis is the share of samples (not tim
 Profiles link to traces too: with span profiles, Grafana shows the flame graph of one slow span.
 
 On a single Linux host, `perf top` and `perf record -g` plus a flame-graph script do the same job manually ([[Diagnosing System Issues]]).
+
+**Practice:**
+
+- [ ] Read a flame graph (from `perf` or any profiler) and name the widest function
 
 ---
 
@@ -204,6 +217,11 @@ ff74cef499d0248dd5e4d1228577f39e GET /recommend 658 ms
 - **Do not log prompts and responses by default.** They contain user data and secrets. The GenAI conventions keep content out unless you opt in (`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`); if you do, restrict and shorten retention.
 - Quality (is the answer correct?) is not an infrastructure metric; it needs evaluations, which tools like Langfuse or Phoenix add on top of the same traces.
 
+**Practice:**
+
+- [ ] Record tokens and model on LLM calls; write a PromQL query for tokens per second by model
+- [ ] Turn tokens into cost per hour with a recording rule and a price per token
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -213,17 +231,6 @@ ff74cef499d0248dd5e4d1228577f39e GET /recommend 658 ms
 - **A CPU regression after a deploy** that only profiles explain: one new regex in a hot path.
 - **An eBPF agent DaemonSet** blocked by the cluster's Pod Security level (it needs privileges): it goes in a dedicated namespace with an exception.
 - **An LLM bill** that jumped because a retry loop resent long prompts. A tokens-per-minute alert catches it in an hour, not at the end of the month.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Provision datasources and one dashboard from files; confirm it appears in a folder with a fixed `uid`
-- [ ] Build a RED dashboard with a `$route` variable from recording rules
-- [ ] Add an error-budget panel and a logs panel
-- [ ] Read a flame graph (from `perf` or any profiler) and name the widest function
-- [ ] Record tokens and model on LLM calls; write a PromQL query for tokens per second by model
-- [ ] Turn tokens into cost per hour with a recording rule and a price per token
 
 ---
 

@@ -102,6 +102,12 @@ Things to get right:
 - **Try `limit_req_dry_run on;`** first in production: it logs what would be rejected without rejecting anything.
 - **Per-node limits.** Each nginx counts on its own; three proxies behind a load balancer allow three times the rate. Global limits need a shared store (Envoy's rate-limit service, an API gateway, the CDN).
 
+**Practice:**
+
+- [ ] Add `limit_req` with `burst=10 nodelay` and count `200` and `429` over 20 rapid requests
+- [ ] Remove `nodelay` and time the same 20 requests: what changed?
+- [ ] Find the `limiting requests` lines in the error log
+
 ---
 
 ## 2. Caching with `proxy_cache`
@@ -170,6 +176,12 @@ A cache that serves one user's page to another is a data leak, not a performance
 
 Open-source nginx has no purge command. Options: wait for expiry; delete the files under the cache path (`sudo find /var/cache/nginx/lab -type f -delete`); or use cache-busting URLs (`app.3f9a2c.js`) so new versions get new keys. CDNs ([[Load Balancing, Health Checks & CDNs]]) offer purge APIs.
 
+**Practice:**
+
+- [ ] Add `proxy_cache` and see `MISS`, `HIT`, then `STALE` with the backends stopped
+- [ ] Make a location that bypasses the cache when a `session` cookie is present, and test with `curl -b session=1`
+- [ ] Look at the files under `/var/cache/nginx/lab` and find the key line inside one with `head -c 400`
+
 ---
 
 ## 3. Compression
@@ -211,6 +223,10 @@ The test body is 50 kB of one repeated character, so the numbers are extreme; re
 > [!warning] Compression and secrets
 > Compressing a response that contains both a secret (a CSRF token) and text the attacker controls can leak the secret through response sizes (the BREACH attack). Mitigations live in the application (per-request token masking); know the risk when compressing sensitive HTML.
 
+**Practice:**
+
+- [ ] Compare sizes with `Accept-Encoding: identity`, `gzip` and `br` on a real HTML page
+
 ---
 
 ## 4. What You Will Stumble Upon at Work
@@ -221,18 +237,6 @@ The test body is 50 kB of one repeated character, so the numbers are extreme; re
 - **A cache leak**: a personal page served to the wrong user. Bypass on session cookies, and audit what the application sends in `Cache-Control`.
 - **Cache disk full**: `max_size` not set. nginx's cache manager process keeps it under the limit when set.
 - **CPU jumps after enabling compression at level 9.** Drop to 4 to 6, or precompress static files.
-
----
-
-## 5. Hands-On Checklist
-
-- [ ] Add `limit_req` with `burst=10 nodelay` and count `200` and `429` over 20 rapid requests
-- [ ] Remove `nodelay` and time the same 20 requests: what changed?
-- [ ] Find the `limiting requests` lines in the error log
-- [ ] Add `proxy_cache` and see `MISS`, `HIT`, then `STALE` with the backends stopped
-- [ ] Make a location that bypasses the cache when a `session` cookie is present, and test with `curl -b session=1`
-- [ ] Compare sizes with `Accept-Encoding: identity`, `gzip` and `br` on a real HTML page
-- [ ] Look at the files under `/var/cache/nginx/lab` and find the key line inside one with `head -c 400`
 
 ---
 

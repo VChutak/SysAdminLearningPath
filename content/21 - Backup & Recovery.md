@@ -38,6 +38,10 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 > [!failure] An untested backup is a hope, not a backup
 > Backups can run "successfully" (green checkmarks) for months and still fail the one time a restore is actually needed — wrong tool version, a corrupt archive, an expired key, lost permissions, or backing up the wrong directory the entire time. **Schedule periodic test restores** and verify the result (checksum or `diff`), every time.
 
+**Practice:**
+
+- [ ] Do a full + incremental `tar` cycle, restore both in order, and `diff` against the original
+
 ---
 
 ## 2. The Tools, in One Pass
@@ -61,6 +65,14 @@ restic forget --keep-daily 7 --keep-weekly 4 --dry-run
 > [!warning] Exam tip
 > Know `-c`/`-x`/`-t` (create/extract/table) and that `-f` must come last before the filename. Know that a **trailing slash on an rsync source** changes what gets copied (`src/` = contents, `src` = the directory itself). For strategy questions, the right answer is almost always "test the restore," not "add more backups."
 
+**Practice:**
+
+- [ ] Mirror a tree with `rsync -a --delete`, dry-run first
+- [ ] Build two `--link-dest` snapshots and confirm with `ls -i` that unchanged files share an inode
+- [ ] Run a complete `restic init` → `backup` → `restore` → `check` cycle
+- [ ] Simulate corruption (flip one byte) and catch it with `sha256sum` or `restic check --read-data`
+- [ ] Write down, and actually perform, one full test restore to a scratch location
+
 ---
 
 ## 3. What Actually Fails in Practice
@@ -69,17 +81,6 @@ restic forget --keep-daily 7 --keep-weekly 4 --dry-run
 - **Ransomware targets backups specifically** — a backup reachable and writable by the same compromised host is not a real safety net. Immutable/offsite/air-gapped copies defend against this; a normal writable network share does not.
 - **Permissions and ACLs are silently lost** across `cp`/`tar` without the right flags (`cp -a`, `rsync -A -X`, `tar --acls --xattrs`) — see [[ACLs, umask & Special Permissions]].
 - **The encryption key stored next to the encrypted repo** defeats the whole point — a `restic`/`borg` password needs its own secure, separate storage, same rigor as a root credential.
-
----
-
-## 4. Hands-On Checklist
-
-- [ ] Do a full + incremental `tar` cycle, restore both in order, and `diff` against the original
-- [ ] Mirror a tree with `rsync -a --delete`, dry-run first
-- [ ] Build two `--link-dest` snapshots and confirm with `ls -i` that unchanged files share an inode
-- [ ] Run a complete `restic init` → `backup` → `restore` → `check` cycle
-- [ ] Simulate corruption (flip one byte) and catch it with `sha256sum` or `restic check --read-data`
-- [ ] Write down, and actually perform, one full test restore to a scratch location
 
 ---
 

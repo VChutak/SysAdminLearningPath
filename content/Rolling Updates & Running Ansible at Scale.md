@@ -100,6 +100,11 @@ web-prd-3                  : ok=12   changed=6    unreachable=0    failed=0    s
 
 Without `serial`, all three hosts would have run in parallel, and with a bad change all three would have failed together.
 
+**Practice:**
+
+- [ ] Roll out to three hosts with `serial: 1` and a health check
+- [ ] Break one host and confirm the rollout stops before the next host
+
 ---
 
 ## 2. Out of the Load Balancer and Back
@@ -169,6 +174,11 @@ The lab's `--list-tasks`:
 
 No tags yet, so `--tags` would select nothing. Tag roles where they are applied (`roles: [{ role: web, tags: [web] }]`) so a whole role can be selected. A failed run leaves a retry list only if `retry_files_enabled = True`; `--limit @site.retry` reruns the failed hosts.
 
+**Practice:**
+
+- [ ] Use `--list-hosts`, `--limit` and `--start-at-task`
+- [ ] Tag a role and run only that role
+
 ---
 
 ## 4. Making Large Runs Fast
@@ -187,6 +197,10 @@ The control node needs memory for `forks`: each fork is a Python process.
 
 > [!warning] Not run in the lab
 > Timings at scale were not measured; the lab had five containers.
+
+**Practice:**
+
+- [ ] Turn on `profile_tasks` and find your slowest task
 
 ---
 
@@ -229,16 +243,6 @@ The control node needs memory for `forks`: each fork is a Python process.
 - **Changes started from laptops** with personal keys and no record. Move them into CI or AWX.
 - **`--limit` typos** that match nothing, or everything. Check with `--list-hosts` first.
 - **Automatic remediation loops**: an event-driven restart that keeps firing. Add rate limits and escalate to a person after a few tries.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Roll out to three hosts with `serial: 1` and a health check
-- [ ] Break one host and confirm the rollout stops before the next host
-- [ ] Use `--list-hosts`, `--limit` and `--start-at-task`
-- [ ] Tag a role and run only that role
-- [ ] Turn on `profile_tasks` and find your slowest task
 
 ---
 

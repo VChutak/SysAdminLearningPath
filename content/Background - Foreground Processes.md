@@ -111,6 +111,11 @@ echo "All updates finished"
 ```
 For many parallel jobs, `xargs -P 4` or GNU `parallel` limit how many run at once.
 
+**Practice:**
+
+- [ ] `sleep 300` in the foreground → `Ctrl+Z` → `jobs -l` → `bg` → `jobs` (Running) → `fg` → `Ctrl+C`
+- [ ] Start three background sleeps (`sleep 100 &` ×3), refer to them as `%1`, `%sleep`, `%+`, `%-`; kill one with `kill %2`; `wait` for the rest
+
 ---
 
 ## 2. Why Jobs Die When You Disconnect (Sessions, Process Groups, SIGHUP)
@@ -133,6 +138,11 @@ ps -o pid,ppid,pgid,sid,tty,stat,cmd --forest -t "$(tty)"     # see sessions (SI
 **What happens on a clean `exit`:** it depends. Bash sends SIGHUP to jobs on exit only if the `huponexit` option is set (it's **off by default**), so plain background jobs often survive a clean `exit`, while **stopped** jobs get a warning (`There are stopped jobs.`; a second `exit` kills them). Don't rely on this: network drops are exactly when you can't control how the shell exits.
 
 **The solution in every case:** take the process **out of the terminal session** (Section 3) or run it **inside a session that lives on the server** (tmux, Section 4).
+
+**Practice:**
+
+- [ ] Pause and resume a job with `kill -STOP %1` / `kill -CONT %1`; watch its state (`T` vs. `S`) in `ps -o pid,stat,cmd`
+- [ ] Look at your terminal's sessions and process groups: `ps -o pid,ppid,pgid,sid,tty,stat,cmd --forest -t "$(tty)"` while a pipeline (`sleep 500 | cat &`) runs
 
 ---
 
@@ -211,6 +221,14 @@ sudo systemd-run --pty --wait CMD                      # attached to your termin
 >
 > - [ ] Lab `bg-survive` passed
 
+**Practice:**
+
+- [ ] `sleep 600 &` then **kill your SSH client** (close the window, don't `exit`); reconnect and check with `pgrep -a sleep` (gone)
+- [ ] Start `sleep 600` in the foreground, `Ctrl+Z`, `bg`, `disown -h %1`, disconnect hard, reconnect: still running?
+- [ ] `sudo systemd-run --unit=testjob -p MemoryMax=100M sleep 120`; disconnect, reconnect, `systemctl status testjob`, `journalctl -u testjob`, `systemctl stop testjob`
+- [ ] Run with and without `-r` and see whether the unit is still listed after it finishes
+- [ ] Schedule `sudo systemd-run --on-active=2m --unit=later touch /tmp/later-was-here`; check `systemctl list-timers`
+
 ## 4. Terminal Multiplexers (`tmux` vs. Legacy `screen`)
 
 For **interactive** long-running work (OS upgrades, a database restore you need to watch, an incident with several panes), work **inside tmux**: the session runs on the **server**, so if your SSH drops, everything keeps running and you reattach later, exactly where you left off.
@@ -269,6 +287,13 @@ tmux kill-session -t upgrade # end it
 >
 > - [ ] Lab `tmux-session` passed
 
+**Practice:**
+
+- [ ] `tmux new -s lab`, create a second window (`Ctrl+b c`), split panes (`%`, `"`), move between them, zoom (`z`), scroll (`[`)
+- [ ] Run `top` in tmux, detach, kill your SSH client, reconnect, `tmux attach -t lab`
+- [ ] Attach to the same session from two SSH logins and type in one
+- [ ] (Ubuntu) Do the same basics with `screen -S lab`, `Ctrl+a d`, `screen -r lab`
+
 ## 5. What You Will Stumble Upon at Work (Real-World Traps)
 
 1. **`KillUserProcesses=yes` kills everything at logout.** If `/etc/systemd/logind.conf` (or a drop-in) sets `KillUserProcesses=yes` (some hardened setups do; upstream and both distros default to **no**), all processes in your login **session**, including `nohup`, `disown`, and **tmux**, are killed when you log out. Workarounds: `systemd-run` as a **system** unit (Method D); or start tmux in its own scope outside the session: `systemd-run --user --scope tmux new -s work` (requires your user manager, which `loginctl enable-linger USER` keeps running after logout). Check with `loginctl show-session $XDG_SESSION_ID -p ...` / `grep -r KillUserProcesses /etc/systemd/`.
@@ -309,6 +334,11 @@ tmux kill-session -t upgrade # end it
 | `cmd &` loops with no limit | `xargs -P N`, GNU `parallel`, `wait -n` | Controlled parallelism |
 | `kill PID` of something you started with nohup | `systemctl stop UNIT` (if started with systemd-run) | Stops the whole cgroup |
 
+**Practice:**
+
+- [ ] Repeat with `nohup sleep 600 </dev/null >/dev/null 2>&1 &` (survives); find it under `user.slice` (`ps -o pid,unit,cmd -p PID`)
+- [ ] `nohup sleep 30 &` without redirection: find the `nohup.out` it created
+
 ---
 
 ## 8. Common Beginner Mistakes
@@ -325,35 +355,13 @@ tmux kill-session -t upgrade # end it
 > 9. **Killing a zombie with `kill -9`** instead of dealing with the parent.
 > 10. **Relying on `nohup` when `KillUserProcesses=yes`** is set.
 
----
+**Practice:**
 
-## 9. Hands-On Checklist
-
-**Job control**
-- [ ] `sleep 300` in the foreground → `Ctrl+Z` → `jobs -l` → `bg` → `jobs` (Running) → `fg` → `Ctrl+C`
-- [ ] Start three background sleeps (`sleep 100 &` ×3), refer to them as `%1`, `%sleep`, `%+`, `%-`; kill one with `kill %2`; `wait` for the rest
-- [ ] Pause and resume a job with `kill -STOP %1` / `kill -CONT %1`; watch its state (`T` vs. `S`) in `ps -o pid,stat,cmd`
-- [ ] Look at your terminal's sessions and process groups: `ps -o pid,ppid,pgid,sid,tty,stat,cmd --forest -t "$(tty)"` while a pipeline (`sleep 500 | cat &`) runs
 - [ ] Start `read x &` (or `cat &`) and see it become `Stopped (tty input)`; `fg` it and type something
 
-**Surviving disconnects**
-- [ ] `sleep 600 &` then **kill your SSH client** (close the window, don't `exit`); reconnect and check with `pgrep -a sleep` (gone)
-- [ ] Repeat with `nohup sleep 600 </dev/null >/dev/null 2>&1 &` (survives); find it under `user.slice` (`ps -o pid,unit,cmd -p PID`)
-- [ ] Start `sleep 600` in the foreground, `Ctrl+Z`, `bg`, `disown -h %1`, disconnect hard, reconnect: still running?
-- [ ] `nohup sleep 30 &` without redirection: find the `nohup.out` it created
-- [ ] `sudo systemd-run --unit=testjob -p MemoryMax=100M sleep 120`; disconnect, reconnect, `systemctl status testjob`, `journalctl -u testjob`, `systemctl stop testjob`
-- [ ] Run with and without `-r` and see whether the unit is still listed after it finishes
-- [ ] Schedule `sudo systemd-run --on-active=2m --unit=later touch /tmp/later-was-here`; check `systemctl list-timers`
-
-**tmux**
-- [ ] `tmux new -s lab`, create a second window (`Ctrl+b c`), split panes (`%`, `"`), move between them, zoom (`z`), scroll (`[`)
-- [ ] Run `top` in tmux, detach, kill your SSH client, reconnect, `tmux attach -t lab`
-- [ ] Attach to the same session from two SSH logins and type in one
-- [ ] (Ubuntu) Do the same basics with `screen -S lab`, `Ctrl+a d`, `screen -r lab`
-
 ---
 
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. How do you start a command in the background, and how do you get its PID in a script?
 > Append `&`. `$!` holds the PID of the most recent background job.
@@ -393,7 +401,7 @@ tmux kill-session -t upgrade # end it
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Shell options, signal plumbing, scripting tmux, and detaching properly in code.

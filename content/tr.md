@@ -59,6 +59,11 @@ Rules:
 - The sets are matched **by position**. If SET2 is shorter, its **last character is repeated** (GNU): `tr 'abc' 'x'` turns a, b and c into `x`.
 - **Ranges** `a-z`, **classes** `[:alpha:]` `[:alnum:]` `[:digit:]` `[:lower:]` `[:upper:]` `[:space:]` `[:punct:]` `[:blank:]`, escapes `\n` `\t` `\r` `\\`, and octal `\012`.
 
+**Practice:**
+
+- [ ] Uppercase and lowercase a string with ranges and with classes
+- [ ] Print `$PATH` one entry per line
+
 ---
 
 ## 2. Delete: `-d`
@@ -74,6 +79,10 @@ tr -d '\000' < file.bin > cleaned                 # remove NUL bytes
 ```
 `tr -d '\r'` is the one you will use most. Check with `file windows.txt` (it says *with CRLF line terminators*), or `cat -A` (shows `^M$`) or `od -c`.
 
+**Practice:**
+
+- [ ] Detect CRLF in `windows.txt` with `file`, `cat -A`, `od -c`, then convert with `tr -d '\r'`
+
 ---
 
 ## 3. Squeeze: `-s`
@@ -87,6 +96,10 @@ tr -s '[:blank:]' ' '  < file                     # tabs and spaces → single s
 echo 'a,,b,,,c' | tr -s ','                       # a,b,c
 ```
 `-s` squeezes **repeats of the characters in the last set** (SET2 if given, otherwise SET1). `tr -s ' ' '_'` first translates space to `_` **then** squeezes `_`.
+
+**Practice:**
+
+- [ ] Make `df -h` output usable with `tr -s ' ' | cut`
 
 ---
 
@@ -106,6 +119,13 @@ tr -cs '[:alnum:]' '\n' < file                    # split text into WORDS, one p
 tr -cs '[:alpha:]' '\n' < file | tr '[:upper:]' '[:lower:]' | sort | uniq -c | sort -rn | head
 ```
 
+**Practice:**
+
+- [ ] Extract only the digits from a string; keep the newline with `\n`
+- [ ] Generate a 20-character random password with `/dev/urandom`
+- [ ] Run the word-frequency pipeline on any text (e.g. a man page: `man tr | col -b | …`)
+- [ ] Apply ROT13 twice and get the original text back
+
 ---
 
 ## 5. Counting Characters
@@ -115,6 +135,10 @@ tr -cd 'e' < file | wc -c                         # how many 'e' characters
 tr -cd '\n' < file | wc -c                        # number of newlines (=lines)
 tr -cd ',' <<< 'a,b,c,d' | wc -c                  # 3   number of commas → number of fields - 1
 ```
+
+**Practice:**
+
+- [ ] Count commas in a line and the occurrences of one letter in a file
 
 ---
 
@@ -142,6 +166,10 @@ tr -cd ',' <<< 'a,b,c,d' | wc -c                  # 3   number of commas → num
 > ```
 >
 > - [ ] Lab `tr-clean` passed
+
+**Practice:**
+
+- [ ] Show that `tr` corrupts `é` (`echo 'café' | tr 'é' 'e'`) and fix it with `sed` or `iconv`
 
 ## 7. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -197,22 +225,7 @@ tr -cd ',' <<< 'a,b,c,d' | wc -c                  # 3   number of commas → num
 
 ---
 
-## 11. Hands-On Checklist
-
-- [ ] Uppercase and lowercase a string with ranges and with classes
-- [ ] Print `$PATH` one entry per line
-- [ ] Detect CRLF in `windows.txt` with `file`, `cat -A`, `od -c`, then convert with `tr -d '\r'`
-- [ ] Make `df -h` output usable with `tr -s ' ' | cut`
-- [ ] Extract only the digits from a string; keep the newline with `\n`
-- [ ] Generate a 20-character random password with `/dev/urandom`
-- [ ] Count commas in a line and the occurrences of one letter in a file
-- [ ] Run the word-frequency pipeline on any text (e.g. a man page: `man tr | col -b | …`)
-- [ ] Show that `tr` corrupts `é` (`echo 'café' | tr 'é' 'e'`) and fix it with `sed` or `iconv`
-- [ ] Apply ROT13 twice and get the original text back
-
----
-
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. Can `tr` read a file given as an argument?
 > No. It reads stdin: `tr a b < file`.
@@ -237,7 +250,7 @@ tr -cd ',' <<< 'a,b,c,d' | wc -c                  # 3   number of commas → num
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > Bytes vs characters, NUL handling and tooling for encodings.

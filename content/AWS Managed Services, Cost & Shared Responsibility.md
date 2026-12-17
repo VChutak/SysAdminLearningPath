@@ -61,6 +61,10 @@ moto, the AWS CLI and the Terraform project from the earlier notes, with `cost.t
 
 **Lambda** runs a function per event (an HTTP request through API Gateway or a function URL, an S3 upload, a queue message, a schedule). You pay per request and per GB-second. Limits to plan for: 15 minutes maximum run time, cold starts after idle periods, and concurrency limits per account. Give each function its own execution role with only what it needs.
 
+**Practice:**
+
+- [ ] For three workloads you know, choose EC2, ECS/EKS on Fargate or Lambda and justify it
+
 ---
 
 ## 2. The Shared Responsibility Model
@@ -79,6 +83,10 @@ AWS is responsible for the security **of** the cloud: data centres, hardware, th
 
 The line moves up as services get more managed, but the bottom rows never move: identity, data and configuration are always yours. Almost every breach report about a cloud is about those rows (a public bucket, a leaked key, an open security group), not about AWS's side.
 
+**Practice:**
+
+- [ ] Fill in the shared responsibility table for one service you use
+
 ---
 
 ## 3. Amazon Bedrock from an Operator's Side
@@ -94,6 +102,10 @@ Bedrock offers foundation models from several providers (Anthropic's Claude, Ama
 - **Cost**: billed per input and output token, with large differences between models. Set a budget for it, tag the calling applications, and watch tokens per request: a prompt that grew by a large document multiplies the bill.
 
 AWS does not use your Bedrock prompts to train the models. The same operator questions apply to any AI API: who may call it, what is logged, what it costs, and what happens when it is throttled.
+
+**Practice:**
+
+- [ ] Write the IAM policy an application needs to call one Bedrock model
 
 ---
 
@@ -135,6 +147,11 @@ Two findings:
 - **The 50 GiB `available` volume** is attached to nothing: an orphan left from a test. It costs money every month and nobody knows whether its data matters. Snapshot it, ask around, then delete it. On a real account, AWS Compute Optimizer and Trusted Advisor list such idle resources.
 
 Activate the tag keys as **cost allocation tags** in the billing console so the bill can be grouped by them. Enforce tags with **tag policies** in Organizations, SCPs that deny creating resources without them, or checks in CI (the capstone script checks every taggable Terraform resource).
+
+**Practice:**
+
+- [ ] Set `default_tags` and find every resource without a `project` tag
+- [ ] Find unattached volumes and decide what to do with each
 
 ---
 
@@ -185,6 +202,10 @@ The usual cost drivers, and what to do:
 | Managed services left running | A test RDS or EKS cluster forgotten for months | Tags with an owner and expiry, budgets per team, cleanup jobs |
 | AI APIs | Token use growing with prompt size and traffic | Budgets, smaller models where they suffice, caching |
 
+**Practice:**
+
+- [ ] Create a budget with a forecasted alert at 80%
+
 ---
 
 ## 6. FinOps Basics
@@ -226,17 +247,6 @@ Learn one cloud well; the concepts in this spine carry over, and the differences
 - **Lambda functions that time out** at 15 minutes because they grew into batch jobs. Move them to a container task.
 - **Bedrock throttling** in production because the quota was never raised.
 - **"AWS is responsible for security"**: the shared responsibility table, again.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] For three workloads you know, choose EC2, ECS/EKS on Fargate or Lambda and justify it
-- [ ] Fill in the shared responsibility table for one service you use
-- [ ] Write the IAM policy an application needs to call one Bedrock model
-- [ ] Set `default_tags` and find every resource without a `project` tag
-- [ ] Find unattached volumes and decide what to do with each
-- [ ] Create a budget with a forecasted alert at 80%
 
 ---
 

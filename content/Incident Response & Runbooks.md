@@ -61,6 +61,10 @@ sar -u -f /var/log/sa/sa$(date +%d --date yesterday)   # check yesterday's basel
 ```
 This scoping step directly determines which later tool actually makes sense to reach for — a single-host problem points toward [[sar, sysstat & tuned|Sysstat and Tuning]]/`journalctl`/process-level investigation on that one machine; an everything-is-down scenario points toward [[IP Routing]]/[[netstat & ss|netstat]]/upstream dependency investigation instead. Skipping this scoping step and immediately diving into deep packet capture on one server, when the real problem is actually a fleet-wide upstream DNS failure, is a common, avoidable waste of exactly the time an incident doesn't have to spare.
 
+**Practice:**
+
+- [ ] Practice the Section 3 scoping flow against a deliberately-broken test VM before reaching for any deeper diagnostic tool
+
 ---
 
 ## 4. Matching Symptoms to Tools — A Quick-Reference Map
@@ -141,6 +145,10 @@ A real postmortem document typically covers:
 >
 > - [ ] Lab `incident-triage` passed
 
+**Practice:**
+
+- [ ] Write a short, blameless postmortem for a real incident (even a minor, personal one) including a timeline and at least one concrete action item
+
 ## 8. What You Will Actually Encounter at Work
 
 - **Being on an on-call rotation for the first time**, often with a stack of existing runbooks and little else — the practical skill here is reading and trusting the runbook for a known scenario, while recognizing quickly when the actual symptoms *don't* match any existing runbook and genuine fresh diagnosis (reaching for the tool-matching table in Section 4) is needed instead.
@@ -148,6 +156,12 @@ A real postmortem document typically covers:
 - **A postmortem action item list that never gets actioned** because nobody owns it after the meeting ends — a very common, real organizational failure mode, and part of why assigning clear, individual ownership (not "the team" collectively) to each action item specifically matters.
 - **Writing the very first runbook for a recurring incident type** after the second or third time the same failure happens — this is usually the right moment to actually write it down, rather than waiting for a "someday" cleanup effort that tends to never arrive on its own.
 - **A runbook that's gone stale** — referencing a tool, path, or process that's since changed — discovered, awkwardly, in the middle of an actual incident. Runbooks need periodic review just like any other documentation, not a "write once" treatment.
+
+**Practice:**
+
+- [ ] Write one real runbook for a failure scenario you've personally encountered or can reasonably anticipate on your own systems
+- [ ] Review Section 4's symptom-to-tool table and confirm you can actually run each referenced command from memory
+- [ ] Revisit an existing runbook (yours or a template) after a month and check whether anything in it has already gone stale
 
 ---
 
@@ -158,15 +172,6 @@ A real postmortem document typically covers:
 - **Chaos engineering**: deliberately injecting controlled failures into a system (killing a service, introducing artificial network latency) specifically to validate that runbooks and monitoring/alerting actually work as expected *before* a real incident proves otherwise — a proactive extension of this note's reactive focus.
 - **Correlating across the whole stack during diagnosis**: a mature incident response increasingly pulls together [[Centralized Logging]], [[Monitoring]]'s metrics, and distributed tracing (briefly mentioned in Centralized Logging's Advanced section) simultaneously, rather than checking each source in isolation — the practical payoff of having invested in that centralized tooling *before* an incident, not scrambling to set it up during one.
 - **Automating the first triage steps**: some organizations script the Section 3 scoping checks into a single "incident bootstrap" command/alert-bot action that runs automatically the moment an alert fires, surfacing the scope answer to the responder immediately rather than requiring it to be typed out by hand under pressure every time.
-
----
-
-## Hands-On Checklist
-- [ ] Write one real runbook for a failure scenario you've personally encountered or can reasonably anticipate on your own systems
-- [ ] Practice the Section 3 scoping flow against a deliberately-broken test VM before reaching for any deeper diagnostic tool
-- [ ] Review Section 4's symptom-to-tool table and confirm you can actually run each referenced command from memory
-- [ ] Write a short, blameless postmortem for a real incident (even a minor, personal one) including a timeline and at least one concrete action item
-- [ ] Revisit an existing runbook (yours or a template) after a month and check whether anything in it has already gone stale
 
 ---
 

@@ -135,6 +135,13 @@ Run `renew` daily from a systemd timer or cron: it does nothing until the certif
 
 After renewing, the program using the certificate must load it: `systemctl reload nginx` in a deploy hook (`certbot --deploy-hook`, lego `--renew-hook`). A renewed file on disk that nginx never re-read still expires.
 
+**Practice:**
+
+- [ ] Start Pebble and fetch its directory with `curl`
+- [ ] Issue a certificate for `shop.lab.test` with lego and read it with `openssl x509`
+- [ ] Run `renew --days 30` and explain why nothing happened
+- [ ] Stop the challenge port (use a wrong `--http.port`) and read the validation error
+
 ---
 
 ## 3. Lifetimes Are Shrinking
@@ -175,6 +182,10 @@ Public CAs only issue for public domain names and every certificate is logged pu
 | `openssl` by hand | Fine for a lab (as in this note); not for production |
 
 The hard parts of an internal CA are not technical: keeping the **root key offline**, distributing the root certificate to every client's trust store, and planning for the root's own expiry.
+
+**Practice:**
+
+- [ ] Search `crt.sh` for a domain you know and count the certificates issued in the last year
 
 ---
 
@@ -225,6 +236,11 @@ The server now knows **which** service is calling (`$ssl_client_s_dn`) and can a
 | A proxy that terminates TLS in the middle | Re-encrypt to the backend, or pass the verified identity in a header that only the proxy can set |
 | Debugging | `openssl s_client -cert client.crt -key client.key ...`, and the server's error log |
 
+**Practice:**
+
+- [ ] Create the client certificate and the mTLS server; get the `400` without a certificate and the greeting with one
+- [ ] Create a second client certificate with a **different** CA and see it rejected
+
 ---
 
 ## 6. Checking and Monitoring
@@ -256,6 +272,10 @@ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/
 
 Monitor expiry from **outside**, the way users connect, not by reading files on the server: the Prometheus `blackbox_exporter` reports `probe_ssl_earliest_cert_expiry` ([[D12 - Observability]]), and most uptime services check it too. Keep an inventory: Certificate Transparency logs (`crt.sh`) show every public certificate ever issued for your domains, including ones nobody remembers.
 
+**Practice:**
+
+- [ ] Write a shell loop that runs `openssl x509 -checkend` over every `*.crt` in a directory and prints those expiring within 30 days
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -267,19 +287,6 @@ Monitor expiry from **outside**, the way users connect, not by reading files on 
 - **Let's Encrypt rate limits** reached by a CI job that requests a new certificate on every run. Use staging for tests, and store certificates between runs.
 - **A DNS API key for `DNS-01` with access to every zone**, stored on a web server. Scope it to one zone, or delegate `_acme-challenge` to a separate zone just for challenges.
 - **Expired internal root CA**: every service fails at once. Put the root's expiry date in the calendar of the people who will still be there.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Start Pebble and fetch its directory with `curl`
-- [ ] Issue a certificate for `shop.lab.test` with lego and read it with `openssl x509`
-- [ ] Run `renew --days 30` and explain why nothing happened
-- [ ] Stop the challenge port (use a wrong `--http.port`) and read the validation error
-- [ ] Create the client certificate and the mTLS server; get the `400` without a certificate and the greeting with one
-- [ ] Create a second client certificate with a **different** CA and see it rejected
-- [ ] Write a shell loop that runs `openssl x509 -checkend` over every `*.crt` in a directory and prints those expiring within 30 days
-- [ ] Search `crt.sh` for a domain you know and count the certificates issued in the last year
 
 ---
 

@@ -77,6 +77,12 @@ find /etc -name "*.conf" > conf-files.txt
 # "Permission denied" messages still appear on screen; conf-files.txt contains only real results
 ```
 
+**Practice:**
+
+Do these in `~/lab/redir` on **both** VMs.
+
+- [ ] Run `find /etc -name '*.conf' > conf.txt` as a normal user, then `2>/dev/null`, then `2> find-errors.txt`, and compare
+
 ---
 
 ## 2. Output Redirection: Saving to Files
@@ -106,6 +112,10 @@ cat out.txt
 - `> file` with **no command** creates or empties a file (see [[Creating & Deleting Files / Dirs]]).
 - If the target directory doesn't exist or isn't writable, the command **doesn't run at all**: `bash: /nope/out.txt: No such file or directory`.
 - `1>` is the same as `>`; `0<` is the same as `<`. The number is the FD being redirected.
+
+**Practice:**
+
+- [ ] Run `./both.sh > out.txt`, `./both.sh 2> err.txt`, and `./both.sh > out.txt 2> err.txt`, and check which line lands where
 
 ---
 
@@ -161,6 +171,13 @@ cat wrong.txt                  # only the normal line
 > ```
 >
 > - [ ] Lab `redirect-streams` passed
+
+**Practice:**
+
+- [ ] Reproduce the **wrong order** (`2>&1 > wrong.txt`) and explain the result in your own words
+- [ ] Try `2>1` and find the file named `1` (then delete it)
+- [ ] Use `>` vs. `>>` three times on the same file and check with `cat`
+- [ ] **Ubuntu:** add a crontab line using `&> /tmp/cron-amp.log` and see that the log stays empty; remove it afterwards. (On RHEL, the same line works.)
 
 ## 4. Pipes: Connecting Commands (`|`)
 
@@ -227,6 +244,13 @@ More on this in [[05 - Text Processing|05 - Text Processing]].
 >
 > - [ ] Lab `redirect-pipeline` passed
 
+**Practice:**
+
+- [ ] `./both.sh | grep error` (no match) vs. `./both.sh 2>&1 | grep error` vs. `./both.sh |& grep error`
+- [ ] `./both.sh 2>&1 | tee -a run.log`, run twice, then `cat run.log`
+- [ ] `false | true; echo $?`, then `set -o pipefail` and repeat; check `${PIPESTATUS[@]}`. Run `set +o pipefail` afterwards
+- [ ] Build a pipeline that shows the 5 largest items in `/var/log`: `sudo du -sh /var/log/* | sort -h | tail -5`
+
 ## 5. Input Redirection: Feeding Data In
 
 | Operator | Effect | Example |
@@ -243,6 +267,12 @@ sort < names.txt > sorted.txt       # input and output redirection together
 grep -c bash <<< "$(cat /etc/passwd)"
 read -r first rest <<< "hello big world"; echo "$first"   # hello
 ```
+
+**Practice:**
+
+- [ ] Compare `wc -l /etc/passwd` with `wc -l < /etc/passwd`
+- [ ] Use `bc <<< "2^10"` and `read -r a b <<< "one two"; echo "$b"`
+- [ ] Create `names.txt` with a few unsorted names and run `sort names.txt > names.txt`. It's empty! Recreate it and use `sort -o names.txt names.txt`
 
 ---
 
@@ -300,6 +330,11 @@ EOF
 > ```
 >
 > - [ ] Lab `redirect-heredoc` passed
+
+**Practice:**
+
+- [ ] Write a here-doc with `<<'EOF'` and one with `<<EOF`, both containing `$HOME` and `$(date)`, and compare the results
+- [ ] Indent the closing `EOF` by two spaces and observe the `>` prompt; recover with `Ctrl+C`
 
 ## 7. Production Gotchas You Will Run Into at Work
 
@@ -401,6 +436,12 @@ timeout 3 bash -c '</dev/tcp/10.0.0.5/5432' && echo "port open" || echo "closed/
 ```
 `/dev/tcp/HOST/PORT` is a Bash feature, not a real file. Redirecting from it opens a TCP connection. It's very handy when debugging firewalls (see `firewall-cmd` on RHEL, `ufw` on Ubuntu).
 
+**Practice:**
+
+- [ ] Try `sudo echo test > /etc/lab-redir.conf` (fails), then do it with `sudo tee`, then append with `sudo tee -a`; remove the file afterwards
+- [ ] Use `diff <(sort file1) <(sort file2)` on two unsorted files
+- [ ] Run `timeout 3 bash -c '</dev/tcp/127.0.0.1/22' && echo open` to check whether SSH is listening
+
 ---
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -416,6 +457,10 @@ Redirection is a **shell** feature, so it works the same in Bash on both. The di
 | sshd unit name (`journalctl -u`) | `sshd` | `ssh` |
 | Cron daemon log | `/var/log/cron`, `journalctl -u crond` | `/var/log/syslog`, `journalctl -u cron` |
 | `moreutils` (`sponge`, `ts`, `pee`) | EPEL | `apt install moreutils` |
+
+**Practice:**
+
+- [ ] Run `logger -t lab "hello from redirects note"`, then find it with `journalctl -t lab` and in `/var/log/messages` (RHEL) or `/var/log/syslog` (Ubuntu)
 
 ---
 
@@ -448,47 +493,13 @@ Redirection is a **shell** feature, so it works the same in Bash on both. The di
 > 9. **Unquoted `<<EOF` when the content has `$`**: nginx variables, `$1` in scripts, and passwords with `$` get expanded or eaten. Use `<<'EOF'`.
 > 10. **`2>/dev/null` hiding the actual problem** you're trying to debug.
 
----
+**Practice:**
 
-## 11. Hands-On Checklist
-
-Do these in `~/lab/redir` on **both** VMs.
-
-**Streams and files**
-- [ ] Run `./both.sh > out.txt`, `./both.sh 2> err.txt`, and `./both.sh > out.txt 2> err.txt`, and check which line lands where
-- [ ] Run `ls -l /etc/hosts /nonexistent > out.log 2> err.log`, then merge both with `> all.log 2>&1`
-- [ ] Reproduce the **wrong order** (`2>&1 > wrong.txt`) and explain the result in your own words
-- [ ] Try `2>1` and find the file named `1` (then delete it)
-- [ ] Use `>` vs. `>>` three times on the same file and check with `cat`
-- [ ] Run `find /etc -name '*.conf' > conf.txt` as a normal user, then `2>/dev/null`, then `2> find-errors.txt`, and compare
-
-**Pipes**
-- [ ] `./both.sh | grep error` (no match) vs. `./both.sh 2>&1 | grep error` vs. `./both.sh |& grep error`
-- [ ] `./both.sh 2>&1 | tee -a run.log`, run twice, then `cat run.log`
-- [ ] `false | true; echo $?`, then `set -o pipefail` and repeat; check `${PIPESTATUS[@]}`. Run `set +o pipefail` afterwards
-- [ ] Build a pipeline that shows the 5 largest items in `/var/log`: `sudo du -sh /var/log/* | sort -h | tail -5`
-
-**Input**
-- [ ] Compare `wc -l /etc/passwd` with `wc -l < /etc/passwd`
-- [ ] Use `bc <<< "2^10"` and `read -r a b <<< "one two"; echo "$b"`
-- [ ] Write a here-doc with `<<'EOF'` and one with `<<EOF`, both containing `$HOME` and `$(date)`, and compare the results
-- [ ] Indent the closing `EOF` by two spaces and observe the `>` prompt; recover with `Ctrl+C`
-
-**sudo and safety**
-- [ ] Try `sudo echo test > /etc/lab-redir.conf` (fails), then do it with `sudo tee`, then append with `sudo tee -a`; remove the file afterwards
 - [ ] Write a multi-line file containing literal `$` variables with `sudo tee /tmp/test.conf > /dev/null <<'EOF'`
-- [ ] Create `names.txt` with a few unsorted names and run `sort names.txt > names.txt`. It's empty! Recreate it and use `sort -o names.txt names.txt`
-
-**Real-world**
-- [ ] Add a crontab line `* * * * * echo "cron ran" >> /tmp/cron-redir.log 2>&1`, check it after a minute, then **remove it**
-- [ ] **Ubuntu:** add a crontab line using `&> /tmp/cron-amp.log` and see that the log stays empty; remove it afterwards. (On RHEL, the same line works.)
-- [ ] Run `logger -t lab "hello from redirects note"`, then find it with `journalctl -t lab` and in `/var/log/messages` (RHEL) or `/var/log/syslog` (Ubuntu)
-- [ ] Use `diff <(sort file1) <(sort file2)` on two unsorted files
-- [ ] Run `timeout 3 bash -c '</dev/tcp/127.0.0.1/22' && echo open` to check whether SSH is listening
 
 ---
 
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. What are FDs 0, 1, and 2?
 > stdin (input), stdout (normal output), stderr (errors).
@@ -528,7 +539,7 @@ Do these in `~/lab/redir` on **both** VMs.
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > File descriptors beyond 0–2, buffering, and script-wide logging.
@@ -615,6 +626,11 @@ mysqldump app > /tmp/mypipe          # writer streams into gzip, with no temp fi
 rm /tmp/mypipe
 ```
 A FIFO shows up as type `p` in `ls -l` (see [[Basic Commands]]). It's used for streaming between processes that can't be joined by a simple `|`.
+
+**Practice:**
+
+- [ ] Run `ls -l /etc/hosts /nonexistent > out.log 2> err.log`, then merge both with `> all.log 2>&1`
+- [ ] Add a crontab line `* * * * * echo "cron ran" >> /tmp/cron-redir.log 2>&1`, check it after a minute, then **remove it**
 
 ---
 

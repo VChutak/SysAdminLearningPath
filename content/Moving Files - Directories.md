@@ -87,6 +87,14 @@ ls -A src           # .hidden.conf is still here
 ```
 To move a directory's full contents, including dotfiles, the simplest correct way is to move the **directory itself**, or see the Advanced section (`shopt -s dotglob`).
 
+**Practice:**
+
+Do these in `~/lab/move` on **both** VMs.
+
+- [ ] Rename a file, move it into a directory, then move and rename it in one command
+- [ ] Move a whole directory with `mv` (notice: no `-r`)
+- [ ] Run `mv src/* dst/`, then `ls -A src`. Which file was left behind and why?
+
 ---
 
 ## 2. Permissions: What You Need to Move a File
@@ -144,6 +152,10 @@ mv -f app.conf.tmp app.conf
 > [!note] Modern spelling of `-n` and `-u`
 > Newer GNU coreutils (9.3+, e.g. current Ubuntu and RHEL 10) add clearer long options: `--update=none` (same as `-n`), `--update=older` (same as `-u`), and on 9.5+ `--update=none-fail` (refuse **and report an error** if the destination exists, which is better for scripts). Older systems such as **RHEL 9 (coreutils 8.32)** don't have these, so `-n`/`-u` remain the portable choice.
 
+**Practice:**
+
+- [ ] Use `mv -v` and read its output
+
 ---
 
 ## 4. Trailing Slashes & Directory Pitfalls (Common Production Bugs!)
@@ -172,6 +184,13 @@ The **same command** does different things depending on whether the destination 
 > ```bash
 > find /var/log/app -name '*.gz' -mtime +30 -exec mv -t /mnt/archive/ {} +
 > ```
+
+**Practice:**
+
+- [ ] Reproduce the table in section 4: run `mv dirA dirB` when `dirB` doesn't exist, then again when it does. Where did `dirA` end up?
+- [ ] Try `mv file.txt nonexistent/` (with slash) vs. `mv file.txt nonexistent` (without). Compare results
+- [ ] Use `mv -t dst/ file1 file2` and `mv -T dirA dirB`
+- [ ] Run `stat -c '%i %n' file1`, then `mv file1 file2`, then `stat -c '%i %n' file2`: same inode
 
 ---
 
@@ -215,6 +234,11 @@ Moving `/tmp/large-dump.sql` to `/mnt/data/large-dump.sql` (different mounts):
 
 > [!note] Is `/tmp` a separate filesystem?
 > It depends on the distro and version: Fedora and recent Debian put `/tmp` on **tmpfs** (RAM); RHEL 9 and older Ubuntu keep it on disk. Don't guess: check with `findmnt /tmp`. **`/dev/shm`** is tmpfs on both RHEL and Ubuntu, so it's the reliable choice for the cross-filesystem experiment in the checklist.
+
+**Practice:**
+
+- [ ] Run `df -hT ~ /dev/shm` to confirm they're different filesystems, then move a file to `/dev/shm` and compare the inode number (it changes because the file was copied)
+- [ ] Create a 1 GB test file (`fallocate -l 1G big.img`) and move it within your home dir (instant), then to `/dev/shm` (slower). Use `time mv ...` to compare. Delete it afterwards
 
 ---
 
@@ -281,6 +305,10 @@ for f in *.jpeg; do [ -e "$f" ] || continue; mv -v -- "$f" "${f%.jpeg}.jpg"; don
 >
 > - [ ] Lab `moving-files-batch` passed
 
+**Practice:**
+
+- [ ] Rename `photo*.jpeg` → `.jpg` with a Bash loop, previewing with `echo` first
+
 ## 7. Safely Replacing a Live Config File (Atomic Update)
 
 **Don't** overwrite a live config directly (`cat > /etc/nginx/nginx.conf`, or editing in place over a slow link). A service reading the file mid-write, or your SSH session dying, can leave a broken file.
@@ -328,6 +356,11 @@ Why `cp -a` in step 2: the temp file starts with the **same owner, permissions**
 > - `/etc/passwd`, `/etc/group` → use `useradd`/`usermod` (or `vipw`/`vigr`)
 > - crontabs → use `crontab -e`
 
+**Practice:**
+
+- [ ] Do the atomic config swap from section 7 on a test file (or nginx if installed)
+- [ ] **RHEL:** create `~/index.html`, `sudo mv` it to `/var/www/html/` (install `httpd` first), compare `ls -Z` before and after `sudo restorecon -v`. Then repeat using `sudo cp` and see that the label is correct immediately
+
 ---
 
 ## 8. Moving Files That Are In Use (Logs!)
@@ -360,6 +393,12 @@ The app keeps writing to the renamed file until it **reopens** its log, usually 
 > [!note] Ubuntu's coreutils is changing
 > Recent Ubuntu releases have started shipping **uutils**, a Rust rewrite of coreutils, as the default `mv`, `cp`, `ls`, etc. It aims to behave like GNU, but rare edge-case differences in flags or messages exist. If something behaves oddly, `mv --version` tells you which implementation you're running.
 
+**Practice:**
+
+- [ ] On RHEL: `rename -n .jpeg .jpg *.jpeg`, then run it for real
+- [ ] On Ubuntu: install `rename`, then `rename -n 's/\.jpeg$/.jpg/' *.jpeg`, then run it for real
+- [ ] Run `rename --version` on both and note the difference
+
 ---
 
 ## 10. Legacy vs. Modern Patterns You Will Encounter at Work
@@ -372,6 +411,10 @@ The app keeps writing to the renamed file until it **reopens** its log, usually 
 | `ln -sf new current` to switch releases | `ln -sfn` to a temp link + **`mv -Tf`** (Advanced A3) | `ln -sf` alone briefly removes the link, so it isn't atomic |
 | Two different `rename` tools | Check `rename --version`, or just use a Bash loop | Avoid wrong-syntax surprises |
 | Hand-moving old logs to archive | `logrotate` / `journald` retention | Handles reopening logs and compression |
+
+**Practice:**
+
+- [ ] Move a file across filesystems with `rsync -a --partial --progress --remove-source-files`
 
 ---
 
@@ -388,43 +431,13 @@ The app keeps writing to the renamed file until it **reopens** its log, usually 
 > 8. **On RHEL, moving web/content files from home dirs without `restorecon`** → 403 errors.
 > 9. **Using the wrong `rename` syntax** for the distro you're on.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-Do these in `~/lab/move` on **both** VMs.
-
-**Basics**
-- [ ] Rename a file, move it into a directory, then move and rename it in one command
-- [ ] Move a whole directory with `mv` (notice: no `-r`)
-- [ ] Run `mv src/* dst/`, then `ls -A src`. Which file was left behind and why?
 - [ ] Create two files with different content, then try `mv -i`, `mv -n`, and `mv -b`. Inspect the results (and the `~` backup) with `ls -l` and `cat`
-- [ ] Use `mv -v` and read its output
-
-**Directory pitfalls**
-- [ ] Reproduce the table in section 4: run `mv dirA dirB` when `dirB` doesn't exist, then again when it does. Where did `dirA` end up?
-- [ ] Try `mv file.txt nonexistent/` (with slash) vs. `mv file.txt nonexistent` (without). Compare results
-- [ ] Use `mv -t dst/ file1 file2` and `mv -T dirA dirB`
-
-**Inodes and filesystems**
-- [ ] Run `stat -c '%i %n' file1`, then `mv file1 file2`, then `stat -c '%i %n' file2`: same inode
-- [ ] Run `df -hT ~ /dev/shm` to confirm they're different filesystems, then move a file to `/dev/shm` and compare the inode number (it changes because the file was copied)
-- [ ] Create a 1 GB test file (`fallocate -l 1G big.img`) and move it within your home dir (instant), then to `/dev/shm` (slower). Use `time mv ...` to compare. Delete it afterwards
-- [ ] Move a file across filesystems with `rsync -a --partial --progress --remove-source-files`
-
-**Batch renaming**
-- [ ] Rename `photo*.jpeg` → `.jpg` with a Bash loop, previewing with `echo` first
-- [ ] On RHEL: `rename -n .jpeg .jpg *.jpeg`, then run it for real
-- [ ] On Ubuntu: install `rename`, then `rename -n 's/\.jpeg$/.jpg/' *.jpeg`, then run it for real
-- [ ] Run `rename --version` on both and note the difference
-
-**Production patterns**
-- [ ] Do the atomic config swap from section 7 on a test file (or nginx if installed)
-- [ ] **RHEL:** create `~/index.html`, `sudo mv` it to `/var/www/html/` (install `httpd` first), compare `ls -Z` before and after `sudo restorecon -v`. Then repeat using `sudo cp` and see that the label is correct immediately
 
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. How do you rename a file in Linux?
 > With `mv`: `mv oldname newname`. There's no separate command for renaming a single file.
@@ -458,7 +471,7 @@ Do these in `~/lab/move` on **both** VMs.
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > These details matter for scripting, deployments, and troubleshooting. Come back to them later.

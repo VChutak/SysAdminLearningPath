@@ -119,6 +119,10 @@ dig @127.0.0.1 -p 5354 web1.lab.test | grep '^;; flags'    # flags: qr rd ra    
 
 The `aa` (authoritative answer) flag tells you whether you are talking to the source or to a copy. When users see different answers, ask the authoritative server directly first: if it is right, the problem is caches and TTLs.
 
+**Practice:**
+
+- [ ] Run both `unbound` copies and compare the `aa` flag in their answers
+
 ---
 
 ## 2. Records an Operator Publishes
@@ -146,6 +150,10 @@ $D +short CAA lab.test                 # 0 issue "letsencrypt.org"
 
 > [!tip] Load balancers have names, not addresses
 > Cloud load balancers change their IPs. Point at them with a `CNAME` (or the provider's alias record at the apex), never by copying the IPs into `A` records.
+
+**Practice:**
+
+- [ ] Query every record type in the lab zone and explain each field of the `SRV` answer
 
 ---
 
@@ -191,6 +199,11 @@ Some clients ignore TTLs: long-running Java processes with old DNS cache setting
 
 Low TTLs cost more queries and make you depend more on the DNS provider being up; they are not free.
 
+**Practice:**
+
+- [ ] Watch a TTL count down through the caching resolver, then watch a negative answer count down
+- [ ] Change `web1`'s address, restart the authoritative copy, and see how long the cache keeps the old address
+
 ---
 
 ## 4. Split-Horizon DNS
@@ -212,6 +225,11 @@ dig @127.0.0.1 -p 5353 -b 127.0.0.2 +short web1.lab.test   # other names: same a
 | | VPN users get the internal or external answer depending on which resolver their laptop uses |
 
 When debugging a split-horizon name, always say **which resolver** you asked: `dig @resolver name`, never just `dig name`.
+
+**Practice:**
+
+- [ ] Write down a cutover plan for moving `app.lab.test` to a new address, with times based on its TTL
+- [ ] Use `-b 127.0.0.2` to see the split-horizon answer, then add a second internal-only name
 
 ---
 
@@ -239,6 +257,10 @@ Returning several `A` records, or a provider's "health-checked" or "latency-base
 
 Use DNS to choose a **region or site**, and a real load balancer ([[Load Balancing, Health Checks & CDNs]]) to choose an **instance**.
 
+**Practice:**
+
+- [ ] On any Kubernetes cluster (kind or minikube is fine): run `cat /etc/resolv.conf` inside a pod and resolve a Service name with `nslookup` or `dig`
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -249,18 +271,6 @@ Use DNS to choose a **region or site**, and a real load balancer ([[Load Balanci
 - **Kubernetes pods slow on every external call**: the `ndots:5` search path multiplying queries, sometimes with UDP packet loss on top.
 - **A name that works with `dig` but not in the application**: the app uses `/etc/hosts`, `nsswitch.conf`, or its own cached answer ([[DNS & Name Resolution]]); test with `getent hosts name`.
 - **Dangling records**: a `CNAME` that still points at a deleted cloud resource can be taken over by someone who creates a resource with the same name (**subdomain takeover**). Delete DNS records when you delete what they point to.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Run both `unbound` copies and compare the `aa` flag in their answers
-- [ ] Query every record type in the lab zone and explain each field of the `SRV` answer
-- [ ] Watch a TTL count down through the caching resolver, then watch a negative answer count down
-- [ ] Change `web1`'s address, restart the authoritative copy, and see how long the cache keeps the old address
-- [ ] Write down a cutover plan for moving `app.lab.test` to a new address, with times based on its TTL
-- [ ] Use `-b 127.0.0.2` to see the split-horizon answer, then add a second internal-only name
-- [ ] On any Kubernetes cluster (kind or minikube is fine): run `cat /etc/resolv.conf` inside a pod and resolve a Service name with `nslookup` or `dig`
 
 ---
 

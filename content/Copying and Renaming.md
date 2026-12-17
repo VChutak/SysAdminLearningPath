@@ -82,6 +82,13 @@ Destination rules (the same as `mv`, see [[Moving Files / Directories]]):
 > [!example] Running the same copy twice
 > `cp -r src /tmp/backup`. 1st run: `/tmp/backup` doesn't exist → it's created as a copy of `src`. 2nd run: it exists → you get **`/tmp/backup/src`**. Same command, different result. Use `cp -rT src /tmp/backup` (treat the destination as the target name, never go inside) when you need it repeatable.
 
+**Practice:**
+
+Do these in `~/lab/copy` on **both** VMs.
+
+- [ ] Copy a file to a new name, into a directory, and several files into a directory
+- [ ] Change one file, rerun, and see only that file transferred
+
 ---
 
 ## 2. What `cp` Keeps and What It Loses
@@ -119,6 +126,15 @@ stat -c '%h %i %n' copy-r/conf/* copy-a/conf/* # hard-link counts and inodes
 >
 > So `cp -a ~/site/* /var/www/html/` brings `user_home_t` labels into the web root and causes **403 Forbidden**. After copying *into* system directories, run `sudo restorecon -Rv /var/www/html` (see [[File Permissions]]). Or copy without `-a` when labels should follow the destination.
 
+**Practice:**
+
+- [ ] Run `cp -r src copy-r` and `cp -a src copy-a`, then compare with `ls -la` (timestamps, the `600` on `.env`), `stat`, and `ls -li` (the hard link)
+- [ ] Copy `src/current.conf` (the symlink) with `cp` and with `cp -a`. Which one is a link? Check with `ls -l`
+- [ ] As root, copy a file owned by another user with `cp` and `cp -a`, and compare the owners
+- [ ] Run `cp -r src /tmp/twice` two times and inspect `/tmp/twice`; repeat with `cp -rT`
+- [ ] Run `rsync -aHAX` vs. `rsync -a` on the lab tree and compare hard links (`ls -li`)
+- [ ] **RHEL:** create `~/index.html`, then `sudo cp` it to `/var/www/html/a.html` and `sudo cp -a` it to `/var/www/html/b.html`. Compare `ls -Z`, then `restorecon -v`
+
 ---
 
 ## 3. Safety Flags
@@ -136,6 +152,12 @@ cp --parents conf/app.conf /backup/     # recreate the path: /backup/conf/app.co
 
 > [!note] Newer coreutils spellings
 > Newer GNU coreutils (9.3+, e.g. current Ubuntu, RHEL 10) add `--update=none` (= `-n`), `--update=older` (= `-u`), and on 9.5+ `--update=none-fail` (refuse **with an error**, which suits scripts). RHEL 9 (coreutils 8.32) doesn't have them, so `-n`/`-u` remain the portable choice.
+
+**Practice:**
+
+- [ ] Try `cp -i`, `cp -n`, `cp -u`, `cp -b`, and `cp --backup=numbered` on an existing file, and check the results
+- [ ] Use `cp -t /tmp/missing-dir/ file` and read the error
+- [ ] Try `cp --parents conf/app.conf /tmp/p/` from inside `src`
 
 ---
 
@@ -202,6 +224,12 @@ du -h /tmp/s1.img /tmp/s2.img
 ```
 Tools that **don't** handle sparseness (some `scp` versions, naive scripts, Windows shares) may expand a 100 GB sparse image to 100 GB of real data. Use `rsync -S` (`--sparse`) or `cp --sparse=always` for VM images.
 
+**Practice:**
+
+- [ ] **RHEL (XFS):** `xfs_info / | grep reflink`, then `cp --reflink=always` a large file and compare `df` before and after
+- [ ] **Ubuntu (ext4):** `cp --reflink=always` fails; `--reflink=auto` falls back to a normal copy
+- [ ] Check `ls -lh` and `du -h` on `sparse.img` and its copies; try `cp --sparse=never` and compare `du`
+
 ---
 
 ## 6. `rsync`: The Sysadmin's Heavy-Duty Copy and Sync Tool
@@ -258,6 +286,12 @@ rsync -a --mkpath src/ host:/new/deep/path/                          # create mi
 >
 > - [ ] Lab `rsync-mirror` passed
 
+**Practice:**
+
+- [ ] Run `rsync -avhP src/ /tmp/rs/` twice: the second run transfers nothing
+- [ ] Delete a file in `src`, then `rsync -avhn --delete src/ /tmp/rs/` (dry run), then for real
+- [ ] `rsync -avzP` a directory to the other VM, interrupt it with `Ctrl+C`, and rerun to see it resume
+
 ## 7. Copying Between Servers: `scp`, `sftp`, `rsync`
 
 | Tool | Best for | Notes |
@@ -276,6 +310,10 @@ scp -3 host1:/etc/hosts host2:/tmp/        # remote → remote, routed through y
 > [!note] `scp` has changed under the hood
 > With newer OpenSSH (9.0+, as shipped on **Ubuntu 22.10+/24.04**; **RHEL 9** also switched its default), `scp` uses the **SFTP protocol** internally instead of the old SCP protocol, which fixes long-standing security issues. Two side effects you may meet: remote paths with wildcards or `~` expansion can behave slightly differently, and very old servers may need `scp -O` (force the legacy protocol).
 > For directories, symlinks, and large files, **`rsync -avP` remains better**: it resumes, transfers only differences, and keeps symlinks as links. **`scp -r` follows symlinks**, copying their targets as full files.
+
+**Practice:**
+
+- [ ] Use `sftp` interactively: `ls`, `get`, `put`, `bye`
 
 ---
 
@@ -312,6 +350,11 @@ Directories like `/etc/nginx/conf.d/`, `/etc/sudoers.d/`, `/etc/sysctl.d/`, `/et
 
 **Rule:** keep backups and disabled configs **outside** `.d/` directories (e.g. `/root/backups/` or `/etc/nginx/disabled/`), or use a suffix that is **guaranteed** not to match, such as `.disabled` or `.bak` **at the very end** of the name. Then validate: `nginx -t`, `visudo -c`, `sysctl --system`, `apachectl configtest`.
 
+**Practice:**
+
+- [ ] Create `/etc/sysctl.d/99-lab.conf` and a backup named `99-lab-old.conf` (bad) vs. `99-lab.conf.bak` (good); check which are applied with `sudo sysctl --system | grep lab`. Clean up afterwards
+- [ ] **Ubuntu:** create `/etc/cron.daily/lab.sh` and `/etc/cron.daily/lab` (both executable, both just `logger lab-cron`) and check `run-parts --test /etc/cron.daily`. Remove both afterwards
+
 ---
 
 ## 9. Verifying a Copy
@@ -324,6 +367,10 @@ sha256sum bigfile /mnt/backup/bigfile                      # compare checksums o
 (cd dst && sha256sum -c /tmp/src.sum --quiet) && echo "all files match"
 ```
 `diff -r` and `rsync -c` check **content**. Metadata (owners, modes) needs `ls -l`/`stat`, or `rsync -an --itemize-changes`, which reports exactly which attributes differ.
+
+**Practice:**
+
+- [ ] Verify with `diff -r` and `rsync -rnc --delete src/ /tmp/rs/`
 
 ---
 
@@ -357,6 +404,11 @@ sha256sum bigfile /mnt/backup/bigfile                      # compare checksums o
 | Manually copying configs to many servers | **Ansible** `copy`/`template`/`synchronize` modules | Repeatable, with backups and validation built in |
 | `cp` then `chmod` then `chown` | `install -m 0640 -o root -g app src dst` | One atomic-ish step, no insecure window |
 
+**Practice:**
+
+- [ ] Compare `cp -a src/* dst1/`, `cp -a src/. dst2/`, and `rsync -a src/ dst3/`. Which one is missing `.env`?
+- [ ] Compare `rsync -a src dst4/` vs. `rsync -a src/ dst5/`
+
 ---
 
 ## 12. Common Beginner Mistakes
@@ -375,53 +427,13 @@ sha256sum bigfile /mnt/backup/bigfile                      # compare checksums o
 > 11. **Copying a live database or VM disk** and calling it a backup.
 > 12. **Assuming a copy worked** without verifying it (`diff -r`, checksums).
 
----
+**Practice:**
 
-## 13. Hands-On Checklist
-
-Do these in `~/lab/copy` on **both** VMs.
-
-**cp basics and attributes**
-- [ ] Copy a file to a new name, into a directory, and several files into a directory
-- [ ] Run `cp -r src copy-r` and `cp -a src copy-a`, then compare with `ls -la` (timestamps, the `600` on `.env`), `stat`, and `ls -li` (the hard link)
-- [ ] Copy `src/current.conf` (the symlink) with `cp` and with `cp -a`. Which one is a link? Check with `ls -l`
-- [ ] As root, copy a file owned by another user with `cp` and `cp -a`, and compare the owners
-- [ ] Run `cp -r src /tmp/twice` two times and inspect `/tmp/twice`; repeat with `cp -rT`
-
-**Safety flags**
-- [ ] Try `cp -i`, `cp -n`, `cp -u`, `cp -b`, and `cp --backup=numbered` on an existing file, and check the results
-- [ ] Use `cp -t /tmp/missing-dir/ file` and read the error
-- [ ] Try `cp --parents conf/app.conf /tmp/p/` from inside `src`
-
-**Contents and hidden files**
-- [ ] Compare `cp -a src/* dst1/`, `cp -a src/. dst2/`, and `rsync -a src/ dst3/`. Which one is missing `.env`?
-- [ ] Compare `rsync -a src dst4/` vs. `rsync -a src/ dst5/`
-
-**Reflinks and sparse files**
-- [ ] **RHEL (XFS):** `xfs_info / | grep reflink`, then `cp --reflink=always` a large file and compare `df` before and after
-- [ ] **Ubuntu (ext4):** `cp --reflink=always` fails; `--reflink=auto` falls back to a normal copy
-- [ ] Check `ls -lh` and `du -h` on `sparse.img` and its copies; try `cp --sparse=never` and compare `du`
-
-**rsync**
-- [ ] Run `rsync -avhP src/ /tmp/rs/` twice: the second run transfers nothing
-- [ ] Change one file, rerun, and see only that file transferred
-- [ ] Delete a file in `src`, then `rsync -avhn --delete src/ /tmp/rs/` (dry run), then for real
-- [ ] Run `rsync -aHAX` vs. `rsync -a` on the lab tree and compare hard links (`ls -li`)
-- [ ] Verify with `diff -r` and `rsync -rnc --delete src/ /tmp/rs/`
-
-**Between servers (if you have both VMs)**
 - [ ] `scp` a file and a directory from RHEL to Ubuntu and back (use `-P` if SSH runs on another port)
-- [ ] Use `sftp` interactively: `ls`, `get`, `put`, `bye`
-- [ ] `rsync -avzP` a directory to the other VM, interrupt it with `Ctrl+C`, and rerun to see it resume
-
-**SELinux and naming (RHEL / Ubuntu)**
-- [ ] **RHEL:** create `~/index.html`, then `sudo cp` it to `/var/www/html/a.html` and `sudo cp -a` it to `/var/www/html/b.html`. Compare `ls -Z`, then `restorecon -v`
-- [ ] Create `/etc/sysctl.d/99-lab.conf` and a backup named `99-lab-old.conf` (bad) vs. `99-lab.conf.bak` (good); check which are applied with `sudo sysctl --system | grep lab`. Clean up afterwards
-- [ ] **Ubuntu:** create `/etc/cron.daily/lab.sh` and `/etc/cron.daily/lab` (both executable, both just `logger lab-cron`) and check `run-parts --test /etc/cron.daily`. Remove both afterwards
 
 ---
 
-## 14. Self-Check Questions
+## 13. Self-Check Questions
 
 > [!question]- 1. What does `cp -a` preserve that `cp -r` doesn't?
 > Owner/group (as root), exact permissions, timestamps, hard links, ACLs/xattrs/SELinux labels, and symlinks given directly as the source.
@@ -461,7 +473,7 @@ Do these in `~/lab/copy` on **both** VMs.
 
 ---
 
-## 15. Advanced (Read After You're Comfortable With Sections 1–14)
+## 14. Advanced (Read After You're Comfortable With Sections 1–14)
 
 > [!info] This section is optional for now
 > rsync internals, snapshot-style backups, and low-level copy details.

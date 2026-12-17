@@ -107,6 +107,12 @@ cmd1 ; cmd2           # run both regardless
 > [!failure] `A && B || C` is **not** if/then/else
 > `true && false || echo "C ran"` prints `C ran`, because **C runs if A fails *or* B fails**. Use a real `if` when B can fail.
 
+**Practice:**
+
+- [ ] Write `if grep -q …; then …; else …; fi` for a user in `/etc/passwd`
+- [ ] Show `true && false || echo C`, then rewrite it as a proper `if`
+- [ ] Make a script exit 1 with an error on stderr when it isn't run as root; check with `sudo` and without, and `echo $?`
+
 ---
 
 ## 3. `test`, `[ ]`, and `[[ ]]`
@@ -175,6 +181,14 @@ if [[ $host =~ $re ]]; then echo "role=${BASH_REMATCH[1]} number=${BASH_REMATCH[
 > [!warning] Strings vs numbers
 > `[[ 10 < 9 ]]` is **true** (as text, "1" sorts before "9"). Use `-lt` or `(( 10 < 9 ))` for numbers. `[ "$x" -gt 5 ]` with a non-numeric `x` gives `integer expression expected`. `(( ))` treats a leading `0` as **octal** (`08` is an error: use `10#08`).
 
+**Practice:**
+
+- [ ] Test every file test on `report.txt`, `empty.txt`, `full.txt`, `logs`, `link.txt`, `secret.txt` (as you and as root)
+- [ ] Break `[ ]` on purpose: `x=""; [ $x = a ]`, `x="a b"; [ $x = a ]`, `[ -n $x ]`; fix each with quotes or `[[ ]]`
+- [ ] Compare `[[ 10 < 9 ]]` with `(( 10 < 9 ))` and `[ 10 -lt 9 ]`
+- [ ] Match `web-01` with `=~` and print `BASH_REMATCH`
+- [ ] Under `set -e`, demonstrate that a failure inside `if cmd; then` doesn't stop the script
+
 ---
 
 ## 4. `case`: Many Branches, One Value
@@ -223,6 +237,11 @@ Prefer checking for the **tool or feature** you need (`command -v dnf`) over the
 >
 > - [ ] Lab `case-svc` passed
 
+**Practice:**
+
+- [ ] Write a `case` for `start|stop|restart|status` with a default usage message and exit 2
+- [ ] Detect the distribution with `/etc/os-release` on both an RHEL and an Ubuntu VM
+
 ## 5. Sysadmin Patterns: Check First, Then Act (Idempotency)
 
 An **idempotent** script can be run twice with the same result and no errors. Do that with a check before every change.
@@ -269,6 +288,11 @@ status=$( [ -f /run/reboot-required ] && echo "reboot needed" || echo "ok" )    
 (( n = big ? 100 : 10 ))                                                         # arithmetic ternary
 ```
 
+**Practice:**
+
+- [ ] Make a command fail with 126 (`touch x.sh; ./x.sh`) and with 137 (`sleep 100 & kill -9 $!; wait $!; echo $?`)
+- [ ] Write the idempotent script in Section 5 and **run it twice**; the second run must change nothing
+
 ---
 
 ## 6. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -283,6 +307,11 @@ status=$( [ -f /run/reboot-required ] && echo "reboot needed" || echo "ok" )    
 | Firewall active? | `firewall-cmd --state` | `ufw status` |
 | Version comparison | `rpmdev-vercmp A B`, or `sort -V` | `dpkg --compare-versions A lt B`, or `sort -V` |
 | Package manager exit codes | `dnf check-update` returns **100** when updates exist, 0 when none | `apt-get -s upgrade`, `apt list --upgradable` |
+
+**Practice:**
+
+- [ ] Put `[[ ]]` in a `#!/bin/sh` script and run it on Ubuntu (dash) and RHEL
+- [ ] Use `dnf check-update; echo $?` and explain the 100
 
 ---
 
@@ -338,27 +367,7 @@ status=$( [ -f /run/reboot-required ] && echo "reboot needed" || echo "ok" )    
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] Run Section 0 and read each `$?`; explain 0, 1, 2, 127
-- [ ] Make a command fail with 126 (`touch x.sh; ./x.sh`) and with 137 (`sleep 100 & kill -9 $!; wait $!; echo $?`)
-- [ ] Write `if grep -q …; then …; else …; fi` for a user in `/etc/passwd`
-- [ ] Test every file test on `report.txt`, `empty.txt`, `full.txt`, `logs`, `link.txt`, `secret.txt` (as you and as root)
-- [ ] Break `[ ]` on purpose: `x=""; [ $x = a ]`, `x="a b"; [ $x = a ]`, `[ -n $x ]`; fix each with quotes or `[[ ]]`
-- [ ] Compare `[[ 10 < 9 ]]` with `(( 10 < 9 ))` and `[ 10 -lt 9 ]`
-- [ ] Match `web-01` with `=~` and print `BASH_REMATCH`
-- [ ] Write a `case` for `start|stop|restart|status` with a default usage message and exit 2
-- [ ] Show `true && false || echo C`, then rewrite it as a proper `if`
-- [ ] Write the idempotent script in Section 5 and **run it twice**; the second run must change nothing
-- [ ] Detect the distribution with `/etc/os-release` on both an RHEL and an Ubuntu VM
-- [ ] Make a script exit 1 with an error on stderr when it isn't run as root; check with `sudo` and without, and `echo $?`
-- [ ] Put `[[ ]]` in a `#!/bin/sh` script and run it on Ubuntu (dash) and RHEL
-- [ ] Under `set -e`, demonstrate that a failure inside `if cmd; then` doesn't stop the script
-- [ ] Use `dnf check-update; echo $?` and explain the 100
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What does `if` actually test?
 > The **exit status** of a command: 0 means true, anything else false.
@@ -398,7 +407,7 @@ status=$( [ -f /run/reboot-required ] && echo "reboot needed" || echo "ok" )    
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Subshell and brace grouping, extended globs, `trap`, atomic operations, and function return values.
@@ -449,6 +458,10 @@ esac
 trap 'rc=$?; [ $rc -ne 0 ] && echo "FAILED (exit $rc) at line $LINENO" >&2' EXIT
 ```
 Used with `set -Eeuo pipefail`, this reports where an unexpected failure happened ([[Debugging]]).
+
+**Practice:**
+
+- [ ] Run Section 0 and read each `$?`; explain 0, 1, 2, 127
 
 ---
 

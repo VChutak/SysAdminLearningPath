@@ -118,6 +118,10 @@ http://127.0.0.1:5000/shop-staging-artifacts-123456789012/config/app.conf?X-Amz-
 
 Anyone with the URL can download that object for five minutes; it carries the signer's permissions, so treat it like a short-lived password.
 
+**Practice:**
+
+- [ ] Create a bucket with all four public access settings, KMS encryption and versioning
+
 ---
 
 ## 3. Getting a Deleted File Back
@@ -172,6 +176,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
 
 Storage classes from expensive to cheap: Standard, Intelligent-Tiering (moves objects automatically), Standard-IA and One Zone-IA (infrequent access, retrieval fee), Glacier Instant Retrieval, Glacier Flexible Retrieval (minutes to hours), Glacier Deep Archive (hours, cheapest).
 
+**Practice:**
+
+- [ ] Overwrite and delete an object, list its versions, and restore it by removing the delete marker
+- [ ] Add a lifecycle rule for noncurrent versions
+
 ---
 
 ## 4. EBS Volumes and Snapshots
@@ -184,6 +193,10 @@ snap-61593a5af9cae5d28	completed	50	True
 ```
 
 A 50 GiB encrypted snapshot. Snapshots are crash-consistent, like pulling the power cord: databases recover, but for application consistency stop writes or use the application's own backup (see [[Snapshots & Restore Testing]]). Turn on **EBS encryption by default** per region so no unencrypted volume is ever created. Snapshots that nobody deletes are a quiet cost: lifecycle them with Data Lifecycle Manager or AWS Backup.
+
+**Practice:**
+
+- [ ] Snapshot an EBS volume and explain what crash-consistent means
 
 ---
 
@@ -234,6 +247,11 @@ Major version upgrades need planning (test on a snapshot restore, check extensio
 > [!warning] Not run in the lab
 > Point-in-time restore, Multi-AZ failover, read replicas and connecting to the database were not tested: moto runs no database engine.
 
+**Practice:**
+
+- [ ] Create an RDS instance with a managed password, encryption, backups and deletion protection, then try to delete it
+- [ ] Write down your restore steps for the database and estimate how long they take
+
 ---
 
 ## 6. AWS Backup
@@ -256,17 +274,6 @@ And as on Linux: a backup is only real once you have restored from it. Schedule 
 - **Unattached EBS volumes and years of snapshots** on the bill (the next note finds one).
 - **RDS storage full**: turn on storage autoscaling and alarm on free storage space.
 - **Restores that nobody has tried** until the incident.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Create a bucket with all four public access settings, KMS encryption and versioning
-- [ ] Overwrite and delete an object, list its versions, and restore it by removing the delete marker
-- [ ] Add a lifecycle rule for noncurrent versions
-- [ ] Snapshot an EBS volume and explain what crash-consistent means
-- [ ] Create an RDS instance with a managed password, encryption, backups and deletion protection, then try to delete it
-- [ ] Write down your restore steps for the database and estimate how long they take
 
 ---
 

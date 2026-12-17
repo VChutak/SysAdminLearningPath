@@ -61,6 +61,10 @@ Understanding RAID is really just understanding which two of these three each le
 > [!warning] RAID is not a backup
 > This bears repeating because it's the single most common RAID misunderstanding: RAID protects against a **disk hardware failure**. It does nothing whatsoever to protect against accidental deletion, a bad `rm -rf`, ransomware, a bug that corrupts data, or an administrator's own mistake — all of those get faithfully and instantly replicated (or parity-recalculated) across every disk in the array right along with the data itself. RAID and backups solve two completely different problems.
 
+**Practice:**
+
+- [ ] Write one sentence explaining to a hypothetical junior admin why their RAID 1 array is not a backup
+
 ---
 
 ## 3. Creating an Array
@@ -132,6 +136,10 @@ UUID=<array-uuid>   /mnt/raid   ext4   defaults   0   2
 >
 > - [ ] Lab `raid-mirror` passed
 
+**Practice:**
+
+- [ ] Configure `/etc/mdadm.conf` (or the distribution equivalent) and rebuild the initramfs, then confirm the array reassembles correctly after a reboot
+
 ## 6. Simulating and Recovering From a Disk Failure
 
 This is the scenario the entire point of RAID exists for, and practicing it safely (on a test array, never production) is the single most valuable hands-on exercise for this topic:
@@ -149,6 +157,13 @@ cat /proc/mdstat                                     # watch the rebuild/resync 
 
 > [!failure] The real danger: a second failure during rebuild
 > Rebuilding an array after replacing a failed disk means reading **every single block** off every remaining disk to reconstruct the lost data — this is exactly the moment additional, already-stressed disks (often from the same batch, same age, same usage pattern) are statistically most likely to fail too. For RAID 5 specifically, a second disk failure during rebuild means **total data loss** — this well-known weakness is the entire reason RAID 6 (tolerating two simultaneous failures) exists, and why RAID 5 is increasingly considered a poor choice for large modern disks, where rebuild times have grown long enough to make this scenario meaningfully likely.
+
+**Practice:**
+
+- [ ] Create a small test RAID 1 array from two loopback files or spare partitions and confirm it syncs successfully via `/proc/mdstat`
+- [ ] Format and mount the array, write data to it, and confirm it persists
+- [ ] Deliberately fail and remove a disk, confirm the array is degraded but still serving data, then add a replacement and watch it rebuild
+- [ ] Explain, without looking it up, why RAID 5 is considered riskier than RAID 6 on modern large-capacity disks
 
 ---
 
@@ -220,16 +235,6 @@ sudo mdadm --monitor --scan --oneshot --test   # send a test alert for every arr
 | Add a spare | `mdadm --manage /dev/md0 --add DEV` (on a healthy array) |
 | Alerts | `MAILADDR` in mdadm.conf · `systemctl enable --now mdmonitor` |
 | Stop an array | `umount` → `mdadm --stop /dev/md0` → `mdadm --zero-superblock DEV…` |
-
----
-
-## Hands-On Checklist
-- [ ] Create a small test RAID 1 array from two loopback files or spare partitions and confirm it syncs successfully via `/proc/mdstat`
-- [ ] Format and mount the array, write data to it, and confirm it persists
-- [ ] Deliberately fail and remove a disk, confirm the array is degraded but still serving data, then add a replacement and watch it rebuild
-- [ ] Configure `/etc/mdadm.conf` (or the distribution equivalent) and rebuild the initramfs, then confirm the array reassembles correctly after a reboot
-- [ ] Explain, without looking it up, why RAID 5 is considered riskier than RAID 6 on modern large-capacity disks
-- [ ] Write one sentence explaining to a hypothetical junior admin why their RAID 1 array is not a backup
 
 ---
 

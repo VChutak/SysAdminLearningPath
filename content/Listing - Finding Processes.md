@@ -134,6 +134,13 @@ ps -eLf | wc -l                  # total threads on the system
 | `I` | Idle kernel thread | Ignore |
 | Modifiers | `s` session leader · `+` foreground process group · `l` multi-threaded · `<` high priority · `N` low priority · `L` locked pages | e.g. `Ssl` = sleeping, session leader, multi-threaded: a typical daemon |
 
+**Practice:**
+
+- [ ] Compare `ps aux` and `ps -ef` side by side; find PID, PPID, owner, TTY, STAT, and command for `sshd`
+- [ ] Top 10 by memory and by CPU with `ps -eo … --sort`; run the `yes` hog for a minute, then compare `ps` `%CPU` with `top` after killing and restarting it
+- [ ] `ps -ef --forest`, `pstree -ap`, and `pstree -s -p $$` (your own shell's ancestors)
+- [ ] Find a multi-threaded process (`STAT` contains `l`) and list its threads with `ps -T -p PID`
+
 ---
 
 ## 2. Finding Processes Cleanly (`pgrep`, `pidof`)
@@ -171,6 +178,13 @@ rpm -qf "$(sudo readlink -f /proc/PID/exe)"        # RHEL: owning package
 dpkg -S "$(sudo readlink -f /proc/PID/exe)"        # Ubuntu
 cat /proc/PID/cgroup                               # cgroup path (container processes show a container scope)
 ```
+
+**Practice:**
+
+- [ ] Print just the PIDs of nginx/httpd with `ps -o pid= -C nginx`
+- [ ] `pgrep sleep`, `pgrep -a sleep`, `pgrep -c sleep`, `pgrep -o sleep`, `pgrep -n sleep`, `pgrep -u $USER`
+- [ ] Start `python3 -c 'import time; time.sleep(999)' &` and find it with `pgrep -x python3` vs. `pgrep -fa 'time.sleep'`
+- [ ] Use `pgrep -x nginx >/dev/null && echo up || echo down` and `systemctl is-active nginx`; compare
 
 ---
 
@@ -223,6 +237,12 @@ The header shows uptime and load, task counts (running/sleeping/stopped/**zombie
 | `iotop` / `iotop-c` | Processes by disk I/O |
 | `systemd-cgtop` | Resource use per service/cgroup (see [[Services Running]]) |
 | `watch -n 2 'ps -eo pid,%mem,cmd --sort=-%mem \| head'` | Repeat any command every 2 s |
+
+**Practice:**
+
+- [ ] In `top`: `P`, `M`, `1`, `c`, `H`, `V`, `u`, an `o` filter (`COMMAND=yes`), then `k` to kill the `yes` hog and `r` to renice the `sleep`
+- [ ] Save a layout with `W`; run `top -b -n 1 -o %MEM | head -20` for a ticket
+- [ ] In `htop`: tree view (`F5`), filter (`F4`), tag two processes with `Space` and kill them with `F9`
 
 ---
 
@@ -280,6 +300,10 @@ sudo fuser -v 8080/tcp                     # processes using a port
 >
 > - [ ] Lab `ps-inspect` passed
 
+**Practice:**
+
+- [ ] `sudo lsof -p PID`, `sudo lsof -i :22`, `sudo lsof -u $USER | head`, `sudo fuser -v 22/tcp`
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |
@@ -322,6 +346,11 @@ sudo fuser -v 8080/tcp                     # processes using a port
 | Only `top` | `top` + `htop`/`atop` + `pidstat` (history) | Interactive and historical views |
 | Guessing a process's origin | `pstree -s`, `systemctl status PID`, `/proc/PID/cgroup`, `rpm -qf`/`dpkg -S` | Facts instead of guesses |
 
+**Practice:**
+
+- [ ] Show only `sshd` processes three ways: `ps -C sshd`, `pgrep -a -x sshd`, `ps aux | grep '[s]shd'` (the `[s]` trick avoids matching grep itself)
+- [ ] Find which systemd unit owns three random PIDs (`systemctl status PID` or `ps -o unit= -p PID`)
+
 ---
 
 ## 8. Common Beginner Mistakes
@@ -338,40 +367,13 @@ sudo fuser -v 8080/tcp                     # processes using a port
 > 9. **Mixing BSD and UNIX `ps` options** (`ps -aux`), or expecting `ps aux` to show PPIDs (use `ps -ef` or `-o ppid`).
 > 10. **Trusting `/proc/PID/environ`** to show variables the program set after it started.
 
----
+**Practice:**
 
-## 9. Hands-On Checklist
-
-**ps**
-- [ ] Compare `ps aux` and `ps -ef` side by side; find PID, PPID, owner, TTY, STAT, and command for `sshd`
-- [ ] Top 10 by memory and by CPU with `ps -eo … --sort`; run the `yes` hog for a minute, then compare `ps` `%CPU` with `top` after killing and restarting it
-- [ ] Show only `sshd` processes three ways: `ps -C sshd`, `pgrep -a -x sshd`, `ps aux | grep '[s]shd'` (the `[s]` trick avoids matching grep itself)
-- [ ] `ps -ef --forest`, `pstree -ap`, and `pstree -s -p $$` (your own shell's ancestors)
-- [ ] Find a multi-threaded process (`STAT` contains `l`) and list its threads with `ps -T -p PID`
-- [ ] Print just the PIDs of nginx/httpd with `ps -o pid= -C nginx`
-
-**pgrep / pidof**
-- [ ] `pgrep sleep`, `pgrep -a sleep`, `pgrep -c sleep`, `pgrep -o sleep`, `pgrep -n sleep`, `pgrep -u $USER`
-- [ ] Start `python3 -c 'import time; time.sleep(999)' &` and find it with `pgrep -x python3` vs. `pgrep -fa 'time.sleep'`
-- [ ] Use `pgrep -x nginx >/dev/null && echo up || echo down` and `systemctl is-active nginx`; compare
-
-**top / htop**
-- [ ] In `top`: `P`, `M`, `1`, `c`, `H`, `V`, `u`, an `o` filter (`COMMAND=yes`), then `k` to kill the `yes` hog and `r` to renice the `sleep`
-- [ ] Save a layout with `W`; run `top -b -n 1 -o %MEM | head -20` for a ticket
-- [ ] In `htop`: tree view (`F5`), filter (`F4`), tag two processes with `Space` and kill them with `F9`
-
-**/proc & lsof**
 - [ ] For sshd's oldest PID: read `exe`, `cwd`, `cmdline`, `status`, `limits`, and count its `fd` entries
-- [ ] `sudo lsof -p PID`, `sudo lsof -i :22`, `sudo lsof -u $USER | head`, `sudo fuser -v 22/tcp`
-- [ ] Open a file with `tail -f /var/tmp/demo.txt &`, delete the file, recover it from `/proc/PID/fd/N`
-- [ ] Find which systemd unit owns three random PIDs (`systemctl status PID` or `ps -o unit= -p PID`)
-
-**RHCSA drill**
-- [ ] Start two hogs (`yes > /dev/null &` and the 300 MiB python); in under a minute, identify and kill the **CPU** hog and then the **memory** hog using only `top`; repeat using only `ps` + `kill`
 
 ---
 
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. What's the difference between `ps aux` and `ps -ef`?
 > Two option styles (BSD vs. UNIX) with different columns: `ps aux` shows %CPU, %MEM, RSS, VSZ, STAT; `ps -ef` shows PPID and a simpler layout.
@@ -414,7 +416,7 @@ sudo fuser -v 8080/tcp                     # processes using a port
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Tracing what a process does, namespaces, process accounting, and `/proc` internals.
@@ -460,6 +462,11 @@ Short-lived processes (started and finished between two `top` refreshes) are inv
 ### A6. PIDs, limits, and reuse
 - `cat /proc/sys/kernel/pid_max` (often 4194304 on 64-bit systems): PIDs are reused after wrapping around, so a stored PID can point to a **different** process later. That's why PID files and `kill $(cat pidfile)` are fragile, and why newer tools use **pidfd** handles internally.
 - PID 1 = `systemd`; PID 2 = `kthreadd` (parent of all kernel threads, shown in `[brackets]`).
+
+**Practice:**
+
+- [ ] Open a file with `tail -f /var/tmp/demo.txt &`, delete the file, recover it from `/proc/PID/fd/N`
+- [ ] Start two hogs (`yes > /dev/null &` and the 300 MiB python); in under a minute, identify and kill the **CPU** hog and then the **memory** hog using only `top`; repeat using only `ps` + `kill`
 
 ---
 

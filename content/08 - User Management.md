@@ -65,6 +65,11 @@ sudo userdel -r temp-user
 > [!danger] Never Run `usermod -G` Without `-a`!
 > Running `usermod -G docker deploy` (forgetting `-a` for *append*) removes `deploy` from `sudo`/`wheel` and every other supplementary group—potentially locking yourself out of administrative access! Always use **`usermod -aG`**.
 
+**Practice:**
+
+- [ ] Create a `deploy` user with `useradd -m -s /bin/bash`, add them to `sudo` (or `wheel`) with `usermod -aG`, and configure SSH key login ([[SSH & Tunneling|SSH]])
+- [ ] Create a system service account with `useradd -r -s /usr/sbin/nologin` and verify it cannot log in interactively
+
 ---
 
 ## 3. Users, Groups & Sudoers Configuration (`/etc/sudoers.d/`)
@@ -86,6 +91,10 @@ echo 'deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart nginx, /usr/bin/syst
 sudo chmod 440 /etc/sudoers.d/deploy-service-restarts
 sudo visudo -cf /etc/sudoers.d/deploy-service-restarts
 ```
+
+**Practice:**
+
+- [ ] Create a passwordless, least-privilege `/etc/sudoers.d/` rule validated with `sudo visudo -cf`
 
 ---
 
@@ -120,12 +129,8 @@ getfacl /var/log/nginx
 > ```
 > Verify with `id sarah`, `chage -l sarah`, `getent group sysadmins`, `ls -ld /srv/share`. All of these were run on a test system except the `/etc/profile.d` umask line. Note that `login.defs` changes do not touch existing accounts: use `chage` for those.
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-- [ ] Create a `deploy` user with `useradd -m -s /bin/bash`, add them to `sudo` (or `wheel`) with `usermod -aG`, and configure SSH key login ([[SSH & Tunneling|SSH]])
-- [ ] Create a passwordless, least-privilege `/etc/sudoers.d/` rule validated with `sudo visudo -cf`
-- [ ] Create a system service account with `useradd -r -s /usr/sbin/nologin` and verify it cannot log in interactively
 - [ ] Grant a secondary user read access to a log directory using `setfacl` and verify with `getfacl`
 
 ---

@@ -125,6 +125,13 @@ echo | openssl s_client -connect 127.0.0.1:8443 -servername app.lab.test -tls1_2
 
 To confirm TLS 1.0 and 1.1 are **refused by the server**, `openssl s_client -tls1` is not enough: OpenSSL 3 on a current distribution refuses them on the client side too ("no protocols available"). Use a scanner that carries its own old-protocol support: **testssl.sh** (`git clone --depth 1 https://github.com/testssl/testssl.sh` then `./testssl.sh host:443`), `nmap --script ssl-enum-ciphers -p 443 host`, or for public sites the Qualys SSL Labs test.
 
+**Practice:**
+
+- [ ] Write the TLS server block and the redirect; reload and check both with `curl`
+- [ ] Connect with `-tls1_2` and `-tls1_3` and note the cipher each time
+- [ ] Run testssl.sh against the lab port and read its protocol and cipher sections
+- [ ] Generate a configuration with the Mozilla generator for your nginx and OpenSSL versions and compare it with this note
+
 ---
 
 ## 3. HTTP to HTTPS
@@ -181,6 +188,11 @@ curl -sI --cacert ~/lab-http/ca.crt --resolve app.lab.test:8443:127.0.0.1 https:
 
 The `always` parameter adds the header to error responses (`404`, `500`) too. Without it, nginx adds headers only to `200`, `201`, `204`, `206`, `301`, `302`, `303`, `304`, `307` and `308`.
 
+**Practice:**
+
+- [ ] Add a `Content-Security-Policy-Report-Only` header to a page that uses an inline script, open it in a browser and read the console report
+- [ ] Check the headers of three websites you use (`curl -sI`) and rate them against the table in section 4
+
 ---
 
 ## 5. The `add_header` Trap
@@ -208,6 +220,11 @@ Every security header is gone from `/docs/`. `add_header` directives are inherit
 
 Always test headers on several paths, including error pages, not just `/`.
 
+**Practice:**
+
+- [ ] Reproduce the `add_header` trap, then fix it with an `include` file
+- [ ] Remove `always` and request a missing page: which headers disappear?
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -218,19 +235,6 @@ Always test headers on several paths, including error pages, not just `/`.
 - **Mixed content** warnings: an HTTPS page loading `http://` scripts or images. Fix the links; CSP `upgrade-insecure-requests` helps meanwhile.
 - **A CSP that broke the payment page** because the provider's script domain was not listed. Use report-only mode first.
 - **Private keys readable by everyone** (`-rw-r--r--`) or copied into a container image. Keys belong to root with mode `600`, or in a secrets store ([[D13 - Secrets and Supply-Chain Security]]).
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Write the TLS server block and the redirect; reload and check both with `curl`
-- [ ] Connect with `-tls1_2` and `-tls1_3` and note the cipher each time
-- [ ] Run testssl.sh against the lab port and read its protocol and cipher sections
-- [ ] Generate a configuration with the Mozilla generator for your nginx and OpenSSL versions and compare it with this note
-- [ ] Reproduce the `add_header` trap, then fix it with an `include` file
-- [ ] Remove `always` and request a missing page: which headers disappear?
-- [ ] Add a `Content-Security-Policy-Report-Only` header to a page that uses an inline script, open it in a browser and read the console report
-- [ ] Check the headers of three websites you use (`curl -sI`) and rate them against the table in section 4
 
 ---
 

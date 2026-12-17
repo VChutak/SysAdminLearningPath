@@ -88,6 +88,10 @@ Passed: 0 failure(s), 0 warning(s) in 20 files processed of 22 encountered. Last
 
 Profiles go from `min` through `basic`, `moderate`, `safety` and `shared` to `production`. Set the target in `.ansible-lint` (`profile: production`) so a legacy project can start lower and climb. Skip a rule on one line with a reason: `# noqa: no-changed-when -- read-only command`.
 
+**Practice:**
+
+- [ ] Lint an old playbook, fix every finding, and reach the `production` profile
+
 ---
 
 ## 3. Check Mode and Diffs
@@ -117,6 +121,10 @@ web-stg-1                  : ok=11   changed=2    unreachable=0    failed=0    s
 
 `changed=2` is the template and the handler it would notify; `skipped=1` is the `uri` health check, which skips in check mode. Read the diff in a pull request before running for real. Tasks that only read (`command: nginx -v`) should have `check_mode: false` and `changed_when: false` so they run and report correctly.
 
+**Practice:**
+
+- [ ] Change a variable and read the `--check --diff` output before applying
+
 ---
 
 ## 4. Idempotence
@@ -136,6 +144,10 @@ Ways to keep commands idempotent:
   register: v
   changed_when: false                        # reading changes nothing
 ```
+
+**Practice:**
+
+- [ ] Break idempotence on purpose, then fix it with `creates:` or `changed_when:`
 
 ---
 
@@ -234,6 +246,10 @@ Two problems the lab hit on the way. Without `ANSIBLE_ROLES_PATH`, converge fail
 
 While developing, use the steps separately: `molecule converge` (apply, keep the container), `molecule login` (look around), `molecule verify`, `molecule destroy`. Add more platforms (Ubuntu and Rocky, for example) to test every OS the role's `meta/main.yml` claims.
 
+**Practice:**
+
+- [ ] Write a Molecule scenario with converge, idempotence and verify
+
 ---
 
 ## 6. In CI
@@ -265,6 +281,10 @@ jobs:
 > [!warning] Not run in the lab
 > The workflow is a sketch; its commands were run locally above. Systemd containers need `privileged`, which GitHub-hosted runners allow.
 
+**Practice:**
+
+- [ ] Run lint and Molecule in a CI workflow
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -273,16 +293,6 @@ jobs:
 - **Roles that pass Molecule but fail on real servers** because the test image is cleaner than production. Test on the same base image you deploy.
 - **`changed` on every run** from `command` tasks, so nobody notices real changes. Make every task idempotent.
 - **Check mode failing** on a template for software that is not installed yet. Expected; check mode cannot predict earlier changes.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Lint an old playbook, fix every finding, and reach the `production` profile
-- [ ] Change a variable and read the `--check --diff` output before applying
-- [ ] Write a Molecule scenario with converge, idempotence and verify
-- [ ] Break idempotence on purpose, then fix it with `creates:` or `changed_when:`
-- [ ] Run lint and Molecule in a CI workflow
 
 ---
 

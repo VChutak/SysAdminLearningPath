@@ -88,6 +88,11 @@ Run `./catcher.sh &` and send signals from the same shell, or from a second SSH 
 ### Who sends signals?
 - **You**, with `kill` and friends; the **keyboard** (`Ctrl+C/Z/\`); the **kernel** (SIGSEGV on a crash, SIGPIPE, SIGCHLD, **SIGKILL from the OOM killer**, see [[Available Memory / Disk]]); **systemd** (`systemctl stop/kill/reload`); **container runtimes**; and **other programs** (`logrotate` sends SIGHUP).
 
+**Practice:**
+
+- [ ] `kill -l`, `kill -l 15`, `kill -l TERM`; `man 7 signal`: find which signals can't be caught
+- [ ] Press `Ctrl+C`, `Ctrl+Z`, `Ctrl+\` on a running `sleep 100` in the foreground and note the messages
+
 ---
 
 ## 2. Sending Signals Safely (`kill`, `pkill`, `killall`, `systemctl kill`)
@@ -175,6 +180,13 @@ Why systemd beats `kill PID`: it knows **all** processes of the service (cgroup)
 - **Jobs in your shell:** `kill %1`, `kill -STOP %2` (see [[Background / Foreground Processes]]).
 - **Desktop:** `xkill` (click a window to kill its client) on graphical systems.
 
+**Practice:**
+
+- [ ] Run `./catcher.sh &`; send `kill -HUP`, `kill -USR1`, `kill -INT`, and `kill -TERM` and read what it prints; then `./catcher.sh &` again and try `kill -9`: no cleanup message
+- [ ] `sleep 600 &` then: `kill -0 $!` (check), `kill -STOP $!` (see `T` in `ps -o pid,stat,cmd -p $!`), `kill -TERM $!` (nothing: it's stopped!), `kill -CONT $!` (now it dies)
+- [ ] `pkill -f` pattern test: start `python3 -c 'import time; time.sleep(999)' &` and match it with `pgrep -fa 'time.sleep'` before `pkill -f 'time.sleep'`
+- [ ] Kill a **process group**: `(sleep 300 | sleep 300 | sleep 300) &`, find the PGID (`ps -o pid,pgid,cmd`), `kill -TERM -- -PGID`
+
 ---
 
 ## 3. Reload vs. Restart: SIGHUP and Friends
@@ -212,6 +224,12 @@ Not every program reloads on SIGHUP: **some just terminate** (the default action
 >
 > - [ ] Lab `signal-reload` passed
 
+**Practice:**
+
+- [ ] `systemctl kill -s HUP sshd` (RHEL) / `ssh` (Ubuntu) and confirm your session survives; `journalctl -u sshd -n 5`
+- [ ] Create a test unit (`/etc/systemd/system/sigtest.service`, `ExecStart=/home/USER/lab-signals/catcher.sh`, `Restart=always`); `systemctl start sigtest`; `kill $(systemctl show -p MainPID --value sigtest)` and watch it restart; then `systemctl stop sigtest` and read the journal for the TERM handler message; remove it afterward
+- [ ] `nginx -t && systemctl reload nginx` (or Apache): check the reload in the journal and that existing connections survived
+
 ## 4. When a Process Won't Die
 
 Work through the possibilities in order:
@@ -245,6 +263,11 @@ Work through the possibilities in order:
 > ```
 >
 > - [ ] Lab `signal-stubborn` passed
+
+**Practice:**
+
+- [ ] Make a zombie (see [[Services Running]] Section 9), try `kill -9` on it (no effect), then fix via the parent
+- [ ] (Lab only) Hang an NFS mount (see [[Mounts]]), observe a `D`-state `ls`, try `kill -9`, then restore the server
 
 ## 5. How systemd, Docker & Kubernetes Stop Things
 
@@ -283,6 +306,12 @@ Restart=on-failure
   - Make the app **handle SIGTERM** (stop accepting connections, finish requests, exit 0). Frameworks usually have a "graceful shutdown" option.
 - **Check:** `docker top CONTAINER` / `podman top CONTAINER` (is the app PID 1 or a child of `sh`?), and time `docker stop` (≈10 s means SIGKILL was needed).
 - See [[16 - Containerization]], [[Containers|Docker]], [[Kubernetes Basics|Kubernetes]].
+
+**Practice:**
+
+- [ ] Set `TimeoutStopSec=5` and a script that ignores SIGTERM (`trap '' TERM`); watch `systemctl stop` take 5 s then SIGKILL (`journalctl -u sigtest`)
+- [ ] Build two tiny images, one with `CMD python3 -c '…sleep…'` (shell form) and one with the exec form; time `podman stop` for each (≈10 s vs. immediate); try `podman run --init` with the shell form
+- [ ] `podman top CONTAINER` / `ps -ef --forest`: see whether the app or `sh` is PID 1
 
 ---
 
@@ -329,6 +358,10 @@ Restart=on-failure
 | Shell-form Docker `CMD` | Exec form + `--init`/`tini` | Signals reach the app; zombies reaped |
 | `docker kill` for routine stops | `docker stop` (TERM → KILL) | Graceful |
 
+**Practice:**
+
+- [ ] Start three `sleep 500 &`; preview with `pgrep -a sleep`, then `pkill -x sleep`; check with `pgrep sleep`
+
 ---
 
 ## 9. Common Beginner Mistakes
@@ -349,36 +382,7 @@ Restart=on-failure
 
 ---
 
-## 10. Hands-On Checklist
-
-**Basics**
-- [ ] `kill -l`, `kill -l 15`, `kill -l TERM`; `man 7 signal`: find which signals can't be caught
-- [ ] Run `./catcher.sh &`; send `kill -HUP`, `kill -USR1`, `kill -INT`, and `kill -TERM` and read what it prints; then `./catcher.sh &` again and try `kill -9`: no cleanup message
-- [ ] `sleep 600 &` then: `kill -0 $!` (check), `kill -STOP $!` (see `T` in `ps -o pid,stat,cmd -p $!`), `kill -TERM $!` (nothing: it's stopped!), `kill -CONT $!` (now it dies)
-- [ ] Press `Ctrl+C`, `Ctrl+Z`, `Ctrl+\` on a running `sleep 100` in the foreground and note the messages
-
-**Targeting**
-- [ ] Start three `sleep 500 &`; preview with `pgrep -a sleep`, then `pkill -x sleep`; check with `pgrep sleep`
-- [ ] `pkill -f` pattern test: start `python3 -c 'import time; time.sleep(999)' &` and match it with `pgrep -fa 'time.sleep'` before `pkill -f 'time.sleep'`
-- [ ] Kill a **process group**: `(sleep 300 | sleep 300 | sleep 300) &`, find the PGID (`ps -o pid,pgid,cmd`), `kill -TERM -- -PGID`
-- [ ] `systemctl kill -s HUP sshd` (RHEL) / `ssh` (Ubuntu) and confirm your session survives; `journalctl -u sshd -n 5`
-
-**Services**
-- [ ] Create a test unit (`/etc/systemd/system/sigtest.service`, `ExecStart=/home/USER/lab-signals/catcher.sh`, `Restart=always`); `systemctl start sigtest`; `kill $(systemctl show -p MainPID --value sigtest)` and watch it restart; then `systemctl stop sigtest` and read the journal for the TERM handler message; remove it afterward
-- [ ] Set `TimeoutStopSec=5` and a script that ignores SIGTERM (`trap '' TERM`); watch `systemctl stop` take 5 s then SIGKILL (`journalctl -u sigtest`)
-- [ ] `nginx -t && systemctl reload nginx` (or Apache): check the reload in the journal and that existing connections survived
-
-**Stubborn processes**
-- [ ] Make a zombie (see [[Services Running]] Section 9), try `kill -9` on it (no effect), then fix via the parent
-- [ ] (Lab only) Hang an NFS mount (see [[Mounts]]), observe a `D`-state `ls`, try `kill -9`, then restore the server
-
-**Containers (if installed)**
-- [ ] Build two tiny images, one with `CMD python3 -c '…sleep…'` (shell form) and one with the exec form; time `podman stop` for each (≈10 s vs. immediate); try `podman run --init` with the shell form
-- [ ] `podman top CONTAINER` / `ps -ef --forest`: see whether the app or `sh` is PID 1
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What does `kill PID` do by default?
 > It sends SIGTERM (15), a polite request to terminate that the program can catch and handle.
@@ -424,7 +428,7 @@ Restart=on-failure
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Signal handling in scripts and programs, real-time signals, `signalfd`/`pidfd`, and kernel details.

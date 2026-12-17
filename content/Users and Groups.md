@@ -65,6 +65,13 @@ What this means in practice:
 - If `alice` is UID 1001 on server A but UID 1005 on server B, a file copied or shared via NFS between them appears to belong to a **different user** (section 9).
 - Inside a container, UID 1000 may have a different **name** than UID 1000 on the host, but the kernel treats them the same (unless user namespaces remap them; section 9).
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] Compare `ls -l` and `ls -ln` on `/etc` and `/home`
+- [ ] `podman run --rm -v ./data:/data:Z alpine touch /data/x` (`:Z` on RHEL; create `./data` first), then `ls -ln ./data`: which host UID owns the file?
+
 ---
 
 ## 2. The Identity Files
@@ -145,6 +152,15 @@ sudo pwck -r      # check /etc/passwd + /etc/shadow for errors (read-only)
 sudo grpck -r     # check /etc/group + /etc/gshadow
 ```
 
+**Practice:**
+
+- [ ] Read `/etc/passwd`, `/etc/group`, and `sudo cat /etc/shadow`; label every field of your own account's lines
+- [ ] Run `ls -l /etc/passwd /etc/shadow /etc/group /etc/gshadow` and compare RHEL vs. Ubuntu permissions; try `cat /etc/shadow` as a normal user
+- [ ] Check the hash prefix of your password (`sudo getent shadow $USER | cut -c1-20`) and `grep ENCRYPT_METHOD /etc/login.defs` on both distros
+- [ ] Run `sudo pwck -r` and `sudo grpck -r`
+- [ ] Find all members of a group including primary-group members (the awk command in 2.3)
+- [ ] `getent passwd | wc -l` vs. `wc -l /etc/passwd`
+
 ---
 
 ## 3. Primary vs. Supplementary Groups
@@ -169,6 +185,10 @@ sudo usermod -aG labteam labalice
 id labalice            # uid=1001(labalice) gid=1001(labalice) groups=1001(labalice),1003(labteam)
 sudo -u labalice touch /tmp/a.txt; ls -l /tmp/a.txt     # group = labalice (primary)
 ```
+
+**Practice:**
+
+- [ ] Use `sg labteam -c 'touch /tmp/sg-test'` and check the group of the file
 
 ---
 
@@ -221,6 +241,13 @@ On **Ubuntu**, `adduser alice docker` and `deluser alice docker` also add and re
 >
 > - [ ] Lab `group-primary` passed
 
+**Practice:**
+
+- [ ] Create `labteam`, add `labalice` with `gpasswd -a`, add `labbob` with `usermod -aG`, inspect with `getent group labteam`, `id`, and `groups`
+- [ ] Make `labalice` a group admin (`gpasswd -A`) and let her add `labbob` without sudo (`sudo -iu labalice gpasswd -a labbob labteam`)
+- [ ] Rename the group with `groupmod -n`, check that files owned by it still show the new name, then change its GID and find files with the old number
+- [ ] Try to `groupdel` someone's primary group and read the error
+
 ## 5. When Do Group Changes Take Effect?
 
 > [!warning] Group membership is fixed when a login session starts
@@ -245,6 +272,10 @@ Ways to pick up the change:
 > [!example] Day-to-day: "I added myself to `docker` but still get permission denied"
 > `docker ps` → `permission denied while trying to connect to the Docker daemon socket`. Run `id` and the group is missing. **Log out and in** (or `newgrp docker`). The same goes for `libvirt`, `wheel`/`sudo`, `dialout`, etc. And services running as that user need a **restart** to get new groups.
 
+**Practice:**
+
+- [ ] Add **yourself** to `labteam` and compare `id` vs. `id $USER`, then use `newgrp labteam` and run `id` again (note the primary group change), then `exit`
+
 ---
 
 ## 6. UID/GID Ranges Across Distributions
@@ -265,6 +296,10 @@ The ranges are configured in `/etc/login.defs` (`UID_MIN`, `UID_MAX`, `SYS_UID_M
 > **RHEL/CentOS 6 and older** started human users at **UID 500** (system accounts `1–499`). Servers migrated from those days often still have users with UIDs in the 500s, which can clash with modern service accounts or confuse scripts that assume "≥ 1000 = human".
 
 The first human user is almost always **UID 1000**: `ubuntu` on Ubuntu cloud images, `ec2-user` on Amazon Linux, `cloud-user`/`rocky`/`almalinux` on RHEL-family images.
+
+**Practice:**
+
+- [ ] `getent passwd 0`, `getent passwd 65534`, `getent group nobody nogroup`; note the distro difference
 
 ---
 
@@ -291,6 +326,12 @@ Some groups grant **powerful access**. Treat membership in them like a privilege
 getent group wheel sudo docker adm systemd-journal disk lxd libvirt 2>/dev/null
 ```
 "Who effectively has root?" = members of `wheel`/`sudo`, `docker`, `lxd`, and `disk`, plus anyone with sudo rules (`sudo -l -U user`), plus anyone who can write root-run scripts. That's a standard audit question.
+
+**Practice:**
+
+- [ ] List the members of `wheel`/`sudo`, `adm`, `systemd-journal`, `docker`, and `disk` on each VM
+- [ ] Add a test user to `systemd-journal`, log in as them, and run `journalctl -n 5` (works without sudo). Then remove them
+- [ ] Explain (in your notes) why `docker` group membership equals root
 
 ---
 
@@ -329,6 +370,10 @@ Never write `grep alice /etc/passwd` in scripts that must work on directory-join
 > sudo authselect select sssd with-mkhomedir with-faillock --force
 > ```
 > On **Ubuntu**, `nsswitch.conf` is edited directly (or by package scripts), and PAM is managed by `pam-auth-update`.
+
+**Practice:**
+
+- [ ] Read `/etc/nsswitch.conf` on both. **RHEL:** run `authselect current`
 
 ---
 
@@ -370,6 +415,11 @@ Copying files between servers with `rsync -a`/`tar` restores owners **by name if
 >
 > - [ ] Lab `uid-mismatch` passed
 
+**Practice:**
+
+- [ ] Create a file inside the `newgrp` shell and outside it, and compare their group owners
+- [ ] `grep $USER /etc/subuid /etc/subgid`; run `podman unshare cat /proc/self/uid_map` (install podman if needed)
+
 ## 10. Who Am I, Really? (Identity Inside Scripts and Sessions)
 
 ```bash
@@ -384,6 +434,10 @@ ps -o user,uid,group,gid,supgrp -p $$      # your shell process's credentials
 grep -E '^(Uid|Gid|Groups)' /proc/$$/status # the kernel's view (real, effective, saved, filesystem IDs)
 ```
 In scripts: `if [ "$(id -u)" -ne 0 ]; then echo "run as root" >&2; exit 1; fi`.
+
+**Practice:**
+
+- [ ] Run `grep -E '^(Uid|Gid|Groups)' /proc/$$/status` and `ps -o user,group,supgrp -p $$`
 
 ---
 
@@ -438,47 +492,7 @@ In scripts: `if [ "$(id -u)" -ne 0 ]; then echo "run as root" >&2; exit 1; fi`.
 
 ---
 
-## 14. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**Files and numbers**
-- [ ] Read `/etc/passwd`, `/etc/group`, and `sudo cat /etc/shadow`; label every field of your own account's lines
-- [ ] Run `ls -l /etc/passwd /etc/shadow /etc/group /etc/gshadow` and compare RHEL vs. Ubuntu permissions; try `cat /etc/shadow` as a normal user
-- [ ] Check the hash prefix of your password (`sudo getent shadow $USER | cut -c1-20`) and `grep ENCRYPT_METHOD /etc/login.defs` on both distros
-- [ ] Compare `ls -l` and `ls -ln` on `/etc` and `/home`
-- [ ] Run `sudo pwck -r` and `sudo grpck -r`
-
-**Groups**
-- [ ] Create `labteam`, add `labalice` with `gpasswd -a`, add `labbob` with `usermod -aG`, inspect with `getent group labteam`, `id`, and `groups`
-- [ ] Find all members of a group including primary-group members (the awk command in 2.3)
-- [ ] Make `labalice` a group admin (`gpasswd -A`) and let her add `labbob` without sudo (`sudo -iu labalice gpasswd -a labbob labteam`)
-- [ ] Rename the group with `groupmod -n`, check that files owned by it still show the new name, then change its GID and find files with the old number
-- [ ] Try to `groupdel` someone's primary group and read the error
-
-**Sessions**
-- [ ] Add **yourself** to `labteam` and compare `id` vs. `id $USER`, then use `newgrp labteam` and run `id` again (note the primary group change), then `exit`
-- [ ] Create a file inside the `newgrp` shell and outside it, and compare their group owners
-- [ ] Use `sg labteam -c 'touch /tmp/sg-test'` and check the group of the file
-- [ ] Run `grep -E '^(Uid|Gid|Groups)' /proc/$$/status` and `ps -o user,group,supgrp -p $$`
-
-**Special groups**
-- [ ] List the members of `wheel`/`sudo`, `adm`, `systemd-journal`, `docker`, and `disk` on each VM
-- [ ] Add a test user to `systemd-journal`, log in as them, and run `journalctl -n 5` (works without sudo). Then remove them
-- [ ] Explain (in your notes) why `docker` group membership equals root
-
-**NSS and identity sources**
-- [ ] Read `/etc/nsswitch.conf` on both. **RHEL:** run `authselect current`
-- [ ] `getent passwd 0`, `getent passwd 65534`, `getent group nobody nogroup`; note the distro difference
-- [ ] `getent passwd | wc -l` vs. `wc -l /etc/passwd`
-
-**Containers**
-- [ ] `grep $USER /etc/subuid /etc/subgid`; run `podman unshare cat /proc/self/uid_map` (install podman if needed)
-- [ ] `podman run --rm -v ./data:/data:Z alpine touch /data/x` (`:Z` on RHEL; create `./data` first), then `ls -ln ./data`: which host UID owns the file?
-
----
-
-## 15. Self-Check Questions
+## 14. Self-Check Questions
 
 > [!question]- 1. Does the kernel know usernames?
 > No. It works only with numeric UIDs and GIDs. Names are mapped to numbers in userspace via NSS.
@@ -521,7 +535,7 @@ Do these on **both** VMs.
 
 ---
 
-## 16. Advanced (Read After You're Comfortable With Sections 1–15)
+## 15. Advanced (Read After You're Comfortable With Sections 1–15)
 
 > [!info] This section is optional for now
 > Process credentials, systemd's user database, and directory integration details.

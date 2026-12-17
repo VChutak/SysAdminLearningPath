@@ -127,6 +127,16 @@ For anything more than a line or two, use an editor:
 
 `sudoedit /etc/file` (or `sudo -e`) edits a system file safely: it opens a temp copy in your editor *as you* and writes it back as root.
 
+**Practice:**
+
+Do these in `~/lab/create` on **both** VMs unless noted.
+
+- [ ] Create files with `touch`, `echo >`, `echo >>`, `cat >` (Ctrl+D), and a here-document. Check each with `cat`
+- [ ] Run `touch` on an existing file and compare `stat` output before and after
+- [ ] Turn on `set -o noclobber`, try `echo x > existing.txt`, then use `>|`. Turn it off with `set +o noclobber`
+- [ ] Try `sudo echo test > /etc/lab-test.conf` and read the error. Then do it correctly with `sudo tee`, and remove the file afterwards
+- [ ] Create a directory containing only a hidden file. Watch `rmdir` fail, then find the cause with `ls -A`
+
 ---
 
 ## 2. Creating Directories (`mkdir`)
@@ -153,6 +163,11 @@ sudo mkdir -p -m 0750 /var/log/orders-api
 > [!note] Brace expansion rules
 > No spaces inside the braces: `{bin,config,logs}` works, `{bin, config}` does not. Braces can be nested and combined: `mkdir -p app/{src/{api,ui},tests}`. Preview what a pattern expands to with `echo app/{src/{api,ui},tests}`.
 
+**Practice:**
+
+- [ ] Create `file{1..10}.txt` and a tree with `mkdir -p project/{src/{api,ui},docs,tests}`, then view it with `tree`
+- [ ] Run `mkdir -p -m 0700 a/b/c`, then `ls -ld a a/b a/b/c`. Which directories got `0700`?
+
 ---
 
 ## 3. Default Permissions for New Files (`umask`)
@@ -176,6 +191,11 @@ touch t.txt; mkdir d; ls -ld t.txt d
 
 > [!note] RHEL: new files get the right SELinux label automatically
 > A file **created** inside a directory inherits that directory's default SELinux label (e.g. a file created directly in `/var/www/html` gets `httpd_sys_content_t`). Problems come from **moving** files in from elsewhere (see [[Moving Files / Directories]]). So when possible, create files where they will live.
+
+**Practice:**
+
+- [ ] Check `umask`, create a file and a directory, and confirm the permissions match the table in section 3
+- [ ] **RHEL:** create a file directly in `/var/www/html` (install `httpd`) and check its label with `ls -Z`. It's correct without `restorecon`
 
 ---
 
@@ -218,6 +238,11 @@ TMP_DIR=$(mktemp -d -t deploy.XXXXXXXXXX)   # named template; respects $TMPDIR
 
 trap 'rm -rf -- "$TMP_DIR"' EXIT            # auto-cleanup when the script exits, even on errors
 ```
+
+**Practice:**
+
+- [ ] Use `sudo install -m 0600 -o root -g root /dev/null /etc/lab-secret.env`, fill it with `sudo tee`, verify it is `0600`, then remove it
+- [ ] Write a tiny script that uses `mktemp -d` with `trap 'rm -rf -- "$TMP_DIR"' EXIT`, prints the path, and exits. Confirm the directory is gone afterwards
 
 ---
 
@@ -296,6 +321,12 @@ find /var/log/app -type f -name "*.log.gz" -mtime +30 -delete
 > [!danger] Order matters: `-delete` acts at the position where it appears
 > `find /var/log/app -delete -name "*.gz"` deletes **everything** under `/var/log/app`, because `-delete` runs before the name test. Always put `-delete` last, and always run the command without it first.
 
+**Practice:**
+
+- [ ] Practice `rm`, `rm -i`, `rm -I`, `rm -v`, `rmdir`, `rmdir -p`, and `rm -r` on sandbox files
+- [ ] Make files with `touch -d "60 days ago"`, preview them with `find . -mtime +30`, count them with `wc -l`, then delete them with `-delete`
+- [ ] As root: `touch /root/imm.txt && chattr +i /root/imm.txt`, try `rm`, inspect with `lsattr`, then `chattr -i` and delete
+
 ---
 
 ## 6. Production Guardrails Against Catastrophic `rm -rf`
@@ -338,6 +369,10 @@ rm -rf -- ./*
 > ```
 >
 > - [ ] Lab `creating-deleting-tree` passed
+
+**Practice:**
+
+- [ ] Create and delete a file named `-rf` using `--` and `./`
 
 ## 7. "I Deleted a Huge Log but the Disk Is Still Full" (Deleted-but-Open Files)
 
@@ -385,6 +420,12 @@ The file keeps its name and the process keeps writing to it, but the space is fr
 > 2. **Inodes** exhausted (millions of tiny files) → `df -i`
 > 3. Where the space actually is → `sudo du -xh --max-depth=1 / | sort -h` (`-x` stays on one filesystem)
 
+**Practice:**
+
+- [ ] Simulate a deleted-but-open file: `while true; do date >> /tmp/held.log; sleep 1; done &` → `rm /tmp/held.log` → `sudo lsof +L1` (find it) → `kill %1` (stop the background job) → confirm with `lsof +L1` that it's gone
+- [ ] Repeat, but free the space with `truncate -s 0` instead of `rm`, and see that the file keeps growing from 0
+- [ ] Run `df -h` and `df -i` and explain what each shows
+
 ---
 
 ## 8. Files That Create and Delete Themselves (`/run`, `/tmp`, `systemd-tmpfiles`)
@@ -404,6 +445,12 @@ man tmpfiles.d                                               # full syntax
 ```
 
 The distro defaults live in `/usr/lib/tmpfiles.d/`. Files in `/etc/tmpfiles.d/` with the same name **override** them, which is the general systemd pattern for configuration.
+
+**Practice:**
+
+- [ ] Run `ls -ld /run /var/run /tmp /var/tmp` and `findmnt /run`. Which are tmpfs or symlinks?
+- [ ] Read `man tmpfiles.d` and look at `/usr/lib/tmpfiles.d/tmp.conf`
+- [ ] Create `/etc/tmpfiles.d/lab.conf` with `d /run/lab 0755 root root -`, apply it with `systemd-tmpfiles --create`, and verify the directory. Reboot and confirm it is recreated
 
 ---
 
@@ -434,6 +481,10 @@ The distro defaults live in `/usr/lib/tmpfiles.d/`. Files in `/etc/tmpfiles.d/` 
 | `safe-rm` / `trash-cli` on shared jump hosts | Still used. `safe-rm` blocks deleting listed critical paths; `trash-cli` gives a recycle bin. **Plus backups/snapshots** | Guardrails help, but backups are the real safety net |
 | `rm -rf` on a directory with millions of files (slow) | `find dir -delete`, or remove the whole filesystem/volume if it's dedicated | Faster, with fewer surprises |
 
+**Practice:**
+
+- [ ] Use `chmod a-w` on a file and `rm` it. Read the prompt
+
 ---
 
 ## 11. Common Beginner Mistakes
@@ -452,47 +503,7 @@ The distro defaults live in `/usr/lib/tmpfiles.d/`. Files in `/etc/tmpfiles.d/` 
 
 ---
 
-## 12. Hands-On Checklist
-
-Do these in `~/lab/create` on **both** VMs unless noted.
-
-**Creating**
-- [ ] Create files with `touch`, `echo >`, `echo >>`, `cat >` (Ctrl+D), and a here-document. Check each with `cat`
-- [ ] Run `touch` on an existing file and compare `stat` output before and after
-- [ ] Create `file{1..10}.txt` and a tree with `mkdir -p project/{src/{api,ui},docs,tests}`, then view it with `tree`
-- [ ] Run `mkdir -p -m 0700 a/b/c`, then `ls -ld a a/b a/b/c`. Which directories got `0700`?
-- [ ] Check `umask`, create a file and a directory, and confirm the permissions match the table in section 3
-- [ ] Turn on `set -o noclobber`, try `echo x > existing.txt`, then use `>|`. Turn it off with `set +o noclobber`
-
-**sudo and system files**
-- [ ] Try `sudo echo test > /etc/lab-test.conf` and read the error. Then do it correctly with `sudo tee`, and remove the file afterwards
-- [ ] Use `sudo install -m 0600 -o root -g root /dev/null /etc/lab-secret.env`, fill it with `sudo tee`, verify it is `0600`, then remove it
-- [ ] **RHEL:** create a file directly in `/var/www/html` (install `httpd`) and check its label with `ls -Z`. It's correct without `restorecon`
-
-**Temporary files**
-- [ ] Write a tiny script that uses `mktemp -d` with `trap 'rm -rf -- "$TMP_DIR"' EXIT`, prints the path, and exits. Confirm the directory is gone afterwards
-- [ ] Run `ls -ld /run /var/run /tmp /var/tmp` and `findmnt /run`. Which are tmpfs or symlinks?
-
-**Deleting**
-- [ ] Practice `rm`, `rm -i`, `rm -I`, `rm -v`, `rmdir`, `rmdir -p`, and `rm -r` on sandbox files
-- [ ] Create a directory containing only a hidden file. Watch `rmdir` fail, then find the cause with `ls -A`
-- [ ] Create and delete a file named `-rf` using `--` and `./`
-- [ ] Make files with `touch -d "60 days ago"`, preview them with `find . -mtime +30`, count them with `wc -l`, then delete them with `-delete`
-- [ ] Use `chmod a-w` on a file and `rm` it. Read the prompt
-- [ ] As root: `touch /root/imm.txt && chattr +i /root/imm.txt`, try `rm`, inspect with `lsattr`, then `chattr -i` and delete
-
-**The disk-full incident**
-- [ ] Simulate a deleted-but-open file: `while true; do date >> /tmp/held.log; sleep 1; done &` → `rm /tmp/held.log` → `sudo lsof +L1` (find it) → `kill %1` (stop the background job) → confirm with `lsof +L1` that it's gone
-- [ ] Repeat, but free the space with `truncate -s 0` instead of `rm`, and see that the file keeps growing from 0
-- [ ] Run `df -h` and `df -i` and explain what each shows
-
-**systemd-tmpfiles**
-- [ ] Read `man tmpfiles.d` and look at `/usr/lib/tmpfiles.d/tmp.conf`
-- [ ] Create `/etc/tmpfiles.d/lab.conf` with `d /run/lab 0755 root root -`, apply it with `systemd-tmpfiles --create`, and verify the directory. Reboot and confirm it is recreated
-
----
-
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. What does `touch` do to an existing file?
 > It updates the file's access and modification timestamps to "now". The content is not changed.
@@ -532,7 +543,7 @@ Do these in `~/lab/create` on **both** VMs unless noted.
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > These are the internals and edge cases behind the commands above.

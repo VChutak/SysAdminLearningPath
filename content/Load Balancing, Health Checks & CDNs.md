@@ -56,7 +56,6 @@ import sys
 NAME, PORT = sys.argv[1], int(sys.argv[2])
 HOST = sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1"
 
-
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/healthz":
@@ -70,7 +69,6 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
-
 
 http.server.ThreadingHTTPServer((HOST, PORT), H).serve_forever()
 ```
@@ -125,6 +123,10 @@ for i in 1 2 3 4; do curl -s 127.0.0.1:8000/; done
 > [!example] Why gRPC needs L7
 > gRPC sends many requests over one long-lived HTTP/2 connection ([[HTTP in Depth for Operators]]). An L4 balancer places that **connection** on one backend once, so all of a client's requests go there and the other backends sit idle. An L7 balancer that understands HTTP/2 spreads the individual requests.
 
+**Practice:**
+
+- [ ] Run the three backends and HAProxy; confirm the round-robin order
+
 ---
 
 ## 2. Algorithms
@@ -178,6 +180,12 @@ What a health endpoint should check:
 > [!warning] Do not check your dependencies in the health endpoint
 > If every instance's `/healthz` checks the database, a short database problem marks **every** instance unhealthy at once, and the load balancer has nowhere to send traffic: a partial outage becomes a full one. Health checks should test the instance itself. Report dependency problems through metrics and alerts instead.
 
+**Practice:**
+
+- [ ] Kill one backend and measure how long until HAProxy marks it `DOWN`; change `inter` and `fall` and measure again
+- [ ] Start it again and watch `rise` bring it back
+- [ ] Make `/healthz` return `503` in one backend (edit `backend.py`) and see it removed while it still answers `/`
+
 ---
 
 ## 4. Draining and Zero-Downtime Deploys
@@ -205,6 +213,10 @@ The same sequence, whatever the platform, is how a rolling deploy avoids errors:
 > [!tip] The Kubernetes race
 > When a pod is deleted, endpoint removal and `SIGTERM` happen **at the same time**, so the pod can get new requests after it started shutting down. The usual fix is a short `preStop` sleep (a few seconds) before the application begins its shutdown.
 
+**Practice:**
+
+- [ ] Drain a backend with the runtime API and confirm it gets no new requests
+
 ---
 
 ## 5. Keeping the Client's Address
@@ -214,6 +226,10 @@ Behind a load balancer, the backend sees the balancer's address. The backend abo
 For L4 balancing, where no HTTP header can be added, the **PROXY protocol** sends one extra line at the start of the TCP connection with the original addresses (`send-proxy` on HAProxy servers, `proxy_protocol` in nginx `listen`). Both ends must agree: a backend not expecting it sees garbage, and one expecting it rejects connections without it.
 
 A third option, **direct server return** or transparent proxying, keeps the real source IP on the packets; it needs network-level setup and is mostly found in L4 balancers like IPVS.
+
+**Practice:**
+
+- [ ] Change `balance roundrobin` to `balance leastconn` and to `balance source`; explain the difference you see
 
 ---
 
@@ -236,6 +252,10 @@ Cache **static** content for a long time with hashed file names (`app.3f9a1c.js`
 > [!danger] Lock the origin down
 > If the origin is also reachable directly, attackers bypass the CDN's DDoS protection and WAF. Allow only the CDN's address ranges in the origin's firewall or security group, or use an authenticated tunnel (Cloudflare Tunnel, CloudFront origin access control).
 
+**Practice:**
+
+- [ ] Look at the response headers of a large website and find its CDN's cache headers (`curl -sI https://...`)
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -247,18 +267,6 @@ Cache **static** content for a long time with hashed file names (`app.3f9a1c.js`
 - **Logs full of the load balancer's IP**: `X-Forwarded-For` or the PROXY protocol not configured on the backend.
 - **A CDN serving a user's private page to someone else**: personal pages marked cacheable.
 - **Health check flapping** (up, down, up) during load spikes: the check times out under load. Use `rise`/`fall` and a check that is cheap to answer.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Run the three backends and HAProxy; confirm the round-robin order
-- [ ] Kill one backend and measure how long until HAProxy marks it `DOWN`; change `inter` and `fall` and measure again
-- [ ] Start it again and watch `rise` bring it back
-- [ ] Drain a backend with the runtime API and confirm it gets no new requests
-- [ ] Change `balance roundrobin` to `balance leastconn` and to `balance source`; explain the difference you see
-- [ ] Make `/healthz` return `503` in one backend (edit `backend.py`) and see it removed while it still answers `/`
-- [ ] Look at the response headers of a large website and find its CDN's cache headers (`curl -sI https://...`)
 
 ---
 

@@ -68,6 +68,12 @@ stat target.txt            # Inode: 418   Links: 1
 df -i .                    # filesystems have a limited number of inodes (see [[Creating & Deleting Files - Dirs]])
 ```
 
+**Practice:**
+
+Do these in `~/lab/links` on **both** VMs.
+
+- [ ] Try hard-linking a directory, and a file into `/tmp` if it's on a different filesystem (check with `df .` and `df /tmp`; `/dev/shm` is always separate)
+
 ---
 
 ## 2. Hard Links vs. Soft Links: Side by Side
@@ -103,6 +109,11 @@ df -i .                    # filesystems have a limited number of inodes (see [[
 | Permissions in `ls -l` | Identical to the original: they **share** the inode, so `chmod` on either changes both | Always `lrwxrwxrwx` (a dummy value). Access is decided by the **target's** permissions |
 | Size in `ls -l` | Size of the file | Length of the path string (e.g. `10` for `target.txt`) |
 | Typical uses | Space-saving backups (`rsync --link-dest`), package/build tools, understanding the filesystem | Versions and "current" pointers, shortcuts, config enabling, compatibility paths, alternatives |
+
+**Practice:**
+
+- [ ] Append to `hard.txt` and read `target.txt`. Then `chmod 600 hard.txt` and check `target.txt`'s mode
+- [ ] `rm target.txt`. Is `hard.txt` still readable? Check its link count; recreate `target.txt` afterwards
 
 ---
 
@@ -157,6 +168,10 @@ Useful options:
 > ln: failed to create hard link ... : Operation not permitted                         ← you don't own the file (Advanced A3)
 > ```
 
+**Practice:**
+
+- [ ] Create `hard.txt` from `target.txt` and compare `ls -li` (same inode, count 2) and `stat`
+
 ---
 
 ## 4. Inspecting Links
@@ -188,6 +203,15 @@ find / -xdev -samefile ~/lab/links/target.txt 2>/dev/null   # ALL hard links (na
 find / -xdev -inum 418 2>/dev/null         # same, by inode number (same filesystem only!)
 find . -type f -links +1                   # files that have more than one hard link
 ```
+
+**Practice:**
+
+- [ ] Find all names of a file with `find ~ -xdev -samefile ~/lab/links/hard.txt`
+- [ ] Create `soft.txt -> target.txt` and inspect it with `ls -l`, `ls -lL`, `stat`, `file`, `readlink`, and `readlink -f`
+- [ ] `mv target.txt renamed.txt`: is `soft.txt` broken? Find it with `find . -xtype l`, then move the file back
+- [ ] Run `readlink -f /bin/sh` on both
+- [ ] Trace `readlink -f "$(command -v python3)"` and `namei -l "$(command -v python3)"`
+- [ ] `ls -l /dev/disk/by-uuid/` and match the links to `lsblk -f`
 
 ---
 
@@ -228,6 +252,10 @@ ls -l /tmp/good-abs /tmp/good-rel
 > ```
 >
 > - [ ] Lab `links-basics` passed
+
+**Practice:**
+
+- [ ] Reproduce the **relative-path mistake** (`ln -s target.txt /tmp/bad-link`), then fix it with `ln -sr`
 
 ## 6. Updating Directory Symlinks Safely
 
@@ -277,6 +305,13 @@ readlink -f current                      # 3. verify → /srv/app/releases/v2.5.
 >
 > - [ ] Lab `links-release` passed
 
+**Practice:**
+
+- [ ] Make a symlink loop and read the error; clean up
+- [ ] Run `ln -s releases/v1 current`, then the **wrong** `ln -sf releases/v2 current`; inspect `releases/v1/`, clean up
+- [ ] Do it right with `ln -sfn`, then with the atomic `ln -sfn releases/v1 current.tmp && mv -Tf current.tmp current`
+- [ ] (Careful, lab only!) Recreate `current`, copy `releases/v1` to `releases/v1-copy`, point `current` at the copy, and run `rm -rf current/`. See what happened to `releases/v1-copy` and whether the link still exists
+
 ## 7. Removing Links Safely
 
 ```bash
@@ -301,6 +336,10 @@ What happens to the data when you delete things:
 | The target of a symlink | The link becomes **broken** |
 | One hard link of a file with link count 2 | The data stays; the count becomes 1 |
 | The last hard link | The data is freed (unless a process still has it open; see [[Creating & Deleting Files / Dirs]]) |
+
+**Practice:**
+
+- [ ] Remove `current` with `rm current` (no slash) and confirm `releases/v1/app.txt` still exists
 
 ---
 
@@ -328,6 +367,13 @@ systemctl mask --now some.service      # Created symlink ... → /dev/null
 ls -l /etc/systemd/system/multi-user.target.wants/
 ```
 
+**Practice:**
+
+- [ ] `ls -l /bin /sbin /lib /var/run /etc/localtime /etc/os-release /etc/mtab /etc/resolv.conf` and compare the two distros
+- [ ] `sudo timedatectl set-timezone Europe/Chisinau`, then `ls -l /etc/localtime`
+- [ ] `sudo systemctl enable <some service>` / `disable`, and watch the "Created symlink" / "Removed" messages; `ls -l /etc/systemd/system/multi-user.target.wants/`
+- [ ] **Ubuntu:** look at `/etc/nginx/sites-enabled/` (if nginx is installed) or `/etc/apache2/sites-enabled/`
+
 ---
 
 ## 9. Alternatives: Managed Version Symlinks
@@ -347,6 +393,10 @@ When several versions of a tool are installed (`java`, `python`, `editor`, `ipta
 
 > [!warning] Don't edit `/etc/alternatives/` links by hand
 > The alternatives database tracks them. Manual changes get overwritten (or confuse it) on the next package update. Use the commands above.
+
+**Practice:**
+
+- [ ] **RHEL:** `alternatives --list | head`; **Ubuntu:** `update-alternatives --get-selections | head`; then `--display editor` (Ubuntu) or `--display java`/`--display mta` (RHEL, if present)
 
 ---
 
@@ -392,6 +442,12 @@ cat loop-a        # Too many levels of symbolic links (ELOOP)
 rm loop-a loop-b
 ```
 The kernel gives up after about 40 links in a chain.
+
+**Practice:**
+
+- [ ] Create `cfg.real` and `cfg.link -> cfg.real`, run `sed -i 's/a/b/' cfg.link`, and check with `ls -l` (the link is now a regular file!). Repeat with `--follow-symlinks`
+- [ ] Hard-link `h1`/`h2`, run `sed -i` on `h1`, and compare inodes with `ls -li` (no longer linked)
+- [ ] Copy the lab directory with `cp -r`, `cp -a`, `rsync -a`, and `rsync -aH`, and compare hard-link counts and symlinks in each copy
 
 ---
 
@@ -440,49 +496,7 @@ The kernel gives up after about 40 links in a chain.
 
 ---
 
-## 14. Hands-On Checklist
-
-Do these in `~/lab/links` on **both** VMs.
-
-**Hard links**
-- [ ] Create `hard.txt` from `target.txt` and compare `ls -li` (same inode, count 2) and `stat`
-- [ ] Append to `hard.txt` and read `target.txt`. Then `chmod 600 hard.txt` and check `target.txt`'s mode
-- [ ] `rm target.txt`. Is `hard.txt` still readable? Check its link count; recreate `target.txt` afterwards
-- [ ] Try hard-linking a directory, and a file into `/tmp` if it's on a different filesystem (check with `df .` and `df /tmp`; `/dev/shm` is always separate)
-- [ ] Find all names of a file with `find ~ -xdev -samefile ~/lab/links/hard.txt`
-
-**Soft links**
-- [ ] Create `soft.txt -> target.txt` and inspect it with `ls -l`, `ls -lL`, `stat`, `file`, `readlink`, and `readlink -f`
-- [ ] `mv target.txt renamed.txt`: is `soft.txt` broken? Find it with `find . -xtype l`, then move the file back
-- [ ] Reproduce the **relative-path mistake** (`ln -s target.txt /tmp/bad-link`), then fix it with `ln -sr`
-- [ ] Make a symlink loop and read the error; clean up
-
-**Directory links and deployments**
-- [ ] Run `ln -s releases/v1 current`, then the **wrong** `ln -sf releases/v2 current`; inspect `releases/v1/`, clean up
-- [ ] Do it right with `ln -sfn`, then with the atomic `ln -sfn releases/v1 current.tmp && mv -Tf current.tmp current`
-- [ ] Remove `current` with `rm current` (no slash) and confirm `releases/v1/app.txt` still exists
-- [ ] (Careful, lab only!) Recreate `current`, copy `releases/v1` to `releases/v1-copy`, point `current` at the copy, and run `rm -rf current/`. See what happened to `releases/v1-copy` and whether the link still exists
-
-**System symlinks**
-- [ ] `ls -l /bin /sbin /lib /var/run /etc/localtime /etc/os-release /etc/mtab /etc/resolv.conf` and compare the two distros
-- [ ] Run `readlink -f /bin/sh` on both
-- [ ] `sudo timedatectl set-timezone Europe/Chisinau`, then `ls -l /etc/localtime`
-- [ ] `sudo systemctl enable <some service>` / `disable`, and watch the "Created symlink" / "Removed" messages; `ls -l /etc/systemd/system/multi-user.target.wants/`
-- [ ] **Ubuntu:** look at `/etc/nginx/sites-enabled/` (if nginx is installed) or `/etc/apache2/sites-enabled/`
-- [ ] Trace `readlink -f "$(command -v python3)"` and `namei -l "$(command -v python3)"`
-- [ ] **RHEL:** `alternatives --list | head`; **Ubuntu:** `update-alternatives --get-selections | head`; then `--display editor` (Ubuntu) or `--display java`/`--display mta` (RHEL, if present)
-- [ ] `ls -l /dev/disk/by-uuid/` and match the links to `lsblk -f`
-
-**Editing pitfalls**
-- [ ] Create `cfg.real` and `cfg.link -> cfg.real`, run `sed -i 's/a/b/' cfg.link`, and check with `ls -l` (the link is now a regular file!). Repeat with `--follow-symlinks`
-- [ ] Hard-link `h1`/`h2`, run `sed -i` on `h1`, and compare inodes with `ls -li` (no longer linked)
-
-**Copying links**
-- [ ] Copy the lab directory with `cp -r`, `cp -a`, `rsync -a`, and `rsync -aH`, and compare hard-link counts and symlinks in each copy
-
----
-
-## 15. Self-Check Questions
+## 14. Self-Check Questions
 
 > [!question]- 1. What is an inode, and what does a filename actually point to?
 > The inode holds the file's metadata and the location of its data, but no name. A filename is a directory entry pointing to an inode number.
@@ -528,7 +542,7 @@ Do these in `~/lab/links` on **both** VMs.
 
 ---
 
-## 16. Advanced (Read After You're Comfortable With Sections 1–15)
+## 15. Advanced (Read After You're Comfortable With Sections 1–15)
 
 > [!info] This section is optional for now
 > Kernel-level details, security protections, and specialized uses.

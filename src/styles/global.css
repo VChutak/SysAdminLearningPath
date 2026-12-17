@@ -1487,6 +1487,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* your own notes */
 .mine-tag { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: .02em; background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.mine-title-tag { margin-left: 12px; vertical-align: middle; font-size: 0.8rem; }
 .mine-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--md-on-surface-variant); margin: 4px 0 12px; }
 .card.is-mine { outline: 1px dashed var(--md-tertiary); outline-offset: -1px; }
 .card.is-mine .mine-tag { align-self: flex-start; margin-top: 6px; }

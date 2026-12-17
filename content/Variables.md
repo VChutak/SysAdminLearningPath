@@ -79,6 +79,12 @@ env | sort    or    printenv    # only the EXPORTED (environment) variables
 printenv HOME                   # one variable
 ```
 
+**Practice:**
+
+- [ ] Assign `name=Alice`; read it with `$name` and `${name}_x`; try `name = Alice` and read the error
+- [ ] Run `declare -p`, `env | sort`, and `printenv HOME`; find the difference between `set` and `env`
+- [ ] `${v:-x}`, `${v:=x}`, `${v:?msg}`, `${v:+x}`: run each with `v` unset, empty, and set
+
 ---
 
 ## 2. Shell Variables vs. Environment Variables
@@ -101,6 +107,11 @@ x=2 bash -c 'echo "$x"'        # 2   (set for that one command only, nothing exp
 - **Make it persistent** with a startup file (see [[Environment Variables]]): `~/.bashrc` (interactive shells), `~/.bash_profile`/`~/.profile` (login shells), `/etc/profile.d/*.sh` (all users). For **services**, use `Environment=` or `EnvironmentFile=` in the systemd unit, not a shell profile.
 - **`source file` (or `. file`)** runs a script **in the current shell**, so its variables and functions remain. `./file` runs it in a **child**, so everything is lost when it ends.
 - **Arrays cannot be exported** to children.
+
+**Practice:**
+
+- [ ] `export` a variable and prove a child (`bash -c 'echo $x'`) sees it; prove a child can't change yours
+- [ ] Put `DB_HOST` into a systemd unit with `Environment=` and read it from `/proc/<pid>/environ`; explain why that's a secrecy concern
 
 ---
 
@@ -133,6 +144,12 @@ dest=${2:-/var/backups}                  # second argument is optional, with a d
 cp -a -- "$src" "$dest"/
 ```
 **`shift`** discards `$1` and moves the others down: `while [ "$#" -gt 0 ]; do … shift; done` processes any number of arguments. **`set -- a b c`** replaces the positional parameters. For real option parsing (`-v`, `-f file`) use **`getopts`** (Advanced A1).
+
+**Practice:**
+
+- [ ] Write `backup.sh` (Section 3): require one argument, default the second, copy with `cp -a`, test with and without arguments, and check `echo $?`
+- [ ] Prove `local x=$(false)` returns 0, then fix it
+- [ ] `source` a script that sets a variable vs. running it with `./`
 
 ---
 
@@ -184,6 +201,10 @@ s="Hello"; echo "${s^^} ${s,,} ${s^}"      # HELLO hello Hello    (case, Bash 4+
 >
 > - [ ] Lab `var-expand` passed
 
+**Practice:**
+
+- [ ] With `f=/var/log/archive.tar.gz`, get the file name, the directory, the name without `.gz`, and the extension using only `${…}`
+
 ## 5. Command Substitution and Reading Input
 
 ```bash
@@ -209,6 +230,11 @@ IFS=: read -r user _ uid gid _ home shell < <(grep '^alice:' /etc/passwd)   # sp
 read -ra parts <<< "a b c"                # split a string into an ARRAY: ${parts[1]} = b
 ```
 Most scripts that run from `cron` or CI have **no terminal**: never block on `read` there.
+
+**Practice:**
+
+- [ ] Capture `date +%F`, `uname -r`, and the number of users in `/etc/passwd` into variables and print them in a sentence
+- [ ] Use `read -r -p`, `read -s`, and `read -t 5`; split `a:b:c` into variables with `IFS=: read -r`
 
 ---
 
@@ -240,6 +266,11 @@ for k in "${!port[@]}"; do printf '%s=%s\n' "$k" "${port[$k]}"; done
 ```
 Order of associative-array keys is **not** guaranteed. macOS ships Bash 3.2, which has **no** associative arrays (relevant if you write scripts on a Mac for Linux servers).
 
+**Practice:**
+
+- [ ] Run `./args.sh one "two words" three` and explain each output line; then change `"$@"` to `$@` and compare
+- [ ] Build an array with a spaced element and loop with and without quotes; build an associative array of service → port
+
 ---
 
 ## 7. Scope: Functions, Subshells, and Where Variables Disappear
@@ -261,6 +292,10 @@ shopt -s lastpipe                     # Bash 4.2+, scripts only (job control off
 ```
 - **Dynamic scope:** a function sees the **caller's** `local` variables too. Avoid depending on it.
 
+**Practice:**
+
+- [ ] Reproduce the pipe-subshell bug (`total` stays 0) and fix it two ways
+
 ---
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -276,6 +311,10 @@ shopt -s lastpipe                     # Bash 4.2+, scripts only (job control off
 
 > [!note] `sudo` resets most of your environment
 > `sudo cmd` runs with a **clean environment** (`env_reset`) plus a few allowed variables. `VAR=x sudo cmd` and `export VAR` do **not** reach `cmd`. Use `sudo VAR=x cmd` (if the policy allows), `sudo --preserve-env=VAR cmd`, or put the value in a file. `sudo -E` works only if `setenv` is permitted. See [[Super User]].
+
+**Practice:**
+
+- [ ] Run `sudo env | grep MYVAR` after `export MYVAR=1` and explain why it's missing
 
 ---
 
@@ -332,27 +371,7 @@ shopt -s lastpipe                     # Bash 4.2+, scripts only (job control off
 
 ---
 
-## 12. Hands-On Checklist
-
-- [ ] Assign `name=Alice`; read it with `$name` and `${name}_x`; try `name = Alice` and read the error
-- [ ] `export` a variable and prove a child (`bash -c 'echo $x'`) sees it; prove a child can't change yours
-- [ ] Run `declare -p`, `env | sort`, and `printenv HOME`; find the difference between `set` and `env`
-- [ ] Run `./args.sh one "two words" three` and explain each output line; then change `"$@"` to `$@` and compare
-- [ ] Write `backup.sh` (Section 3): require one argument, default the second, copy with `cp -a`, test with and without arguments, and check `echo $?`
-- [ ] `${v:-x}`, `${v:=x}`, `${v:?msg}`, `${v:+x}`: run each with `v` unset, empty, and set
-- [ ] With `f=/var/log/archive.tar.gz`, get the file name, the directory, the name without `.gz`, and the extension using only `${…}`
-- [ ] Capture `date +%F`, `uname -r`, and the number of users in `/etc/passwd` into variables and print them in a sentence
-- [ ] Use `read -r -p`, `read -s`, and `read -t 5`; split `a:b:c` into variables with `IFS=: read -r`
-- [ ] Build an array with a spaced element and loop with and without quotes; build an associative array of service → port
-- [ ] Reproduce the pipe-subshell bug (`total` stays 0) and fix it two ways
-- [ ] Prove `local x=$(false)` returns 0, then fix it
-- [ ] `source` a script that sets a variable vs. running it with `./`
-- [ ] Put `DB_HOST` into a systemd unit with `Environment=` and read it from `/proc/<pid>/environ`; explain why that's a secrecy concern
-- [ ] Run `sudo env | grep MYVAR` after `export MYVAR=1` and explain why it's missing
-
----
-
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. Why does `x = 5` fail?
 > The shell treats `x` as a command with arguments `=` and `5`. Assignments take no spaces: `x=5`.
@@ -392,7 +411,7 @@ shopt -s lastpipe                     # Bash 4.2+, scripts only (job control off
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Option parsing, namerefs, indirect expansion, and safer handling of secrets and temp files.

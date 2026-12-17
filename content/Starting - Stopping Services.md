@@ -102,6 +102,14 @@ systemctl is-active nginx      # active
 > [!note] "The unit files have no installation config"
 > `enable` on a unit without an `[Install]` section prints this warning. The unit is **`static`**: it isn't meant to be enabled directly, but is started by other units, sockets, or timers. Enable the **timer** or **socket** instead (e.g. `systemctl enable --now fstrim.timer`).
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] After installing nginx, compare `is-active` and `is-enabled` on RHEL vs. Ubuntu
+- [ ] On RHEL: `start` nginx (without enabling it), reboot, and check that it's stopped. Then `enable --now`, reboot, and check that it's running
+- [ ] Run `systemctl enable` on a static unit (e.g. `systemd-journald` or a `.service` triggered by a timer) and read the warning
+
 ---
 
 ## 2. Reload vs. Restart: Which One?
@@ -134,6 +142,14 @@ systemctl cat nginx | grep ExecReload
 > sudo systemctl restart nginx
 > systemctl show -p MainPID --value nginx      # a NEW PID
 > ```
+
+**Practice:**
+
+- [ ] Compare nginx's `MainPID` before and after `reload` and after `restart`
+- [ ] Run `systemctl show nginx -p CanReload` and `systemctl show lab-sleep -p CanReload`
+- [ ] `sudo systemctl start lab-sleep && sudo systemctl reload lab-sleep && systemctl status lab-sleep`: why did it die? (SIGHUP)
+- [ ] Remove `ExecReload=` from `lab-sleep` (`daemon-reload`), try `reload` (error), then `reload-or-restart`
+- [ ] After a reboot: `systemctl --failed` and `journalctl -b -p err`
 
 ---
 
@@ -186,6 +202,12 @@ journalctl -u nginx -n 20 --no-pager
 > [!note] Ubuntu 22.10+: SSH is socket-activated
 > Newer Ubuntu releases start `sshd` through **`ssh.socket`**: systemd listens on port 22 and starts the daemon on the first connection. If you change **`Port`** or **`ListenAddress`** in `sshd_config`, run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket` (a generator turns those settings into socket config). Restarting only `ssh.service` keeps listening on the old port. RHEL uses a normal `sshd.service`.
 
+**Practice:**
+
+- [ ] Break `nginx.conf` on purpose (delete a `;`), run `sudo nginx -t && sudo systemctl reload nginx`, and observe that the reload was skipped and nginx is still serving. Fix it
+- [ ] Do the same **without** the `-t` check, using `restart`: nginx is down. Fix and restart
+- [ ] SSH: run `sudo sshd -t`, then `sudo sshd -T | grep -i permitrootlogin`; reload (`sshd`/`ssh`) and log in from a **second** session
+
 ---
 
 ## 4. `disable` vs. `mask`, and Socket-Activated Services
@@ -235,6 +257,13 @@ sudo systemctl unmask cups.service cups.socket cups.path   # undo
 >
 > - [ ] Lab `svc-mask` passed
 
+**Practice:**
+
+- [ ] Look at the symlink that `enable` creates (`ls -l /etc/systemd/system/multi-user.target.wants/`), then `disable` and check that it's gone
+- [ ] `sudo systemctl mask --now lab-sleep`, then try `start` (masked), `ls -l /etc/systemd/system/lab-sleep.service`. You'll get an error, because the unit file you wrote lives there! Read it, then try masking a vendor unit instead (e.g. `cups` if installed, or `rpcbind`)
+- [ ] With a socket-activated service (`cups`, `docker`, or `podman.socket`): `disable --now` the service only, connect to its socket, see it come back; then mask both
+- [ ] `unmask` everything you masked
+
 ## 5. Resetting Failed States and Stuck Services
 
 ### 5.1 Crash loops and the "failed" state
@@ -267,6 +296,11 @@ Prefer `systemctl kill` over a plain `kill PID`: it reaches **every** process in
 - Starting a unit starts what it **`Wants=`/`Requires=`**.
 - Check before acting on a critical unit: `systemctl list-dependencies --reverse postgresql` (who depends on it?).
 
+**Practice:**
+
+- [ ] Make `lab-sleep` crash repeatedly (`ExecStart=/usr/bin/false` + `Restart=always`, `daemon-reload`), watch `systemctl --failed` and `start-limit-hit`, then fix it and `reset-failed`
+- [ ] Use `sudo systemctl kill -s SIGTERM lab-sleep` vs. a plain `sudo kill <PID>` with `Restart=on-failure`: which one causes a restart?
+
 ---
 
 ## 6. After Updates: What Needs a Restart?
@@ -281,6 +315,11 @@ Package updates replace files on disk, but **running processes keep the old code
 | systemd itself updated | `sudo systemctl daemon-reexec` (re-executes PID 1 without rebooting) | same (usually done by the package) |
 
 On Ubuntu, `needrestart` can show an **interactive menu** during `apt upgrade`, which blocks automation. Set `$nrconf{restart} = 'a';` in `/etc/needrestart/needrestart.conf` (automatic), or `'l'` (list only), for unattended runs.
+
+**Practice:**
+
+- [ ] RHEL: `sudo dnf needs-restarting -s` and `sudo dnf needs-restarting -r; echo $?`
+- [ ] Ubuntu: `sudo needrestart -r l` and `ls /var/run/reboot-required`
 
 ---
 
@@ -313,6 +352,12 @@ systemctl list-units --type=target             # active targets
 > [!danger] `isolate` and `rescue` over SSH
 > Switching to `rescue.target` (or `emergency`) **stops networking and SSH**, so your remote session dies and you need console access to get back. Only do it on a console, or on a VM where you can reach the console.
 
+**Practice:**
+
+- [ ] `systemctl get-default`; `set-default multi-user.target` (and back, if you have a desktop)
+- [ ] From the VM **console**: `sudo systemctl isolate rescue.target`, look around, then `sudo systemctl isolate multi-user.target` (or `exit`/`Ctrl+D` then `default`)
+- [ ] At GRUB: boot once with `systemd.unit=rescue.target`, then confirm the next normal boot is unaffected
+
 ---
 
 ## 8. Rebooting and Shutting Down Properly
@@ -338,6 +383,10 @@ wall "Maintenance at 23:00, please save your work"   # message to all logged-in 
 > [!warning] Never "reboot" with the power button or a hard reset if you can avoid it
 > An unclean stop can lose data that hasn't been written to disk, corrupt databases, and require filesystem checks at the next boot. Use `systemctl reboot`. If a server is truly hung, the hypervisor or cloud console "reset" is the last resort. Afterwards, check `journalctl -b -1 -e` (see [[Checking Service Logs]]).
 
+**Practice:**
+
+- [ ] `sudo shutdown -r +5 "test"`, watch the message in a second terminal, then `sudo shutdown -c`
+
 ---
 
 ## 9. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -355,6 +404,10 @@ wall "Maintenance at 23:00, please save your work"   # message to all logged-in 
 | `service` command | Compatibility wrapper (package `initscripts-service`; may not be installed) | Wrapper, usually present |
 | Default target (server) | `multi-user.target` | `multi-user.target` (desktop: `graphical.target`) |
 | `systemctl edit` editor | `vi` | `nano` |
+
+**Practice:**
+
+- [ ] **Ubuntu 22.10+:** run `systemctl status ssh.socket ssh.service` and identify which is doing the listening
 
 ---
 
@@ -386,56 +439,13 @@ wall "Maintenance at 23:00, please save your work"   # message to all logged-in 
 > 11. **Killing service processes with plain `kill`**: systemd sees a crash and may restart it, and child processes may survive. Use `systemctl stop`/`kill`.
 > 12. **Hard-resetting a server** instead of `systemctl reboot`.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**Runtime vs. boot**
-- [ ] After installing nginx, compare `is-active` and `is-enabled` on RHEL vs. Ubuntu
-- [ ] On RHEL: `start` nginx (without enabling it), reboot, and check that it's stopped. Then `enable --now`, reboot, and check that it's running
-- [ ] Look at the symlink that `enable` creates (`ls -l /etc/systemd/system/multi-user.target.wants/`), then `disable` and check that it's gone
-- [ ] Run `systemctl enable` on a static unit (e.g. `systemd-journald` or a `.service` triggered by a timer) and read the warning
-
-**Reload vs. restart**
-- [ ] Compare nginx's `MainPID` before and after `reload` and after `restart`
-- [ ] Run `systemctl show nginx -p CanReload` and `systemctl show lab-sleep -p CanReload`
-- [ ] `sudo systemctl start lab-sleep && sudo systemctl reload lab-sleep && systemctl status lab-sleep`: why did it die? (SIGHUP)
-- [ ] Remove `ExecReload=` from `lab-sleep` (`daemon-reload`), try `reload` (error), then `reload-or-restart`
-
-**Safe change workflow**
-- [ ] Break `nginx.conf` on purpose (delete a `;`), run `sudo nginx -t && sudo systemctl reload nginx`, and observe that the reload was skipped and nginx is still serving. Fix it
-- [ ] Do the same **without** the `-t` check, using `restart`: nginx is down. Fix and restart
-- [ ] SSH: run `sudo sshd -t`, then `sudo sshd -T | grep -i permitrootlogin`; reload (`sshd`/`ssh`) and log in from a **second** session
-- [ ] **Ubuntu 22.10+:** run `systemctl status ssh.socket ssh.service` and identify which is doing the listening
-
-**Disable vs. mask**
-- [ ] `sudo systemctl mask --now lab-sleep`, then try `start` (masked), `ls -l /etc/systemd/system/lab-sleep.service`. You'll get an error, because the unit file you wrote lives there! Read it, then try masking a vendor unit instead (e.g. `cups` if installed, or `rpcbind`)
-- [ ] With a socket-activated service (`cups`, `docker`, or `podman.socket`): `disable --now` the service only, connect to its socket, see it come back; then mask both
-- [ ] `unmask` everything you masked
-
-**Failures and stuck services**
-- [ ] Make `lab-sleep` crash repeatedly (`ExecStart=/usr/bin/false` + `Restart=always`, `daemon-reload`), watch `systemctl --failed` and `start-limit-hit`, then fix it and `reset-failed`
-- [ ] Use `sudo systemctl kill -s SIGTERM lab-sleep` vs. a plain `sudo kill <PID>` with `Restart=on-failure`: which one causes a restart?
-
-**Updates**
-- [ ] RHEL: `sudo dnf needs-restarting -s` and `sudo dnf needs-restarting -r; echo $?`
-- [ ] Ubuntu: `sudo needrestart -r l` and `ls /var/run/reboot-required`
-
-**Targets and shutdown (console or VM recommended)**
-- [ ] `systemctl get-default`; `set-default multi-user.target` (and back, if you have a desktop)
-- [ ] From the VM **console**: `sudo systemctl isolate rescue.target`, look around, then `sudo systemctl isolate multi-user.target` (or `exit`/`Ctrl+D` then `default`)
-- [ ] At GRUB: boot once with `systemd.unit=rescue.target`, then confirm the next normal boot is unaffected
-- [ ] `sudo shutdown -r +5 "test"`, watch the message in a second terminal, then `sudo shutdown -c`
-- [ ] After a reboot: `systemctl --failed` and `journalctl -b -p err`
-
-**Cleanup**
 - [ ] `sudo systemctl disable --now lab-sleep; sudo rm /etc/systemd/system/lab-sleep.service; sudo systemctl daemon-reload; sudo systemctl reset-failed`
 
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. What's the difference between `start` and `enable`?
 > `start` runs the service now; `enable` makes it start at boot. They're independent. Use `enable --now` for both.
@@ -481,7 +491,7 @@ Do these on **both** VMs.
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Jobs, presets, zero-downtime techniques, and automation details.

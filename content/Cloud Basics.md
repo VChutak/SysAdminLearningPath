@@ -89,6 +89,13 @@ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta
 aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --http-tokens required
 ```
 
+**Practice:**
+
+- [ ] Create a free-tier account on AWS or Azure and launch a single small VM, connecting to it the same way you would any other Linux server
+- [ ] Create an IAM role with a narrowly-scoped policy (read-only access to one specific storage location) and attach it to that VM, rather than using a hardcoded access key
+- [ ] Log in to the CLI with SSO (`aws configure sso` / `az login`) instead of access keys, and run `aws sts get-caller-identity`
+- [ ] On the VM, read the instance ID through IMDSv2 with a token, then set `--http-tokens required` and show that a request without a token fails
+
 ---
 
 ## 4. Storage — Several Genuinely Different Tiers, Not Interchangeable
@@ -103,6 +110,10 @@ Cloud storage isn't one single thing — it's several distinct services, each su
 
 > [!tip] The practical test: "does this need to be mounted as a disk by one VM, shared across many VMs, or just fetched/stored over HTTP?"
 > This single question resolves most real confusion about which storage tier to reach for. An application's own root OS disk is always block storage (EBS/Managed Disks). Static assets, backups, and large datasets accessed by key rather than mounted as a filesystem path belong in object storage (S3/Blob). A shared directory that multiple separate VMs all need to read/write simultaneously belongs in file storage (EFS/Azure Files) — reaching for block storage for that last case specifically doesn't work, since a traditional block-storage volume is designed to be attached to exactly one VM at a time.
+
+**Practice:**
+
+- [ ] Create one object-storage bucket/container and one block-storage volume, and articulate in your own words why each is suited to a different use case
 
 ---
 
@@ -129,6 +140,11 @@ Giving every VM a public IP with port 22 open to `0.0.0.0/0` is the pattern to a
 | **Azure Bastion / Google IAP** | Azure Bastion service; `gcloud compute ssh VM --tunnel-through-iap` | The same idea on the other clouds |
 
 The common thread: access is granted by **identity and policy** (IAM, SSO, MFA) and every session is logged, instead of by "who holds a key and can reach port 22".
+
+**Practice:**
+
+- [ ] Create a VPC/VNet with a subnet and a Security Group/NSG, and map each concept back explicitly to the matching term from [[Subnetting]] and [[IP Routing]]
+- [ ] Connect to the VM with Session Manager (or Azure Bastion / IAP) and then remove the inbound port 22 rule from its security group
 
 ---
 
@@ -163,6 +179,10 @@ This is the real, substantive tradeoff worth understanding clearly: a managed se
 - **An unexpectedly large cloud bill**, often traced to forgotten/unused running instances, over-provisioned storage, or a managed service's convenience cost not being weighed against actual usage — cost awareness is a genuinely routine, ongoing part of real cloud sysadmin work, not a one-time budgeting exercise.
 - **Translating on-prem KVM/libvirt experience directly into cloud terminology** during an interview or a new job — recognizing that an EC2 instance, a VPC, and a Security Group are the exact same underlying concepts as a KVM VM, a subnet, and a firewall rule set, just renamed and exposed through a different management interface, is often the single fastest way to feel oriented in an unfamiliar cloud console.
 
+**Practice:**
+
+- [ ] Review the provider's billing dashboard for your free-tier account and identify what, if anything, would actually cost money at a larger scale
+
 ---
 
 ## 8. Advanced / Troubleshooting
@@ -172,18 +192,6 @@ This is the real, substantive tradeoff worth understanding clearly: a managed se
 - **Reserved/committed-use pricing**: committing in advance to a certain amount of usage over a period (a year, typically) in exchange for a substantial discount versus on-demand pricing — a cost-optimization lever specifically worth knowing exists for genuinely steady-state, predictable workloads.
 - **Cross-account/cross-subscription IAM boundaries**: larger organizations commonly split workloads across multiple separate AWS accounts/Azure subscriptions specifically as a security and billing isolation boundary, with IAM roles then explicitly granting access *across* those boundaries where genuinely needed — a more advanced IAM pattern than the single-account model this note otherwise focuses on.
 - **The shared responsibility model**: cloud providers are explicitly responsible for security *of* the cloud (physical security, hypervisor isolation) while the customer remains responsible for security *in* the cloud (IAM configuration, OS-level patching inside their own VMs, application security) — a foundational concept worth internalizing early, since it directly clarifies which hardening/patching responsibilities from earlier in this roadmap ([[CIS Baselines & OpenSCAP]], [[Patch Management]]) don't simply disappear just because a workload moved to the cloud.
-
----
-
-## Hands-On Checklist
-- [ ] Create a free-tier account on AWS or Azure and launch a single small VM, connecting to it the same way you would any other Linux server
-- [ ] Create an IAM role with a narrowly-scoped policy (read-only access to one specific storage location) and attach it to that VM, rather than using a hardcoded access key
-- [ ] Create one object-storage bucket/container and one block-storage volume, and articulate in your own words why each is suited to a different use case
-- [ ] Create a VPC/VNet with a subnet and a Security Group/NSG, and map each concept back explicitly to the matching term from [[Subnetting]] and [[IP Routing]]
-- [ ] Review the provider's billing dashboard for your free-tier account and identify what, if anything, would actually cost money at a larger scale
-- [ ] Log in to the CLI with SSO (`aws configure sso` / `az login`) instead of access keys, and run `aws sts get-caller-identity`
-- [ ] On the VM, read the instance ID through IMDSv2 with a token, then set `--http-tokens required` and show that a request without a token fails
-- [ ] Connect to the VM with Session Manager (or Azure Bastion / IAP) and then remove the inbound port 22 rule from its security group
 
 ---
 

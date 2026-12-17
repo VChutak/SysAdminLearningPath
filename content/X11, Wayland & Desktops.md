@@ -117,6 +117,12 @@ EndSection
 
 For the current session only: `setxkbmap de`.
 
+**Practice:**
+
+- [ ] Run `localectl set-x11-keymap de`, read `/etc/X11/xorg.conf.d/00-keyboard.conf`, then set your own layout back
+- [ ] Find the Xorg or Xwayland log and look for `(EE)` lines
+- [ ] Check `echo $DISPLAY` and `xauth list` inside that SSH session
+
 ## 3. Wayland
 
 Wayland is the newer display protocol. The compositor is the display server, there is no network transparency built in, and one application cannot read another's window contents or keystrokes, which closes a whole class of X11 security problems.
@@ -133,6 +139,10 @@ loginctl show-session "$XDG_SESSION_ID" -p Type
 ```
 
 On distributions that still ship Xorg (Ubuntu 24.04, RHEL 9), the login screen's gear menu lets you choose an X11 ("GNOME on Xorg") or Wayland session.
+
+**Practice:**
+
+- [ ] On a desktop VM, check `echo $XDG_SESSION_TYPE`, then log out and choose the other session type if your distribution offers it
 
 ## 4. Display Managers, Desktop Environments and the Boot Target
 
@@ -167,6 +177,10 @@ sudo dnf groupinstall "Server with GUI"      # RHEL
 sudo apt install ubuntu-desktop-minimal      # Ubuntu
 ```
 
+**Practice:**
+
+- [ ] Run `systemctl get-default`, switch to `multi-user.target` with `isolate`, then back to `graphical.target`
+
 ## 5. Remote Graphical Access
 
 | Method | How it works | Encrypted? | Typical use |
@@ -187,6 +201,11 @@ xclock &                   # the window appears on your local screen
 ```
 
 It only works for X11 programs; on a Wayland desktop on your side, Xwayland displays them.
+
+**Practice:**
+
+- [ ] Enable `X11Forwarding yes` on a lab server, install `xauth`, and run `xclock` or `xeyes` over `ssh -X`
+- [ ] Connect to a VM console with SPICE (`virt-manager` or `remote-viewer`) and note the port it uses
 
 ## 6. Accessibility
 
@@ -209,18 +228,9 @@ Desktops include assistive technology, configured in GNOME under **Settings > Ac
 
 Applications expose their content to assistive tools through the **AT-SPI** accessibility bus. Accessibility settings can also be switched on at the login screen (GDM's accessibility menu), before anyone logs in.
 
----
+**Practice:**
 
-## 7. Hands-On Checklist
-
-- [ ] On a desktop VM, check `echo $XDG_SESSION_TYPE`, then log out and choose the other session type if your distribution offers it
-- [ ] Run `localectl set-x11-keymap de`, read `/etc/X11/xorg.conf.d/00-keyboard.conf`, then set your own layout back
-- [ ] Find the Xorg or Xwayland log and look for `(EE)` lines
-- [ ] Run `systemctl get-default`, switch to `multi-user.target` with `isolate`, then back to `graphical.target`
-- [ ] Enable `X11Forwarding yes` on a lab server, install `xauth`, and run `xclock` or `xeyes` over `ssh -X`
-- [ ] Check `echo $DISPLAY` and `xauth list` inside that SSH session
 - [ ] Turn on sticky keys and the screen reader in the accessibility settings, try them, and turn them off again
-- [ ] Connect to a VM console with SPICE (`virt-manager` or `remote-viewer`) and note the port it uses
 
 ---
 

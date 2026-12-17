@@ -41,6 +41,10 @@ Linux uses a single unified directory tree rooted at `/` (unlike Windows drive l
 | **`tree -L 2`** | Visualize directory structure up to depth 2 | Quickly inspect unfamiliar repositories or `/etc` config layouts |
 | **`which` / `type`** | Locate executable binary or shell alias/builtin | `type -a python3` shows whether a command is an alias, builtin, or binary path |
 
+**Practice:**
+
+- [ ] Navigate `/etc`, `/var/log`, and `/proc` using `cd`, `ls -laht`, and `pwd -P`
+
 ---
 
 ## 2. Creating, Moving & Deleting Files and Directories
@@ -66,6 +70,10 @@ rm -rf /tmp/build-cache          # DANGER: Always double-check variable expansio
 > [!danger] Guarding Against `rm -rf` Disasters
 > Never run `rm -rf $BUILD_DIR/` in scripts without quoting and asserting the variable is non-empty (`rm -rf "${BUILD_DIR:?}/"`). If `$BUILD_DIR` is unset, `rm -rf /` would otherwise execute against root.
 
+**Practice:**
+
+- [ ] Create a nested project skeleton in a single command using `mkdir -p` and brace expansion `{a,b,c}`
+
 ---
 
 ## 3. Linux Directory Hierarchy Overview (FHS)
@@ -88,7 +96,6 @@ Knowing where Linux stores files lets you troubleshoot any distribution (Ubuntu/
 
 ---
 
-
 > [!example] RHCSA (RHEL 10): "Create, delete, copy, and move files and directories"
 > ```bash
 > mkdir -p /srv/proj/{src,docs}          # parents + several dirs at once
@@ -101,11 +108,8 @@ Knowing where Linux stores files lets you troubleshoot any distribution (Ubuntu/
 > ```
 > All of these except the `find -user harry ... -exec cp` line were run on a test system (`find -user` itself was tested with another account).
 
----
+**Practice:**
 
-## 4. Hands-On Checklist
-- [ ] Navigate `/etc`, `/var/log`, and `/proc` using `cd`, `ls -laht`, and `pwd -P`
-- [ ] Create a nested project skeleton in a single command using `mkdir -p` and brace expansion `{a,b,c}`
 - [ ] Inspect `/proc/cpuinfo`, `/proc/meminfo`, and `/etc/os-release` to see live kernel/OS metadata exposed as files
 
 ---

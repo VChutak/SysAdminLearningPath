@@ -96,7 +96,6 @@ import os
 import tempfile
 from pathlib import Path
 
-
 def write_atomic(path: Path, text: str) -> None:
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
     try:
@@ -109,12 +108,15 @@ def write_atomic(path: Path, text: str) -> None:
         os.unlink(tmp)
         raise
 
-
 write_atomic(Path("/tmp/lab-py/app.conf"), "port = 8080\n")
 print(Path("/tmp/lab-py/app.conf").read_text())
 ```
 
 This is the same technique package managers and configuration tools use. (A new file made by `mkstemp` has mode `0600`; set the mode with `os.chmod` before the rename if others must read it.)
+
+**Practice:**
+
+- [ ] Write `write_atomic` and use it to write a config file; check the result with `ls -l` and `cat`
 
 ---
 
@@ -147,6 +149,10 @@ Things that are **not** JSON-serialisable out of the box: `datetime`, `Path`, `s
 
 > [!tip] JSON Lines for logs and streams
 > One JSON object per line (`.jsonl`) is how most tools ship logs: `journalctl -o json`, `docker logs` drivers, cloud log exports. Read it with `for line in f: rec = json.loads(line)`. Compare with `jq` in [[HTTP Clients & File Transfers]].
+
+**Practice:**
+
+- [ ] Parse `ip -j addr` with `json.loads` and print each interface with its IPv4 addresses
 
 ---
 
@@ -196,7 +202,6 @@ from pathlib import Path
 
 import yaml
 
-
 def load_config(path: Path) -> dict[str, int]:
     """Read {mount: limit_percent} from a YAML file."""
     data = yaml.safe_load(path.read_text())
@@ -206,6 +211,11 @@ def load_config(path: Path) -> dict[str, int]:
 ```
 
 For larger configs, a schema library (`pydantic`, `jsonschema`) does this checking for you and reports every problem at once.
+
+**Practice:**
+
+- [ ] Load a YAML file containing `country: NO` and `version: 1.10`; see what you get, then fix it with quotes
+- [ ] Try `yaml.load` without a loader and read the error
 
 ---
 
@@ -266,7 +276,6 @@ Every way it can fail, and how to tell them apart:
 import subprocess
 import sys
 
-
 def run(cmd: list[str]) -> str:
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=True)
@@ -277,7 +286,6 @@ def run(cmd: list[str]) -> str:
     except subprocess.CalledProcessError as e:
         sys.exit(f"{cmd[0]} failed with exit {e.returncode}: {e.stderr.strip()}")
     return proc.stdout
-
 
 print(run(["uname", "-r"]))
 ```
@@ -299,6 +307,10 @@ Many commands you would call from Bash have a direct equivalent in the standard 
 | `sha256sum` | `hashlib.sha256(path.read_bytes()).hexdigest()` |
 | `tar` | `tarfile` |
 | `ip -j addr` and similar | Many tools have a `-j`/`--json` or `-o json` flag: parse that with `json.loads`, never the human output |
+
+**Practice:**
+
+- [ ] Run `["sleep", "10"]` with `timeout=2` and catch `TimeoutExpired`
 
 ---
 
@@ -365,6 +377,10 @@ print(cfg)
 
 An unexpected exception that crashes the program with a traceback is not a failure of your code: it is the most useful report you can get. Catch errors to **add information or recover**, not to hide them.
 
+**Practice:**
+
+- [ ] Run a command that does not exist and catch `FileNotFoundError`
+
 ---
 
 ## 8. Put It Together: `diskcheck` Reads YAML and Prints JSON
@@ -385,7 +401,6 @@ import yaml
 
 log = logging.getLogger("diskcheck")
 
-
 @dataclass
 class Result:
     mount: str
@@ -396,7 +411,6 @@ class Result:
     def ok(self) -> bool:
         return self.used_pct < self.limit
 
-
 def load_config(path: Path) -> dict[str, int]:
     """Read {mount: limit_percent} from a YAML file."""
     data = yaml.safe_load(path.read_text())
@@ -404,11 +418,9 @@ def load_config(path: Path) -> dict[str, int]:
         raise ValueError(f"{path}: expected a 'mounts' mapping")
     return {str(m): int(limit) for m, limit in data["mounts"].items()}
 
-
 def check(mount: str, limit: int) -> Result:
     usage = shutil.disk_usage(mount)
     return Result(mount, round(usage.used / usage.total * 100, 1), limit)
-
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
@@ -429,7 +441,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{status} {r.mount:<10} {r.used_pct:5.1f}% (limit {r.limit}%)")
     return 0 if all(r.ok for r in results) else 1
 
-
 if __name__ == "__main__":
     sys.exit(main())
 ```
@@ -445,6 +456,12 @@ uv run diskcheck missing.yaml; echo "exit=$?"
 
 Three exit codes, like many Unix tools: `0` all good, `1` a check failed, `2` the tool itself could not run. A monitoring system or a CI job can tell "the disk is full" apart from "the config is broken".
 
+**Practice:**
+
+- [ ] List the 3 biggest files in `/var/log` with `Path.rglob` and `stat().st_size` (as root or with `sudo uv run`)
+- [ ] Add `--json` and a YAML config to `diskcheck`, then pipe the JSON into `jq`
+- [ ] Make `diskcheck` exit `2` for a broken YAML file
+
 ---
 
 ## 9. What You Will Stumble Upon at Work
@@ -455,20 +472,6 @@ Three exit codes, like many Unix tools: `0` all good, `1` a check failed, `2` th
 - **A tool that hangs in cron or CI** because a command waited for input or a network share. Add `timeout=` to every `subprocess.run` and to every network call.
 - **Config files truncated after a disk filled up or a deploy was killed.** Write configs atomically (section 1).
 - **`except Exception: pass`** that hides every error. Remove it and see what was actually failing.
-
----
-
-## 10. Hands-On Checklist
-
-- [ ] List the 3 biggest files in `/var/log` with `Path.rglob` and `stat().st_size` (as root or with `sudo uv run`)
-- [ ] Write `write_atomic` and use it to write a config file; check the result with `ls -l` and `cat`
-- [ ] Parse `ip -j addr` with `json.loads` and print each interface with its IPv4 addresses
-- [ ] Load a YAML file containing `country: NO` and `version: 1.10`; see what you get, then fix it with quotes
-- [ ] Try `yaml.load` without a loader and read the error
-- [ ] Run `["sleep", "10"]` with `timeout=2` and catch `TimeoutExpired`
-- [ ] Run a command that does not exist and catch `FileNotFoundError`
-- [ ] Add `--json` and a YAML config to `diskcheck`, then pipe the JSON into `jq`
-- [ ] Make `diskcheck` exit `2` for a broken YAML file
 
 ---
 

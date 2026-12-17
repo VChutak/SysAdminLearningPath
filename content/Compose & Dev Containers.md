@@ -138,6 +138,12 @@ curl -s 127.0.0.1:8000/                                # {"hits": 1, ...}   -v d
 
 `down -v` is the "reset everything" button, and the way to lose a local database by accident. More on volumes in [[Container Storage & Networking in Practice]].
 
+**Practice:**
+
+- [ ] Write the two-service stack, start it with `--wait`, and call it
+- [ ] Remove the `web` health check and reproduce the "started but not ready" failure
+- [ ] Show that data survives `down` but not `down -v`
+
 ---
 
 ## 2. Variations Without Copying the File
@@ -183,6 +189,12 @@ docker compose --profile debug up -d
 docker compose exec debug redis-cli -h cache get hits      # "1"
 ```
 
+**Practice:**
+
+- [ ] Move the host port into `.env` and confirm with `docker compose config`
+- [ ] Add a `compose.override.yaml` with a bind mount and edit code without rebuilding
+- [ ] Start the `debug` profile and use it to inspect Redis
+
 ---
 
 ## 3. Daily Commands
@@ -216,6 +228,10 @@ Two replicas cannot publish the same host port. Remove the fixed host port (let 
 | Small single-host deployments (with `restart:` and backups) | Autoscaling, self-healing across nodes, fine-grained access control |
 
 That next step is Kubernetes ([[D09 - Kubernetes]]); tools like Kompose convert a Compose file to manifests as a starting point. On a single server, Podman Quadlet files run containers as systemd services, which is often better than Compose for production on one host ([[Podman]]).
+
+**Practice:**
+
+- [ ] Try `--scale web=2`, read the error, and fix it by removing the fixed host port or adding nginx
 
 ---
 
@@ -260,6 +276,10 @@ Why bother: a new team member is productive in minutes, "works on my machine" pr
 
 Dev containers are also the safe place to let an AI coding agent run commands: it can install and execute whatever it wants inside the container without touching your host, its network can be restricted, and you can throw the container away afterwards.
 
+**Practice:**
+
+- [ ] Create a `devcontainer.json` for one of your projects and open it with the CLI or your editor
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -270,19 +290,6 @@ Dev containers are also the safe place to let an AI coding agent run commands: i
 - **Port conflicts** with another project or a service on the host: make host ports variables.
 - **Two projects with the same folder name** sharing container names: set `name:` at the top of the file.
 - **A dev container that takes 10 minutes to start** because `postCreateCommand` reinstalls everything; prebuild the image in CI and use `image:` instead.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Write the two-service stack, start it with `--wait`, and call it
-- [ ] Remove the `web` health check and reproduce the "started but not ready" failure
-- [ ] Show that data survives `down` but not `down -v`
-- [ ] Move the host port into `.env` and confirm with `docker compose config`
-- [ ] Add a `compose.override.yaml` with a bind mount and edit code without rebuilding
-- [ ] Start the `debug` profile and use it to inspect Redis
-- [ ] Try `--scale web=2`, read the error, and fix it by removing the fixed host port or adding nginx
-- [ ] Create a `devcontainer.json` for one of your projects and open it with the CLI or your editor
 
 ---
 

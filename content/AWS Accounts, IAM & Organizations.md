@@ -105,6 +105,10 @@ Kinds of policies:
 
 AWS managed policies (`AmazonS3FullAccess`, `AdministratorAccess`) are convenient and broad. Write your own for production, scoped to the resources you use.
 
+**Practice:**
+
+- [ ] Write a policy that allows reading one bucket's objects, with the right ARNs for list and get
+
 ---
 
 ## 3. A Role for a Pipeline
@@ -170,6 +174,12 @@ On AWS, `AccessDenied` messages usually name the caller, the action, the resourc
 > [!warning] An emulator gap
 > As `ci`, before assuming the role, `aws s3 ls s3://shop-artifacts` succeeded in moto. `ci` has no `s3:ListBucket` permission, so real AWS would refuse it. Test permissions that matter on a real account (or with the policy simulator) before relying on them.
 
+**Practice:**
+
+- [ ] Set up the CLI against moto (or a sandbox account) and run `aws sts get-caller-identity`
+- [ ] Create a role with a trust policy, assume it, and confirm the `ASIA` key and the expiry
+- [ ] Trigger an `AccessDenied` and explain from the message which policy is missing
+
 ---
 
 ## 4. Explicit Deny Wins
@@ -194,6 +204,10 @@ To check a policy before using it, AWS offers the **IAM policy simulator** (`aws
 
 > [!warning] Not run in the lab
 > The policy simulator returned an internal error in moto, and Access Analyzer is not emulated. Neither was tested.
+
+**Practice:**
+
+- [ ] Add an explicit deny and show that it overrides an allow
 
 ---
 
@@ -267,6 +281,10 @@ An SCP never grants anything; it only limits. **AWS Control Tower** sets up this
 > [!warning] Not run in the lab
 > Organizations, SCP enforcement and Control Tower were not tested.
 
+**Practice:**
+
+- [ ] Draw the account structure you would use for a small company with staging and production
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -277,17 +295,6 @@ An SCP never grants anything; it only limits. **AWS Control Tower** sets up this
 - **A role trust policy that trusts a whole account** (`arn:aws:iam::123456789012:root`) or every GitHub repository.
 - **S3 policies that mix bucket and object ARNs.**
 - **CloudTrail as the answer to "who did this?":** every API call, with the identity and session name.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Set up the CLI against moto (or a sandbox account) and run `aws sts get-caller-identity`
-- [ ] Write a policy that allows reading one bucket's objects, with the right ARNs for list and get
-- [ ] Create a role with a trust policy, assume it, and confirm the `ASIA` key and the expiry
-- [ ] Trigger an `AccessDenied` and explain from the message which policy is missing
-- [ ] Add an explicit deny and show that it overrides an allow
-- [ ] Draw the account structure you would use for a small company with staging and production
 
 ---
 

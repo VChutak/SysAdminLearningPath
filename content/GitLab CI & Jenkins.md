@@ -117,6 +117,11 @@ package:
 
 Predefined variables you will use constantly: `CI_COMMIT_SHA`, `CI_COMMIT_SHORT_SHA`, `CI_COMMIT_BRANCH`, `CI_COMMIT_TAG`, `CI_DEFAULT_BRANCH`, `CI_PIPELINE_SOURCE` (`push`, `merge_request_event`, `schedule`...), `CI_PROJECT_DIR`, `CI_REGISTRY_IMAGE`.
 
+**Practice:**
+
+- [ ] Add a rule so `package` runs only on the default branch, and confirm with `--list` on another branch
+- [ ] Add `artifacts:reports:junit` and `when: always`
+
 ---
 
 ## 2. Run It Locally
@@ -164,6 +169,11 @@ pipeline finished in 1.52 s
 
 `package` does not appear at all: it needed `test`, which failed.
 
+**Practice:**
+
+- [ ] Write the `.gitlab-ci.yml` above for your project and validate it with `gitlab-ci-local --list`
+- [ ] Run the pipeline locally and make a test fail on purpose; note which jobs are skipped
+
 ---
 
 ## 3. Rules: When Does a Job Run?
@@ -200,6 +210,10 @@ include:
 ```
 
 `extends:` merges hashes deeply and is easier to read than YAML anchors (`&name` / `*name`). CI/CD components are GitLab's answer to reusable actions: versioned, with typed inputs, published in a catalog.
+
+**Practice:**
+
+- [ ] Move the shared setup into a hidden job and use `extends:`
 
 ---
 
@@ -258,6 +272,10 @@ pipeline {
 
 What makes Jenkins work different: plugins must be patched and are a frequent source of vulnerabilities, the controller itself is a server you operate and back up, and old installations are full of jobs configured by clicking in the web UI instead of in a Jenkinsfile. When you inherit one, move jobs into Jenkinsfiles first.
 
+**Practice:**
+
+- [ ] Translate your GitHub workflow into GitLab syntax, then into a Jenkinsfile, using the comparison table
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -268,17 +286,6 @@ What makes Jenkins work different: plugins must be patched and are a frequent so
 - **A protected variable that is empty**: the branch is not protected.
 - **Huge caches** uploaded after every job slow pipelines down. Use `cache: policy: pull` in jobs that only read the cache.
 - **Jenkins plugin upgrade hell**: one plugin needs a newer core, which breaks another plugin. Keep a plugin list in version control (for example `plugins.txt` for the official Docker image) and upgrade on a test controller first.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Write the `.gitlab-ci.yml` above for your project and validate it with `gitlab-ci-local --list`
-- [ ] Run the pipeline locally and make a test fail on purpose; note which jobs are skipped
-- [ ] Add a rule so `package` runs only on the default branch, and confirm with `--list` on another branch
-- [ ] Move the shared setup into a hidden job and use `extends:`
-- [ ] Add `artifacts:reports:junit` and `when: always`
-- [ ] Translate your GitHub workflow into GitLab syntax, then into a Jenkinsfile, using the comparison table
 
 ---
 

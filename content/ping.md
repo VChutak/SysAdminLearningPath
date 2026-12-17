@@ -57,6 +57,10 @@ Tested directly. The summary line's four RTT numbers are each telling you someth
 > [!warning] High `mdev` is often the real finding, not `avg`
 > A link averaging 20ms with `mdev` of 1ms is healthy. A link averaging 20ms with `mdev` of 80ms is not — that average is hiding wild swings between near-instant and multi-hundred-millisecond replies, which is exactly the kind of intermittent problem users complain about ("it's fine, then it's slow, then it's fine again") while a single average-latency check looks unremarkable.
 
+**Practice:**
+
+- [ ] Run a 20+ packet ping against a real remote host and interpret `min`/`avg`/`max`/`mdev` together, not just `avg`
+
 ---
 
 ## 2. Flags Worth Actually Knowing
@@ -83,6 +87,10 @@ Tested: `-q` (quiet) suppresses every per-packet line and prints **only** the fi
 > [!failure] `-f` (flood ping) is not a casual troubleshooting flag
 > Tested here only against `127.0.0.1` specifically to avoid sending unsolicited traffic anywhere else: `ping -f -c 50 127.0.0.1` completed instantly with 0% loss, since loopback never drops packets. On a real remote target, flood ping is effectively a crude denial-of-service tool and can get you into real trouble on a network you don't fully control — never run it against a host or network you don't have explicit authorization to load-test.
 
+**Practice:**
+
+- [ ] Use `-D` to timestamp replies and manually correlate one against a log entry from another tool
+
 ---
 
 ## 3. Using `ping` to Diagnose MTU Problems
@@ -108,6 +116,10 @@ ping -c 1 -s 1372 -M do <destination>    # try smaller if 1472 fails
 > `ping -s` sets the **payload** size only. The actual packet on the wire is `payload + 8` (ICMP header) `+ 20` (IPv4 header) bytes. So to test for a 1500-byte MTU ceiling, use `-s 1472` (1472 + 8 + 20 = 1500), not `-s 1500`.
 
 This directly explains the "small requests work, large transfers mysteriously hang" bug covered in [[ICMP]] Section 7 — if a firewall somewhere in the path blocks the ICMP "Fragmentation Needed" message that Path MTU Discovery relies on, a server never finds out it needs to send smaller packets, and `-M do` pings are often the fastest way to prove the MTU ceiling exists before chasing it as an application bug.
+
+**Practice:**
+
+- [ ] Find your own machine's interface MTU with `ip link show`, then use `ping -s <size> -M do` to prove it
 
 ---
 
@@ -140,6 +152,10 @@ Tested against a deliberately unreachable test address: the command produced **n
 >
 > - [ ] Lab `ping-read` passed
 
+**Practice:**
+
+- [ ] Deliberately ping an address with nothing listening and observe exactly what Linux does (or doesn't) print before timeout
+
 ## 5. What You Will Stumble Upon at Work
 
 - **"The network is slow" tickets with no other detail.** A sustained `ping -i 0.2 -c 50 <host>` and a look at `mdev`, not just `avg`, is a fast first triage step before escalating — distinguishes "consistently slow" from "occasionally spiking," which point to very different root causes.
@@ -157,13 +173,8 @@ Tested against a deliberately unreachable test address: the command produced **n
 - **Interpreting `ipg`/`ewma` in flood-ping output**: tested here (`ipg/ewma 0.004/0.001 ms`) — `ipg` is the actual inter-packet gap achieved, `ewma` is an exponentially weighted moving average of RTT, both specific to `-f` flood mode and rarely needed outside dedicated load-testing.
 - **Who may ping, and `ping` in containers**: `ping` needs either a raw socket (root, or the `cap_net_raw` file capability on the binary) or an unprivileged **ICMP datagram socket**, which the kernel allows for the groups in `net.ipv4.ping_group_range` (`sysctl net.ipv4.ping_group_range`; `1 0` means nobody). Current RHEL, Ubuntu and container runtimes open that range, so ping usually works as a normal user. In a hardened container that drops `NET_RAW` *and* has a closed range, ping fails with a permissions error that has nothing to do with network reachability: test with `curl` or `nc` instead.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Run a 20+ packet ping against a real remote host and interpret `min`/`avg`/`max`/`mdev` together, not just `avg`
-- [ ] Use `-D` to timestamp replies and manually correlate one against a log entry from another tool
-- [ ] Find your own machine's interface MTU with `ip link show`, then use `ping -s <size> -M do` to prove it
-- [ ] Deliberately ping an address with nothing listening and observe exactly what Linux does (or doesn't) print before timeout
 - [ ] Compare `ping` loss against an actual application-level check (e.g., `curl` timing) on the same host, and reason about why they might disagree
 
 ---

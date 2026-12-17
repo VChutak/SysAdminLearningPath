@@ -28,6 +28,10 @@ cat /proc/cpuinfo | grep -E 'vmx|svm'  # confirm the CPU itself supports hardwar
 > [!note] KVM alone only provides the virtualization *primitive*
 > KVM itself just gives the kernel the ability to run guest virtual machines efficiently — it doesn't, by itself, provide device emulation (virtual disks, virtual network cards), a management interface, or VM configuration storage. **QEMU** provides the device emulation (working together with KVM for the actual CPU virtualization — the common real-world pairing is specifically "KVM for CPU/memory virtualization, QEMU for everything else a VM needs to look like a real machine"), and **libvirt** (Section 2) provides the actual management layer a sysadmin interacts with day to day. Understanding that these are three separate, cooperating pieces — not one single "KVM" program — makes troubleshooting far more tractable, since a problem can often be isolated to specifically one of these three layers.
 
+**Practice:**
+
+- [ ] Confirm hardware virtualization support (`vmx`/`svm` in `/proc/cpuinfo`) and that the `kvm` module is loaded
+
 ---
 
 ## 2. libvirt — The Management Layer
@@ -42,6 +46,10 @@ virsh shutdown web01               # graceful shutdown (ACPI signal, same as pre
 virsh destroy web01                # immediate, forceful power-off (same as pulling the power cord — last resort)
 ```
 `virsh` is libvirt's primary command-line management tool — effectively the single most-used command for ordinary VM lifecycle operations, in the same way `systemctl` is the primary tool for managing services.
+
+**Practice:**
+
+- [ ] Practice `virsh shutdown` vs `virsh destroy` and understand when each is the appropriate choice
 
 ---
 
@@ -66,6 +74,10 @@ virsh edit web01                        # edit a VM's configuration directly (op
 > [!tip] The XML is the actual source of truth, not the `virt-install` command that created it
 > Once a VM exists, its defining configuration lives in libvirt's stored XML, not in whatever command originally created it — `virt-install`'s arguments are a one-time creation convenience, not something libvirt remembers or re-runs. Any later change to CPU count, memory, or attached disks happens by editing that XML (directly, or via a higher-level `virsh` subcommand that edits it on your behalf) — a genuinely important mental model shift for someone expecting VM configuration to work more like a shell script re-run each time.
 
+**Practice:**
+
+- [ ] Create a new VM with `virt-install`, using a qcow2 disk, and inspect its full configuration with `virsh dumpxml`
+
 ---
 
 ## 4. Virtual Disks — qcow2 and the Same CoW Idea Already Seen Elsewhere
@@ -79,6 +91,10 @@ qemu-img info web01.qcow2                     # inspect format, actual allocated
 The critical practical property: a qcow2 disk is **thinly/sparsely allocated** by default — a freshly created "20GB" disk consumes almost no actual space on the host's real storage until the guest OS inside actually writes data to it, and the file grows organically as the guest fills it, rather than immediately reserving the full 20GB up front. This is why `qemu-img info` reporting a much smaller "disk size" than the nominal "virtual size" is completely normal and expected, not a sign of a problem or incomplete allocation.
 
 qcow2 also natively supports its own internal snapshots (`qemu-img snapshot`) — directly analogous in purpose to the LVM/Btrfs snapshots already covered, just scoped to a single VM's disk image specifically rather than a whole host volume or filesystem subvolume.
+
+**Practice:**
+
+- [ ] Create a qcow2 disk, check `qemu-img info` before and after writing data into the guest, and observe the actual host-side file size grow
 
 ---
 
@@ -109,6 +125,10 @@ This directly reuses [[Ethernet & ARP/RARP|Ethernet and ARP]] and [[IP Routing]]
 >
 > - [ ] Lab `kvm-libvirt` passed
 
+**Practice:**
+
+- [ ] Compare the default NAT network (`virbr0`) against a bridged network setup, and confirm which one makes the VM directly reachable from another physical machine
+
 ## 6. What You Will Actually Encounter at Work
 
 - **"Virtualization doesn't work / `virt-install` fails immediately."** The first, most common real check is confirming hardware virtualization extensions are actually enabled — both in the CPU itself (Section 1's `vmx`/`svm` check) and, commonly overlooked, in the **BIOS/UEFI firmware setting**, where VT-x/AMD-V can be present on the CPU but still disabled by default in firmware on many systems.
@@ -133,15 +153,6 @@ This directly reuses [[Ethernet & ARP/RARP|Ethernet and ARP]] and [[IP Routing]]
 - **virtio drivers**: paravirtualized device drivers (virtio-net, virtio-blk) that guest OSes use to talk to QEMU's virtual devices far more efficiently than fully-emulated generic hardware — a guest OS without proper virtio driver support (common on some older or minimal OS installs) can see dramatically worse disk/network performance than an otherwise identical guest with them properly installed.
 - **SPICE/VNC consoles**: `virsh console` or a graphical console connection are how a VM's display is actually reached when it has no network connectivity yet to SSH into (mid-installation, or a networking misconfiguration inside the guest itself) — the virtualization equivalent of physical console access on real hardware.
 - **cgroups integration**: KVM VMs are themselves managed via the same cgroups mechanism already covered in [[cgroups]] — libvirt automatically places each VM into its own cgroup, meaning the exact same resource-limiting concepts (memory limits, CPU shares) already learned for containers apply directly, just one layer up, to whole virtual machines.
-
----
-
-## Hands-On Checklist
-- [ ] Confirm hardware virtualization support (`vmx`/`svm` in `/proc/cpuinfo`) and that the `kvm` module is loaded
-- [ ] Create a new VM with `virt-install`, using a qcow2 disk, and inspect its full configuration with `virsh dumpxml`
-- [ ] Create a qcow2 disk, check `qemu-img info` before and after writing data into the guest, and observe the actual host-side file size grow
-- [ ] Compare the default NAT network (`virbr0`) against a bridged network setup, and confirm which one makes the VM directly reachable from another physical machine
-- [ ] Practice `virsh shutdown` vs `virsh destroy` and understand when each is the appropriate choice
 
 ---
 

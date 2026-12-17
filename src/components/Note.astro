@@ -61,8 +61,9 @@ const backlinks = site.backlinks(title).filter((b: any) => b.title !== site.pare
 // runbooks page among runbooks, notes among notes
 const order = site.reading.filter((n: any) => !!n.runbook === isRunbook);
 const pos = order.indexOf(note);
-const prev = pos > 0 ? order[pos - 1] : null;
-const next = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
+// Previous/Next skip your own notes (they stay reachable under Sub-pages)
+const prev = pos > 0 ? order.slice(0, pos).reverse().find((n: any) => !n.mine) || null : null;
+const next = pos >= 0 ? order.slice(pos + 1).find((n: any) => !n.mine) || null : null;
 const spine = site.spineOf(title);
 const slug = note?.slug || 'index';
 const study = (await getStudy()).notes.find((n: any) => n.slug === slug);
@@ -109,7 +110,6 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       </div>
     )
   }
-  {isMine && <p class="mine-strip" data-pagefind-ignore><span class="mine-tag">My note</span> Written by you. Not part of the course: no flashcards, not counted in plans or time estimates.</p>}
   {
     isSpine && outcome && (
       <p class="spine-outcome" data-pagefind-ignore>
@@ -198,6 +198,20 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     {!isIndex && <span hidden data-pagefind-filter="source">{isMine ? 'My notes' : 'Course'}</span>}
     <Content />
   </article>
+  {
+    isMine && (
+      <script is:inline set:html={`(() => {
+          const a = document.querySelector('article.note-body');
+          if (!a || a.querySelector('.mine-title-tag')) return;
+          const h = a.querySelector('h1');
+          const t = document.createElement('span');
+          t.className = 'mine-tag mine-title-tag';
+          t.setAttribute('data-pagefind-ignore', '');
+          t.textContent = 'My note';
+          if (h) h.append(t); else a.prepend(t);
+        })();`} />
+    )
+  }
   {studyable && <Checkpoint slug={slug} next={next ? { title: label(next.title), url: next.url } : null} />}
 
   <div data-pagefind-ignore>

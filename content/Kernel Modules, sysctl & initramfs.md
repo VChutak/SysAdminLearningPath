@@ -51,6 +51,11 @@ ls /lib/modules/$(uname -r)/kernel/drivers/   # organized by subsystem: net/, sc
 ```
 Modules are stored under a path specific to the **running kernel version** — `$(uname -r)` — which is exactly why a kernel upgrade needs its own matching set of modules, and why a module built for one kernel version generally can't be loaded into a different one without recompiling.
 
+**Practice:**
+
+- [ ] List currently loaded modules with `lsmod` and pick one to inspect in detail with `modinfo`
+- [ ] Load and then cleanly unload a harmless test module with `modprobe`/`modprobe -r`
+
 ---
 
 ## 2. Loading Modules Automatically at Boot
@@ -138,6 +143,10 @@ sudo sysctl -p /etc/sysctl.d/99-custom.conf   # reload just one specific file
 >
 > - [ ] Lab `sysctl-persist` passed
 
+**Practice:**
+
+- [ ] Change a `sysctl` parameter live, confirm it with both `sysctl` and the matching `/proc/sys/` path, then make it persistent in `/etc/sysctl.d/`
+
 ## 4. `initramfs`: The Kernel's Bootstrap Filesystem
 
 Here's the chicken-and-egg problem `initramfs` solves: the kernel needs drivers to access the real root filesystem (which might be on RAID, LVM, an encrypted LUKS volume, or an exotic storage controller) — but those drivers are themselves files that normally live *on* the root filesystem. `initramfs` (initial RAM filesystem) is a small, temporary filesystem loaded into memory by the bootloader **alongside** the kernel, containing exactly enough — drivers, tools, scripts — to find, unlock (if encrypted), and mount the real root filesystem, at which point it hands off control and gets discarded.
@@ -194,6 +203,12 @@ sudo update-initramfs -u -k all                   # Ubuntu: update for every ins
 >
 > - [ ] Lab `initramfs-module` passed
 
+**Practice:**
+
+- [ ] Find your system's current initramfs file and list its contents with `lsinitrd` (RHEL) or `lsinitramfs` (Debian/Ubuntu)
+- [ ] Deliberately rebuild the initramfs after a (harmless, reversible) configuration change and confirm the rebuild actually completed
+- [ ] Explain, without looking it up, why an encrypted root filesystem's passphrase prompt happens before the real root filesystem is even mounted
+
 ## 5. What You Will Stumble Upon at Work
 
 - **A new network card, USB device, or storage controller "not detected" after installing new hardware.** Check `lsmod` for the expected driver module and `dmesg | grep -i <device>` for whether the kernel even attempted to load one — frequently the fix is as simple as `modprobe <driver>`, or confirming the right driver is in the `initramfs` if it's needed that early (a boot storage controller, specifically).
@@ -245,16 +260,6 @@ sudo update-initramfs -u -k all                   # Ubuntu: update for every ins
 | Persist sysctl | `/etc/sysctl.d/99-custom.conf` → `sysctl --system` |
 | Inspect initramfs | `lsinitrd` (RHEL) · `lsinitramfs` (Ubuntu) |
 | Rebuild initramfs | `dracut -f` (RHEL) · `update-initramfs -u` (Ubuntu) |
-
----
-
-## Hands-On Checklist
-- [ ] List currently loaded modules with `lsmod` and pick one to inspect in detail with `modinfo`
-- [ ] Load and then cleanly unload a harmless test module with `modprobe`/`modprobe -r`
-- [ ] Change a `sysctl` parameter live, confirm it with both `sysctl` and the matching `/proc/sys/` path, then make it persistent in `/etc/sysctl.d/`
-- [ ] Find your system's current initramfs file and list its contents with `lsinitrd` (RHEL) or `lsinitramfs` (Debian/Ubuntu)
-- [ ] Deliberately rebuild the initramfs after a (harmless, reversible) configuration change and confirm the rebuild actually completed
-- [ ] Explain, without looking it up, why an encrypted root filesystem's passphrase prompt happens before the real root filesystem is even mounted
 
 ---
 

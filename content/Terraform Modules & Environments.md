@@ -128,6 +128,10 @@ output "urls" {
 
 A module declares which providers it needs, but **not** a `provider` block: the root module configures providers and passes them down. That lets the same module run in any account or region.
 
+**Practice:**
+
+- [ ] Write the `web` module with inputs, validation and outputs
+
 ---
 
 ## 2. Call It Once per Environment with `for_each`
@@ -202,6 +206,13 @@ Every address includes the map key: `module.web["staging"]`. Adding `prod` to th
 
 Using `count` over a list of names is a classic trap: remove the first name and Terraform re-creates every other one. Use `for_each` with a map or `toset(list)`.
 
+**Practice:**
+
+- [ ] Call it with `for_each` for `dev` and `staging`, apply, and `curl` every URL
+- [ ] Add `prod` to the map and confirm only new resources appear in the plan
+- [ ] Remove `dev` and confirm only `dev` resources are destroyed
+- [ ] Try the same with a `count`-based list of names and remove the first one: compare the plans
+
 ---
 
 ## 3. Module Sources and Versions
@@ -245,6 +256,10 @@ envs/
 > [!warning] Workspaces were not exercised in the lab
 > The `for_each` and module examples were run. The directory and workspace layouts are described here, not tested.
 
+**Practice:**
+
+- [ ] Sketch a `modules/` plus `envs/` layout for a real project of yours
+
 ---
 
 ## 5. Good Module Design
@@ -267,17 +282,6 @@ envs/
 - **Applying to the wrong workspace**. Show the workspace in your prompt, or avoid workspaces for long-lived environments.
 - **"Module not installed"** after changing a source: run `terraform init`.
 - **A god module** with 120 variables that nobody dares to change.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Write the `web` module with inputs, validation and outputs
-- [ ] Call it with `for_each` for `dev` and `staging`, apply, and `curl` every URL
-- [ ] Add `prod` to the map and confirm only new resources appear in the plan
-- [ ] Remove `dev` and confirm only `dev` resources are destroyed
-- [ ] Try the same with a `count`-based list of names and remove the first one: compare the plans
-- [ ] Sketch a `modules/` plus `envs/` layout for a real project of yours
 
 ---
 

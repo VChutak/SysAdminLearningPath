@@ -43,6 +43,10 @@ Tested: pinging localhost returned three replies with real round-trip times (`0.
 > [!warning] "Ping works, so the network's fine" is a trap
 > A host can answer `ping` while its web server, database, or SSH daemon is completely down — ICMP operates below any application. Conversely, a host can have its application fully working while `ping` is deliberately blocked (Section 5). Never use ping success/failure as the sole signal for "is the service up."
 
+**Practice:**
+
+- [ ] Ping localhost and an external host, and explain in your own words why one might succeed and the other return a different result
+
 ---
 
 ## 2. TTL and "Time to Live Exceeded": How `traceroute` Actually Works
@@ -64,6 +68,11 @@ tracepath 8.8.8.8        # no root required, no packet-loss column but shows MTU
 
 > [!note] Installing the tools
 > Minimal installs often have only `ping`. Install the others with `dnf install traceroute mtr` (RHEL; `tracepath` comes with `iputils`) or `apt install traceroute mtr-tiny iputils-tracepath` (Ubuntu). The TTL mechanism they use is the one shown above with `ping -t 1`. See [[Traceroute]] for the details.
+
+**Practice:**
+
+- [ ] Deliberately cap TTL (`ping -t 1`) and observe the "Time to live exceeded" response from the first hop
+- [ ] Install and run `traceroute`/`mtr` against a real external destination and map each hop's ICMP replies
 
 ---
 
@@ -116,6 +125,11 @@ Tested exactly this sequence: with the sysctl set to `1`, even a loopback ping t
 >
 > - [ ] Lab `icmp-ignore` passed
 
+**Practice:**
+
+- [ ] Toggle `net.ipv4.icmp_echo_ignore_all` and confirm even loopback ping stops responding
+- [ ] Use `sysctl -a | grep icmp` to inventory every ICMP-related tunable on a system you administer
+
 ## 5. Firewall Rules: `DROP` vs. `REJECT`, and Why It Matters
 
 The examples use `iptables` for brevity. On RHEL 9/10 the firewall is nftables (managed by firewalld); the nftables equivalent is shown after the results.
@@ -149,6 +163,10 @@ With **firewalld** you don't write rules by hand: `firewall-cmd --add-icmp-block
 > [!failure] This distinction is exactly what "stealth" firewall settings trade off
 > `DROP` is sometimes chosen to make a host look like it doesn't exist at all ("stealthing" a port or host) — but it comes at a real operational cost: every legitimate client and monitoring tool now has to **wait out a full timeout** instead of getting an instant, actionable error, which is why DROP-everywhere policies make outages take longer to diagnose and legitimate automation slower, not just attackers.
 
+**Practice:**
+
+- [ ] Write a `DROP` rule for ICMP (nftables or iptables) and observe the silent timeout, then replace it with a `REJECT` rule and observe the immediate explicit error
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -167,16 +185,6 @@ With **firewalld** you don't write rules by hand: `firewall-cmd --add-icmp-block
 - **ICMPv6 is not optional like ICMPv4.** IPv6 relies on ICMPv6 for core functions IPv4 handles elsewhere — Neighbor Discovery Protocol (replacing ARP) and router advertisement both ride on ICMPv6. Blocking ICMPv6 wholesale, a mistake sometimes copy-pasted from IPv4 firewall habits, can break basic IPv6 connectivity entirely, not just diagnostics.
 - **`nf_conntrack_icmp_timeout`**: this host's conntrack tracks ICMP "connections" too (30-second default, confirmed via `sysctl`), which matters when debugging stateful firewall behavior for ICMP specifically, not just TCP/UDP.
 - **Asymmetric ICMP blocking**: a surprisingly common real-world bug is a firewall that allows **outbound** ping but blocks the **inbound** Echo Reply (or vice versa) at a different point in the path — always check both directions, and remember a `DROP` vs `REJECT` choice can differ per-direction too.
-
----
-
-## Hands-On Checklist
-- [ ] Ping localhost and an external host, and explain in your own words why one might succeed and the other return a different result
-- [ ] Deliberately cap TTL (`ping -t 1`) and observe the "Time to live exceeded" response from the first hop
-- [ ] Install and run `traceroute`/`mtr` against a real external destination and map each hop's ICMP replies
-- [ ] Toggle `net.ipv4.icmp_echo_ignore_all` and confirm even loopback ping stops responding
-- [ ] Write a `DROP` rule for ICMP (nftables or iptables) and observe the silent timeout, then replace it with a `REJECT` rule and observe the immediate explicit error
-- [ ] Use `sysctl -a | grep icmp` to inventory every ICMP-related tunable on a system you administer
 
 ---
 

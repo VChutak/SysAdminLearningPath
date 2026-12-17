@@ -105,6 +105,10 @@ That one URL exposed **553 distinct metric series** on this machine — CPU per-
 
 Prometheus itself doesn't know or care what's behind a `/metrics` URL — it just **scrapes** (HTTP GETs) it on a schedule and stores whatever numbers come back.
 
+**Practice:**
+
+- [ ] Start `node_exporter` and `curl` its `/metrics` endpoint directly; find `node_load1` and a `node_filesystem_avail_bytes` line for your root filesystem
+
 ---
 
 ## 3. Prometheus: Scraping and Storing
@@ -155,6 +159,10 @@ I checked both configured targets; both reported `"health": "up"` with `"lastErr
 ### 3.3 The pull model (and why it matters)
 
 Prometheus **pulls** (scrapes) — it reaches out to each target on a timer. This is the opposite of a system where each host **pushes** its own metrics somewhere. Pull has real operational advantages: Prometheus itself knows immediately when a scrape **fails** (that failure *is* a useful signal — "the target is down or unreachable"), there's one central place with the full list of what should exist, and a target never needs outbound network access or credentials for a remote collector — it just needs to **serve one port**, same as a web server. (Push-based systems, e.g. via a "Pushgateway," exist for short-lived batch jobs that don't live long enough to be scraped — the exception, not the norm.)
+
+**Practice:**
+
+- [ ] Write a scrape config, validate it with `promtool check config`, then start Prometheus and confirm the target is `"health": "up"` via `/api/v1/targets`
 
 ---
 
@@ -209,6 +217,12 @@ Real result: `30522814464` (bytes free on `/`) — label-matching (`{mountpoint=
 
 > [!failure] Querying a counter's raw value instead of its rate
 > `node_cpu_seconds_total{mode="idle"}` alone just returns "how many seconds this core has been idle since boot" — a huge, ever-growing, nearly meaningless number for "current CPU usage." The fix is always `rate(...)` over a time window, exactly as shown above. This is the **most common PromQL beginner mistake**, and most dashboards that show "weird" flat or huge numbers have this exact bug.
+
+**Practice:**
+
+- [ ] Run the raw `up` query and both a gauge query (memory %) and a counter+`rate()` query (CPU %) via `/api/v1/query`
+- [ ] Deliberately query a counter **without** `rate()` and see why the number is meaningless on its own
+- [ ] Explain, out loud, the difference between a counter and a gauge, and give one real metric example of each
 
 ---
 
@@ -318,6 +332,11 @@ This genuinely passed — `promtool` fed the fake `0 0 0 0 0` series through the
 >
 > - [ ] Lab `prom-alert` passed
 
+**Practice:**
+
+- [ ] Write an alerting rule, validate it with `promtool check rules`, and watch it move from `pending` to `firing` by causing a real condition (load, or stopping the exporter)
+- [ ] Write a `promtool test rules` unit test for that same alert using synthetic `input_series` data
+
 ## 6. Alertmanager: Where Firing Alerts Actually Go
 
 Prometheus evaluates rules and knows what's `firing` — but it doesn't send emails, Slack messages, or page anyone itself. That's **Alertmanager**'s job: it receives firing alerts, **deduplicates** and **groups** related ones (so one outage doesn't generate fifty separate notifications), handles **silencing** (temporarily muting a known issue during planned maintenance), and routes to the right **receiver** (email, Slack, PagerDuty, a webhook).
@@ -345,6 +364,10 @@ Found:
  - 0 templates
 ```
 `group_wait` is the practical equivalent of the `for:` duration on the alerting side: a short pause to **batch** alerts that fire within the same window into one notification, rather than one message per alert.
+
+**Practice:**
+
+- [ ] Write a minimal `alertmanager.yml` and validate it with `amtool check-config`
 
 ---
 
@@ -402,20 +425,7 @@ Found:
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] Start `node_exporter` and `curl` its `/metrics` endpoint directly; find `node_load1` and a `node_filesystem_avail_bytes` line for your root filesystem
-- [ ] Write a scrape config, validate it with `promtool check config`, then start Prometheus and confirm the target is `"health": "up"` via `/api/v1/targets`
-- [ ] Run the raw `up` query and both a gauge query (memory %) and a counter+`rate()` query (CPU %) via `/api/v1/query`
-- [ ] Deliberately query a counter **without** `rate()` and see why the number is meaningless on its own
-- [ ] Write an alerting rule, validate it with `promtool check rules`, and watch it move from `pending` to `firing` by causing a real condition (load, or stopping the exporter)
-- [ ] Write a `promtool test rules` unit test for that same alert using synthetic `input_series` data
-- [ ] Write a minimal `alertmanager.yml` and validate it with `amtool check-config`
-- [ ] Explain, out loud, the difference between a counter and a gauge, and give one real metric example of each
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- What's the difference between monitoring, logging, and alerting?
 > Logging records discrete events ("what happened"). Monitoring tracks numeric system state over time ("what is the current/historical value"). Alerting is the decision layer that notifies a human when a monitored value crosses a threshold for long enough to matter.

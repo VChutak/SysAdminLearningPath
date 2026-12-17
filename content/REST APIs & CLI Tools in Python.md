@@ -74,6 +74,10 @@ curl -sS -i -H "Accept: application/vnd.github+json" https://api.github.com/repo
 
 `GET`, `PUT` and `DELETE` are meant to be **idempotent**: sending them twice has the same effect as once, so they are safe to retry. A `POST` may create a second ticket when retried; retry it only if the API supports an idempotency key.
 
+**Practice:**
+
+- [ ] Call `https://api.github.com/repos/python/cpython` with `curl -i` and name every part from section 1
+
 ---
 
 ## 2. Calling an API with `httpx`
@@ -136,6 +140,11 @@ resp = client.post("/issues", json={"title": "Disk full on web1", "labels": ["op
 
 [[Signed Commits & Secret Scanning]] covers catching a token before it reaches git. A `.env` file (loaded by your shell, `direnv` or `uv run --env-file .env`) is fine locally if `.env` is in `.gitignore`.
 
+**Practice:**
+
+- [ ] Do the same call with `httpx` and print `x-ratelimit-remaining`
+- [ ] Create a fine-grained GitHub token with read-only access, export it as `GITHUB_TOKEN`, and see the rate limit go up
+
 ---
 
 ## 3. Retries and Pagination
@@ -151,7 +160,6 @@ import httpx
 API = os.environ.get("API_URL", "https://api.example.com")
 TOKEN = os.environ["API_TOKEN"]  # KeyError at start-up beats a 401 later
 
-
 def get_with_retry(client: httpx.Client, url: str, tries: int = 4, **kw) -> httpx.Response:
     for attempt in range(tries):
         resp = client.get(url, **kw)
@@ -163,7 +171,6 @@ def get_with_retry(client: httpx.Client, url: str, tries: int = 4, **kw) -> http
         time.sleep(wait)
     resp.raise_for_status()
     return resp
-
 
 def all_items(client: httpx.Client, path: str) -> list[dict]:
     items, page = [], 1
@@ -187,6 +194,11 @@ The backoff is 1, 2, 4 seconds, unless the server says otherwise. For network er
 
 > [!warning] The first page is not the whole answer
 > The most common API bug in ops scripts: listing "all" users, instances or repositories and getting the first 30, because the default page size is small and nobody looped. Any list endpoint is paginated until proven otherwise.
+
+**Practice:**
+
+- [ ] List every repository of an organisation with more than 30 repositories, following the `Link` header (`resp.links`)
+- [ ] Write `get_with_retry` and test it against `https://httpbin.org/status/503` (or a local fake, as in the next note)
 
 ---
 
@@ -216,6 +228,10 @@ Where boto3 finds credentials, in order: environment variables (`AWS_ACCESS_KEY_
 
 > [!tip] Test without a cloud account
 > `botocore.stub.Stubber` lets a test give boto3 a canned answer, and `moto` fakes whole AWS services in memory. The example above was checked with `Stubber`, which you will use in [[Testing Python with pytest & Type Hints]].
+
+**Practice:**
+
+- [ ] Read the boto3 credential chain documentation and write down which source your laptop uses
 
 ---
 
@@ -280,6 +296,10 @@ For larger tools, `click` and `typer` (third-party) build the same thing from de
 - Exit codes that mean something: `0` success, `1` the check failed, `2` usage or configuration error
 - Configuration from a file, overridable by environment variables, overridable by flags
 
+**Practice:**
+
+- [ ] Build the `hostctl` subcommand example and run `hostctl --help` and `hostctl reboot --help`
+
 ---
 
 ## 6. Put It Together: The Final `diskcheck`
@@ -299,16 +319,13 @@ import yaml
 
 log = logging.getLogger("diskcheck")
 
-
 def kernel() -> str:
     return platform.release()  # uname -r, without running a command
-
 
 def post(url: str, results: list[Result], client: httpx.Client) -> None:
     payload = {"kernel": kernel(), "failed": [asdict(r) for r in results if not r.ok]}
     resp = client.post(url, json=payload, timeout=10)
     resp.raise_for_status()
-
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="diskcheck", description=__doc__)
@@ -355,6 +372,10 @@ uv run diskcheck --webhook https://example.invalid/hook; echo "exit=$?"
 # exit=2
 ```
 
+**Practice:**
+
+- [ ] Finish `diskcheck` with `argparse` and the webhook; send to a request catcher such as a local `python3 -m http.server` (it answers `501` to POST: see how `diskcheck` reports it)
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -366,19 +387,6 @@ uv run diskcheck --webhook https://example.invalid/hook; echo "exit=$?"
 - **Rate limits** during a bulk change: 429 responses with `Retry-After`. Respect them, or your token gets blocked.
 - **A loop of `POST` requests retried after a timeout** that created duplicates. Only retry idempotent calls, or use the API's idempotency key.
 - **Internal tools built on `click`** and others on `argparse`: same ideas, different spelling.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Call `https://api.github.com/repos/python/cpython` with `curl -i` and name every part from section 1
-- [ ] Do the same call with `httpx` and print `x-ratelimit-remaining`
-- [ ] Create a fine-grained GitHub token with read-only access, export it as `GITHUB_TOKEN`, and see the rate limit go up
-- [ ] List every repository of an organisation with more than 30 repositories, following the `Link` header (`resp.links`)
-- [ ] Write `get_with_retry` and test it against `https://httpbin.org/status/503` (or a local fake, as in the next note)
-- [ ] Build the `hostctl` subcommand example and run `hostctl --help` and `hostctl reboot --help`
-- [ ] Finish `diskcheck` with `argparse` and the webhook; send to a request catcher such as a local `python3 -m http.server` (it answers `501` to POST: see how `diskcheck` reports it)
-- [ ] Read the boto3 credential chain documentation and write down which source your laptop uses
 
 ---
 

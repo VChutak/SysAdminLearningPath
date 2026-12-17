@@ -153,6 +153,11 @@ RUN apt-get update \
 
 `update` and `install` belong in one `RUN`: in separate steps, a cached `update` layer means `install` uses an outdated package list.
 
+**Practice:**
+
+- [ ] Build the bad and good Dockerfiles; compare context size, image size and rebuild time after a code change
+- [ ] Add `RUN rm` for a large file in a separate layer and confirm the image does not shrink
+
 ---
 
 ## 2. Multi-Stage Builds
@@ -192,6 +197,11 @@ Other uses of stages:
 - **A test stage:** `FROM build AS test` + `RUN go test ./...`, built in CI with `docker build --target test .`; the final image never contains test tools.
 - **Several targets** from one Dockerfile: `--target dev` and `--target prod`.
 
+**Practice:**
+
+- [ ] Build the Go app single-stage and multi-stage onto distroless; compare sizes
+- [ ] Try to `docker exec ... sh` into the distroless container
+
 ---
 
 ## 3. BuildKit Features Worth Knowing
@@ -223,6 +233,12 @@ docker save lab/secret | grep -c s3cr3t      # 0
 ```
 
 `docker build --check` warns about this (`SecretsUsedInArgOrEnv`) and about shell-form `CMD` (`JSONArgsRecommended`). Run it in CI. `ENV` with a secret is just as bad as `ARG`: it is stored in the image configuration.
+
+**Practice:**
+
+- [ ] Run `docker history` on both and find the largest layer
+- [ ] Prove that `ARG` leaks a secret and a secret mount does not
+- [ ] Run `docker build --check` on a Dockerfile from a project you use
 
 ---
 
@@ -256,6 +272,10 @@ Fixes, best first: handle `SIGTERM` in the application (finish requests, close c
 
 A wrapper script as `ENTRYPOINT` must end with `exec "$@"` so the real program replaces the shell and receives signals.
 
+**Practice:**
+
+- [ ] Time `docker stop` for shell form, exec form, and `--init`; add a `SIGTERM` handler to `app.py` and time it again
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -266,19 +286,6 @@ A wrapper script as `ENTRYPOINT` must end with `exec "$@"` so the real program r
 - **Deploys where every pod takes 30 seconds to stop**: PID 1 ignores `SIGTERM` and Kubernetes waits for its grace period.
 - **"It builds on my laptop but not in CI"**: a file missing from the context because of `.dockerignore`, or a different CPU architecture ([[Registries, Digests & Multi-Arch Images]]).
 - **AI-written Dockerfiles** that use `latest`, run as root, `ADD` URLs and install with `apt-get` in separate `RUN` steps. Run `docker build --check` and review against this note.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Build the bad and good Dockerfiles; compare context size, image size and rebuild time after a code change
-- [ ] Run `docker history` on both and find the largest layer
-- [ ] Add `RUN rm` for a large file in a separate layer and confirm the image does not shrink
-- [ ] Build the Go app single-stage and multi-stage onto distroless; compare sizes
-- [ ] Try to `docker exec ... sh` into the distroless container
-- [ ] Prove that `ARG` leaks a secret and a secret mount does not
-- [ ] Time `docker stop` for shell form, exec form, and `--init`; add a `SIGTERM` handler to `app.py` and time it again
-- [ ] Run `docker build --check` on a Dockerfile from a project you use
 
 ---
 

@@ -69,6 +69,10 @@ cut -d: -f6 -s passwd.copy               # -s: skip lines that contain no delimi
 
 **LIST syntax:** `N` · `N-M` · `N-` (N to end) · `-M` (start to M) · comma-separated mixes: `1,3-5,9-`.
 
+**Practice:**
+
+- [ ] `cut -d: -f1 passwd.copy`; then `-f1,7`, `-f3-`, `-f-2`, `--complement`
+
 ---
 
 ## 2. Characters and Bytes: `-c`, `-b`
@@ -102,6 +106,12 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 ```
 **Chaining `cut`:** when a line has nested separators (`"GET /x HTTP/1.1"` inside quotes inside spaces), cut once on the outer delimiter, then again on the inner one.
 
+**Practice:**
+
+- [ ] `cut -c1-10` on `access.log`; extract the date; extract the request with `-d'"' -f2`
+- [ ] Requests per IP and the list of distinct paths from `access.log`
+- [ ] Put a `\r` at the end of a line (`printf 'a:b\r\n'`) and strip it with `tr -d '\r'`
+
 ---
 
 ## 4. Where `cut` Stops Working
@@ -129,6 +139,13 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 >
 > - [ ] Lab `cut-passwd` passed
 
+**Practice:**
+
+- [ ] Count how many accounts use each login shell
+- [ ] Show `cut -d' ' -f2` on `df -h` output, see the empty fields, and fix with `tr -s ' '` and with `awk`
+- [ ] Demonstrate that `cut -f3,1` does not reorder, then reorder with `awk`
+- [ ] Make `team.csv` contain `"Smith, John"` and show how `cut` breaks it
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
@@ -139,6 +156,11 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 | Users with login shells | `grep -v nologin\|false /etc/passwd` | same |
 | `/etc/passwd` and LDAP/SSSD users | `getent passwd \| cut -d: -f1` shows **all** sources | same |
 | Package names: first field of `rpm -qa` | n/a | `dpkg -l \| tr -s ' ' \| cut -d' ' -f2` (or `dpkg-query -W -f='${Package}\n'`) |
+
+**Practice:**
+
+- [ ] List only accounts that can log in (filter `nologin` and `false` with `grep -v`, then cut)
+- [ ] Compare `getent passwd | cut -d: -f1 | wc -l` with `cut -d: -f1 /etc/passwd | wc -l`
 
 ---
 
@@ -169,6 +191,10 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 | `grep \| cut \| sort \| uniq` chains | One `awk` program | Fewer processes ([[awk]]) |
 | Parsing JSON with `cut`/`grep` | `jq` | Correct and readable |
 
+**Practice:**
+
+- [ ] Read the distro ID from `/etc/os-release` with `cut` and then with `. /etc/os-release`
+
 ---
 
 ## 8. Common Beginner Mistakes
@@ -185,23 +211,7 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] `cut -d: -f1 passwd.copy`; then `-f1,7`, `-f3-`, `-f-2`, `--complement`
-- [ ] Count how many accounts use each login shell
-- [ ] List only accounts that can log in (filter `nologin` and `false` with `grep -v`, then cut)
-- [ ] `cut -c1-10` on `access.log`; extract the date; extract the request with `-d'"' -f2`
-- [ ] Requests per IP and the list of distinct paths from `access.log`
-- [ ] Read the distro ID from `/etc/os-release` with `cut` and then with `. /etc/os-release`
-- [ ] Show `cut -d' ' -f2` on `df -h` output, see the empty fields, and fix with `tr -s ' '` and with `awk`
-- [ ] Demonstrate that `cut -f3,1` does not reorder, then reorder with `awk`
-- [ ] Make `team.csv` contain `"Smith, John"` and show how `cut` breaks it
-- [ ] Put a `\r` at the end of a line (`printf 'a:b\r\n'`) and strip it with `tr -d '\r'`
-- [ ] Compare `getent passwd | cut -d: -f1 | wc -l` with `cut -d: -f1 /etc/passwd | wc -l`
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. How do you print the username and shell of every account?
 > `cut -d: -f1,7 /etc/passwd`.
@@ -229,7 +239,7 @@ df -h | tr -s ' ' | cut -d' ' -f1,5                          # tr -s squeezes re
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Reversal tricks, reading the last field, and more robust parsing.

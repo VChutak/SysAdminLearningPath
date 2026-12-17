@@ -93,6 +93,11 @@ docker run --rm -v vol1-restored:/data alpine:3.22 cat /data/seed.txt     # from
 > [!warning] Databases need a consistent backup
 > A `tar` of a running database's files can be corrupt. Use the database's own tool (`pg_dump`, `mysqldump`, `redis-cli BGSAVE` then copy) or stop the container first. Test the restore, not just the backup ([[Backups]]).
 
+**Practice:**
+
+- [ ] Show that a new named volume is seeded from the image and a bind mount is not
+- [ ] Back up a volume with `tar`, delete it, restore it into a new volume and check the content
+
 ---
 
 ## 2. Networks and Name Resolution
@@ -120,6 +125,10 @@ docker run --rm --network appnet alpine:3.22 sh -c 'ping -c1 a2; grep nameserver
 
 A container can join several networks: put the web tier on `frontnet` and `backnet`, the database on `backnet` only (internal). The underlying mechanics (veth pairs, the bridge, NAT) are in [[Container Networking, Service Meshes & Zero Trust]].
 
+**Practice:**
+
+- [ ] Ping one container from another on the default bridge and on a user-defined network
+
 ---
 
 ## 3. Publishing Ports and the Firewall
@@ -145,6 +154,11 @@ Safe habits:
 - Podman (rootful) also writes netfilter rules; rootless Podman listens through its user-space network stack, so normal host firewall rules apply.
 
 `docker port <container>` shows the mappings; `docker network inspect appnet` shows each container's address.
+
+**Practice:**
+
+- [ ] Create an `--internal` network and confirm containers on it cannot reach the internet
+- [ ] Publish a port on all interfaces and on `127.0.0.1`; compare with `ss -tlnp` and the `DOCKER` NAT chain
 
 ---
 
@@ -191,6 +205,11 @@ The `local` driver is compressed and rotated by default; `journald` sends logs t
 
 Moving Docker's data to a bigger disk: set `"data-root": "/srv/docker"` in `daemon.json`, stop Docker, copy `/var/lib/docker` there, start it.
 
+**Practice:**
+
+- [ ] Run `docker system df`, then reclaim build cache and dangling images
+- [ ] Reproduce the unlimited log growth, then set `log-opts` in `daemon.json` and repeat
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -201,18 +220,6 @@ Moving Docker's data to a bigger disk: set `"data-root": "/srv/docker"` in `daem
 - **"Could not resolve host db"** between containers on the default bridge. Use a user-defined network or Compose.
 - **Permission errors on bind mounts** after changing the container's user; compare `ls -ln` on the host with the container's UID.
 - **A config directory that is suddenly empty** because a bind mount covered it.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Show that a new named volume is seeded from the image and a bind mount is not
-- [ ] Back up a volume with `tar`, delete it, restore it into a new volume and check the content
-- [ ] Ping one container from another on the default bridge and on a user-defined network
-- [ ] Create an `--internal` network and confirm containers on it cannot reach the internet
-- [ ] Publish a port on all interfaces and on `127.0.0.1`; compare with `ss -tlnp` and the `DOCKER` NAT chain
-- [ ] Run `docker system df`, then reclaim build cache and dangling images
-- [ ] Reproduce the unlimited log growth, then set `log-opts` in `daemon.json` and repeat
 
 ---
 

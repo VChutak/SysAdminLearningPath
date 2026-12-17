@@ -96,6 +96,10 @@ cat /proc/loadavg
 ```
 Don't try to compare the instantaneous `3/418` to the 1-minute average: one is a snapshot, the other an average over time, and the runnable count doesn't include `D` tasks. To see blocked tasks right now, use `vmstat`'s **`b`** column or list `D` processes (Section 4).
 
+**Practice:**
+
+- [ ] Run `uptime`, `uptime -p`, `uptime -s`, `cat /proc/uptime`, `nproc`, and `cat /proc/loadavg`; compute load per CPU
+
 ---
 
 ## 2. Diagnosing *Why* Load Is High (`vmstat`, `top`, `iostat`, PSI)
@@ -184,6 +188,15 @@ cat /proc/pressure/cpu /proc/pressure/io /proc/pressure/memory
 >
 > - [ ] Lab `load-culprit` passed
 
+**Practice:**
+
+- [ ] During the test: `vmstat 1 5` (`r`, `us`), `top` (press `P`, `1`), `mpstat -P ALL 1 3`, `cat /proc/pressure/cpu`
+- [ ] Start a CPU hog, find it with `ps -eo pid,%cpu,cmd --sort=-%cpu | head`, `renice +19` it, then `kill` it (RHCSA style)
+- [ ] `stress-ng --hdd 2 --timeout 120s` (or `dd if=/dev/zero of=/var/tmp/big bs=1M count=4000 oflag=direct`); watch `vmstat` (`b`, `wa`, `bo`), `iostat -xz 1`, `pidstat -d 1`, `cat /proc/pressure/io`
+- [ ] `stress-ng --vm 2 --vm-bytes 90% --timeout 60s` on a VM with swap; watch `si`/`so`, `free -h`, and `/proc/pressure/memory`; check `journalctl -k | grep -i oom` afterwards
+- [ ] RHEL: if `/proc/pressure` is missing, enable PSI with `grubby --args="psi=1"` and reboot
+- [ ] Start a container (`podman run -d --name t docker.io/library/alpine sleep 1000`), compare `podman exec t uptime` with `podman ps` STATUS
+
 ## 3. Sessions, Boot History, and Reboot Needs (`w`, `who`, `last`)
 
 ```bash
@@ -209,6 +222,13 @@ sudo needrestart -r l             # Ubuntu: list services/kernel needing restart
 uname -r; rpm -q kernel | tail -1                         # RHEL: running vs. newest installed kernel
 uname -r; ls /boot/vmlinuz-* | tail -1                    # Ubuntu
 ```
+
+**Practice:**
+
+- [ ] Run `w` and `who -b`; open a second SSH session and see it appear; run `loginctl list-sessions`
+- [ ] `stress-ng --cpu $(nproc) --timeout 120s &` (or `yes > /dev/null &` × nproc); watch `uptime` every 15 s (`watch -n 15 uptime`) and see the 1-minute value rise first and the 15-minute value lag
+- [ ] `last -x reboot shutdown | head`, `journalctl --list-boots`, `journalctl -b -1 -e`
+- [ ] RHEL: `dnf needs-restarting -r`; Ubuntu: check `/var/run/reboot-required` after a kernel update
 
 ---
 
@@ -243,6 +263,12 @@ uname -r; ls /boot/vmlinuz-* | tail -1                    # Ubuntu
 | Crash dumps | `kdump` (`kexec-tools`), dumps in `/var/crash` | `linux-crashdump` (`kdump-tools`), `/var/crash` |
 | Performance Co-Pilot | `pcp` (`pmstat`, `pmrep`; Cockpit graphs) | `pcp` available |
 
+**Practice:**
+
+- [ ] Run `stress-ng --cpu 1` and watch one core at 100% in `mpstat`
+- [ ] Enable `sysstat`, wait a while, run `sar -q` and `sar -u` (and `sar -q -f /var/log/sa/saDD` for an earlier day on RHEL)
+- [ ] RHEL: `tuned-adm active`, `tuned-adm recommend`, `sudo tuned-adm profile virtual-guest` (RHCSA)
+
 ---
 
 ## 6. Legacy vs. Modern Patterns You Will Encounter at Work
@@ -275,36 +301,7 @@ uname -r; ls /boot/vmlinuz-* | tail -1                    # Ubuntu
 
 ---
 
-## 8. Hands-On Checklist
-
-**Reading the numbers**
-- [ ] Run `uptime`, `uptime -p`, `uptime -s`, `cat /proc/uptime`, `nproc`, and `cat /proc/loadavg`; compute load per CPU
-- [ ] Run `w` and `who -b`; open a second SSH session and see it appear; run `loginctl list-sessions`
-
-**CPU load**
-- [ ] `stress-ng --cpu $(nproc) --timeout 120s &` (or `yes > /dev/null &` × nproc); watch `uptime` every 15 s (`watch -n 15 uptime`) and see the 1-minute value rise first and the 15-minute value lag
-- [ ] During the test: `vmstat 1 5` (`r`, `us`), `top` (press `P`, `1`), `mpstat -P ALL 1 3`, `cat /proc/pressure/cpu`
-- [ ] Start a CPU hog, find it with `ps -eo pid,%cpu,cmd --sort=-%cpu | head`, `renice +19` it, then `kill` it (RHCSA style)
-- [ ] Run `stress-ng --cpu 1` and watch one core at 100% in `mpstat`
-
-**I/O load**
-- [ ] `stress-ng --hdd 2 --timeout 120s` (or `dd if=/dev/zero of=/var/tmp/big bs=1M count=4000 oflag=direct`); watch `vmstat` (`b`, `wa`, `bo`), `iostat -xz 1`, `pidstat -d 1`, `cat /proc/pressure/io`
-- [ ] Using the NFS lab from [[Mounts]]: stop the NFS server while the client runs `ls` on the share; see the `D`-state process with `ps … | awk '$2 ~ /^D/'`, the load rising on an idle CPU, and the `blocked for more than 120 seconds` kernel message
-
-**Memory load**
-- [ ] `stress-ng --vm 2 --vm-bytes 90% --timeout 60s` on a VM with swap; watch `si`/`so`, `free -h`, and `/proc/pressure/memory`; check `journalctl -k | grep -i oom` afterwards
-
-**History & reboots**
-- [ ] Enable `sysstat`, wait a while, run `sar -q` and `sar -u` (and `sar -q -f /var/log/sa/saDD` for an earlier day on RHEL)
-- [ ] `last -x reboot shutdown | head`, `journalctl --list-boots`, `journalctl -b -1 -e`
-- [ ] RHEL: `dnf needs-restarting -r`; Ubuntu: check `/var/run/reboot-required` after a kernel update
-- [ ] RHEL: if `/proc/pressure` is missing, enable PSI with `grubby --args="psi=1"` and reboot
-- [ ] RHEL: `tuned-adm active`, `tuned-adm recommend`, `sudo tuned-adm profile virtual-guest` (RHCSA)
-- [ ] Start a container (`podman run -d --name t docker.io/library/alpine sleep 1000`), compare `podman exec t uptime` with `podman ps` STATUS
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. What does Linux load average count?
 > Tasks running on a CPU, tasks waiting for a CPU, and tasks in uninterruptible sleep (`D`, usually waiting for I/O), averaged over 1, 5, and 15 minutes.
@@ -347,7 +344,7 @@ uname -r; ls /boot/vmlinuz-* | tail -1                    # Ubuntu
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > The load calculation itself, profiling tools, cgroup controls, and crash dumps.
@@ -383,6 +380,10 @@ cat /sys/fs/cgroup/system.slice/backup.service/cpu.pressure                     
 - **kdump:** a second kernel reserved in memory (`crashkernel=` parameter) boots on a panic and saves a memory dump to `/var/crash`. RHEL: `kexec-tools`, `systemctl enable --now kdump`, test with `echo c > /proc/sysrq-trigger` (**crashes the system!** lab only). Ubuntu: `linux-crashdump`, `kdump-config show`. Analyze with `crash` (needs debug symbols), or send to the vendor.
 - `kernel.hung_task_timeout_secs` (default 120) controls the "blocked for more than" warnings; `kernel.hung_task_panic=1` makes the kernel panic (and kdump) on hung tasks, which some clusters use for fast failover.
 - `kernel.panic=10` reboots automatically 10 seconds after a panic, common on cloud VMs.
+
+**Practice:**
+
+- [ ] Using the NFS lab from [[Mounts]]: stop the NFS server while the client runs `ls` on the share; see the `D`-state process with `ps … | awk '$2 ~ /^D/'`, the load rising on an idle CPU, and the `blocked for more than 120 seconds` kernel message
 
 ---
 

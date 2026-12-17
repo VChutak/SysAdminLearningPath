@@ -35,6 +35,10 @@ Tested in this sandbox: the system is actually running **cgroup v1 in hybrid mod
 > [!note] Finding your own cgroup
 > `cat /proc/self/cgroup` (or `/proc/<pid>/cgroup` for another process) shows exactly which cgroup a process belongs to, per controller. Tested here: this very shell session is already confined to a real memory cgroup (path under `/process_api/.../claude-code-bash`) with a live **6 GiB memory limit** already applied (`memory.limit_in_bytes` = `6442450944`) — proof that cgroup confinement isn't just a container thing, it's how most modern sandboxes, including this one, isolate everyday processes too.
 
+**Practice:**
+
+- [ ] Run `mount | grep cgroup` and `cat /sys/fs/cgroup/cgroup.controllers` to determine whether your system is on v1, v2, or hybrid
+
 ---
 
 ## 2. Memory: the Controller Behind Every "Container OOM-Killed"
@@ -58,6 +62,12 @@ cat /sys/fs/cgroup/memory/<path>/memory.failcnt          # how many times a char
 dmesg | grep -i "killed process"                          # kernel log entry for the actual OOM kill
 ```
 
+**Practice:**
+
+- [ ] Find your own shell's cgroup membership with `cat /proc/self/cgroup`
+- [ ] Create a memory cgroup with a small limit, join it, and deliberately trigger an OOM kill — confirm the exit code is 137 and `memory.oom_control` shows `oom_kill 1`
+- [ ] Create a CPU-quota-limited cgroup and time a CPU-bound loop inside vs. outside it
+
 ---
 
 ## 3. PIDs: Capping Fork Bombs and Runaway Thread Spawning
@@ -73,6 +83,10 @@ wait
 '
 ```
 Tested: with `pids.max` set to 2 (the shell itself plus the limit), trying to fork four more background processes produced `bash: fork: retry: Resource temporarily unavailable` **three times in a row** — the kernel refusing the fork outright once the cgroup's process count ceiling was hit. This is the cgroup-level twin of the `ulimit -u` (nproc) failure covered in [[ulimits]] — same error message, different enforcement layer. `pids.max` is what actually stops a fork bomb inside one container from taking down the whole host: without it, an attacker or a buggy script inside a container can fork until the **entire machine's** PID table is exhausted, starving every other container too.
+
+**Practice:**
+
+- [ ] Create a `pids.max`-limited cgroup and prove fork is refused past the limit
 
 ---
 
@@ -130,6 +144,11 @@ In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and 
 >
 > - [ ] Lab `cgroup-oom` passed
 
+**Practice:**
+
+- [ ] Run a real `docker run --memory=... --cpus=... --pids-limit=...` container and locate the exact cgroup files Docker wrote underneath `/sys/fs/cgroup/`
+- [ ] Check `docker inspect --format '{{.State.OOMKilled}}'` on a container you deliberately starve of memory
+
 ## 6. What You Will Stumble Upon at Work
 
 - **"The container died, no error in the logs, just gone."** Check `docker inspect <container> --format '{{.State.OOMKilled}}'` or `kubectl describe pod` for `OOMKilled: true` before looking anywhere else — SIGKILL gives zero chance to log a graceful error.
@@ -147,17 +166,6 @@ In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and 
 - **cgroup v1/v2 coexistence ("hybrid mode")**: many distros currently in transition mount both simultaneously, exactly as seen in this sandbox (separate v1 controllers plus an unused v2 `unified` mount) — don't assume a box is "on v2" just because `/sys/fs/cgroup/unified` exists; check which hierarchy the processes you care about are actually in via `/proc/<pid>/cgroup`.
 - **`memory.oom_control` and `oom_kill_disable`**: setting this to `1` disables the automatic OOM kill for that cgroup and instead freezes the offending process, letting a monitoring tool react first — powerful, but risky: a frozen-not-killed process can hang a container indefinitely rather than cleanly dying and letting an orchestrator restart it.
 - **Cleaning up manually created test cgroups**: `rmdir` the cgroup directory — a cgroup can only be removed once every process has left it or exited, which is also why orphaned, empty test cgroups occasionally accumulate on hosts people have been debugging on.
-
----
-
-## Hands-On Checklist
-- [ ] Run `mount | grep cgroup` and `cat /sys/fs/cgroup/cgroup.controllers` to determine whether your system is on v1, v2, or hybrid
-- [ ] Find your own shell's cgroup membership with `cat /proc/self/cgroup`
-- [ ] Create a memory cgroup with a small limit, join it, and deliberately trigger an OOM kill — confirm the exit code is 137 and `memory.oom_control` shows `oom_kill 1`
-- [ ] Create a `pids.max`-limited cgroup and prove fork is refused past the limit
-- [ ] Create a CPU-quota-limited cgroup and time a CPU-bound loop inside vs. outside it
-- [ ] Run a real `docker run --memory=... --cpus=... --pids-limit=...` container and locate the exact cgroup files Docker wrote underneath `/sys/fs/cgroup/`
-- [ ] Check `docker inspect --format '{{.State.OOMKilled}}'` on a container you deliberately starve of memory
 
 ---
 

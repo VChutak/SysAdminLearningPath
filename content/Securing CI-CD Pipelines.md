@@ -106,6 +106,12 @@ Also set the organisation and repository default to read-only (**Settings → Ac
 
 **`persist-credentials: false`** on `actions/checkout` (the `artipacked` finding): by default checkout leaves the token in `.git/config` for later steps. If a later step uploads the workspace as an artifact, or runs untrusted code, the token goes with it. Turn it off unless a step must push.
 
+**Practice:**
+
+- [ ] Create `bad.yml`, run `zizmor --offline`, and read every finding
+- [ ] Fix them: `pull_request` trigger, env variable instead of the expression, SHA pins, `permissions: {}` plus per-job grants, `persist-credentials: false`
+- [ ] Set your repository's default workflow permissions to read-only
+
 ---
 
 ## 2. Pin Third-Party Actions by Commit SHA
@@ -139,6 +145,10 @@ updates:
 ```
 
 Review action updates like code: read what changed. Prefer actions from GitHub (`actions/*`), the tool's own vendor (`docker/*`, `aws-actions/*`), or a few lines of your own shell over a stranger's action that saves two lines. Organisations can allow-list actions under **Settings → Actions → Policies**.
+
+**Practice:**
+
+- [ ] Add `.github/dependabot.yml` for the `github-actions` ecosystem
 
 ---
 
@@ -218,6 +228,10 @@ jobs:
 
 On the cloud side, the role's trust policy accepts only tokens whose subject claim matches, for example `repo:my-org/shop:environment:production`. A pull request, another branch or another repository gets a different subject and is refused. There is no secret to steal or rotate. Azure (workload identity federation), Google Cloud (workload identity federation), HashiCorp Vault and PyPI (trusted publishing) work the same way. The cloud side is covered in [[D11 - A Cloud Provider (AWS)]].
 
+**Practice:**
+
+- [ ] Read the OIDC trust policy example and write down which claim limits it to one environment
+
 ---
 
 ## 6. Secrets, Environments and Branch Protection
@@ -227,6 +241,10 @@ On the cloud side, the role's trust policy accepts only tokens whose subject cla
 - **Branch protection or rulesets** on `main`: require pull requests, reviews and passing checks; block force pushes. Otherwise anyone with write access can change the workflow itself and skip all of the above.
 - **CODEOWNERS** for `.github/workflows/` so pipeline changes need a review from the platform or security team.
 - **Self-hosted runners** keep state between jobs unless they are ephemeral. Never attach them to public repositories, where any fork pull request could run on your network. Prefer ephemeral runners (one job, then destroyed).
+
+**Practice:**
+
+- [ ] Create a `production` environment with a required reviewer and use it in a job
 
 ---
 
@@ -238,6 +256,10 @@ Coding agents and AI review bots that run in CI read pull request text, issues a
 - Their output is a comment or a pull request that a person reviews, never a direct push to `main` or a deployment
 - Pin their actions and versions like any other action
 
+**Practice:**
+
+- [ ] Rerun `zizmor` until it reports no findings
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -247,18 +269,6 @@ Coding agents and AI review bots that run in CI read pull request text, issues a
 - **A `pull_request_target` workflow** copied from a blog post. Check whether it checks out the head commit.
 - **Personal access tokens** of an employee who left, used by a pipeline. Use a GitHub App or a machine account with fine-grained tokens.
 - **Scanners in CI** (zizmor, actionlint, secret scanning, Dependabot) that everyone ignores because they report hundreds of low findings. Fix the high ones, then fail the build on new findings only.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Create `bad.yml`, run `zizmor --offline`, and read every finding
-- [ ] Fix them: `pull_request` trigger, env variable instead of the expression, SHA pins, `permissions: {}` plus per-job grants, `persist-credentials: false`
-- [ ] Rerun `zizmor` until it reports no findings
-- [ ] Add `.github/dependabot.yml` for the `github-actions` ecosystem
-- [ ] Set your repository's default workflow permissions to read-only
-- [ ] Create a `production` environment with a required reviewer and use it in a job
-- [ ] Read the OIDC trust policy example and write down which claim limits it to one environment
 
 ---
 

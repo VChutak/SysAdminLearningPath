@@ -172,6 +172,10 @@ With `sec=sys`, the server **trusts the numeric UID** sent by the client. User *
 
 Also remember that the **directory's own permissions** on the server still apply ([[File Permissions]]). A setgid directory (`chmod 2775`) keeps group ownership consistent for shared project folders.
 
+**Practice:**
+
+- [ ] Export a directory in `/etc/exports`, run `exportfs -ra`, then read `exportfs -v`
+
 ---
 
 ## 3. NFS Client: Mounting
@@ -223,6 +227,11 @@ nc -zv 192.0.2.10 2049       # is TCP 2049 reachable?
 nfsstat -c                   # client call statistics, retransmissions
 mountstats /mnt/data         # per-mount performance
 ```
+
+**Practice:**
+
+- [ ] Mount the export from a client with `mount -t nfs4`; verify with `findmnt` and `nfsstat -m`
+- [ ] Create an `fstab` NFS entry with `_netdev,nofail`; run `findmnt --verify` and `mount -a`
 
 ---
 
@@ -315,6 +324,12 @@ sudo automount -f -v -d                   # foreground, verbose (stop the servic
 | Works once, fails after reboot | `autofs` service not **enabled** |
 | `Permission denied` | export options / UID mismatch / SELinux |
 | You created the key folder by hand | autofs can't manage it; remove it |
+
+**Practice:**
+
+- [ ] Configure an autofs **indirect** map and trigger it with `ls`; dump it with `automount -m`
+- [ ] Configure the **wildcard** home-directory map (`*` and `&`)
+- [ ] **Reboot** and prove everything persisted
 
 ---
 
@@ -421,6 +436,13 @@ sudo setsebool -P samba_enable_home_dirs on        # to share home directories
 ```
 Details and the "label first, restorecon second" rule in [[SELinux]].
 
+**Practice:**
+
+- [ ] Reproduce the **space-before-parenthesis** bug and fix it
+- [ ] Write a `smb.conf` share, validate it with `testparm`, create an SMB user with `smbpasswd -a`
+- [ ] List and use the share with `smbclient -L` and `smbclient //host/share`
+- [ ] Mount the share with `mount.cifs` and a `credentials=` file
+
 ---
 
 ## 6. RHEL vs Ubuntu Differences
@@ -438,6 +460,10 @@ Details and the "label first, restorecon second" rule in [[SELinux]].
 | SELinux booleans | `use_nfs_home_dirs`, `nfs_export_all_rw`, `samba_enable_home_dirs`, `samba_export_all_rw`, `virt_use_nfs` | AppArmor, usually nothing to do |
 | Default Samba log path | `/var/log/samba/` | `/var/log/samba/` |
 | Samba share label | `samba_share_t` | n/a |
+
+**Practice:**
+
+- [ ] On RHEL: set `use_nfs_home_dirs` and open `nfs` in firewalld
 
 ---
 
@@ -496,23 +522,7 @@ When something fails on RHEL and everything else looks right: `sudo ausearch -m 
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] Export a directory in `/etc/exports`, run `exportfs -ra`, then read `exportfs -v`
-- [ ] Reproduce the **space-before-parenthesis** bug and fix it
-- [ ] Mount the export from a client with `mount -t nfs4`; verify with `findmnt` and `nfsstat -m`
-- [ ] Create an `fstab` NFS entry with `_netdev,nofail`; run `findmnt --verify` and `mount -a`
-- [ ] Configure an autofs **indirect** map and trigger it with `ls`; dump it with `automount -m`
-- [ ] Configure the **wildcard** home-directory map (`*` and `&`)
-- [ ] On RHEL: set `use_nfs_home_dirs` and open `nfs` in firewalld
-- [ ] Write a `smb.conf` share, validate it with `testparm`, create an SMB user with `smbpasswd -a`
-- [ ] List and use the share with `smbclient -L` and `smbclient //host/share`
-- [ ] Mount the share with `mount.cifs` and a `credentials=` file
-- [ ] **Reboot** and prove everything persisted
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- Which port does NFSv4 need?
 > TCP **2049** only. NFSv3 additionally uses `rpcbind` (111) and several dynamic ports.

@@ -49,6 +49,11 @@ The `--size 5G` in the first command is the **CoW reserve space** — not a size
 > [!warning] An LVM snapshot that fills its reserved CoW space is automatically invalidated
 > If the live volume changes so much that more original-block data needs preserving than the snapshot's reserved size allows, LVM automatically drops the snapshot entirely rather than silently corrupting it — `lvs` will show it as `Invalid`, and it becomes unusable for restore. Monitoring `snap_percent` (how full the reserved CoW space currently is) on a long-lived snapshot is a real, necessary operational habit — a snapshot nobody is watching can silently become useless exactly when it's needed most.
 
+**Practice:**
+
+- [ ] Create an LVM snapshot of a test volume, modify the live volume afterward, and confirm the snapshot still shows the original, pre-change data when mounted separately
+- [ ] Deliberately fill a small snapshot's CoW reserve space and observe it become `Invalid` in `lvs`
+
 ---
 
 ## 3. A Very Common Real Use: Safe Testing Before a Risky Change
@@ -100,6 +105,10 @@ mv /mnt/data/myvolume_snap_2026-12-07 /mnt/data/myvolume
 > [!note] Why Btrfs feels different from LVM in practice
 > A Btrfs snapshot isn't a separate block device that needs mounting elsewhere to inspect — it simply appears as another directory, browsable with ordinary `ls`/`cd` immediately, and reverting is as simple as directory renaming rather than a dedicated `lvconvert --merge` operation. This makes Btrfs snapshots feel noticeably lighter-weight and faster to work with day-to-day — at the cost of requiring Btrfs specifically as the filesystem (whereas LVM snapshots work underneath *any* filesystem choice).
 
+**Practice:**
+
+- [ ] Create a Btrfs subvolume and snapshot, make changes to the live subvolume, and revert using the snapshot
+
 ---
 
 ## 5. Why This Pairs Naturally With Package Upgrades
@@ -118,6 +127,11 @@ A disciplined, real restore-testing practice looks like:
 - **Restoring to a genuinely separate, isolated environment** — never testing a restore by overwriting the only working copy of production data, which would turn a drill into a real incident the moment anything goes wrong.
 - **Verifying actual data integrity after restore**, not just that the restore process completed without an error — checking that a database is actually queryable and internally consistent, that a restored application genuinely starts and functions, not merely that files exist on disk.
 - **Documenting exactly how long a real restore takes** — this directly produces two numbers every real disaster-recovery plan needs: **RTO** (Recovery Time Objective — how long can the business tolerate being down) and **RPO** (Recovery Point Objective — how much data loss, measured in time since the last good backup, is tolerable) — neither can be honestly estimated without having actually performed and timed a real restore at least once.
+
+**Practice:**
+
+- [ ] Perform one full, timed restore drill of a real backup into a completely separate, isolated environment, and record how long it actually took
+- [ ] Write down your own rough RTO/RPO numbers for one system you're responsible for, based on that timed drill, rather than guessing
 
 ---
 
@@ -138,15 +152,6 @@ A disciplined, real restore-testing practice looks like:
 - **Application-consistent snapshots**: a snapshot taken while a database is mid-write can capture an inconsistent, unusable state unless the application is first told to flush and quiesce its writes (a brief pause/flush operation many databases support specifically for this purpose) — taking a snapshot of a live, busy database without this coordination step is a common, subtle way to end up with a snapshot that looks successful but is actually unrestorable.
 - **3-2-1 backup rule**: a widely-cited general backup philosophy — at least 3 copies of data, on at least 2 different types of media/storage, with at least 1 copy offsite — worth knowing as the conventional baseline framing for "is our backup strategy actually sufficient," beyond just the snapshot mechanics this note focuses on.
 - **Immutable/WORM backup storage**: increasingly common as a defense specifically against ransomware — storage that, once written, cannot be modified or deleted even by an attacker who has gained full administrative access to the systems being backed up, addressing a scenario where an attacker (or a very bad mistake) deliberately targets the backups themselves, not just the primary data.
-
----
-
-## Hands-On Checklist
-- [ ] Create an LVM snapshot of a test volume, modify the live volume afterward, and confirm the snapshot still shows the original, pre-change data when mounted separately
-- [ ] Deliberately fill a small snapshot's CoW reserve space and observe it become `Invalid` in `lvs`
-- [ ] Create a Btrfs subvolume and snapshot, make changes to the live subvolume, and revert using the snapshot
-- [ ] Perform one full, timed restore drill of a real backup into a completely separate, isolated environment, and record how long it actually took
-- [ ] Write down your own rough RTO/RPO numbers for one system you're responsible for, based on that timed drill, rather than guessing
 
 ---
 

@@ -60,6 +60,10 @@ sudo systemctl enable --now nginx
 sudo systemctl mask postfix
 ```
 
+**Practice:**
+
+- [ ] Inspect `systemctl status sshd` (or `ssh`), `systemctl list-dependencies nginx`, and `systemctl --failed`
+
 ---
 
 ## 2. Checking Service Logs (`journalctl`)
@@ -80,6 +84,10 @@ sudo journalctl -u orders-api --since "2026-11-19 20:00:00" --until "2026-11-19 
 journalctl --disk-usage
 sudo journalctl --vacuum-time=7d
 ```
+
+**Practice:**
+
+- [ ] Query service logs using `journalctl -u <service> --since "1 hour ago" -p warning`
 
 ---
 
@@ -133,6 +141,10 @@ sudo systemctl status orders-api
 > [!tip] Safe Overrides with `systemctl edit`
 > Never edit vendor unit files in `/usr/lib/systemd/system/` directly—package upgrades will overwrite your changes! Run **`sudo systemctl edit nginx`**, which creates an override drop-in at `/etc/systemd/system/nginx.service.d/override.conf` that survives package updates.
 
+**Practice:**
+
+- [ ] Write a custom `/etc/systemd/system/myapp.service` unit running as a dedicated non-root user with `Restart=always`, run `systemctl daemon-reload`, and test auto-recovery by killing its PID (`sudo kill -9 <PID>`)
+
 ---
 
 ## 4. Classic System Services: Mail and Printing
@@ -140,13 +152,6 @@ sudo systemctl status orders-api
 Two older services still appear on real systems and in LPIC-1 (108.3 and 108.4):
 - **[[MTA Basics]]**: a local mail transfer agent (Postfix) so that `cron`, RAID and disk-health warnings sent to `root` actually reach someone; `/etc/aliases`, `newaliases`, `~/.forward`, `mailq`
 - **[[CUPS Printing]]**: the print scheduler `cupsd`, queues and jobs with `lpadmin`, `lpstat`, `lp`/`lpr`, `cancel`/`lprm`, and why `cups-browsed` should be off on servers
-
----
-
-## 5. Hands-On Checklist
-- [ ] Inspect `systemctl status sshd` (or `ssh`), `systemctl list-dependencies nginx`, and `systemctl --failed`
-- [ ] Query service logs using `journalctl -u <service> --since "1 hour ago" -p warning`
-- [ ] Write a custom `/etc/systemd/system/myapp.service` unit running as a dedicated non-root user with `Restart=always`, run `systemctl daemon-reload`, and test auto-recovery by killing its PID (`sudo kill -9 <PID>`)
 
 ---
 

@@ -101,6 +101,10 @@ Hosts/Net: 6
 ```
 Both tools agree exactly with the by-hand cheatsheet calculation — tested, not assumed. The output above is Ubuntu's `ipcalc` (a Perl tool, package `ipcalc`). **RHEL's `ipcalc` is a different program** with plain output (no binary column) and script-friendly options: `ipcalc -n -b 10.5.5.75/29` prints `NETWORK=10.5.5.72` and `BROADCAST=10.5.5.79`. The binary column on the right is worth staring at for a moment: the mask's 1s/0s boundary (the extra space in `01001 000`) is **exactly** where the network/host split happens, visually confirming the mental model from Section 1.
 
+**Practice:**
+
+- [ ] Pick three different CIDR prefixes and calculate network ID, broadcast, and usable range for each, verifying every one with `ipcalc` or Python's `ipaddress` module
+
 ---
 
 ## 4. A Second Worked Example: `/20`
@@ -147,6 +151,11 @@ All verified live with `ipcalc` against the same base network, so the Group Size
 > ```
 >
 > - [ ] Lab `subnet-calc` passed
+
+**Practice:**
+
+- [ ] Work through the `/29` example by hand with pen and paper before checking it against `ipcalc`
+- [ ] Design a small VLSM plan: given a `/24` block, carve out one `/26`, two `/28`s, and a `/30` without any overlap
 
 ## 6. VLSM: Variable-Length Subnet Masking
 
@@ -195,6 +204,10 @@ ping -c 1 192.0.2.99      # a different, unused address, still inside the same /
 ```
 Tested: pinging `192.0.2.1` (the gateway) succeeded instantly; pinging `192.0.2.99` (also inside the subnet, but with no host actually there) timed out with 100% loss. Both addresses are in-subnet by the math — the difference in outcome has nothing to do with subnetting and everything to do with whether a host actually exists at that address. A classic novice confusion is assuming an address being "in range" means it will respond; subnetting only describes where an address *belongs*, never whether anything is actually listening there.
 
+**Practice:**
+
+- [ ] Run `ip addr show` and `ip route` on a real host and explain, from the subnet mask alone, which addresses it considers "local" vs. needing the gateway
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -215,13 +228,8 @@ Tested: pinging `192.0.2.1` (the gateway) succeeded instantly; pinging `192.0.2.
 - **`sipcalc`**: an alternative to `ipcalc` with stronger native IPv6 support — worth knowing both tool names exist, since availability differs slightly across distributions.
 - **Subnet zero and the all-ones subnet**: older networking guidance warned against using the first (`.0`) and last (all-ones) subnets of a block when subnetting further — modern equipment handles both without issue, but recognize the terminology if it appears in older documentation or legacy exam material.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Work through the `/29` example by hand with pen and paper before checking it against `ipcalc`
-- [ ] Pick three different CIDR prefixes and calculate network ID, broadcast, and usable range for each, verifying every one with `ipcalc` or Python's `ipaddress` module
-- [ ] Design a small VLSM plan: given a `/24` block, carve out one `/26`, two `/28`s, and a `/30` without any overlap
-- [ ] Run `ip addr show` and `ip route` on a real host and explain, from the subnet mask alone, which addresses it considers "local" vs. needing the gateway
 - [ ] Deliberately misconfigure a test host's subnet mask (too large or too small) and observe the resulting connectivity breakage
 
 ---

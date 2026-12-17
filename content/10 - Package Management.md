@@ -65,6 +65,10 @@ Linux package managers verify every downloaded `.deb` or `.rpm` against a crypto
   ```
   - Enable **EPEL** (*Extra Packages for Enterprise Linux*) on RHEL clones for common DevOps tools (`htop`, `jq`, `ncdu`): `sudo dnf install -y epel-release`.
 
+**Practice:**
+
+- [ ] Add an official third-party repository (e.g., Docker CE or HashiCorp) with scoped GPG key verification (`signed-by=`)
+
 ---
 
 ## 3. Snap (Universal Sandboxed Packages)
@@ -110,6 +114,12 @@ Full coverage, with a local practice repository: [[Flatpak]].
 > ```
 > `dnf config-manager --add-repo` writes no `gpgcheck`/`gpgkey` lines (tested), so import the key or add `gpgkey=` before installing. Details: [[Package Repositories]], [[Install - Remove - Upgrade Packages]], [[Flatpak]].
 
+**Practice:**
+
+- [ ] Query installed packages, inspect package dependencies (`apt-cache depends` / `dnf repoquery --requires`), and trace which package owns `/bin/ls`
+- [ ] Practice installing, listing, and reverting a package with `snap` on an Ubuntu VM
+- [ ] RHEL 10: add a Flatpak remote, install an app system-wide, verify it with `flatpak list --app`, and remove it (see [[Flatpak]])
+
 ---
 
 ## 4. Production Best Practices (Golden Images & Containers)
@@ -118,14 +128,6 @@ Full coverage, with a local practice repository: [[Flatpak]].
 2. **Clean Package Caches in [[Containers|Docker]] Builds:** Always wipe `/var/lib/apt/lists/*` (`rm -rf /var/lib/apt/lists/*`) or run `dnf clean all` in the **same `RUN` layer** where packages are installed so cached metadata doesn't bloat container image sizes.
 3. **Libraries Installed Outside the Package Manager:** Software unpacked into `/opt` or built into `/usr/local` often fails with `error while loading shared libraries`. Register its library directory in `/etc/ld.so.conf.d/` and run `ldconfig` instead of exporting `LD_LIBRARY_PATH` globally (see [[Shared Libraries]]).
 4. **Internal Mirroring:** In air-gapped or large enterprise fleets, proxy public apt/yum repositories through [[Artifactory]] or [[Nexus]] for reproducible builds and immunity to upstream outages.
-
----
-
-## 5. Hands-On Checklist
-- [ ] Query installed packages, inspect package dependencies (`apt-cache depends` / `dnf repoquery --requires`), and trace which package owns `/bin/ls`
-- [ ] Add an official third-party repository (e.g., Docker CE or HashiCorp) with scoped GPG key verification (`signed-by=`)
-- [ ] Practice installing, listing, and reverting a package with `snap` on an Ubuntu VM
-- [ ] RHEL 10: add a Flatpak remote, install an app system-wide, verify it with `flatpak list --app`, and remove it (see [[Flatpak]])
 
 ---
 

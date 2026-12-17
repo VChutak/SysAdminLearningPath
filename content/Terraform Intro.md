@@ -29,6 +29,10 @@ Creating a single VM, a firewall rule, and a storage bucket by hand through a cl
 
 **Infrastructure as Code (IaC)** solves all of this by describing infrastructure in version-controlled text files, applied through a tool that handles the actual creation/modification/deletion automatically — **Terraform** (by HashiCorp) is the most widely-used, cloud-agnostic tool for this specific job.
 
+**Practice:**
+
+- [ ] Manually change that resource's setting directly in the console/CLI (not through Terraform), then run `plan` again and observe it detect the drift
+
 ---
 
 ## 2. Declarative, Not Imperative — The Same Core Idea as Kubernetes
@@ -58,6 +62,11 @@ terraform destroy    # tears down everything this configuration created
 
 > [!tip] `terraform plan` is the single most important habit in this entire tool
 > `plan` is a dry-run — it computes and displays the exact diff between desired and current state (what will be created, changed, or destroyed) without touching anything. Reviewing this output carefully *before* every `apply` is the standard, expected professional practice — it's the single biggest safeguard against an unintended destructive change (accidentally destroying a production database because a config edit was broader than intended, for instance) and is directly analogous in spirit to reviewing a `git diff` before committing: looking at exactly what's about to change before committing to it.
+
+**Practice:**
+
+- [ ] Write a minimal Terraform configuration for a single resource on a free-tier cloud account (or using the `libvirt` provider locally against KVM) and run `init`, `plan`, and `apply`
+- [ ] Destroy everything cleanly with `terraform destroy` and confirm the resource is actually gone
 
 ---
 
@@ -106,6 +115,10 @@ output "instance_ips" {
 }
 ```
 `variable` blocks let the same configuration be reused across different environments (dev vs. staging vs. production) by supplying different values rather than duplicating the entire file; `output` blocks expose useful values (an IP address, a generated ID) after `apply` completes, both for human reference and so other Terraform configurations (or automation scripts) can consume them programmatically.
+
+**Practice:**
+
+- [ ] Add a `variable` block and parameterize at least one value, then run `apply` with a different value supplied via `-var`
 
 ---
 
@@ -164,6 +177,10 @@ A very common, standard real pipeline chains all three together: Terraform creat
 - **Being handed an existing Terraform codebase for infrastructure that already exists**, and needing to understand it before changing anything — `terraform plan` on an unfamiliar but already-applied configuration should show *no* changes if everything is in sync; if it unexpectedly shows changes immediately, that's the first sign of undocumented drift (previous point) worth investigating before touching anything further.
 - **Secrets in `.tf` files committed to git.** A startlingly common real mistake — API keys or passwords hardcoded directly into configuration files rather than injected via variables from a secrets manager — something to actively watch for both when writing new Terraform code and when reviewing an inherited codebase.
 
+**Practice:**
+
+- [ ] Run `plan` again immediately after a successful `apply` with no changes, and confirm it reports zero differences
+
 ---
 
 ## 9. Advanced / Troubleshooting
@@ -186,14 +203,8 @@ A very common, standard real pipeline chains all three together: Terraform creat
 - **Policy and security scanning in CI**: Checkov, Trivy (config scanning) or OPA/Conftest check the code and the plan for public buckets, open security groups and missing encryption before anyone approves an apply.
 - **`terraform fmt` and `terraform validate`**: routine hygiene commands — `fmt` auto-formats configuration to the canonical style, `validate` checks syntax and internal consistency without needing any actual provider credentials — both commonly wired into CI pipelines to catch basic mistakes before a human ever runs `plan`.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Write a minimal Terraform configuration for a single resource on a free-tier cloud account (or using the `libvirt` provider locally against KVM) and run `init`, `plan`, and `apply`
-- [ ] Run `plan` again immediately after a successful `apply` with no changes, and confirm it reports zero differences
-- [ ] Manually change that resource's setting directly in the console/CLI (not through Terraform), then run `plan` again and observe it detect the drift
-- [ ] Add a `variable` block and parameterize at least one value, then run `apply` with a different value supplied via `-var`
-- [ ] Destroy everything cleanly with `terraform destroy` and confirm the resource is actually gone
 - [ ] Repeat the first exercise with OpenTofu (`tofu init/plan/apply`) and note what, if anything, differs
 - [ ] Create a resource by hand, then bring it under management with an `import` block and `plan -generate-config-out`
 

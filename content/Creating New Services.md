@@ -93,6 +93,14 @@ systemctl show -p FragmentPath -p DropInPaths sshd
 systemd-delta                            # list every overridden or extended unit on the system
 ```
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] Kill the main PID with `sudo kill -9 $(systemctl show -p MainPID --value demo-api)` and watch systemd restart it
+- [ ] `sudo systemctl edit demo-api`: add `MemoryMax=256M` and `Environment=FOO=bar`; check with `systemctl cat` and `systemctl show demo-api -p MemoryMax -p Environment`
+- [ ] Add a drop-in to a vendor service (e.g. `chronyd`/`chrony`, or `sshd`/`ssh`) and look at `systemd-delta`
+
 ---
 
 ## 3. Your First Service, Step by Step
@@ -174,6 +182,13 @@ sudo systemctl enable demo-api                       # start at boot (creates a 
 >
 > - [ ] Lab `svc-create` passed
 
+**Practice:**
+
+- [ ] Create `demo-api.service` exactly as in section 3. `daemon-reload`, `verify`, `start`, `status`, `curl`, `journalctl -u`, then `enable` and read the symlink message
+- [ ] Reboot and confirm it's running (`systemctl is-enabled demo-api`, `systemctl is-active demo-api`)
+- [ ] Add an end-of-line comment to a setting, run `systemd-analyze verify`, and see what happens. Then remove it
+- [ ] Add the hardening settings from section 8 a few at a time, testing `curl` after each, and record the score after each step in a table in Obsidian
+
 ## 4. Choosing the Right `Type=`
 
 `Type=` tells systemd **how the program behaves** and **when it counts as "started"**. Getting it wrong is the #1 cause of services that hang at start, get killed, or show the wrong status.
@@ -196,6 +211,10 @@ sudo systemctl enable demo-api                       # start at boot (creates a 
 
 > [!warning] The classic mistake: a daemonizing program with `Type=simple`
 > The program forks into the background and the original process exits, so systemd thinks the service **ended**. It either shows it as inactive, or (with `Restart=`) keeps "restarting" it in a loop while the real daemon runs unmanaged. Use the program's foreground flag (`-f`, `--foreground`, `-D FOREGROUND`, `daemonize no`), or `Type=forking`.
+
+**Practice:**
+
+- [ ] Create a `oneshot` unit with `RemainAfterExit=yes` that writes a file, and check its status after it ran
 
 ---
 
@@ -310,6 +329,10 @@ CPUQuota=200%
 ```
 Services **ignore** `/etc/security/limits.conf`; set limits here instead. Details are in [[Managing Permissions]] section 5.
 
+**Practice:**
+
+- [ ] Compare `Restart=on-failure` vs. `Restart=always` with a program that exits 0
+
 ---
 
 ## 6. Customizing Existing Services Safely: Drop-Ins
@@ -361,6 +384,12 @@ On **Ubuntu**, `systemctl edit` opens `nano` by default; on RHEL, `vi`. Set `SYS
 >
 > - [ ] Lab `svc-dropin` passed
 
+**Practice:**
+
+- [ ] Edit the unit (e.g. change the port), restart **without** `daemon-reload`, read the warning, then do it properly
+- [ ] Override `ExecStart=` in a drop-in **without** the empty reset line, see the error, then fix it
+- [ ] `systemctl revert demo-api` and confirm the overrides are gone
+
 ## 7. Troubleshooting a Service That Won't Start
 
 ```bash
@@ -408,6 +437,12 @@ Exit codes systemd adds when the problem happens **before** your program runs:
 > ```
 >
 > - [ ] Lab `svc-failed` passed
+
+**Practice:**
+
+- [ ] Make `ExecStart=` run a script that does `exit 1` → watch the restarts with `journalctl -fu demo-api`, until `Start request repeated too quickly`; then `reset-failed`
+- [ ] **RHEL:** copy a tiny script to `/home/$USER/run.sh`, point a unit at it, see `203/EXEC`, find the AVC with `ausearch -m AVC -ts recent`, then move it to `/usr/local/bin` and `restorecon`
+- [ ] `systemctl stop demo-api`: confirm it's **not** restarted
 
 ## 8. Hardening: Sandboxing and Least Privilege
 
@@ -457,6 +492,11 @@ systemd-analyze security                     # scores for all services (most ven
 
 > [!tip] Harden step by step
 > Add a few settings, `daemon-reload`, restart, **test the app**, check the journal for errors, then repeat. `ProtectSystem=strict` + `ReadWritePaths=` (or the `*Directory=` settings) gives the biggest gain. Binding a port below 1024 without root: `AmbientCapabilities=CAP_NET_BIND_SERVICE` with `CapabilityBoundingSet=CAP_NET_BIND_SERVICE` (see [[Managing Permissions]] A4).
+
+**Practice:**
+
+- [ ] Record the baseline with `systemd-analyze security demo-api`
+- [ ] Add `ProtectSystem=strict`, then try to make the app write somewhere (e.g. switch to `StateDirectory=` and serve from there)
 
 ---
 
@@ -526,6 +566,10 @@ SystemCallErrorNumber=EPERM
 WantedBy=multi-user.target
 ```
 Every line is explained in sections 4–8. Adapt it: delete what you don't need, and test every change.
+
+**Practice:**
+
+- [ ] `WorkingDirectory=/nonexistent` → `200/CHDIR`
 
 ---
 
@@ -628,6 +672,15 @@ sudo loginctl enable-linger "$USER"     # keep it running without a login, and s
 ```
 Older material (and older RHEL 9 minor releases) uses `podman generate systemd --new --files --name web`, which is now **deprecated** but still appears in guides and RHEL 9-era exam prep. Containers are not part of the RHEL 10 RHCSA (they moved to EX188), but you'll meet both forms at work. See [[16 - Containerization]].
 
+**Practice:**
+
+- [ ] `User=nosuchuser` → `217/USER`
+- [ ] Create `demo-web@.service`, then start instances `@8101` and `@8102`
+- [ ] Create a user service in `~/.config/systemd/user/`, enable it, log out and in, and test `loginctl enable-linger`
+- [ ] Create `demo-cleanup.timer` + `.service`; `systemctl list-timers`; trigger the service by hand with `systemctl start demo-cleanup.service`
+- [ ] **RHEL 9.2+ / recent Ubuntu:** run a rootless container as a user service with Quadlet, enable linger, reboot, and confirm it's running
+- [ ] `sudo systemctl disable --now demo-api demo-web@8101 demo-web@8102 demo-cleanup.timer`, remove the unit files, `daemon-reload`, `systemctl reset-failed`
+
 ---
 
 ## 11. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -645,6 +698,11 @@ Older material (and older RHEL 9 minor releases) uses `podman generate systemd -
 | `Type=notify-reload` | RHEL 10 (257); not in RHEL 9 (252) | Available on 24.04+ (255) |
 | Quadlet (Podman units) | RHEL 9.2+ and RHEL 10 | Podman 4.4+ (Ubuntu 24.04+) |
 | nologin shell | `/sbin/nologin` (= `/usr/sbin/nologin`) | `/usr/sbin/nologin` |
+
+**Practice:**
+
+- [ ] `sudo dnf install nginx` (RHEL) vs. `sudo apt install nginx` (Ubuntu): is it running and enabled right after install? Check with `systemctl is-active nginx; systemctl is-enabled nginx`
+- [ ] Compare `systemctl cat httpd` (RHEL) and `systemctl cat apache2` (Ubuntu): find their `Type=`
 
 ---
 
@@ -683,61 +741,13 @@ Older material (and older RHEL 9 minor releases) uses `podman generate systemd -
 > 13. **`ReadWritePaths=` to a directory that doesn't exist** → `226/NAMESPACE`.
 > 14. **Adding all hardening options at once**, then not knowing which one broke the app.
 
----
+**Practice:**
 
-## 14. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**First service**
-- [ ] Create `demo-api.service` exactly as in section 3. `daemon-reload`, `verify`, `start`, `status`, `curl`, `journalctl -u`, then `enable` and read the symlink message
-- [ ] Reboot and confirm it's running (`systemctl is-enabled demo-api`, `systemctl is-active demo-api`)
-- [ ] Edit the unit (e.g. change the port), restart **without** `daemon-reload`, read the warning, then do it properly
-- [ ] Add an end-of-line comment to a setting, run `systemd-analyze verify`, and see what happens. Then remove it
-
-**Breaking it on purpose (and reading the clues)**
 - [ ] Typo in `ExecStart=` path → `203/EXEC`. Compare how `Type=simple` vs. `Type=exec` report it
-- [ ] `User=nosuchuser` → `217/USER`
-- [ ] `WorkingDirectory=/nonexistent` → `200/CHDIR`
-- [ ] Make `ExecStart=` run a script that does `exit 1` → watch the restarts with `journalctl -fu demo-api`, until `Start request repeated too quickly`; then `reset-failed`
-- [ ] **RHEL:** copy a tiny script to `/home/$USER/run.sh`, point a unit at it, see `203/EXEC`, find the AVC with `ausearch -m AVC -ts recent`, then move it to `/usr/local/bin` and `restorecon`
-
-**Restart and kill behavior**
-- [ ] Kill the main PID with `sudo kill -9 $(systemctl show -p MainPID --value demo-api)` and watch systemd restart it
-- [ ] `systemctl stop demo-api`: confirm it's **not** restarted
-- [ ] Compare `Restart=on-failure` vs. `Restart=always` with a program that exits 0
-
-**Dependencies and types**
-- [ ] Create a `oneshot` unit with `RemainAfterExit=yes` that writes a file, and check its status after it ran
-- [ ] Make `demo-api` `Wants=`+`After=` the oneshot, and check the order with `systemd-analyze critical-chain demo-api` and `systemctl list-dependencies demo-api`
-
-**Drop-ins**
-- [ ] `sudo systemctl edit demo-api`: add `MemoryMax=256M` and `Environment=FOO=bar`; check with `systemctl cat` and `systemctl show demo-api -p MemoryMax -p Environment`
-- [ ] Override `ExecStart=` in a drop-in **without** the empty reset line, see the error, then fix it
-- [ ] `systemctl revert demo-api` and confirm the overrides are gone
-- [ ] Add a drop-in to a vendor service (e.g. `chronyd`/`chrony`, or `sshd`/`ssh`) and look at `systemd-delta`
-
-**Hardening**
-- [ ] Record the baseline with `systemd-analyze security demo-api`
-- [ ] Add the hardening settings from section 8 a few at a time, testing `curl` after each, and record the score after each step in a table in Obsidian
-- [ ] Add `ProtectSystem=strict`, then try to make the app write somewhere (e.g. switch to `StateDirectory=` and serve from there)
-
-**Templates, user services, timers, containers**
-- [ ] Create `demo-web@.service`, then start instances `@8101` and `@8102`
-- [ ] Create a user service in `~/.config/systemd/user/`, enable it, log out and in, and test `loginctl enable-linger`
-- [ ] Create `demo-cleanup.timer` + `.service`; `systemctl list-timers`; trigger the service by hand with `systemctl start demo-cleanup.service`
-- [ ] **RHEL 9.2+ / recent Ubuntu:** run a rootless container as a user service with Quadlet, enable linger, reboot, and confirm it's running
-
-**Distro differences**
-- [ ] `sudo dnf install nginx` (RHEL) vs. `sudo apt install nginx` (Ubuntu): is it running and enabled right after install? Check with `systemctl is-active nginx; systemctl is-enabled nginx`
-- [ ] Compare `systemctl cat httpd` (RHEL) and `systemctl cat apache2` (Ubuntu): find their `Type=`
-
-**Cleanup**
-- [ ] `sudo systemctl disable --now demo-api demo-web@8101 demo-web@8102 demo-cleanup.timer`, remove the unit files, `daemon-reload`, `systemctl reset-failed`
 
 ---
 
-## 15. Self-Check Questions
+## 14. Self-Check Questions
 
 > [!question]- 1. Where should you put your own unit files, and why not in `/usr/lib/systemd/system/`?
 > In `/etc/systemd/system/`. `/usr/lib/systemd/system/` belongs to packages, and upgrades overwrite changes there.
@@ -786,7 +796,7 @@ Do these on **both** VMs.
 
 ---
 
-## 16. Advanced (Read After You're Comfortable With Sections 1–15)
+## 15. Advanced (Read After You're Comfortable With Sections 1–15)
 
 > [!info] This section is optional for now
 > Notify/watchdog, dynamic users, socket activation, credentials, and generators.
@@ -865,6 +875,10 @@ systemd-run --user --scope -p CPUQuota=20% ./heavy-script.sh      # throttle one
 ### A8. Packaging units with your software
 
 When you ship software as an RPM/DEB, install the unit to **`/usr/lib/systemd/system/`** (that's the vendor location from the package's perspective). Use the packaging macros (`%systemd_post`, `dh_installsystemd`) so presets, enabling, and restarts on upgrade follow distro rules, and leave `/etc/systemd/system/` for the local admin.
+
+**Practice:**
+
+- [ ] Make `demo-api` `Wants=`+`After=` the oneshot, and check the order with `systemd-analyze critical-chain demo-api` and `systemctl list-dependencies demo-api`
 
 ---
 

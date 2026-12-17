@@ -71,6 +71,11 @@ sed -E -e 's/(password|passwd|secret|token|key)[=:][^ ]+/\1=REDACTED/Ig' \
 
 Read the result: no regex catches everything. Tested, this one turns `password=hunter2` into `password=REDACTED` but leaves `TOKEN: abc123` untouched, because of the space after the colon. Use the tools your employer has approved (some contracts guarantee no training on your data), and for sensitive material consider a model that runs locally.
 
+**Practice:**
+
+- [ ] Take a real log file, redact it with the `sed` example, and find what the regex missed
+- [ ] Read your employer's (or a public) AI usage policy and note what data it forbids
+
 ## 3. Prompting: Ask Like You Would Ask a Senior Colleague
 
 Vague question, vague answer. Give the model what a human expert would need:
@@ -101,6 +106,12 @@ including a test of what happens when /backup is full.
 
 Useful follow-ups: "what could go wrong if this runs twice at once?", "which lines need root?", "show the man page section that documents that option", "rewrite it without `eval`".
 
+**Practice:**
+
+- [ ] Ask an assistant for a command you know well (for example creating an LVM volume) and check every option against the man page
+- [ ] Ask the same question once naming "Ubuntu 24.04" and once naming "RHEL 10"; list the differences and check which are right
+- [ ] Write a prompt using the "better" pattern from section 3 for a task you need this week
+
 ## 4. Verify Before You Run
 
 Every generated command or script goes through the same gate as code from a stranger:
@@ -126,6 +137,11 @@ Example of the kind of mistake to catch: an assistant suggests `firewall-cmd --a
 >
 > - [ ] Lab `ai-review` passed
 
+**Practice:**
+
+- [ ] Get a generated Bash script and run `bash -n` and `shellcheck` on it before anything else
+- [ ] Ask for an Ansible task, then run it with `--check --diff` against a lab VM
+
 ## 5. Invented Packages and the Supply Chain
 
 Models sometimes recommend a package or library that does not exist. Attackers register those names on PyPI or npm with malicious code ("slopsquatting"). Before installing anything an assistant suggested:
@@ -137,6 +153,10 @@ pip index versions <package>     # does it exist on PyPI, and how old is it?
 ```
 
 Prefer distribution packages and well-known projects; check the project page, its age and its maintainers before `pip install`.
+
+**Practice:**
+
+- [ ] Look up a package an assistant recommended with `dnf info` / `apt-cache policy` / `pip index versions` before installing
 
 ## 6. AI Agents That Run Commands
 
@@ -158,19 +178,6 @@ Content an agent reads (a web page, a log line, a file in a repository) can cont
 - **Licensing:** generated code can resemble existing code under licences with conditions. For anything you publish or ship, follow your organisation's guidance.
 - **Bias and fairness:** when AI output informs decisions about people (access requests, performance, hiring), a human must make and justify the decision.
 - **Keep learning the fundamentals.** You can only verify what you understand; an assistant is fastest in the hands of someone who could do the task without it.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Ask an assistant for a command you know well (for example creating an LVM volume) and check every option against the man page
-- [ ] Ask the same question once naming "Ubuntu 24.04" and once naming "RHEL 10"; list the differences and check which are right
-- [ ] Take a real log file, redact it with the `sed` example, and find what the regex missed
-- [ ] Get a generated Bash script and run `bash -n` and `shellcheck` on it before anything else
-- [ ] Ask for an Ansible task, then run it with `--check --diff` against a lab VM
-- [ ] Look up a package an assistant recommended with `dnf info` / `apt-cache policy` / `pip index versions` before installing
-- [ ] Write a prompt using the "better" pattern from section 3 for a task you need this week
-- [ ] Read your employer's (or a public) AI usage policy and note what data it forbids
 
 ---
 

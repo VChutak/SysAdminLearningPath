@@ -65,6 +65,12 @@ head -z …                           # NUL-separated "lines" instead of newline
 | `-q` / `-v` | Never / always print file-name headers |
 | `-z` | Records end with NUL instead of newline |
 
+**Practice:**
+
+- [ ] `head access.log`, `head -n 3`, `head -3`, `head -c 30`
+- [ ] `head -n -2 numbers.txt` and compare with `head -n 18 numbers.txt`
+- [ ] `head -n 2 access.log numbers.txt` with and without `-q`
+
 ---
 
 ## 2. Patterns You Will Use
@@ -110,6 +116,14 @@ dmesg | head -n 30                                    # earliest kernel messages
 > ```
 >
 > - [ ] Lab `head-tail-range` passed
+
+**Practice:**
+
+- [ ] Produce the top-3 clients and the top-5 largest items in `/var/log`
+- [ ] Show lines 5–7 of `access.log` with `head | tail`, with `sed`, and with `awk`
+- [ ] Generate a random 24-character token with `head -c … /dev/urandom | base64`
+- [ ] Identify a file type from its first bytes: `head -c 4 /bin/ls | xxd`
+- [ ] Look at the first 20 lines of this boot's journal and the oldest `dmesg` messages
 
 ## 3. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -161,21 +175,7 @@ dmesg | head -n 30                                    # earliest kernel messages
 
 ---
 
-## 7. Hands-On Checklist
-
-- [ ] `head access.log`, `head -n 3`, `head -3`, `head -c 30`
-- [ ] `head -n -2 numbers.txt` and compare with `head -n 18 numbers.txt`
-- [ ] `head -n 2 access.log numbers.txt` with and without `-q`
-- [ ] Produce the top-3 clients and the top-5 largest items in `/var/log`
-- [ ] Show lines 5–7 of `access.log` with `head | tail`, with `sed`, and with `awk`
-- [ ] Generate a random 24-character token with `head -c … /dev/urandom | base64`
-- [ ] Identify a file type from its first bytes: `head -c 4 /bin/ls | xxd`
-- [ ] `yes | head -n 1; echo "${PIPESTATUS[@]}"` (141) and see the effect with `set -o pipefail`
-- [ ] Look at the first 20 lines of this boot's journal and the oldest `dmesg` messages
-
----
-
-## 8. Self-Check Questions
+## 7. Self-Check Questions
 
 > [!question]- 1. How many lines does `head` print by default?
 > 10.
@@ -200,7 +200,7 @@ dmesg | head -n 30                                    # earliest kernel messages
 
 ---
 
-## 9. Advanced (Read After You're Comfortable With Sections 1–8)
+## 8. Advanced (Read After You're Comfortable With Sections 1–8)
 
 > [!info] This section is optional for now
 > Safe first-line reads, binary peeking, and streaming limits.
@@ -230,6 +230,10 @@ awk 'NR % 100 == 1' big.log          # every 100th line
 
 ### A5. Header-aware output
 Keep a header and sort the rest: `{ head -n 1 data.csv; tail -n +2 data.csv | sort; } > sorted.csv` (see [[tail]], [[sort]]).
+
+**Practice:**
+
+- [ ] `yes | head -n 1; echo "${PIPESTATUS[@]}"` (141) and see the effect with `set -o pipefail`
 
 ---
 

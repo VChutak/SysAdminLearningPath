@@ -100,6 +100,11 @@ On first boot, cloud-init detects the attached CD-ROM, reads `user-data`/`meta-d
 >
 > - [ ] Lab `cloudinit-userdata` passed
 
+**Practice:**
+
+- [ ] Download an official Ubuntu or RHEL cloud image and launch it locally via `virt-install`/KVM with a NoCloud seed ISO
+- [ ] Write a `user-data` file that creates a user with an injected SSH key and installs one package, and confirm both took effect on first boot with no manual steps
+
 ## 5. Why This Matters for Infrastructure as Code
 
 cloud-init is the piece that makes a VM's *initial* state fully reproducible and version-controllable — the `user-data` YAML file can be committed to a git repository exactly like any other code, reviewed, and reused to launch an identical, correctly-configured server every single time, rather than relying on a human remembering (or forgetting) a manual post-install checklist. This is precisely the same underlying philosophy as [[19 - Automation & Config Management]]'s Ansible/Puppet material — the difference is *when* each one acts: cloud-init handles the very first boot, one-time setup (before the VM is even fully reachable over the network in some cases), while Ansible/Puppet typically handle ongoing, repeated configuration management of an already-running fleet. In practice, the two are frequently combined: cloud-init does just enough first-boot work to get SSH access and a configuration-management agent installed and registered, then hands off all further, ongoing configuration to Ansible/Puppet/Chef from that point onward.
@@ -115,6 +120,10 @@ cloud-init is the piece that makes a VM's *initial* state fully reproducible and
 
 Real organizations commonly use *both* together: a golden image built with Packer to bake in the heavy, slow-changing stuff (base packages, security hardening baselines — see [[CIS Baselines & OpenSCAP]]), with cloud-init still layered on top at boot time to handle the genuinely instance-specific details (hostname, SSH keys, which specific config varies per-deployment) that can't reasonably be baked into one shared image ahead of time.
 
+**Practice:**
+
+- [ ] Compare boot time and first-login readiness between a plain cloud-init-configured instance and a Packer-built golden image doing the same setup
+
 ---
 
 ## 7. What You Will Actually Encounter at Work
@@ -124,6 +133,10 @@ Real organizations commonly use *both* together: a golden image built with Packe
 - **Needing to update SSH keys or add a user to many already-running VMs at once.** This is explicitly *not* cloud-init's job once an instance has already completed its first boot — this is precisely where [[19 - Automation & Config Management]]'s ongoing tools (Ansible, especially) take over, since cloud-init's role is deliberately scoped to first-boot provisioning only.
 - **A custom internal image not behaving like the official cloud vendor images.** If cloud-init isn't pre-installed and enabled in a custom-built base image, none of this automation happens at all on first boot — a real, common gotcha when building golden images (Section 6) from scratch rather than starting from an official distro cloud image that already has it configured correctly.
 - **Debugging which datasource is actually being used.** `cloud-init query -a` (or inspecting `/run/cloud-init/`) reveals exactly which datasource cloud-init detected and what data it actually received — useful when a VM behaves as if it received no configuration at all, which is frequently a datasource-detection failure rather than a user-data syntax problem.
+
+**Practice:**
+
+- [ ] Intentionally break the YAML (or omit the `#cloud-config` header) and practice diagnosing the failure via `/var/log/cloud-init.log`
 
 ---
 
@@ -135,14 +148,9 @@ Real organizations commonly use *both* together: a golden image built with Packe
 - **cloud-init modules and stages**: internally, cloud-init runs in distinct stages (`init`, `config`, `final`), each handling a different category of directive in a specific, deterministic order — worth knowing this structure exists if a more advanced custom module or very precise ordering requirement ever needs troubleshooting beyond the common directives shown in Section 3.
 - **Disabling cloud-init's network configuration specifically**: cloud-init can, by default, overwrite netplan/network configuration on every boot in some images — a real, sometimes-surprising gotcha when a sysadmin manually edits network config on a cloud instance and finds their change reverted on the next reboot; disabling cloud-init's network-config stage specifically (while leaving the rest of cloud-init enabled) is the documented fix.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Download an official Ubuntu or RHEL cloud image and launch it locally via `virt-install`/KVM with a NoCloud seed ISO
-- [ ] Write a `user-data` file that creates a user with an injected SSH key and installs one package, and confirm both took effect on first boot with no manual steps
-- [ ] Intentionally break the YAML (or omit the `#cloud-config` header) and practice diagnosing the failure via `/var/log/cloud-init.log`
 - [ ] Read `cloud-init analyze` output on a real VM and identify which stage took the longest
-- [ ] Compare boot time and first-login readiness between a plain cloud-init-configured instance and a Packer-built golden image doing the same setup
 
 ---
 

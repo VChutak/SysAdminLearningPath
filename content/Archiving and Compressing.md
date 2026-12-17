@@ -78,6 +78,13 @@ project/  ──tar──►  project.tar  ──gzip──►  project.tar.gz  
 > [!note] Extensions are only names
 > Linux doesn't care about extensions. `file archive.bin` tells you what it really is (see [[Basic Commands]]), e.g. `gzip compressed data` or `Zstandard compressed data`.
 
+**Practice:**
+
+Do these in `~/lab/archive` on **both** VMs.
+
+- [ ] Use `tar -caf project.tar.zst project/` (auto-compression by extension)
+- [ ] If you have both VMs: stream `project/` from one to the other over SSH with zstd
+
 ---
 
 ## 2. `tar` Basics
@@ -158,6 +165,15 @@ tar -xvf release.tar.gz --strip-components=1 -C /opt/app     # drop the top-leve
 > [!warning] "Tarbombs" and absolute paths
 > A **tarbomb** is an archive without a single top-level folder: `./bin`, `./config`, `./README` sit at its root. Extract it in `/etc` or `/usr/local` and hundreds of loose files land in a system directory. **Always** run `tar -tvf` first, and extract into an empty directory with `-C`. GNU tar strips leading `/` and `../` from member names by default (to prevent overwriting `/etc/passwd` or escaping the target directory), but archives from untrusted sources can still contain **symlink tricks**. See Advanced A5.
 
+**Practice:**
+
+- [ ] Create `project.tar`, `.tar.gz`, `.tar.bz2`, `.tar.xz`, and `.tar.zst` from `project/`. Compare sizes with `ls -lh` and identify each with `file`
+- [ ] List each with `tar -tvf`. Do the symlink and the `755` script look right?
+- [ ] Extract `.tar.gz` into `/tmp/restore1` with `-C`, then only `project/src/run.sh` into `/tmp/restore2`
+- [ ] Create an archive with `-C / etc/ssh` (as root) vs. `/etc/ssh`, and compare the member names and warnings
+- [ ] Create a tarbomb (`cd project && tar -czf ../bomb.tar.gz *`), list it, and extract it safely into an empty directory
+- [ ] Use `--strip-components=1` to extract `project/*` contents directly into `/tmp/flat`
+
 ---
 
 ## 3. Compressing Single Files
@@ -183,6 +199,12 @@ gzip -9 test.log            # best (slowest) compression; -1 = fastest
 
 > [!warning] `gzip dir/` doesn't work
 > Compressors handle **files**, not directories. `gzip -r dir/` compresses **each file separately** in place, which is rarely what you want. To compress a directory, **tar it first**.
+
+**Practice:**
+
+- [ ] `gzip big.log` (original gone), then `gunzip`; then `gzip -k`. Repeat with `bzip2 -k`, `xz -k`, `zstd`
+- [ ] Use `gzip -l` and `gzip -t`; `zcat file.gz | head`
+- [ ] Extract an archive over existing modified files and see them overwritten; repeat with `-k`
 
 ---
 
@@ -211,6 +233,10 @@ time tar -cJf t.xz  project/
 time tar -I 'zstd -T0' -cf t.zst project/
 ls -lh t.*
 ```
+
+**Practice:**
+
+- [ ] Time all four algorithms (section 4) on `project/` and note the results in Obsidian
 
 ---
 
@@ -246,6 +272,10 @@ xzcat old-archive.log.xz | grep ERROR
 > ```
 >
 > - [ ] Lab `zgrep-logs` passed
+
+**Practice:**
+
+- [ ] Search rotated logs: `sudo zgrep -i error /var/log/*.gz` (Ubuntu) or check `ls /var/log/messages-*` (RHEL, uncompressed)
 
 ## 6. Backups with the Right Metadata
 
@@ -337,6 +367,14 @@ Put `--exclude` **before** the source paths. Newer GNU tar warns if an exclude c
 >
 > - [ ] Lab `tar-backup` passed
 
+**Practice:**
+
+- [ ] Back up a directory containing a file with an ACL (`setfacl -m u:nobody:r file`) with and without `--acls`, restore both, and compare with `getfacl`
+- [ ] **RHEL:** back up `/etc/ssh` with and without `--selinux`, restore to `/root/restore`, compare `ls -Z`
+- [ ] Extract an archive of root-owned files as a normal user, and check who owns the result
+- [ ] Create `sha256sum` checksums for an archive, corrupt a copy (`truncate -s -100 copy.tar.gz`), and see `sha256sum -c` and `gzip -t` fail
+- [ ] RHEL 10: install `star`, archive a directory that has an ACL (`setfacl -m u:nobody:r file`) with `star -c -f=/root/acl.star -acl -xattr -H=exustar -C / dir`, extract it to `/tmp/starcheck` and confirm the ACL with `getfacl`
+
 ## 7. ZIP Files
 
 ```bash
@@ -352,6 +390,10 @@ zip -r site.zip public/ -x '*.map' '*/.DS_Store'   # exclude patterns
 - `zip -e`/`-P` "password protection" uses weak legacy encryption. For real secrecy, encrypt properly (Advanced A7).
 - On hosts without `unzip` but with Python: `python3 -m zipfile -e bundle.zip ./out/` (also `-l` to list, `-c` to create).
 - `bsdtar` (package `bsdtar`/`libarchive-tools`) can read **almost any** format, including `.zip`, `.7z`, `.iso`, and `.cpio`: `bsdtar -xf file.zip`.
+
+**Practice:**
+
+- [ ] `zip -r`, `unzip -l`, `unzip -d`; extract with `python3 -m zipfile -e`
 
 ---
 
@@ -371,6 +413,10 @@ tar -cf - -C /src . | tar -xpf - -C /dst
 - `-f -` means "the archive is stdin/stdout" (see [[Redirects]]).
 - Run the remote side with `sudo` if ownership must be restored (`ssh host "sudo tar -xpf - -C /dst"`; needs passwordless sudo or `ssh -t`).
 - For repeated or resumable copies, **`rsync -a`** is usually better (see [[Moving Files / Directories]]). The tar pipe shines for **one-off bulk copies of many small files**, where it is often faster.
+
+**Practice:**
+
+- [ ] Stream-copy locally: `tar -cf - -C ~/lab/archive project | tar -xf - -C /tmp/streamed`
 
 ---
 
@@ -413,6 +459,11 @@ tar -cf - -C /src . | tar -xpf - -C /dst
 | `cpio` for everything (very old Unix) | `tar`; `cpio` survives in **initramfs** and **RPM payloads** | You'll still meet it when inspecting boot images and packages |
 | `dd` of whole disks as "backups" | Filesystem-aware tools, snapshots, ReaR | `dd` copies empty space and live-changing data; still useful for images and disk cloning |
 
+**Practice:**
+
+- [ ] Without notes: create `/root/local.tar.bz2` containing `/usr/local`, verify it with `tar -tjf`, then extract it into `/tmp/check` and compare with `diff -r /usr/local /tmp/check/usr/local`
+- [ ] Same with `/root/etc.tar.gz` containing `/etc`
+
 ---
 
 ## 12. Common Beginner Mistakes
@@ -430,52 +481,13 @@ tar -cf - -C /src . | tar -xpf - -C /dst
 > 10. **Wrong extension for the compression** (`tar -czf backup.tar.bz2`): misleading for the next admin and for exam checkers. Run `file` on it.
 > 11. **Putting `--exclude` after the source paths.**
 
----
+**Practice:**
 
-## 13. Hands-On Checklist
-
-Do these in `~/lab/archive` on **both** VMs.
-
-**tar basics**
-- [ ] Create `project.tar`, `.tar.gz`, `.tar.bz2`, `.tar.xz`, and `.tar.zst` from `project/`. Compare sizes with `ls -lh` and identify each with `file`
-- [ ] List each with `tar -tvf`. Do the symlink and the `755` script look right?
-- [ ] Extract `.tar.gz` into `/tmp/restore1` with `-C`, then only `project/src/run.sh` into `/tmp/restore2`
-- [ ] Use `tar -caf project.tar.zst project/` (auto-compression by extension)
 - [ ] Make the `-cfz` mistake once and find the file named `z`
-- [ ] Create an archive with `-C / etc/ssh` (as root) vs. `/etc/ssh`, and compare the member names and warnings
-
-**Single-file compression**
-- [ ] `gzip big.log` (original gone), then `gunzip`; then `gzip -k`. Repeat with `bzip2 -k`, `xz -k`, `zstd`
-- [ ] Use `gzip -l` and `gzip -t`; `zcat file.gz | head`
-- [ ] Time all four algorithms (section 4) on `project/` and note the results in Obsidian
-
-**Safety**
-- [ ] Create a tarbomb (`cd project && tar -czf ../bomb.tar.gz *`), list it, and extract it safely into an empty directory
-- [ ] Extract an archive over existing modified files and see them overwritten; repeat with `-k`
-- [ ] Use `--strip-components=1` to extract `project/*` contents directly into `/tmp/flat`
-
-**Metadata (as root)**
-- [ ] Back up a directory containing a file with an ACL (`setfacl -m u:nobody:r file`) with and without `--acls`, restore both, and compare with `getfacl`
-- [ ] **RHEL:** back up `/etc/ssh` with and without `--selinux`, restore to `/root/restore`, compare `ls -Z`
-- [ ] Extract an archive of root-owned files as a normal user, and check who owns the result
-
-**Logs and streaming**
-- [ ] Search rotated logs: `sudo zgrep -i error /var/log/*.gz` (Ubuntu) or check `ls /var/log/messages-*` (RHEL, uncompressed)
-- [ ] Stream-copy locally: `tar -cf - -C ~/lab/archive project | tar -xf - -C /tmp/streamed`
-- [ ] If you have both VMs: stream `project/` from one to the other over SSH with zstd
-
-**ZIP and verification**
-- [ ] `zip -r`, `unzip -l`, `unzip -d`; extract with `python3 -m zipfile -e`
-- [ ] Create `sha256sum` checksums for an archive, corrupt a copy (`truncate -s -100 copy.tar.gz`), and see `sha256sum -c` and `gzip -t` fail
-
-**RHCSA drill**
-- [ ] Without notes: create `/root/local.tar.bz2` containing `/usr/local`, verify it with `tar -tjf`, then extract it into `/tmp/check` and compare with `diff -r /usr/local /tmp/check/usr/local`
-- [ ] Same with `/root/etc.tar.gz` containing `/etc`
-- [ ] RHEL 10: install `star`, archive a directory that has an ACL (`setfacl -m u:nobody:r file`) with `star -c -f=/root/acl.star -acl -xattr -H=exustar -C / dir`, extract it to `/tmp/starcheck` and confirm the ACL with `getfacl`
 
 ---
 
-## 14. Self-Check Questions
+## 13. Self-Check Questions
 
 > [!question]- 1. What's the difference between archiving and compressing?
 > Archiving bundles many files (with structure and metadata) into one; compression makes a single stream or file smaller. `tar` archives, and `gzip`/`bzip2`/`xz`/`zstd` compress.
@@ -518,7 +530,7 @@ Do these in `~/lab/archive` on **both** VMs.
 
 ---
 
-## 15. Advanced (Read After You're Comfortable With Sections 1–14)
+## 14. Advanced (Read After You're Comfortable With Sections 1–14)
 
 > [!info] This section is optional for now
 > Formats, incremental backups, security, and package internals.

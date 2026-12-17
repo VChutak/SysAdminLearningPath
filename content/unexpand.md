@@ -62,6 +62,13 @@ expand -t 4 file | unexpand -t 4 --first-only     # normalize: ↔ round-trip wi
 
 A single space is never converted by itself (a tab would be no shorter), and spaces that don't **reach** a tab stop stay spaces: `a<3 spaces>b` doesn't change with default stops of 8.
 
+**Practice:**
+
+- [ ] Run `unexpand` on `lead.txt` and `inner.txt` with and without `-a`; check with `cat -A`
+- [ ] `printf 'a   b\n' | unexpand -a | cat -A` and explain why nothing changed (not on a tab stop)
+- [ ] Compare `unexpand -t 4 file` with `unexpand -t 4 --first-only file` on a line with inner spaces
+- [ ] Round-trip: `expand -t 4 f | unexpand -t 4 --first-only | cmp - f` on a tab-indented file
+
 ---
 
 ## 2. Why You Would Use It
@@ -84,6 +91,10 @@ Projects like the Linux kernel, Go (`gofmt`), and some C codebases use tabs. For
 
 ### Tab-separated data (TSV)
 Space-aligned text to tabs: `unexpand -a -t 8`... but real TSV needs a tab **between every field** regardless of alignment, which is **`sed 's/  */\t/g'`** or `awk -v OFS='\t' '{$1=$1}1'`, not `unexpand` ([[awk]]).
+
+**Practice:**
+
+- [ ] Fix `Makefile.bad` and run `make`
 
 ---
 
@@ -110,6 +121,10 @@ Space-aligned text to tabs: `unexpand -a -t 8`... but real TSV needs a tab **bet
 | Code formatters | `clang-format`, `gofmt` | same |
 | Show whitespace | `cat -A`, Vim `:set list` | same |
 
+**Practice:**
+
+- [ ] Configure Vim: `autocmd FileType make setlocal noexpandtab` in `~/.vimrc`
+
 ---
 
 ## 5. What You Will Stumble Upon at Work (Real-World Traps)
@@ -135,6 +150,11 @@ Space-aligned text to tabs: `unexpand -a -t 8`... but real TSV needs a tab **bet
 | Space-aligned reports converted for TSV | `awk -v OFS='\t'`, `csvkit`, `mlr` | Proper field handling |
 | Ad-hoc whitespace fixes | `editorconfig` + CI check + formatters | Prevent regressions |
 
+**Practice:**
+
+- [ ] Produce real TSV from a space-aligned table with `awk -v OFS='\t'`
+- [ ] Add an `.editorconfig` that fixes the style for `Makefile` and YAML
+
 ---
 
 ## 7. Common Beginner Mistakes
@@ -149,20 +169,7 @@ Space-aligned text to tabs: `unexpand -a -t 8`... but real TSV needs a tab **bet
 
 ---
 
-## 8. Hands-On Checklist
-
-- [ ] Run `unexpand` on `lead.txt` and `inner.txt` with and without `-a`; check with `cat -A`
-- [ ] `printf 'a   b\n' | unexpand -a | cat -A` and explain why nothing changed (not on a tab stop)
-- [ ] Compare `unexpand -t 4 file` with `unexpand -t 4 --first-only file` on a line with inner spaces
-- [ ] Fix `Makefile.bad` and run `make`
-- [ ] Round-trip: `expand -t 4 f | unexpand -t 4 --first-only | cmp - f` on a tab-indented file
-- [ ] Configure Vim: `autocmd FileType make setlocal noexpandtab` in `~/.vimrc`
-- [ ] Produce real TSV from a space-aligned table with `awk -v OFS='\t'`
-- [ ] Add an `.editorconfig` that fixes the style for `Makefile` and YAML
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. What does `unexpand` do by default?
 > Converts leading runs of spaces (that reach tab stops of 8) into tabs.
@@ -187,7 +194,7 @@ Space-aligned text to tabs: `unexpand -a -t 8`... but real TSV needs a tab **bet
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > Normalizing mixed indentation and keeping it consistent.

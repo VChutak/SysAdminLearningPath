@@ -58,6 +58,12 @@ When you need to know how a command or config file works, climb from the top:
 | "Show me a sample config" | `/usr/share/doc/<package>/` or the man page's **EXAMPLES** |
 | "Give me a quick real-world example" (workstation) | `tldr cmd` |
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] Find the EXIT STATUS section of `man grep`. What does exit code 1 mean?
+
 ---
 
 ## 2. Step 0: Find Out What You're Dealing With (`type`)
@@ -74,6 +80,11 @@ type -a echo   # echo is a shell builtin
 
 > [!warning] Gotcha: `man echo` documents the wrong `echo`
 > Some commands exist **both** as a Bash builtin and as a program: `echo`, `printf`, `test`/`[`, `kill`, `pwd`, `time`. When you type `echo`, the **builtin** runs, but `man echo` describes **`/usr/bin/echo`**. Their options can differ. For what actually runs in your shell, use **`help echo`**.
+
+**Practice:**
+
+- [ ] Run `type cd ls echo tar`, then pick the right help tool for each
+- [ ] `man echo` vs. `help echo`: find one difference
 
 ---
 
@@ -93,6 +104,10 @@ compgen -b           # list builtin names (good for "is X a builtin?")
 ```
 
 In Bash 4.4+, `cd --help` also prints the help text. In other shells (`sh`/dash on Ubuntu, BusyBox in containers), builtins usually **don't** accept `--help`, so `help` (in Bash) or `man bash` / `man dash` is the reliable route.
+
+**Practice:**
+
+- [ ] `help`, `help cd`, `help test`, `help set`. Find what `set -u` does
 
 ---
 
@@ -115,6 +130,10 @@ nmcli connection help        # (RHEL networking tool)
 > In `ls -h`, `df -h`, `du -h`, and `free -h`, `-h` means **human-readable sizes**. In `grep -h` it means "hide filenames". In `ssh -h` it's an error. **`--help` (two dashes) is the safe choice.**
 
 Also useful: `cmd --version` (or `-V`), to see which version you're dealing with. Options differ between RHEL 9's older tools and newer Ubuntu releases (see [[Moving Files / Directories]]).
+
+**Practice:**
+
+- [ ] `ls --help | grep -- '-t'`, `cp --help | grep -i backup`, `ip addr help`
 
 ---
 
@@ -231,6 +250,16 @@ man -w ssh                 # path to the man page file
 > ```
 > Both distros also rebuild it periodically (a systemd timer or cron job), but on the RHCSA, **run `mandb` yourself** if `man -k` comes up empty.
 
+**Practice:**
+
+- [ ] Open `man find`, jump to `/EXAMPLES`, use `n`/`N`, then `g`/`G`, then quit with `q`
+- [ ] In `man ls`, find where `-t` is defined using `/^ *-t`
+- [ ] Read the SYNOPSIS of `cp`, `tar`, and `useradd`, and explain each `[ ]` and `...`
+- [ ] `man -f passwd crontab printf`: list the sections of each
+- [ ] Compare `man crontab` with `man 5 crontab`, and `man passwd` with `man 5 passwd`
+- [ ] Read `man 5 fstab`, `man 5 sshd_config` (search `PermitRootLogin`), and `man 7 signal` (find the number of SIGKILL)
+- [ ] `man -k partition`, `apropos -s 8 user`, `apropos -a logical volume`
+
 ---
 
 ## 6. GNU `info` Pages
@@ -257,6 +286,10 @@ info sed
 | `?` | All keys |
 
 `info` is installed by default on Ubuntu; on RHEL, `sudo dnf install info` if it's missing. If you find `info` awkward, `info tar | less` or `pinfo` (if available) are easier. For most day-to-day tasks, `man` is enough; reach for `info` when the man page is too thin.
+
+**Practice:**
+
+- [ ] `info coreutils` (install `info` on RHEL if needed): navigate to `ls invocation`, then quit
 
 ---
 
@@ -320,6 +353,14 @@ What to look for:
 >
 > - [ ] Lab `help-find` passed
 
+**Practice:**
+
+- [ ] `ls /usr/share/doc/` and find a package with example configs
+- [ ] `rpm -qd openssh-server` (RHEL) / `dpkg -L openssh-server | grep doc` (Ubuntu)
+- [ ] **RHEL:** install `selinux-policy-doc`, run `mandb`, then `man httpd_selinux`; find the label for web content
+- [ ] **RHEL:** open `man nmcli-examples` and `man semanage-fcontext`, then jump to EXAMPLES
+- [ ] Without internet, use only `man`/`--help`/`/usr/share/doc` to: write an `/etc/fstab` line for an XFS filesystem by UUID; add a cron job that runs at 02:30 on weekdays; find the `useradd` option that sets a user's UID
+
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |
@@ -336,6 +377,11 @@ What to look for:
 | "Which package has command X?" | `dnf provides '*/X'` | `apt-file search X` / the command-not-found suggestion |
 | `tldr` | Usually via EPEL or `pip`/`npm` | `sudo apt install tldr` (or `tealdeer`) |
 
+**Practice:**
+
+- [ ] If any search is empty, run `sudo mandb` and try again
+- [ ] **Containers**: run `podman run --rm -it ubuntu bash` (or docker) and try `man ls`, then check `/etc/dpkg/dpkg.cfg.d/excludes`. On RHEL, `podman run --rm -it registry.access.redhat.com/ubi9/ubi bash` and `grep nodocs /etc/dnf/dnf.conf`
+
 ---
 
 ## 9. What You Will Run Into at Work (Container & Cloud Quirks)
@@ -348,6 +394,10 @@ What to look for:
 3. **Man page vs. installed version mismatch.** Online man pages (man7.org, manpages.ubuntu.com) may describe a **newer** version than your server runs. A flag that exists online might not exist on RHEL 9. **The local man page matches the installed tool**, so trust it first.
 4. **Vendor and community docs.** Red Hat's product documentation (access.redhat.com/documentation), Ubuntu Server docs, and upstream project docs are excellent when you have internet. Red Hat's knowledge base often requires a (free developer) account.
 5. **Community cheat sheets and AI assistants.** `tldr tar`, `tldr rsync`, and `tldr tcpdump` give copy-pasteable examples on workstations and bastion hosts. `cheat.sh` (`curl cheat.sh/tar`) needs internet. AI assistants are handy for explanations, but **they can invent flags**, or give answers for a different distro or version, so check the command against `--help`/`man` on the actual server **before** running it in production.
+
+**Practice:**
+
+- [ ] Use `man systemd.directives` to find which page documents `Restart=`
 
 ---
 
@@ -364,50 +414,14 @@ What to look for:
 > 8. **Copying commands from the web or an AI without checking `--help`** on the target system.
 > 9. **Not knowing how to quit**: `q` for man/less/info; `Ctrl+C` if a command is waiting for input.
 
----
+**Practice:**
 
-## 11. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**Builtins and quick help**
-- [ ] Run `type cd ls echo tar`, then pick the right help tool for each
-- [ ] `help`, `help cd`, `help test`, `help set`. Find what `set -u` does
-- [ ] `man echo` vs. `help echo`: find one difference
-- [ ] `ls --help | grep -- '-t'`, `cp --help | grep -i backup`, `ip addr help`
 - [ ] Compare what `-h` does in `ls -lh`, `df -h`, and `grep -h`
-
-**man navigation**
-- [ ] Open `man find`, jump to `/EXAMPLES`, use `n`/`N`, then `g`/`G`, then quit with `q`
-- [ ] In `man ls`, find where `-t` is defined using `/^ *-t`
-- [ ] Read the SYNOPSIS of `cp`, `tar`, and `useradd`, and explain each `[ ]` and `...`
-- [ ] Find the EXIT STATUS section of `man grep`. What does exit code 1 mean?
-
-**Sections**
-- [ ] `man -f passwd crontab printf`: list the sections of each
-- [ ] Compare `man crontab` with `man 5 crontab`, and `man passwd` with `man 5 passwd`
-- [ ] Read `man 5 fstab`, `man 5 sshd_config` (search `PermitRootLogin`), and `man 7 signal` (find the number of SIGKILL)
-
-**Searching**
-- [ ] `man -k partition`, `apropos -s 8 user`, `apropos -a logical volume`
-- [ ] If any search is empty, run `sudo mandb` and try again
 - [ ] `man -K 'PasswordAuthentication'` (full-text; be patient)
-- [ ] Use `man systemd.directives` to find which page documents `Restart=`
-
-**Other sources**
-- [ ] `info coreutils` (install `info` on RHEL if needed): navigate to `ls invocation`, then quit
-- [ ] `ls /usr/share/doc/` and find a package with example configs
-- [ ] `rpm -qd openssh-server` (RHEL) / `dpkg -L openssh-server | grep doc` (Ubuntu)
-- [ ] **RHEL:** install `selinux-policy-doc`, run `mandb`, then `man httpd_selinux`; find the label for web content
-- [ ] **RHEL:** open `man nmcli-examples` and `man semanage-fcontext`, then jump to EXAMPLES
-- [ ] **Containers**: run `podman run --rm -it ubuntu bash` (or docker) and try `man ls`, then check `/etc/dpkg/dpkg.cfg.d/excludes`. On RHEL, `podman run --rm -it registry.access.redhat.com/ubi9/ubi bash` and `grep nodocs /etc/dnf/dnf.conf`
-
-**Exam drill**
-- [ ] Without internet, use only `man`/`--help`/`/usr/share/doc` to: write an `/etc/fstab` line for an XFS filesystem by UUID; add a cron job that runs at 02:30 on weekdays; find the `useradd` option that sets a user's UID
 
 ---
 
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. You need help for `cd`. Which command, and why not `man cd`?
 > `help cd`. `cd` is a Bash builtin, so there's usually no man page for it (or only a generic builtins page).
@@ -447,7 +461,7 @@ Do these on **both** VMs.
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > These are details about how the help system works and how to customize it.

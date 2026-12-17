@@ -61,6 +61,11 @@ cat -A tabs.txt                          # a^Ib^Ic$        (^I = TAB, $ = end of
 
 **Why "up to the next stop" matters:** a TAB isn't "8 spaces"; it moves to the **next tab stop**. `a<TAB>b` becomes `a` + 7 spaces + `b` (8 columns), while `abcdefg<TAB>b` has only 1 space. That keeps columns aligned the way they looked with tabs.
 
+**Practice:**
+
+- [ ] `cat -A tabs.txt`, `expand tabs.txt | cat -A`, `expand -t 4 tabs.txt`
+- [ ] Use `-i` on a line with a leading and an inner tab
+
 ---
 
 ## 2. Find and Fix Tabs
@@ -78,6 +83,11 @@ sed -i 's/\t/  /g' bad.yaml              # in-place alternative: every tab → 2
 yaml: line 2: found character that cannot start any token while scanning for the next token
 ```
 or Ansible's `found a tab character that violates indentation`. Fix with `expand` (after checking the indentation level you actually want), then validate: `yamllint file.yaml`, `ansible-playbook --syntax-check play.yml`, `python3 -c 'import yaml,sys; yaml.safe_load(open(sys.argv[1]))' file.yaml`.
+
+**Practice:**
+
+- [ ] Find tabs in a file with `grep -nP '\t'`
+- [ ] Break a YAML with a tab, read the error from `yamllint` or Python, and fix it with `expand`
 
 ---
 
@@ -106,6 +116,10 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 >
 > - [ ] Lab `tabs-yaml-make` passed
 
+**Practice:**
+
+- [ ] Create a tiny Makefile and observe `missing separator` when you use spaces
+
 ## 4. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
@@ -116,6 +130,10 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 | YAML linting | `dnf install yamllint` (EPEL / AppStream) | `apt install yamllint` |
 | Default `vi` | `vi` = vim-minimal | `vi` = vim-tiny |
 | Ansible lint | `ansible-lint` (pip/EPEL) | `apt install ansible-lint` |
+
+**Practice:**
+
+- [ ] In Vim: `:set expandtab tabstop=2` then `:retab` on the same file
 
 ---
 
@@ -144,6 +162,10 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 | Ansible with tabs sprinkled in | `ansible-lint`, `yamllint` in CI | Catch errors before deploy |
 | `column -t` for aligning output | Still valid; `printf` with widths | Alignment of data |
 
+**Practice:**
+
+- [ ] Demonstrate "next tab stop": `printf 'a\tb\nabcdefg\tb\n' | expand`
+
 ---
 
 ## 7. Common Beginner Mistakes
@@ -158,21 +180,7 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 
 ---
 
-## 8. Hands-On Checklist
-
-- [ ] `cat -A tabs.txt`, `expand tabs.txt | cat -A`, `expand -t 4 tabs.txt`
-- [ ] Demonstrate "next tab stop": `printf 'a\tb\nabcdefg\tb\n' | expand`
-- [ ] Use `-i` on a line with a leading and an inner tab
-- [ ] Find tabs in a file with `grep -nP '\t'`
-- [ ] Break a YAML with a tab, read the error from `yamllint` or Python, and fix it with `expand`
-- [ ] Safe in-place conversion with a temp file (`expand f > f.new && mv f.new f`)
-- [ ] In Vim: `:set expandtab tabstop=2` then `:retab` on the same file
-- [ ] Create a tiny Makefile and observe `missing separator` when you use spaces
-- [ ] Count tabs in a file: `tr -cd '\t' < file | wc -c`
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. What does `expand` do?
 > Converts tab characters to spaces.
@@ -200,7 +208,7 @@ or Ansible's `found a tab character that violates indentation`. Fix with `expand
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > Custom tab stops, whole-tree conversion, and keeping whitespace consistent over time.
@@ -231,6 +239,11 @@ plus `yamllint` in CI and a pre-commit hook.
 
 ### A5. Related: trailing whitespace and line endings
 `sed -i 's/[[:space:]]*$//' file` strips trailing blanks; `tr -d '\r'` / `dos2unix` fixes CRLF ([[tr]]); `git diff --check` lists whitespace errors.
+
+**Practice:**
+
+- [ ] Safe in-place conversion with a temp file (`expand f > f.new && mv f.new f`)
+- [ ] Count tabs in a file: `tr -cd '\t' < file | wc -c`
 
 ---
 

@@ -121,6 +121,10 @@ git merge --ff-only other-branch
 # fatal: Not possible to fast-forward, aborting.
 ```
 
+**Practice:**
+
+- [ ] Merge the same three-commit branch as a merge commit, a squash and a rebase; compare `git log --oneline --graph`
+
 ---
 
 ## 3. Keeping Up With `main`: Rejected Pushes and `pull --rebase`
@@ -147,6 +151,10 @@ git push -q origin main
 ```
 
 Make it the default: `git config --global pull.rebase true`. On a feature branch, `git rebase origin/main` (after `git fetch`) does the same: your branch now starts from the current `main`, and conflicts are resolved once, commit by commit.
+
+**Practice:**
+
+- [ ] Get a push rejected, then fix it with `git pull --rebase`
 
 ---
 
@@ -181,6 +189,12 @@ git config --global alias.pushf 'push --force-with-lease --force-if-includes'
 > [!warning] Rewrite only your own branches
 > Rebase and force-push your own feature branch freely. Never rewrite `main` or a branch others build on; protect `main` so nobody can (section 6).
 
+**Practice:**
+
+- [ ] Build the practice area (two clones and a bare "server") and push from both
+- [ ] Show that `--force-with-lease` refuses after someone else pushed, and that plain `--force` does not
+- [ ] Reproduce the background-fetch case and see `--force-if-includes` refuse
+
 ---
 
 ## 5. Pull Requests That Get Reviewed Well
@@ -209,6 +223,10 @@ Memory per worker grows by about 2 MB. Roll back by reverting this PR.
 
 The GitHub CLI does the same from the terminal (`gh pr create --fill`, `gh pr checkout 12`, `gh pr review --approve`, `gh pr merge --squash`); GitLab has `glab mr create`.
 
+**Practice:**
+
+- [ ] Write a pull request description with what, why, how to verify, and how to roll back
+
 ---
 
 ## 6. Protecting `main`: Rules, Required Checks and `CODEOWNERS`
@@ -235,6 +253,10 @@ Set these on the server, in the repository settings (GitHub: **rulesets** or bra
 
 With "require review from code owners" turned on, a change to `terraform/` cannot merge without someone from `@acme/infra` approving.
 
+**Practice:**
+
+- [ ] Write a `CODEOWNERS` file for a repository with application code, Terraform and CI workflows
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -244,18 +266,6 @@ With "require review from code owners" turned on, a change to `terraform/` canno
 - **CI passes on the branch but `main` breaks after merging.** Two PRs each passed alone and conflict in behaviour. A merge queue, or requiring branches to be up to date, prevents it.
 - **"Who approved this?"** Pull request history is the audit trail for production changes: change management in regulated companies often relies on it, which is one reason direct pushes to `main` are blocked.
 - **A colleague force-pushed `main`.** You cannot run `git reflog` on GitHub's copy, but any clone fetched before the push still has the old commits: find the old tip there (`git reflog show origin/main`), push it back with `--force-with-lease`, then turn on force-push protection.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Build the practice area (two clones and a bare "server") and push from both
-- [ ] Merge the same three-commit branch as a merge commit, a squash and a rebase; compare `git log --oneline --graph`
-- [ ] Get a push rejected, then fix it with `git pull --rebase`
-- [ ] Show that `--force-with-lease` refuses after someone else pushed, and that plain `--force` does not
-- [ ] Reproduce the background-fetch case and see `--force-if-includes` refuse
-- [ ] Write a pull request description with what, why, how to verify, and how to roll back
-- [ ] Write a `CODEOWNERS` file for a repository with application code, Terraform and CI workflows
 
 ---
 

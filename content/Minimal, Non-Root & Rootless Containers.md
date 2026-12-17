@@ -74,6 +74,10 @@ nsenter -t "$(docker inspect -f '{{.State.Pid}}' c)" -n ss -tlnp   # host tools 
 
 Distroless images also publish `:debug` tags that add a BusyBox shell, for use in development only.
 
+**Practice:**
+
+- [ ] Count the packages in `python:3.13`, `python:3.13-slim` and distroless (`docker run --rm image dpkg -l | wc -l` where a shell exists)
+
 ---
 
 ## 2. Run as a Non-Root User
@@ -105,6 +109,12 @@ Things that break when moving to non-root, and the fixes:
 | Cannot write to `/app` or a volume | `COPY --chown=10001:10001`, create writable directories in the image, or `chown` the volume once |
 | Files on a bind mount owned by a strange UID | The host sees the numeric UID; agree on it, or use rootless mode (section 4) |
 | Application tries to `apt install` at start-up | Install everything at build time |
+
+**Practice:**
+
+- [ ] Run one container as root and one as a non-root user; find both with `ps` on the host
+- [ ] Create a file from a rootless container in a bind mount and check its owner on the host
+- [ ] Write a Quadlet `.container` file for the image and start it as a user service
 
 ---
 
@@ -157,6 +167,12 @@ The same settings in Kubernetes live in the `securityContext` (`runAsNonRoot`, `
 
 Membership in the `docker` group is equivalent to root on the machine for the same reason as the socket mount. Grant it like you would grant `sudo`.
 
+**Practice:**
+
+- [ ] Decode the default capability set with `capsh`
+- [ ] Run a container with `--cap-drop ALL` and find what breaks
+- [ ] Run your Python image with `--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges` and confirm it still serves
+
 ---
 
 ## 4. Rootless Containers
@@ -187,6 +203,10 @@ An escape from this container lands as `labuser`, not root. Costs and limits:
 
 Docker also has a rootless mode (`dockerd-rootless-setuptool.sh install`) and, separately, `userns-remap` in `daemon.json`, which keeps a root daemon but maps container root to an unprivileged range.
 
+**Practice:**
+
+- [ ] As a normal user, run a Podman container and compare `podman top ... user huser`
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -197,19 +217,6 @@ Docker also has a rootless mode (`dockerd-rootless-setuptool.sh install`) and, s
 - **SELinux denials** with Podman bind mounts on RHEL: add `:Z` (private) or `:z` (shared) to the volume.
 - **A vendor image that only works with `--privileged`.** Find which capability or device it really needs, and grant only that.
 - **Alpine surprises**: DNS behaviour and Python wheels that differ from glibc distributions. Slim Debian images avoid most of them.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Run one container as root and one as a non-root user; find both with `ps` on the host
-- [ ] Decode the default capability set with `capsh`
-- [ ] Run a container with `--cap-drop ALL` and find what breaks
-- [ ] Run your Python image with `--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges` and confirm it still serves
-- [ ] As a normal user, run a Podman container and compare `podman top ... user huser`
-- [ ] Create a file from a rootless container in a bind mount and check its owner on the host
-- [ ] Write a Quadlet `.container` file for the image and start it as a user service
-- [ ] Count the packages in `python:3.13`, `python:3.13-slim` and distroless (`docker run --rm image dpkg -l | wc -l` where a shell exists)
 
 ---
 

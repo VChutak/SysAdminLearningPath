@@ -228,6 +228,12 @@ Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text
 >
 > - [ ] Lab `vim-comment-block` passed
 
+**Practice:**
+
+- [ ] Practice `i a o I A O Esc`, `dd yy p P u Ctrl+r .`, `x r cw ciw D C`, `J ~ >>`
+- [ ] Bump the port by 10: `10 Ctrl+a`; undo with `u`
+- [ ] Comment lines with visual block (`Ctrl+v`, `I`, `# `, `Esc`) and with `:3,5s/^/# /`; uncomment both ways
+
 ## 4. Search, Replace & Global Commands
 
 ```vim
@@ -285,6 +291,13 @@ Vim edits follow a composable grammar: **`[Count] + [Operator] + [Motion or Text
 >
 > - [ ] Lab `vim-substitute` passed
 
+**Practice:**
+
+- [ ] Jump with `gg G :20 %  { } w b e 0 $ f, ;`; search with `/ ? n N * #`; clear with `:noh`
+- [ ] `:%s/10\.0\.1\./10.0.2./gc`: answer `y`, `n`, `a`, `q` on different matches
+- [ ] On `sshd_config.practice`: `:g/^\s*\(#\|$\)/d` (don't save!), then `:e!`; try `:v/Permit/d` and `u`
+- [ ] `:r !hostname`, `:sort`, `:%!column -t`, `:.!date -I`
+
 ## 5. Windows, Buffers, and Comparing Files
 
 ```vim
@@ -300,6 +313,10 @@ vim -O file1 file2                                    # open in vertical splits
 vim file1 file2    # then :n and :prev to switch
 ```
 `:DiffOrig` (defined by Vim's default settings on many builds; otherwise see Advanced A4) compares your buffer with the saved file: a great way to **review your own changes** before `:w`.
+
+**Practice:**
+
+- [ ] `vim -d sshd_config.practice /etc/ssh/sshd_config`; `:vsplit`, `Ctrl+w w`; `:DiffOrig` after making changes
 
 ---
 
@@ -366,6 +383,13 @@ autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 > ```
 >
 > - [ ] Lab `vim-yaml` passed
+
+**Practice:**
+
+- [ ] `:set list`, find a tab you typed in `app.yaml` (type one with `Ctrl+v Tab`), fix with `:set expandtab | retab`
+- [ ] Create a file with Windows endings (`printf 'a\r\nb\r\n' > dos.txt`), open it, see `^M`, fix with `:set ff=unix`
+- [ ] Find out what `vi` is on both distros (Section 0); on a minimal system, observe arrow-key behavior in Insert mode, fix with `:set nocompatible`
+- [ ] Write the `~/.vimrc` from Section 6; check that `Tab` inserts 2 spaces and `:set list` shows tabs
 
 ## 7. Real-World Sysadmin Power Tricks You Will Use at Work
 
@@ -452,6 +476,17 @@ Set once: `export EDITOR=vim` and `export VISUAL=vim` in `~/.bashrc` (or `~/.pro
 | `less` | `v` opens the current file in `$VISUAL` | Handy during log reading |
 | `fc` / `Ctrl+x Ctrl+e` in bash | Edit the current command line in your editor | Great for long commands |
 
+**Practice:**
+
+- [ ] LPIC-1 drill: `:set nu`, `:w!`, `:e!`, `ZZ`, `:q!` on a copy of `/etc/fstab`
+- [ ] In `app.yaml`: change `port` with `ciw`; change the URL's host with `ci"`; duplicate the `database:` block (`yap`, `p`)
+- [ ] `export EDITOR=vim VISUAL=vim` in `~/.bashrc`; `sudoedit /etc/motd`, change it, save, and check `ls -l` and the owner
+- [ ] `vim /etc/hosts` (without sudo): edit, `:w` (see the error), then `:w !sudo tee % > /dev/null`, `L`
+- [ ] Simulate a crash: in one terminal `vim ~/lab-vim/crash.txt`, type something; in another `kill -9 $(pgrep -n vim)`; reopen and **R**ecover; then delete the swap file
+- [ ] Open the same file in two terminals: read the E325 message (`STILL RUNNING`)
+- [ ] `crontab -e`, `sudo visudo`, and `systemctl edit sshd` all open **your** editor: verify; make a harmless change; validate
+- [ ] Backup → `sudoedit` → validate (`nginx -t`/`sshd -t`/`visudo -c`/`mount -a`) → reload → test from a **second** session, on a lab VM with `sshd_config.d`-style drop-in
+
 ---
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -468,6 +503,11 @@ Set once: `export EDITOR=vim` and `export VISUAL=vim` in `~/.bashrc` (or `~/.pro
 | SELinux | Edited files keep their label when written in place; **new** files under `/etc` or `/var/www` may need `restorecon -Rv` (see [[File Permissions]]) | AppArmor doesn't restrict the editor |
 | Syntax packs for configs (nginx, systemd, ansible) | `vim-enhanced` + `vim-filesystem`; unit syntax included | `vim-runtime`; extras in `vim-addon-manager` (rare) |
 | Editing in rescue mode | `vi` (vim-minimal) in the dracut shell/rescue ISO | `vi` (BusyBox) in initramfs; `vim.tiny` in recovery mode |
+
+**Practice:**
+
+- [ ] `vimtutor`: complete lessons 1–7
+- [ ] RHEL: install `vim-enhanced` and compare `sudo vi` vs. `sudo vim`; Ubuntu: `update-alternatives --display editor`, `select-editor`
 
 ---
 
@@ -521,50 +561,15 @@ Set once: `export EDITOR=vim` and `export VISUAL=vim` in `~/.bashrc` (or `~/.pro
 > 12. **Using `gg=G` (re-indent everything)** on a file you don't fully understand.
 > 13. **Leaving a recording macro on** (`recording @q`) and wondering why keys do strange things.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-**Survive**
-- [ ] `vimtutor`: complete lessons 1–7
 - [ ] Open `app.yaml`; type something; leave Insert mode; try `:q` (see `E37`), then `:q!`; reopen, change one value, `:wq`
-- [ ] Practice `i a o I A O Esc`, `dd yy p P u Ctrl+r .`, `x r cw ciw D C`, `J ~ >>`
-- [ ] Jump with `gg G :20 %  { } w b e 0 $ f, ;`; search with `/ ? n N * #`; clear with `:noh`
-- [ ] LPIC-1 drill: `:set nu`, `:w!`, `:e!`, `ZZ`, `:q!` on a copy of `/etc/fstab`
-
-**Edit**
-- [ ] In `app.yaml`: change `port` with `ciw`; change the URL's host with `ci"`; duplicate the `database:` block (`yap`, `p`)
-- [ ] Bump the port by 10: `10 Ctrl+a`; undo with `u`
-- [ ] Comment lines with visual block (`Ctrl+v`, `I`, `# `, `Esc`) and with `:3,5s/^/# /`; uncomment both ways
-- [ ] `:%s/10\.0\.1\./10.0.2./gc`: answer `y`, `n`, `a`, `q` on different matches
-- [ ] On `sshd_config.practice`: `:g/^\s*\(#\|$\)/d` (don't save!), then `:e!`; try `:v/Permit/d` and `u`
 - [ ] Record a macro: `qa0i# <Esc>jq`, then `5@a`
-- [ ] `:r !hostname`, `:sort`, `:%!column -t`, `:.!date -I`
-
-**Visual and files**
-- [ ] `:set list`, find a tab you typed in `app.yaml` (type one with `Ctrl+v Tab`), fix with `:set expandtab | retab`
-- [ ] Create a file with Windows endings (`printf 'a\r\nb\r\n' > dos.txt`), open it, see `^M`, fix with `:set ff=unix`
-- [ ] `vim -d sshd_config.practice /etc/ssh/sshd_config`; `:vsplit`, `Ctrl+w w`; `:DiffOrig` after making changes
-
-**Root and recovery**
-- [ ] `export EDITOR=vim VISUAL=vim` in `~/.bashrc`; `sudoedit /etc/motd`, change it, save, and check `ls -l` and the owner
-- [ ] `vim /etc/hosts` (without sudo): edit, `:w` (see the error), then `:w !sudo tee % > /dev/null`, `L`
-- [ ] Simulate a crash: in one terminal `vim ~/lab-vim/crash.txt`, type something; in another `kill -9 $(pgrep -n vim)`; reopen and **R**ecover; then delete the swap file
-- [ ] Open the same file in two terminals: read the E325 message (`STILL RUNNING`)
 - [ ] `Ctrl+s` in Vim (terminal freezes) → `Ctrl+q`; `Ctrl+z` → `fg`
 
-**Environment**
-- [ ] Find out what `vi` is on both distros (Section 0); on a minimal system, observe arrow-key behavior in Insert mode, fix with `:set nocompatible`
-- [ ] Write the `~/.vimrc` from Section 6; check that `Tab` inserts 2 spaces and `:set list` shows tabs
-- [ ] RHEL: install `vim-enhanced` and compare `sudo vi` vs. `sudo vim`; Ubuntu: `update-alternatives --display editor`, `select-editor`
-- [ ] `crontab -e`, `sudo visudo`, and `systemctl edit sshd` all open **your** editor: verify; make a harmless change; validate
-
-**The safe-edit routine (do it at least three times)**
-- [ ] Backup → `sudoedit` → validate (`nginx -t`/`sshd -t`/`visudo -c`/`mount -a`) → reload → test from a **second** session, on a lab VM with `sshd_config.d`-style drop-in
-
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. How do you save and quit in Vim? Quit without saving? Save only if changed?
 > `:wq` or `ZZ`; `:q!` (or `ZQ`); `:x`.
@@ -610,7 +615,7 @@ Set once: `export EDITOR=vim` and `export VISUAL=vim` in `~/.bashrc` (or `~/.pro
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Registers and macros in depth, text-object grammar, plugins, remote editing, undo, and hardening.

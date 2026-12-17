@@ -79,6 +79,11 @@ sort -o file file               # write the result back safely INTO the same fil
 | `-o FILE` | Output file (may be the input) |
 | `--debug` | **Shows the key it uses for each line** (great for learning) |
 
+**Practice:**
+
+- [ ] `sort nums.txt` vs `sort -n nums.txt` vs `sort -nr nums.txt`
+- [ ] Show that `sort nums.txt > nums.txt` empties the file; fix it with `-o`
+
 ---
 
 ## 2. Sorting by Column: `-t` and `-k`
@@ -110,6 +115,14 @@ rpm -qa --last | head ; rpm -qa | sort -V                    # package lists
 cut -d' ' -f1 access.log | sort | uniq -c | sort -rn         # top clients
 ```
 
+**Practice:**
+
+- [ ] Sort `/etc/passwd` by UID, by shell then user, and print the 3 highest UIDs
+- [ ] Use `sort --debug -k2,2n pairs.txt` to see the key; try `-k2` and `-k2,2` and compare
+- [ ] `du -sh /var/* | sort -rh | head -5`
+- [ ] Top 3 clients and status-code distribution from `access.log`
+- [ ] Sort a CSV keeping its header line on top
+
 ---
 
 ## 3. The Locale Trap (`LC_ALL=C`)
@@ -128,6 +141,11 @@ printf 'b\nA\na\nB\n' | LC_ALL=en_US.UTF-8 sort  # a A b B     (language rules: 
 
 **Rule for scripts:** put `export LC_ALL=C` at the top (or `LC_ALL=C sort …`) when order must be **deterministic** and the data is ASCII; use a UTF-8 locale when you must sort accented text properly.
 
+**Practice:**
+
+- [ ] Reproduce the locale difference with `LC_ALL=C` vs `LC_ALL=en_US.UTF-8` (install the locale if needed: `locale -a`)
+- [ ] Time a big sort (`seq 5000000 | shuf`) with and without `LC_ALL=C`
+
 ---
 
 ## 4. Checking, Merging, and Big Files
@@ -141,6 +159,11 @@ sort --batch-size=64 …                        # merge more temp files at once
 - `sort` uses **disk temp files** when the data doesn't fit in memory. They go to **`$TMPDIR`, default `/tmp`**, which may be a small tmpfs or a small partition: a big `sort` can fill it. Point `-T` at a big disk.
 - `-S SIZE` caps memory (`1G`, `50%`).
 - `sort` is **stable only with `-s`** (or when keys are fully specified): GNU `sort` by default breaks ties by comparing the **whole line** (last-resort comparison), which is why lines with equal keys still come out in a deterministic order; `-s` turns that off.
+
+**Practice:**
+
+- [ ] `sort -c` on sorted and unsorted data; read the exit code
+- [ ] Merge two pre-sorted files with `sort -m`
 
 ---
 
@@ -177,6 +200,10 @@ sort file > file.tmp && mv file.tmp file      # ✓ explicit
 | Temp directory | `/tmp` (a disk directory by default); `TMPDIR` | `/tmp` (disk); `TMPDIR` |
 | Sorting package/kernel versions | `rpm -qa \| sort -V` · `rpmdev-vercmp` | `dpkg -l`, `sort -V`, `dpkg --compare-versions` |
 | BusyBox `sort` (Alpine, rescue) | Lacks `-h`, `-V` in some builds | same |
+
+**Practice:**
+
+- [ ] Sort IP addresses and software versions with `-V`
 
 ---
 
@@ -226,24 +253,7 @@ sort file > file.tmp && mv file.tmp file      # ✓ explicit
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] `sort nums.txt` vs `sort -n nums.txt` vs `sort -nr nums.txt`
-- [ ] Sort `/etc/passwd` by UID, by shell then user, and print the 3 highest UIDs
-- [ ] Use `sort --debug -k2,2n pairs.txt` to see the key; try `-k2` and `-k2,2` and compare
-- [ ] `du -sh /var/* | sort -rh | head -5`
-- [ ] Sort IP addresses and software versions with `-V`
-- [ ] Top 3 clients and status-code distribution from `access.log`
-- [ ] Reproduce the locale difference with `LC_ALL=C` vs `LC_ALL=en_US.UTF-8` (install the locale if needed: `locale -a`)
-- [ ] Show that `sort nums.txt > nums.txt` empties the file; fix it with `-o`
-- [ ] `sort -c` on sorted and unsorted data; read the exit code
-- [ ] Merge two pre-sorted files with `sort -m`
-- [ ] Sort a CSV keeping its header line on top
-- [ ] Time a big sort (`seq 5000000 | shuf`) with and without `LC_ALL=C`
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. Why does `sort` put `10` before `9`?
 > It compares text. Use `sort -n` for numbers.
@@ -274,7 +284,7 @@ sort file > file.tmp && mv file.tmp file      # ✓ explicit
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Stability, multi-key sorts with different orders, NUL data, and alternatives.

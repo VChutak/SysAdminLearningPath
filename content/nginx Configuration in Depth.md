@@ -60,7 +60,6 @@ import time
 
 PORT = int(sys.argv[1])
 
-
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # allows keep-alive from nginx
 
@@ -83,7 +82,6 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
-
 
 http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 ```
@@ -127,6 +125,10 @@ sudo nginx -T 2>/dev/null | grep -n "server_name"
 > [!note] Ubuntu's default site and IPv6
 > Ubuntu enables `/etc/nginx/sites-enabled/default`, which listens on port 80 for IPv4 and IPv6 and is the default server for unknown names. Remove the symlink if your own configuration should be the default. On a machine without IPv6, its `listen [::]:80` line makes `nginx -t` fail with `Address family not supported by protocol`.
 
+**Practice:**
+
+- [ ] Run `nginx -T` and find which file each `server_name` comes from
+
 ---
 
 ## 2. Choosing the `server` Block
@@ -146,6 +148,10 @@ server {
     return 444;            # nginx-specific: close the connection without answering
 }
 ```
+
+**Practice:**
+
+- [ ] Add a `default_server` catch-all that returns `444`, and test it with an unknown `Host`
 
 ---
 
@@ -215,6 +221,11 @@ So `/static/logo.png` returned 404: the `^~ /static/` prefix stopped the search 
 
 **`try_files`** checks the arguments in order and uses the first that exists; the last argument is the fallback (a named location, a URI, or `=404`). `try_files $uri $uri/ @app` is the standard "static files first, application for everything else" pattern, and `try_files $uri /index.html` is the one for single-page apps.
 
+**Practice:**
+
+- [ ] Remove `^~` from `/static/` and predict, then check, what `/static/logo.png` returns
+- [ ] Remove `proxy_set_header Host $host;` and see what `Host` the backend gets
+
 ---
 
 ## 4. `proxy_pass` and the Trailing Slash
@@ -231,6 +242,10 @@ $C/raw/users | jq -c '{path}'    # {"path":"/raw/users"}   proxy_pass http://app
 | `http://app/v2/` | Same rule | `/v2/users` |
 
 One character changes every URL the backend sees. When a backend answers 404 for paths that "obviously exist", compare the `path` it received (the backend's access log, or an echo service like this one) with what you expected. Inside regex locations and named locations, `proxy_pass` must not have a URI part.
+
+**Practice:**
+
+- [ ] Change `proxy_pass http://app/;` to `http://app/v2/;` and check the path the backend receives
 
 ---
 
@@ -254,6 +269,10 @@ Keep-alive to backends needs **three** settings together, and is easy to get hal
 Without them, every request opens a new TCP connection to the backend: more latency, and under load thousands of sockets in `TIME_WAIT`.
 
 The proxy headers in `@app` are the standard set. `Host $host` matters most: without it the backend receives `Host: app` (the upstream name), which breaks virtual hosting and absolute URLs. `X-Forwarded-For` and `X-Forwarded-Proto` let the application see the real client and scheme ([[HTTP in Depth for Operators]]).
+
+**Practice:**
+
+- [ ] Remove the two keep-alive lines and compare `ss` output after 20 requests
 
 ---
 
@@ -280,6 +299,12 @@ grep 'GET /slow' /var/log/nginx/error.log | grep -o 'upstream: "[^"]*"'
 
 The last row is nginx's built-in **passive health check**, and it bit this lab: right after the two `/slow` timeouts, both backends were marked down, and the next requests got `502` with `no live upstreams while connecting to upstream` in the error log, until 10 seconds passed. One slow endpoint took the whole site down for 10 seconds. Fixes: separate locations (or upstreams) for slow endpoints, `max_fails=3`, and timeouts that match what each endpoint really needs. Open-source nginx has no active health checks; HAProxy, Envoy and Caddy do ([[Caddy, HAProxy & Envoy]]).
 
+**Practice:**
+
+- [ ] Run the two backends and the lab configuration; reproduce every `curl` result in section 3
+- [ ] Reproduce the 6-second `504`, then set `proxy_next_upstream off;` and see it become 3 seconds
+- [ ] Reproduce the `no live upstreams` 502s, then set `max_fails=3` on both servers
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -291,20 +316,6 @@ The last row is nginx's built-in **passive health check**, and it bit this lab: 
 - **`client intended to send too large body`**: uploads over `client_max_body_size` (default 1 MB), answered with `413`.
 - **On RHEL, `connect() ... failed (13: Permission denied)` to the backend**: SELinux blocks nginx from connecting out; `sudo setsebool -P httpd_can_network_connect 1` ([[Web Servers & Reverse Proxy]]).
 - **`if` inside `location`** in inherited configurations. It works for `return` and `rewrite` but behaves unexpectedly with most other directives; use `map` or separate locations.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Run the two backends and the lab configuration; reproduce every `curl` result in section 3
-- [ ] Remove `^~` from `/static/` and predict, then check, what `/static/logo.png` returns
-- [ ] Change `proxy_pass http://app/;` to `http://app/v2/;` and check the path the backend receives
-- [ ] Remove `proxy_set_header Host $host;` and see what `Host` the backend gets
-- [ ] Remove the two keep-alive lines and compare `ss` output after 20 requests
-- [ ] Reproduce the 6-second `504`, then set `proxy_next_upstream off;` and see it become 3 seconds
-- [ ] Reproduce the `no live upstreams` 502s, then set `max_fails=3` on both servers
-- [ ] Add a `default_server` catch-all that returns `444`, and test it with an unknown `Host`
-- [ ] Run `nginx -T` and find which file each `server_name` comes from
 
 ---
 

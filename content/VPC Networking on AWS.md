@@ -95,6 +95,10 @@ $ aws ec2 describe-subnets --filters Name=vpc-id,Values=vpc-017e82b7e203cf824 \
 
 IPv6 is worth enabling for new VPCs: AWS charges for every public IPv4 address, and IPv6 addresses are free.
 
+**Practice:**
+
+- [ ] Plan a /16 with two public and two private /24s over two AZs, avoiding your home and VPN ranges
+
 ---
 
 ## 2. Public and Private Is a Route
@@ -137,6 +141,12 @@ $ aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-017e82b7e203cf8
 
 The `local` route is always there and cannot be removed: every subnet in a VPC can route to every other. Separation between subnets comes from security groups and network ACLs, not from routing.
 
+**Practice:**
+
+- [ ] Build it with Terraform: VPC, subnets, internet gateway, NAT gateway, two route tables
+- [ ] Read the route tables back and explain which subnets are public
+- [ ] Find every security group open to `0.0.0.0/0` on a port other than 80 and 443
+
 ---
 
 ## 3. Outbound Traffic and Its Cost
@@ -149,6 +159,10 @@ The `local` route is always there and cannot be removed: every subnet in a VPC c
 | **Interface VPC endpoint** (PrivateLink) | Most other AWS services (ECR, Secrets Manager, STS, SSM) | Hourly per AZ plus per GB; private DNS makes the normal hostnames resolve to it |
 
 The lab uses one NAT gateway to save money; production uses one per AZ so that losing an AZ does not cut the other AZ's outbound access. NAT data charges are a classic surprise on the bill: pulling container images or copying to S3 through NAT costs per GB. A gateway endpoint for S3 is free and should exist in every VPC with private subnets.
+
+**Practice:**
+
+- [ ] Add a gateway endpoint for S3 and explain what it saves
 
 ---
 
@@ -203,6 +217,10 @@ sg-40b4b65ebd8d48edb	temp-debug
 
 On a real account, AWS Config rules and Security Hub report such groups automatically; in Terraform, checks such as the capstone script (and Checkov or Trivy, see [[Testing & Scanning Infrastructure Code]]) catch them before apply.
 
+**Practice:**
+
+- [ ] Chain security groups load balancer to app to database, with no CIDR rules except 443 from the internet
+
 ---
 
 ## 5. Network ACLs
@@ -243,17 +261,6 @@ A network ACL is a stateless filter on a whole subnet, with numbered allow and d
 - **"Connection timed out" vs "connection refused"**: a timeout usually means a security group, NACL or route dropped it; refused means it arrived and nothing listened ([[Network Troubleshooting]]).
 - **NAT gateway data charges** larger than the instances.
 - **Security groups referencing CIDRs of other VPCs** instead of prefix lists or security group references.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Plan a /16 with two public and two private /24s over two AZs, avoiding your home and VPN ranges
-- [ ] Build it with Terraform: VPC, subnets, internet gateway, NAT gateway, two route tables
-- [ ] Read the route tables back and explain which subnets are public
-- [ ] Chain security groups load balancer to app to database, with no CIDR rules except 443 from the internet
-- [ ] Find every security group open to `0.0.0.0/0` on a port other than 80 and 443
-- [ ] Add a gateway endpoint for S3 and explain what it saves
 
 ---
 

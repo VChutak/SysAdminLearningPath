@@ -75,6 +75,10 @@ df -i                           # Check free vs. used Inodes per filesystem
 > If an application writes millions of tiny session or cache files, a partition can hit **100% Inode utilization (`IUse% = 100%`)** while `df -h` still shows gigabytes free. Find which directory holds millions of tiny files with:
 > `sudo find /var -xdev -printf '%h\n' | sort | uniq -c | sort -nr | head -n 10`
 
+**Practice:**
+
+- [ ] Inspect Inode usage with `df -i` and `stat` on a system file
+
 ---
 
 ## 3. Adding Disks, Formatting & Persistent Mounts (`/etc/fstab`)
@@ -99,6 +103,10 @@ echo 'UUID=a1b2c3d4-5678-90ab-cdef-1234567890ab /mnt/data ext4 defaults,nofail 0
 # 5. CRITICAL: Test /etc/fstab BEFORE rebooting! (A bad fstab drops the server into Emergency Mode!)
 sudo findmnt --verify && sudo systemctl daemon-reload && sudo mount -a
 ```
+
+**Practice:**
+
+- [ ] Attach a secondary virtual disk (or loopback file via `losetup`), format it with `ext4` or `xfs`, add its `UUID` to `/etc/fstab` with `nofail`, and verify with `sudo mount -a`
 
 ---
 
@@ -125,6 +133,10 @@ sudo findmnt --verify && sudo systemctl daemon-reload && sudo mount -a
 sudo lvextend -r -L +50G /dev/vg_data/lv_postgres
 ```
 
+**Practice:**
+
+- [ ] Create an LVM `PV → VG → LV` stack and practice extending the volume online with `lvextend -r`
+
 ---
 
 ## 5. Swap Space (`swapon`, `vm.swappiness`)
@@ -146,13 +158,6 @@ swapon --show
 cat /proc/sys/vm/swappiness
 ```
 *(Note: On [[Kubernetes Basics|Kubernetes]] worker nodes, swap is traditionally disabled, or managed via `NodeSwap` (`LimitedSwap`, stable since v1.34), so `kubelet` enforces deterministic memory limits.)*
-
----
-
-## 6. Hands-On Checklist
-- [ ] Attach a secondary virtual disk (or loopback file via `losetup`), format it with `ext4` or `xfs`, add its `UUID` to `/etc/fstab` with `nofail`, and verify with `sudo mount -a`
-- [ ] Create an LVM `PV → VG → LV` stack and practice extending the volume online with `lvextend -r`
-- [ ] Inspect Inode usage with `df -i` and `stat` on a system file
 
 ---
 

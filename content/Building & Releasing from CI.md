@@ -75,6 +75,10 @@ v1.4.0-1-ge3187d6
 
 One commit after `v1.4.0`, at commit `e3187d6`: a useful version string for builds between releases. Tools such as release-please or semantic-release can choose the next version and write the changelog from **Conventional Commits** messages (`feat:`, `fix:`, `feat!:` for breaking changes).
 
+**Practice:**
+
+- [ ] Tag a release with an annotated tag and read `git describe --tags` one commit later
+
 ---
 
 ## 2. Tag Images So Deployments Are Exact
@@ -125,6 +129,11 @@ curl -s localhost:8000/healthz
 ```
 
 The version the app reports came from the build argument, so you can always ask a running service what it is.
+
+**Practice:**
+
+- [ ] Build the image with a version tag, a `sha-` tag and the two OCI labels, and push both tags to a local registry
+- [ ] Smoke-test the image and confirm it reports the right version
 
 ---
 
@@ -211,6 +220,11 @@ gh attestation verify oci://ghcr.io/my-org/ci-demo:1.4.0 --owner my-org
 > [!warning] Not run end to end in the lab
 > The local build, push, digest and smoke test above were run for real. The workflow itself needs GitHub's runners, registry and OIDC issuer, so it was checked with `actionlint` and `zizmor` but not executed.
 
+**Practice:**
+
+- [ ] List the tags through the registry API and get the digest
+- [ ] Write `release.yml` and pass `actionlint` and `zizmor`
+
 ---
 
 ## 4. Promotion and Rollback
@@ -228,6 +242,10 @@ Never rebuild for production: a rebuild can pull a newer base image or dependenc
 
 Database changes are the exception: a migration that drops a column cannot be rolled back by redeploying old code. Make migrations backwards compatible (expand first, contract in a later release).
 
+**Practice:**
+
+- [ ] Write down how you would roll back: which digest, recorded where
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -238,17 +256,6 @@ Database changes are the exception: a migration that drops a column cannot be ro
 - **Tags pushed by mistake** start a release. Protect tag patterns (`v*`) so only maintainers can create them, and gate the job with an environment approval.
 - **Registry storage bills** from millions of `sha-` tags. Expire commit tags after a few weeks; keep version tags.
 - **Slow image builds** because the cache is never restored. Check that `cache-from` matches what `cache-to` wrote.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Tag a release with an annotated tag and read `git describe --tags` one commit later
-- [ ] Build the image with a version tag, a `sha-` tag and the two OCI labels, and push both tags to a local registry
-- [ ] List the tags through the registry API and get the digest
-- [ ] Smoke-test the image and confirm it reports the right version
-- [ ] Write `release.yml` and pass `actionlint` and `zizmor`
-- [ ] Write down how you would roll back: which digest, recorded where
 
 ---
 

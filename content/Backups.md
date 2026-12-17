@@ -80,6 +80,10 @@ Modern deduplicating tools (Section 5) mostly make this distinction **invisible*
 > [!failure] An untested backup is a hope, not a backup
 > The classic failure mode: backups ran successfully (green checkmarks) for months, then on the day they were needed, the restore failed — wrong version of `tar`, a corrupt tape, an expired encryption key, permissions lost in transit, or the backup was of the wrong directory the whole time. **Schedule periodic test restores** to a scratch location, and verify the restored data (checksum or `diff`) against what you expect. Everything below assumes this discipline; none of the tools enforce it for you.
 
+**Practice:**
+
+- [ ] Do a real `tar --listed-incremental` cycle: full, modify some files, incremental, then restore both in order and `diff` the result
+
 ---
 
 ## 2. `tar`: Full and Incremental Archives
@@ -138,6 +142,11 @@ cpio -idv < backup.cpio                                                  # extra
 ```
 `cpio` reads a file **list** from stdin (usually from `find`), which makes it easy to combine with arbitrary filters (`find ... -newer`, `-name`). Largely superseded by `tar` for everyday use but still turns up in `initramfs` images and some legacy backup scripts.
 
+**Practice:**
+
+- [ ] Create a full `tar` archive with `-C`, then list it with `-tzvf` without extracting
+- [ ] Reproduce the absolute-path trap (archive without `-C`, see the leading-slash warning)
+
 ---
 
 ## 3. `rsync`: Mirroring and Snapshots
@@ -195,6 +204,13 @@ rsync -a --delete --link-dest=/backups/2026-12-06 /srv/data/ /backups/2026-12-07
 > ```
 >
 > - [ ] Lab `incr-snapshots` passed
+
+**Practice:**
+
+- [ ] Mirror a tree with `rsync -a`, then run `--delete` with `-n` first, then for real
+- [ ] Deliberately run `rsync` with and without a trailing slash on the source and see the structural difference
+- [ ] Build two `--link-dest` snapshots and confirm with `ls -i` that unchanged files share an inode
+- [ ] Write a one-page runbook for your own test restore: what to run, what "success" looks like, how long it took
 
 ## 4. `restic`: Modern Deduplicating, Encrypted Backups
 
@@ -267,6 +283,13 @@ I confirmed that using the wrong `RESTIC_PASSWORD` against an existing repositor
 > ```
 >
 > - [ ] Lab `restic-cycle` passed
+
+**Practice:**
+
+- [ ] `restic init`, back up a directory twice (with a change in between), list snapshots, restore the latest, and diff against the source
+- [ ] Run `restic check` and (if time allows) `restic check --read-data`
+- [ ] Run `restic forget --dry-run` with a retention policy and read what it would keep/remove
+- [ ] Simulate corruption (`dd` one byte into a file) and catch it with `sha256sum` before vs after
 
 ## 5. `borg`: The Other Major Dedup Tool
 
@@ -343,23 +366,7 @@ Both beat plain `tar`/`rsync` for **long-running retention with limited storage*
 
 ---
 
-## 8. Hands-On Checklist
-
-- [ ] Create a full `tar` archive with `-C`, then list it with `-tzvf` without extracting
-- [ ] Reproduce the absolute-path trap (archive without `-C`, see the leading-slash warning)
-- [ ] Do a real `tar --listed-incremental` cycle: full, modify some files, incremental, then restore both in order and `diff` the result
-- [ ] Mirror a tree with `rsync -a`, then run `--delete` with `-n` first, then for real
-- [ ] Deliberately run `rsync` with and without a trailing slash on the source and see the structural difference
-- [ ] Build two `--link-dest` snapshots and confirm with `ls -i` that unchanged files share an inode
-- [ ] `restic init`, back up a directory twice (with a change in between), list snapshots, restore the latest, and diff against the source
-- [ ] Run `restic check` and (if time allows) `restic check --read-data`
-- [ ] Run `restic forget --dry-run` with a retention policy and read what it would keep/remove
-- [ ] Simulate corruption (`dd` one byte into a file) and catch it with `sha256sum` before vs after
-- [ ] Write a one-page runbook for your own test restore: what to run, what "success" looks like, how long it took
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- What does the "2" in the 3-2-1 backup rule require?
 > At least two **different types of media/systems** — not just two folders on the same disk, since a single hardware failure could take both.

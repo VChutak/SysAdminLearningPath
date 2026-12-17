@@ -69,6 +69,11 @@ The point of OTel is that the three signals share that context. A log line writt
 
 **Resource attributes** describe who sent the telemetry: `service.name`, `service.version`, `deployment.environment.name`, `host.name`, `k8s.pod.name`. Every signal from a process carries the same resource.
 
+**Practice:**
+
+- [ ] Write a log line inside a span and find its `trace_id` in the log backend
+- [ ] Find the Collector's accepted and sent counters for each signal
+
 ---
 
 ## 2. Zero-Code Instrumentation
@@ -113,6 +118,10 @@ These variables are the same in every language SDK, which is why platform teams 
 >
 > **HTTP metric names.** Without `OTEL_SEMCONV_STABILITY_OPT_IN=http`, the Flask instrumentation still produced the old `http_server_duration_milliseconds` histogram. With it, the stable `http_server_request_duration_seconds` with `http_route` and `http_response_status_code` labels. Dashboards from the community expect the stable names.
 
+**Practice:**
+
+- [ ] Run an app with `opentelemetry-instrument` and find its HTTP spans in a trace backend
+
 ---
 
 ## 3. Manual Spans, Metrics and Logs
@@ -154,6 +163,10 @@ def checkout():
 - Instruments: **Counter** (only goes up: orders, bytes), **UpDownCounter** (queue length), **Histogram** (durations, sizes: gives percentiles), **Gauge** (a current value: temperature, pool size).
 
 **Attribute rule:** an attribute on a metric becomes a label, and every distinct combination of labels is a separate time series. `payment.method` with two values is fine. A user ID, order ID or URL with IDs in it creates a series per user and can take down Prometheus. Put high-cardinality data on spans and logs, not metrics.
+
+**Practice:**
+
+- [ ] Add one manual span around a business step and one counter with a low-cardinality attribute
 
 ---
 
@@ -242,6 +255,11 @@ storage:
 > ```
 > The config above is the updated one: `otlp_grpc` and `otlp_http` exporters, and batching in each exporter's `sending_queue` instead of a `batch` processor. Read the Collector's warnings after every upgrade; deprecated names are removed later.
 
+**Practice:**
+
+- [ ] Build a Collector config with traces, metrics and logs pipelines and `memory_limiter` first
+- [ ] Break the pipeline (wrong exporter endpoint) and find where it breaks from the Collector metrics
+
 ---
 
 ## 6. Debugging the Pipeline
@@ -286,17 +304,6 @@ Tracing every request in a busy service is expensive. Options:
 - **A Collector killed by OOM** with no `memory_limiter`, losing all buffered data.
 - **A cardinality explosion** after someone added `user.id` to a metric.
 - **Vendor agents** that can be replaced by the OTel SDK and Collector, keeping the backend.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Run an app with `opentelemetry-instrument` and find its HTTP spans in a trace backend
-- [ ] Add one manual span around a business step and one counter with a low-cardinality attribute
-- [ ] Write a log line inside a span and find its `trace_id` in the log backend
-- [ ] Build a Collector config with traces, metrics and logs pipelines and `memory_limiter` first
-- [ ] Find the Collector's accepted and sent counters for each signal
-- [ ] Break the pipeline (wrong exporter endpoint) and find where it breaks from the Collector metrics
 
 ---
 

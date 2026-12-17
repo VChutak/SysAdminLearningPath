@@ -43,6 +43,10 @@ git revert --no-edit HEAD     # SAFE undo: new commit, history intact
 > [!warning] Exam tip
 > `git revert` is safe for anything already shared/pushed. `git reset --hard` **rewrites** history and is only safe on your own, not-yet-shared commits. Mixing these up is the single most common way a team loses a colleague's work.
 
+**Practice:**
+
+- [ ] Put one real config file under Git, make a change, and read `git diff` before committing
+
 ---
 
 ## 2. Ansible: Idempotent Configuration Management
@@ -56,6 +60,11 @@ ansible-playbook -i inventory.ini site.yml
 ansible-vault encrypt secrets.yml --vault-password-file vpass.txt
 ```
 A task reporting `changed: true` the first run and `changed: false` on an identical second run **is** idempotency, proven. Reach for a dedicated module (`file`, `package`, `service`, `template`) over raw `shell`/`command` whenever one exists — only a dedicated module knows how to check current state before acting.
+
+**Practice:**
+
+- [ ] Write a two-task Ansible playbook, run it with `--check --diff`, then for real, then again to confirm `changed: false`
+- [ ] Encrypt one secret with `ansible-vault` and reference it from a playbook
 
 ---
 
@@ -72,6 +81,10 @@ promtool check config prometheus.yml                        # validate BEFORE (r
 > [!failure] The most common PromQL mistake
 > Querying a **counter** (`..._total`) directly returns a meaningless ever-growing number. Counters need `rate()`; gauges (current memory, current disk free) can be queried as-is.
 
+**Practice:**
+
+- [ ] Run `node_exporter` + Prometheus locally, confirm the target is `up`, and run one `rate()` query
+
 ---
 
 ## 4. How the Three Fit Together
@@ -87,14 +100,8 @@ Prometheus (confirms the fleet is ACTUALLY in that state, alerts when it drifts)
 ```
 A playbook change goes through the same diff/review/commit discipline as application code ([[Git for Sysadmins]]), gets applied by [[Ansible Basics|Ansible]], and [[Monitoring|Prometheus]] is what tells you — automatically, at 3 AM — if the result didn't hold.
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-
-- [ ] Put one real config file under Git, make a change, and read `git diff` before committing
-- [ ] Write a two-task Ansible playbook, run it with `--check --diff`, then for real, then again to confirm `changed: false`
-- [ ] Encrypt one secret with `ansible-vault` and reference it from a playbook
-- [ ] Run `node_exporter` + Prometheus locally, confirm the target is `up`, and run one `rate()` query
 - [ ] Write one alerting rule and make it actually fire (real load, or stop the exporter)
 
 ---

@@ -108,6 +108,10 @@ unknown flag: value=False reason=ERROR error=FLAG_NOT_FOUND
 - The **default value** (`False` here) is returned whenever evaluation fails, as for the unknown flag `dark-mode`.
 - The **reason** tells you why a value was chosen. Log it; it is how you debug "why does this user see the old page?".
 
+**Practice:**
+
+- [ ] Write a flag with a targeting rule and evaluate it for three users; print value and reason
+
 ---
 
 ## 3. When a Flag Rule Breaks
@@ -127,6 +131,11 @@ Every user got the default, `False`, with reason `ERROR`. This is by design: a f
 - **Choose defaults that are safe if the flag service is unreachable.** For a release flag that is the old behaviour (`False`). For a kill switch, think about which state is safe under failure.
 - **Monitor the reason.** A rise in `ERROR` evaluations is an incident, even though no request failed. OpenFeature hooks can log or count every evaluation.
 
+**Practice:**
+
+- [ ] Break the rule on purpose and confirm that users get the default with reason `ERROR`
+- [ ] For three flags you might use, decide the safe default and write it down
+
 ---
 
 ## 4. Rolling Out with Flags
@@ -141,6 +150,10 @@ A typical release of a flagged feature:
 Flag changes are production changes. Record who changed what and when; many teams keep flag definitions in Git (flagd reads a file or a Kubernetes custom resource), so the same review and GitOps flow applies.
 
 **Flag debt.** Every flag doubles the paths through the code. Old release flags that are "on for everyone" for months are dead code with a risk attached: someone turns one off by mistake. Give every release flag an owner and an expiry date, and make removing it part of finishing the feature.
+
+**Practice:**
+
+- [ ] Plan the removal of a release flag: owner, expiry date, the code paths to delete
 
 ---
 
@@ -177,6 +190,10 @@ What a platform team needs to do well:
 
 AI assistants fit naturally into a platform: they can draft a service from the template or open a pull request against the GitOps repository, and the existing review and reconciliation keep them safe.
 
+**Practice:**
+
+- [ ] Sketch the golden path for "new service" in your environment: what gets generated, and where
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -186,16 +203,6 @@ AI assistants fit naturally into a platform: they can draft a service from the t
 - **Hundreds of stale flags** in a mature codebase, and nobody knows which are safe to delete.
 - **A portal that nobody opens** because it was built before anyone asked what developers needed.
 - **Golden paths that rot**: the template still creates a pipeline with last year's actions and deprecated APIs. Templates need owners and updates like code.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Write a flag with a targeting rule and evaluate it for three users; print value and reason
-- [ ] Break the rule on purpose and confirm that users get the default with reason `ERROR`
-- [ ] For three flags you might use, decide the safe default and write it down
-- [ ] Plan the removal of a release flag: owner, expiry date, the code paths to delete
-- [ ] Sketch the golden path for "new service" in your environment: what gets generated, and where
 
 ---
 

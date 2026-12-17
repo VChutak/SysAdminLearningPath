@@ -95,6 +95,10 @@ A typical join brings resource attributes from `target_info` into a query:
 rate(shop_orders_total[5m]) * on (job, instance) group_left (service_version) target_info
 ```
 
+**Practice:**
+
+- [ ] Join `target_info` to add `service_version` to a query
+
 ---
 
 ## 3. Histograms
@@ -137,6 +141,12 @@ Rules:
 
 **Native histograms** (exponential buckets chosen automatically, one series instead of one per bucket) are stable in Prometheus 3 and are what OTel exponential histograms map to. They give better precision with fewer series; the query functions are the same.
 
+**Practice:**
+
+- [ ] Write RED queries per route: rate, error ratio, p50/p95/p99
+- [ ] Read a histogram's buckets and say between which values the p99 lies
+- [ ] Compute the exact share of requests under 250 ms from buckets
+
 ---
 
 ## 4. Recording Rules
@@ -177,6 +187,10 @@ Checking rules/shop.yml
 ```
 
 Recording rules also make alerts and SLOs readable (next notes) and are what you federate or remote-write to a long-term store instead of raw series.
+
+**Practice:**
+
+- [ ] Write three recording rules with proper names; check them with `promtool`; reload
 
 ---
 
@@ -220,6 +234,10 @@ Prevent it:
 - Drop labels at the source, in the Collector (`attributes` or `transform` processor), or with `metric_relabel_configs` in a scrape config.
 - Set limits: `sample_limit` and `label_limit` in scrape configs make a scrape fail instead of flooding the TSDB.
 
+**Practice:**
+
+- [ ] Find the five metrics with the most series and explain each count
+
 ---
 
 ## 6. Staleness and Missing Data
@@ -245,17 +263,6 @@ An alert on `error_ratio > 0.05` cannot fire when there is no ratio. That is why
 - **A Prometheus that ran out of memory** after a deploy added a label with IDs. `tsdb` status finds it.
 - **Graphs that drop to nothing** in place of zero, confusing people: the series disappeared. Use `or vector(0)` only where zero is truly correct.
 - **Counters compared across restarts** without `rate` or `increase`.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Write RED queries per route: rate, error ratio, p50/p95/p99
-- [ ] Read a histogram's buckets and say between which values the p99 lies
-- [ ] Compute the exact share of requests under 250 ms from buckets
-- [ ] Write three recording rules with proper names; check them with `promtool`; reload
-- [ ] Find the five metrics with the most series and explain each count
-- [ ] Join `target_info` to add `service_version` to a query
 
 ---
 

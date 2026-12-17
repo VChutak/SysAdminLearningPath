@@ -134,6 +134,13 @@ journalctl -u myapp | grep -i oom
 >
 > - [ ] Lab `mem-read` passed
 
+**Practice:**
+
+- [ ] Run `free -h` and `free -m -w`; find `MemAvailable`, `Cached`, `Buffers`, `Shmem`, `SReclaimable`, `SUnreclaim` in `/proc/meminfo`
+- [ ] Read a large file (`cat /usr/lib64/*.so* > /dev/null` or a big ISO) and watch `buff/cache` grow while `available` barely changes
+- [ ] Create a 1 GiB file in `/dev/shm` (`fallocate -l 1G /dev/shm/test`), watch `shared` and `buff/cache` rise **and `available` fall**; delete it
+- [ ] Trigger a **contained** OOM: `sudo systemd-run --unit=memhog -p MemoryMax=200M stress-ng --vm 1 --vm-bytes 400M --timeout 30s`; find the kill in `journalctl -k` and `systemctl status memhog`/`memory.events`
+
 ## 2. Auditing Disk Space & Inodes (`df -hT`, `df -i`, `du`, `ncdu`)
 
 ### Step 1: check **both** space and inodes
@@ -190,6 +197,15 @@ sudo ncdu -x /                                                          # intera
 >
 > - [ ] Lab `disk-full-find` passed
 
+**Practice:**
+
+- [ ] `df -hT` and `df -i` (excluding tmpfs/squashfs) on both distros; explain the reserved-blocks difference between ext4 (Ubuntu) and XFS (RHEL)
+- [ ] Find the 15 biggest directories under `/var` with `du -xhd1 | sort -hr`, then explore with `ncdu -x /var`
+- [ ] Find all files over 100 MB on `/` with `find / -xdev -size +100M`
+- [ ] Check and vacuum the journal (`journalctl --disk-usage`, `--vacuum-size=200M`); set `SystemMaxUse=` and restart journald
+- [ ] Clean the package cache and list old kernels on both distros (don't remove the running one)
+- [ ] Fill the tiny ext4 image from the [[Inodes]] lab with small files and diagnose with `df -h` vs. `df -i`
+
 ## 3. Solving the Classic `df` vs. `du` Mismatch
 
 If `df -h /` says **98% full**, but `sudo du -xhd1 /` adds up to much less, these are the usual causes:
@@ -238,6 +254,11 @@ sudo umount /mnt/rootview
 >
 > - [ ] Lab `disk-inodes` passed
 
+**Practice:**
+
+- [ ] Create a deleted-but-open file: `dd if=/dev/zero of=/var/tmp/big bs=1M count=500; tail -f /var/tmp/big > /dev/null & rm /var/tmp/big`; compare `df` and `du`; find it with `lsof +L1`; free it with `truncate -s 0 /proc/PID/fd/N` or by killing `tail`
+- [ ] Hide files under a mountpoint (write files into an empty `/mnt/test`, then mount a filesystem there), see the `df`/`du` mismatch, and find them with the bind-mount trick
+
 ## 4. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |
@@ -283,6 +304,11 @@ sudo umount /mnt/rootview
 | One huge `/` for everything | Separate filesystems/LVs for `/var`, `/var/log`, container storage, data | One runaway path can't kill the OS |
 | Adding RAM blindly | Find the cause (leak? config? load?), then size; set cgroup limits (`MemoryMax=`) | Fix the problem, contain the damage |
 
+**Practice:**
+
+- [ ] List the top 10 processes by RSS (`ps --sort=-rss`) and the top services by memory (`systemd-cgtop -m`)
+- [ ] Kill the biggest memory user of a test workload RHCSA-style (`top` → `M` → `k`)
+
 ---
 
 ## 7. Common Beginner Mistakes
@@ -301,37 +327,14 @@ sudo umount /mnt/rootview
 > 11. **Reading `free` inside a container** and trusting it.
 > 12. **Enlarging the disk without finding the cause**: it fills up again.
 
----
+**Practice:**
 
-## 8. Hands-On Checklist
-
-**Memory**
-- [ ] Run `free -h` and `free -m -w`; find `MemAvailable`, `Cached`, `Buffers`, `Shmem`, `SReclaimable`, `SUnreclaim` in `/proc/meminfo`
-- [ ] Read a large file (`cat /usr/lib64/*.so* > /dev/null` or a big ISO) and watch `buff/cache` grow while `available` barely changes
-- [ ] Create a 1 GiB file in `/dev/shm` (`fallocate -l 1G /dev/shm/test`), watch `shared` and `buff/cache` rise **and `available` fall**; delete it
-- [ ] List the top 10 processes by RSS (`ps --sort=-rss`) and the top services by memory (`systemd-cgtop -m`)
 - [ ] `stress-ng --vm 1 --vm-bytes 80% --timeout 60s`: watch `vmstat 1` (`si`/`so`), `free -h`, and `/proc/pressure/memory`
-- [ ] Trigger a **contained** OOM: `sudo systemd-run --unit=memhog -p MemoryMax=200M stress-ng --vm 1 --vm-bytes 400M --timeout 30s`; find the kill in `journalctl -k` and `systemctl status memhog`/`memory.events`
-- [ ] Kill the biggest memory user of a test workload RHCSA-style (`top` → `M` → `k`)
-
-**Disk**
-- [ ] `df -hT` and `df -i` (excluding tmpfs/squashfs) on both distros; explain the reserved-blocks difference between ext4 (Ubuntu) and XFS (RHEL)
-- [ ] Find the 15 biggest directories under `/var` with `du -xhd1 | sort -hr`, then explore with `ncdu -x /var`
-- [ ] Find all files over 100 MB on `/` with `find / -xdev -size +100M`
-- [ ] Check and vacuum the journal (`journalctl --disk-usage`, `--vacuum-size=200M`); set `SystemMaxUse=` and restart journald
-- [ ] Clean the package cache and list old kernels on both distros (don't remove the running one)
-
-**df vs. du**
-- [ ] Create a deleted-but-open file: `dd if=/dev/zero of=/var/tmp/big bs=1M count=500; tail -f /var/tmp/big > /dev/null & rm /var/tmp/big`; compare `df` and `du`; find it with `lsof +L1`; free it with `truncate -s 0 /proc/PID/fd/N` or by killing `tail`
-- [ ] Hide files under a mountpoint (write files into an empty `/mnt/test`, then mount a filesystem there), see the `df`/`du` mismatch, and find them with the bind-mount trick
-- [ ] Fill the tiny ext4 image from the [[Inodes]] lab with small files and diagnose with `df -h` vs. `df -i`
-
-**Containers (if installed)**
 - [ ] `podman system df` / `docker system df`; compare `free -h` inside a memory-limited container (`podman run --rm -m 256m alpine free -m`) with `cat /sys/fs/cgroup/memory.max` inside it
 
 ---
 
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. `free -h` shows 300 MiB free but 20 GiB available on a 32 GiB server. Is that a problem?
 > No. Most memory is page cache that the kernel frees when needed; `available` (20 GiB) is what matters.
@@ -374,7 +377,7 @@ sudo umount /mnt/rootview
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > Kernel memory tuning, overcommit, accurate per-process accounting, and filesystem-specific space quirks.

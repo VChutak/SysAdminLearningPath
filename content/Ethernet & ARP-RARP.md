@@ -76,6 +76,10 @@ Immediately after this exchange, `ip neigh show` confirmed the cache was repopul
 192.0.2.1 dev eth0 lladdr 02:fc:00:00:00:05 REACHABLE
 ```
 
+**Practice:**
+
+- [ ] Delete a cache entry, then capture the Request/Reply exchange that repopulates it with `tcpdump -e arp`
+
 ---
 
 ## 3. ARP Cache States
@@ -92,6 +96,10 @@ The word after the MAC address in `ip neigh show` (`REACHABLE`, seen above; `DEL
 | `PERMANENT` | Manually configured (via `ip neigh add`), never expires on its own, never re-verified automatically |
 
 Tested: the gateway's entry naturally showed `DELAY` before being deliberately forced to refresh, then `REACHABLE` immediately after a successful new Request/Reply cycle — proof the kernel ages out and re-verifies these entries continuously in the background, not just on first contact.
+
+**Practice:**
+
+- [ ] Read your own host's ARP cache with `ip neigh show` and identify at least one entry in each of two different states
 
 ---
 
@@ -115,6 +123,11 @@ arping -c 1 -U -I eth0 192.0.2.2    # -U: send a GRATUITOUS ARP
 ```
 Tested: a gratuitous ARP announcement was sent (`Sent 1 probes (1 broadcast(s))`, `Received 0 response(s)` — correctly expected, since this is an unsolicited announcement, not a question awaiting an answer). A **gratuitous ARP** is a host proactively announcing "this IP is at this MAC" without anyone having asked — used in exactly two important real scenarios: a host announcing its own address right after boot or after an address change (so every other device's ARP cache updates immediately, without waiting for a stale entry to expire naturally), and failover/clustering software (like `keepalived`) announcing that a virtual IP has just moved to a different physical host, so the whole segment's ARP caches redirect to the new owner within milliseconds instead of waiting out a cache timeout.
 
+**Practice:**
+
+- [ ] Run `arping` against a device on your local network and compare its output to a regular `ping` against the same device
+- [ ] Explain, in your own words, why a gratuitous ARP is sent and what problem it solves
+
 ---
 
 ## 5. RARP: The (Mostly Historical) Reverse
@@ -137,6 +150,10 @@ Usage: rarp -a                              list entries in cache.
 > [!failure] RARP is effectively obsolete — know it for the exam, not for production
 > RARP had serious limitations even in its day: it could only hand out an IP address, nothing else (no subnet mask, no gateway, no DNS server), and required a RARP server configured on **every single physical segment** that needed it, since RARP requests (like ARP requests) don't cross routers. [[DHCP]] solved all of these problems simultaneously and completely superseded RARP decades ago. In practice, you are extremely unlikely to ever encounter a live RARP exchange on a modern network — it's covered here because foundational networking material still uses it to explain the Request/Reply idea and as the historical predecessor of BOOTP and DHCP.
 
+**Practice:**
+
+- [ ] Look up why RARP was replaced by DHCP and list at least two specific limitations RARP had that DHCP solved
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -157,14 +174,8 @@ Usage: rarp -a                              list entries in cache.
 - **Static ARP entries for security-sensitive segments**: `ip neigh add <ip> lladdr <mac> dev <iface> nud permanent` pins a mapping permanently, immune to spoofing via a forged Reply — a real (if operationally heavy) mitigation for ARP spoofing on small, fixed-topology segments where every device's MAC is known in advance.
 - **IPv6 has no ARP at all**: it's entirely replaced by **NDP** (Neighbor Discovery Protocol), which does the same job but rides on ICMPv6 instead of its own separate EtherType — already flagged in [[ICMP]] Section 7 as the reason blocking ICMPv6 wholesale is far more dangerous than blocking ICMPv4.
 
----
+**Practice:**
 
-## Hands-On Checklist
-- [ ] Read your own host's ARP cache with `ip neigh show` and identify at least one entry in each of two different states
-- [ ] Delete a cache entry, then capture the Request/Reply exchange that repopulates it with `tcpdump -e arp`
-- [ ] Run `arping` against a device on your local network and compare its output to a regular `ping` against the same device
-- [ ] Explain, in your own words, why a gratuitous ARP is sent and what problem it solves
-- [ ] Look up why RARP was replaced by DHCP and list at least two specific limitations RARP had that DHCP solved
 - [ ] Check `ip -s link show` on an interface and identify what a rising error or dropped-packet counter would indicate
 
 ---

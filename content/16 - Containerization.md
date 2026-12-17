@@ -63,6 +63,10 @@ cat /proc/$(pgrep -n nginx)/limits
 ```
 - Configure persistent system limits in `/etc/security/limits.conf` (for interactive logins) or via **`LimitNOFILE=65536`** inside [[09 - Service Management (systemd)]] unit files.
 
+**Practice:**
+
+- [ ] Run `ulimit -a` and inspect `/proc/self/cgroup` and `/proc/self/ns/` to see your shell's active cgroup and kernel namespaces
+
 ---
 
 ## 3. Control Groups (`cgroups` v2)
@@ -79,6 +83,10 @@ systemd-cgtop
 ```
 
 - When a container exceeds its cgroup `memory.max` limit, the Linux kernel **OOM Killer** immediately terminates the container process (`Exit Code 137` / `OOMKilled` in Kubernetes).
+
+**Practice:**
+
+- [ ] Run `systemd-cgtop` while starting a [[Containers|Docker]] container with `--memory="128m" --cpus="0.5"` and observe its cgroup slice live
 
 ---
 
@@ -98,11 +106,8 @@ sudo ctr namespaces list
 sudo ctr -n k8s.io containers list
 ```
 
----
+**Practice:**
 
-## 5. Hands-On Checklist
-- [ ] Run `ulimit -a` and inspect `/proc/self/cgroup` and `/proc/self/ns/` to see your shell's active cgroup and kernel namespaces
-- [ ] Run `systemd-cgtop` while starting a [[Containers|Docker]] container with `--memory="128m" --cpus="0.5"` and observe its cgroup slice live
 - [ ] Use `unshare --pid --fork --mount-proc bash` to spin up a raw Linux PID namespace without Docker and run `ps aux` inside it
 
 ---

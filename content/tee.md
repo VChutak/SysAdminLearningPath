@@ -64,6 +64,12 @@ echo "quiet" | tee out.txt > /dev/null          # write to the file only, no scr
 | `-p` / `--output-error[=MODE]` | Control what happens if a write fails (e.g. to a closed pipe). GNU coreutils 8.24+: `-p` = `warn-nopipe` |
 | `--help` | See your version's options |
 
+**Practice:**
+
+- [ ] `echo hello | tee out.txt`; `echo again | tee -a out.txt`; `cat out.txt`; then run `echo oops | tee out.txt` and see the overwrite
+- [ ] `ls -l /etc | tee listing.txt | head -n 3`; compare `wc -l listing.txt`
+- [ ] Remove the lab files you created in `/etc`
+
 ---
 
 ## 2. The Two Jobs You Will Use It For
@@ -95,6 +101,12 @@ EOF
 > [!tip] Check what you wrote
 > `tee` doesn't validate anything. After writing a config file, test it (`sysctl --system`, `visudo -cf`, `nginx -t`, `systemd-analyze verify`), and check ownership and mode (`ls -l`). A file created by `sudo tee` is owned by root with permissions from your **umask** (often 644). Secrets need `sudo install -m 600` or `chmod 600` ([[File Permissions]]).
 
+**Practice:**
+
+- [ ] `echo 'vm.swappiness = 10' | sudo tee /etc/sysctl.d/99-lab.conf`; verify with `cat`, `ls -l`, `sudo sysctl --system`
+- [ ] Try `sudo echo x > /etc/lab.conf` (fails) and fix it with `tee`
+- [ ] Create a repo/config file from a here-document with `sudo tee … > /dev/null <<'EOF'`
+
 ---
 
 ## 3. Branching a Stream
@@ -106,6 +118,11 @@ cmd | tee /dev/stderr | next                                        # show the s
 cmd | tee /dev/tty | next                                           # show it on the terminal even if stderr is redirected
 ```
 With `>(…)` the consumers run **in the background**; the shell may return before they finish writing. For critical work, write to files first and process them afterwards.
+
+**Practice:**
+
+- [ ] `cmd | tee full.log | grep ERROR > errors.log` with `access.log` (`grep ' 404 '`)
+- [ ] Branch a stream with `tee >(wc -l > count.txt) >(grep 200 > ok.txt) > /dev/null`
 
 ---
 
@@ -132,6 +149,10 @@ With `>(…)` the consumers run **in the background**; the shell may return befo
 >
 > - [ ] Lab `tee-sudo` passed
 
+**Practice:**
+
+- [ ] Show `${PIPESTATUS[0]}` for a failing command piped into `tee`
+
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
@@ -142,6 +163,10 @@ With `>(…)` the consumers run **in the background**; the shell may return befo
 | Default umask | 022 (files 644) for root and users | 022 |
 | `tee` with `>(…)` | Bash only | Bash only (not dash) |
 | Alternative: `ts` | `moreutils` (EPEL) | `moreutils` |
+
+**Practice:**
+
+- [ ] Show that errors are missing: `ls /nonexistent | tee e.txt`, then `ls /nonexistent 2>&1 | tee e.txt`
 
 ---
 
@@ -186,25 +211,13 @@ With `>(…)` the consumers run **in the background**; the shell may return befo
 > 7. **Wrong permissions** on the file created (secrets world-readable).
 > 8. **Writing to a file that `cmd` is also reading** (`sort f | tee f` truncates `f` before `sort` reads it).
 
----
+**Practice:**
 
-## 9. Hands-On Checklist
-
-- [ ] `echo hello | tee out.txt`; `echo again | tee -a out.txt`; `cat out.txt`; then run `echo oops | tee out.txt` and see the overwrite
-- [ ] `ls -l /etc | tee listing.txt | head -n 3`; compare `wc -l listing.txt`
-- [ ] Show that errors are missing: `ls /nonexistent | tee e.txt`, then `ls /nonexistent 2>&1 | tee e.txt`
-- [ ] `echo 'vm.swappiness = 10' | sudo tee /etc/sysctl.d/99-lab.conf`; verify with `cat`, `ls -l`, `sudo sysctl --system`
-- [ ] Try `sudo echo x > /etc/lab.conf` (fails) and fix it with `tee`
-- [ ] Create a repo/config file from a here-document with `sudo tee … > /dev/null <<'EOF'`
 - [ ] Append a line to `/etc/hosts` with `sudo tee -a`, then make the command idempotent with `grep -qxF`
-- [ ] `cmd | tee full.log | grep ERROR > errors.log` with `access.log` (`grep ' 404 '`)
-- [ ] Show `${PIPESTATUS[0]}` for a failing command piped into `tee`
-- [ ] Branch a stream with `tee >(wc -l > count.txt) >(grep 200 > ok.txt) > /dev/null`
-- [ ] Remove the lab files you created in `/etc`
 
 ---
 
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. What does `tee` do?
 > Copies stdin to stdout and to the named file(s).
@@ -232,7 +245,7 @@ With `>(…)` the consumers run **in the background**; the shell may return befo
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Timestamps, terminals, and safer config writes.

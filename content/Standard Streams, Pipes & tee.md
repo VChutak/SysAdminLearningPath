@@ -116,6 +116,12 @@ ls /tmp /does/not/exist 3>&1 1>&2 2>&3 3>&- | grep -i 'cannot'      # stdout →
 ```
 **Useful special files:** `/dev/null` (a black hole), `/dev/zero`, `/dev/stdin` `/dev/stdout` `/dev/stderr` (symbolic names for FD 0/1/2), `/dev/tty` (your terminal), `/proc/PID/fd/` (what a running process has open), and `lsof -p PID`.
 
+**Practice:**
+
+- [ ] Run `ls /tmp /does/not/exist > out.txt` and `ls /tmp /does/not/exist > out.txt 2>&1` and `ls /tmp /does/not/exist 2>&1 > out.txt`; explain the three results
+- [ ] Send only **stderr** down a pipe with the `3>&1 1>&2 2>&3` trick
+- [ ] Show with `ls -l /proc/$$/fd` and `ls -l /proc/PID/fd` where file descriptors 0, 1, 2 point
+
 ---
 
 ## 2. How Linux Pipes (`|`) Work Under the Hood
@@ -142,6 +148,11 @@ ls /tmp /does/not/exist 3>&1 1>&2 2>&3 3>&- | grep -i 'cannot'      # stdout →
 > [!warning] `pipefail` is a Bash/ksh/zsh feature, and it has a side effect
 > - **Not every `/bin/sh` supports it.** On Debian/Ubuntu `/bin/sh` is **dash**, where `set -o pipefail` fails with `Illegal option -o pipefail` (checked). Use `#!/usr/bin/env bash` for such scripts.
 > - **`SIGPIPE` becomes a failure:** with `pipefail`, `yes | head -1` returns **141**, and under `set -e` the script **exits**. This also hits harmless patterns such as `grep ... | head -1` and `cmd | head -n 1` when the left side writes more than the right reads. Handle it deliberately: `cmd | head -n 1 || true`, or use a tool that does not need the early exit (`sed -n 1p`, `awk 'NR==1{print; exit}'`, `grep -m1`).
+
+**Practice:**
+
+- [ ] Run `false | true; echo $?` vs. `(set -o pipefail; false | true); echo $?` to verify pipeline exit-status behaviour; print `${PIPESTATUS[@]}` for `false | true | false`
+- [ ] Trigger `SIGPIPE`: `yes | head -1` and read `${PIPESTATUS[@]}`; then see what `pipefail` and `set -e` do
 
 ---
 
@@ -198,6 +209,12 @@ echo "starting"; some_command
 ```
 (Tested: both streams appear on screen and in the file. For cron jobs, redirect to a file or let `systemd`/`logger` handle it: [[System Logging|System Logging (rsyslog & journald)]].)
 
+**Practice:**
+
+- [ ] Practise writing a root-owned config file cleanly using `sudo tee /tmp/test-sysctl.conf > /dev/null <<'EOF'`, and explain why `sudo echo ... > /etc/x` fails
+- [ ] Use `tee >(...)` process substitution to split a single input stream into two filtered output files in a single pass (and use the `mkfifo` + `wait` version to make sure the output is complete)
+- [ ] Log a whole script to the screen **and** a file with `exec > >(tee -a file) 2>&1`
+
 ---
 
 ## 4. Production Gotchas You Will Stumble Upon at Work
@@ -234,6 +251,11 @@ shopt -s lastpipe; C=0; some_command | while read -r h; do C=$((C+1)); done     
 - **`2>&1` after the pipe** is wrong: `cmd | grep x 2>&1` redirects **grep's** stderr, not `cmd`'s.
 - **Zombie writers:** a pipeline stage that never receives EOF hangs forever (a stage waiting for input that never closes). Check with `ps`/`pstree`, `ls -l /proc/PID/fd`.
 - **Time in pipelines:** `time cmd1 | cmd2` times the whole pipeline in Bash (it is a keyword); `/usr/bin/time` times only one command.
+
+**Practice:**
+
+- [ ] Test `tail -f` piped into `grep --line-buffered` and compare with plain `grep` to observe buffering
+- [ ] Reproduce the subshell problem (`cmd | while read`) and fix it three ways (redirect, process substitution, `lastpipe`)
 
 ---
 
@@ -306,22 +328,7 @@ shopt -s lastpipe; C=0; some_command | while read -r h; do C=$((C+1)); done     
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] Run `false | true; echo $?` vs. `(set -o pipefail; false | true); echo $?` to verify pipeline exit-status behaviour; print `${PIPESTATUS[@]}` for `false | true | false`
-- [ ] Run `ls /tmp /does/not/exist > out.txt` and `ls /tmp /does/not/exist > out.txt 2>&1` and `ls /tmp /does/not/exist 2>&1 > out.txt`; explain the three results
-- [ ] Practise writing a root-owned config file cleanly using `sudo tee /tmp/test-sysctl.conf > /dev/null <<'EOF'`, and explain why `sudo echo ... > /etc/x` fails
-- [ ] Test `tail -f` piped into `grep --line-buffered` and compare with plain `grep` to observe buffering
-- [ ] Use `tee >(...)` process substitution to split a single input stream into two filtered output files in a single pass (and use the `mkfifo` + `wait` version to make sure the output is complete)
-- [ ] Reproduce the subshell problem (`cmd | while read`) and fix it three ways (redirect, process substitution, `lastpipe`)
-- [ ] Trigger `SIGPIPE`: `yes | head -1` and read `${PIPESTATUS[@]}`; then see what `pipefail` and `set -e` do
-- [ ] Log a whole script to the screen **and** a file with `exec > >(tee -a file) 2>&1`
-- [ ] Send only **stderr** down a pipe with the `3>&1 1>&2 2>&3` trick
-- [ ] Show with `ls -l /proc/$$/fd` and `ls -l /proc/PID/fd` where file descriptors 0, 1, 2 point
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. Which streams have file descriptors 0, 1 and 2?
 > stdin (0), stdout (1), stderr (2).
@@ -358,7 +365,7 @@ shopt -s lastpipe; C=0; some_command | while read -r h; do C=$((C+1)); done     
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1-10)
+## 10. Advanced (Read After You're Comfortable With Sections 1-10)
 
 > [!info] This section is optional for now
 > Descriptors, named pipes, coprocesses, `splice` and robust scripting.

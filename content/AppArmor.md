@@ -119,6 +119,11 @@ That exact message, and the nonzero exit code, is itself the correct, documented
 sudo aa-unconfined          # list listening network processes that have NO profile at all — a real attack-surface audit
 ```
 
+**Practice:**
+
+- [ ] Run `aa-status` (or, on an unsupported kernel, confirm the exact `apparmor not present` behavior) and identify enforce vs complain counts
+- [ ] Run `aa-unconfined` and discuss what an unconfined listening process means for your attack surface
+
 ---
 
 ## 3. Anatomy of a Profile
@@ -187,6 +192,12 @@ deny /etc/shadow r,
 deny network,
 ```
 Explicit **denials** are evaluated with the highest priority and override any broader `allow`-style rule elsewhere (including from an included abstraction) — the standard way to carve out a specific exception from an otherwise-permissive included bundle.
+
+**Practice:**
+
+- [ ] Read a real shipped profile (`/etc/apparmor.d/bin.ping` or similar) and identify every piece: `abi`, `include`, `capability`, file rules, access-mode letters
+- [ ] Write your own minimal profile for a fictional program, including at least one `deny` rule
+- [ ] Add a `local/` override to a packaged profile rather than editing it directly
 
 ---
 
@@ -260,6 +271,10 @@ This is the parser telling you plainly that the **securityfs/AppArmor kernel int
 >
 > - [ ] Lab `apparmor-profile` passed
 
+**Practice:**
+
+- [ ] Validate it with `apparmor_parser -Q`, confirm it's clean, then deliberately introduce a syntax error and read the real parser message
+
 ## 5. Complain Mode: Learn Before You Block (The Safe Workflow)
 
 This is AppArmor's single most important practical habit, and it's the **same philosophy** as SELinux's permissive mode ([[SELinux]] Section 6) — just applied **per-profile** instead of system-wide.
@@ -286,6 +301,11 @@ SELinux's `setenforce 0`/`1` is a **single, system-wide** switch (permissive or 
 ### 5.2 `aa-genprof`: guided profile creation (documented)
 
 For a program with **no** existing profile at all, `aa-genprof` automates the complain-mode-then-review workflow interactively: it puts the target in complain mode, waits while you exercise it, then **shows you each logged event** and asks whether to add it, scan it into an abstraction, glob it, or ignore it — producing a first-draft profile without hand-writing every rule from scratch. `aa-logprof` does the same **review-and-refine** step against an **existing** profile's complain-mode log, for tightening one you already have.
+
+**Practice:**
+
+- [ ] (On a system with kernel support) Put a profile in complain mode, exercise the program, and read the resulting `apparmor="ALLOWED"` log lines
+- [ ] Explain, out loud, why AppArmor's complain/enforce modes are per-profile while SELinux's permissive/enforcing is system-wide, and why that's a genuine design trade-off, not just different naming
 
 ---
 
@@ -332,6 +352,10 @@ name="/etc/secret.conf" pid=1234 comm="myapp" requested_mask="r" denied_mask="r"
 
 **The fix is always the same shape**: add the specific path and the specific mode actually needed to the profile (or its `local/` override), re-parse, reload, and re-test — never a blanket "allow everything" rule, which defeats the entire purpose of confinement.
 
+**Practice:**
+
+- [ ] (On a system with kernel support) Switch that profile to enforce and provoke a real `apparmor="DENIED"` entry
+
 ---
 
 ## 8. Snap, Docker and LXD: AppArmor Underneath
@@ -375,21 +399,7 @@ This is why `aa-status` on a real Ubuntu server often shows profiles you never w
 
 ---
 
-## 10. Hands-On Checklist
-
-- [ ] Run `aa-status` (or, on an unsupported kernel, confirm the exact `apparmor not present` behavior) and identify enforce vs complain counts
-- [ ] Read a real shipped profile (`/etc/apparmor.d/bin.ping` or similar) and identify every piece: `abi`, `include`, `capability`, file rules, access-mode letters
-- [ ] Write your own minimal profile for a fictional program, including at least one `deny` rule
-- [ ] Validate it with `apparmor_parser -Q`, confirm it's clean, then deliberately introduce a syntax error and read the real parser message
-- [ ] (On a system with kernel support) Put a profile in complain mode, exercise the program, and read the resulting `apparmor="ALLOWED"` log lines
-- [ ] (On a system with kernel support) Switch that profile to enforce and provoke a real `apparmor="DENIED"` entry
-- [ ] Add a `local/` override to a packaged profile rather than editing it directly
-- [ ] Run `aa-unconfined` and discuss what an unconfined listening process means for your attack surface
-- [ ] Explain, out loud, why AppArmor's complain/enforce modes are per-profile while SELinux's permissive/enforcing is system-wide, and why that's a genuine design trade-off, not just different naming
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- What does AppArmor confine that classic Unix permissions don't?
 > It restricts what a **specific program** may do, independent of which user (including root) is running it — a profile's rules apply even to a root-owned confined process, which Unix permissions alone can't express.

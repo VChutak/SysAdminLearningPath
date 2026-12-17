@@ -102,6 +102,12 @@ The internal leaf certificate lasts 12 hours and is renewed automatically, which
 
 Notes for real use: Caddy reloads with `caddy reload --config Caddyfile` (graceful), keeps its certificates and keys under its data directory (back it up or share it between nodes), and has a JSON admin API on `localhost:2019`. Choose Caddy for small and medium sites, internal tools and anything where "HTTPS just works" matters more than fine tuning.
 
+**Practice:**
+
+- [ ] Run Caddy with the Caddyfile above and check the redirect, the certificate issuer and the forwarded headers
+- [ ] Stop one backend and watch Caddy's health check remove it
+- [ ] Write one paragraph: which proxy would you pick for a small company's website, and why?
+
 ---
 
 ## 2. HAProxy
@@ -163,6 +169,11 @@ kill -USR2 "$(cat hap.pid)"
 With the packaged service, `sudo systemctl reload haproxy` does the same. Each request produces one `httplog` line with timers (`Tq/Tw/Tc/Tr/Ta`), status, bytes, the frontend, backend and server names, and the termination state, which tells you whether the client, the server or a timeout ended the request.
 
 Choose HAProxy for high-traffic load balancing, TCP proxying (databases, MQTT, any port), detailed health checks, and when you need its statistics page (`stats enable` in a frontend) or runtime API to drain servers.
+
+**Practice:**
+
+- [ ] Run HAProxy, test the three ACLs, then reload with `USR2` after changing `office`
+- [ ] Add a `stats` frontend to HAProxy and open it in a browser
 
 ---
 
@@ -249,6 +260,11 @@ Choose Envoy when you need dynamic configuration from a control plane, rich retr
 
 Rule of thumb: nginx or Caddy at the edge of a small setup; HAProxy when load balancing is the job; Envoy when a platform manages the proxies for you. In an incident the important skill is not loving one of them but finding, in any of them, the routing rule, the timeout and the health-check state.
 
+**Practice:**
+
+- [ ] Run Envoy, call `/slow`, and find the timeout and retries in `/stats`
+- [ ] Look for `x-forwarded-for` at the backend behind each of the four proxies, and fix the ones without it
+
 ---
 
 ## 5. What You Will Stumble Upon at Work
@@ -258,18 +274,6 @@ Rule of thumb: nginx or Caddy at the edge of a small setup; HAProxy when load ba
 - **"The client IP is wrong"** behind Envoy: missing `use_remote_address` or `xff_num_trusted_hops`.
 - **Envoy 503 with `UH` or `UF` in the access log**: no healthy upstream, or upstream connection failure. Envoy's response flags are the fastest diagnosis tool it has.
 - **A Caddy server that cannot get a certificate** because port 80 is blocked or DNS points elsewhere; Caddy's log says which challenge failed.
-
----
-
-## 6. Hands-On Checklist
-
-- [ ] Run Caddy with the Caddyfile above and check the redirect, the certificate issuer and the forwarded headers
-- [ ] Stop one backend and watch Caddy's health check remove it
-- [ ] Run HAProxy, test the three ACLs, then reload with `USR2` after changing `office`
-- [ ] Add a `stats` frontend to HAProxy and open it in a browser
-- [ ] Run Envoy, call `/slow`, and find the timeout and retries in `/stats`
-- [ ] Look for `x-forwarded-for` at the backend behind each of the four proxies, and fix the ones without it
-- [ ] Write one paragraph: which proxy would you pick for a small company's website, and why?
 
 ---
 

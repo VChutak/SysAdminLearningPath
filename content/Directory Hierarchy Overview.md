@@ -46,6 +46,12 @@ man file-hierarchy      # systemd's modern version: more accurate for RHEL and U
 > [!tip] Exam tip
 > `man hier` and `man file-hierarchy` are available **offline** during the RHCSA. If you forget what a directory is for, look it up there.
 
+**Practice:**
+
+Do these on **both** VMs and note the differences in a table in Obsidian.
+
+- [ ] Run `ls -l /` and identify every directory using this note, then compare with `man hier` and `man file-hierarchy`
+
 ---
 
 ## 1. The Big Picture
@@ -151,6 +157,11 @@ There are **no drive letters** in Linux (no `C:` or `D:`). There is **one tree**
 > [!note] Anything in `/run` is gone after a reboot
 > Don't put anything there by hand that you expect to keep. Services recreate their `/run` directories at start (systemd `RuntimeDirectory=`, or `tmpfiles.d`). See [[Creating & Deleting Files / Dirs]].
 
+**Practice:**
+
+- [ ] Find the main system log and the auth log on each distro (section 6), and view the last lines with `sudo tail /var/log/...`
+- [ ] Run `sudo du -xh --max-depth=1 /var | sort -h` and `sudo journalctl --disk-usage`. What uses the most space?
+
 ---
 
 ## 4. Virtual Filesystems: Directories That Aren't on Disk
@@ -189,6 +200,16 @@ echo "test" > /dev/null      # "black hole": output disappears
 > | `/dev/mapper/rhel-root`, `/dev/mapper/ubuntu--vg-ubuntu--lv` | **LVM** logical volumes (default install layout on both RHEL and Ubuntu Server) |
 >
 > Names like `sda` can change between boots, which is why `/etc/fstab` uses **UUIDs**. See [[11 - Disks and Filesystems]].
+
+**Practice:**
+
+- [ ] Use `lsblk` and `ls -l /dev/disk/by-uuid/`, then compare with `cat /etc/fstab`
+- [ ] Run `ls /etc/*.d/` and count how many **drop-in directories** exist
+- [ ] Run `systemctl cat sshd` (RHEL) / `systemctl cat ssh` (Ubuntu) to see which file a unit comes from
+- [ ] Read `/proc/cpuinfo`, `/proc/meminfo`, `/proc/loadavg`, and `/proc/version`
+- [ ] Inspect your own shell: `echo $$` (your shell's PID), `ls -l /proc/$$/fd`, and `tr '\0' '\n' < /proc/$$/environ`
+- [ ] Run `sysctl net.ipv4.ip_forward` and `cat /proc/sys/net/ipv4/ip_forward`. Same value, two interfaces
+- [ ] Run `ls /sys/class/net/` to find your network interface names
 
 ---
 
@@ -236,6 +257,12 @@ The **top-level layout is the same** on both. The differences are in **what's in
 > [!note] "Why are there 10 `loop` devices on my Ubuntu server?"
 > Each **snap** package is a compressed image mounted as a loop device. That's normal. Filter them out with `df -h -x squashfs` or `lsblk -e7`.
 
+**Practice:**
+
+- [ ] Check whether `/var/log/journal/` exists on your RHEL VM. If not, note that the journal is not persistent there
+- [ ] Look at the network config on each: `ls /etc/NetworkManager/system-connections/` (RHEL) and `ls /etc/netplan/` (Ubuntu)
+- [ ] Look at the repo config: `ls /etc/yum.repos.d/` (RHEL) vs. `ls /etc/apt/sources.list.d/` (Ubuntu)
+
 ---
 
 ## 7. Finding Your Way: Tools for "Where Is…?"
@@ -268,6 +295,14 @@ The **top-level layout is the same** on both. The differences are in **what's in
 >
 > - [ ] Lab `dir-hierarchy-where` passed
 
+**Practice:**
+
+- [ ] Run `df -hT` and `findmnt` to see which directories are real disks, which are `tmpfs` (RAM), and which are virtual (`proc`, `sysfs`, `cgroup2`)
+- [ ] Run `rpm -qf /etc/ssh/sshd_config` (RHEL) and `dpkg -S /etc/ssh/sshd_config` (Ubuntu)
+- [ ] Run `rpm -ql openssh-server | head` / `dpkg -L openssh-server | head`. Which top-level directories does the package use?
+- [ ] On RHEL, run `dnf provides '*/tree'`
+- [ ] Run `whereis ls` and `type -a ls` and compare the output
+
 ## 8. Legacy vs. Modern Standards You Will Encounter at Work
 
 | Legacy Path / Pattern | Modern Standard | What You Will Run Into at Work |
@@ -281,6 +316,11 @@ The **top-level layout is the same** on both. The differences are in **what's in
 | **`/etc/sysconfig/iptables`** | **firewalld** (RHEL) / **ufw**, **nftables** (`/etc/nftables.conf`) | Legacy rule files still exist on older hosts |
 | **`/mnt` vs. `/media`** | **`/mnt`** (or dedicated paths like `/data`, `/backup`) for admin mounts, **`/media`** for desktop removable media | On servers, block volumes and NFS shares are mounted under `/mnt/<name>` or a purpose-named top-level directory |
 | **Writable everything** | **Image-based / immutable OS** (read-only `/usr`) | Edge devices, container hosts, and RHEL image mode treat `/usr` as read-only; you configure via `/etc` and keep data in `/var` |
+
+**Practice:**
+
+- [ ] Run `ls -ld /bin /sbin /lib /lib64 /var/run /var/lock` to see UsrMerge and the `/run` symlinks firsthand
+- [ ] Compare `ls /usr/lib/systemd/system/ | wc -l` (vendor) with `ls /etc/systemd/system/` (admin overrides and enablement symlinks)
 
 ---
 
@@ -298,45 +338,7 @@ The **top-level layout is the same** on both. The differences are in **what's in
 
 ---
 
-## 10. Hands-On Checklist
-
-Do these on **both** VMs and note the differences in a table in Obsidian.
-
-**The map**
-- [ ] Run `ls -l /` and identify every directory using this note, then compare with `man hier` and `man file-hierarchy`
-- [ ] Run `ls -ld /bin /sbin /lib /lib64 /var/run /var/lock` to see UsrMerge and the `/run` symlinks firsthand
-- [ ] Run `df -hT` and `findmnt` to see which directories are real disks, which are `tmpfs` (RAM), and which are virtual (`proc`, `sysfs`, `cgroup2`)
-- [ ] Use `lsblk` and `ls -l /dev/disk/by-uuid/`, then compare with `cat /etc/fstab`
-
-**Configs and logs**
-- [ ] Find the main system log and the auth log on each distro (section 6), and view the last lines with `sudo tail /var/log/...`
-- [ ] Check whether `/var/log/journal/` exists on your RHEL VM. If not, note that the journal is not persistent there
-- [ ] Look at the network config on each: `ls /etc/NetworkManager/system-connections/` (RHEL) and `ls /etc/netplan/` (Ubuntu)
-- [ ] Look at the repo config: `ls /etc/yum.repos.d/` (RHEL) vs. `ls /etc/apt/sources.list.d/` (Ubuntu)
-- [ ] Run `ls /etc/*.d/` and count how many **drop-in directories** exist
-
-**Packages and files**
-- [ ] Run `rpm -qf /etc/ssh/sshd_config` (RHEL) and `dpkg -S /etc/ssh/sshd_config` (Ubuntu)
-- [ ] Run `rpm -ql openssh-server | head` / `dpkg -L openssh-server | head`. Which top-level directories does the package use?
-- [ ] On RHEL, run `dnf provides '*/tree'`
-- [ ] Run `whereis ls` and `type -a ls` and compare the output
-
-**systemd vendor vs. admin**
-- [ ] Compare `ls /usr/lib/systemd/system/ | wc -l` (vendor) with `ls /etc/systemd/system/` (admin overrides and enablement symlinks)
-- [ ] Run `systemctl cat sshd` (RHEL) / `systemctl cat ssh` (Ubuntu) to see which file a unit comes from
-
-**Virtual filesystems**
-- [ ] Read `/proc/cpuinfo`, `/proc/meminfo`, `/proc/loadavg`, and `/proc/version`
-- [ ] Inspect your own shell: `echo $$` (your shell's PID), `ls -l /proc/$$/fd`, and `tr '\0' '\n' < /proc/$$/environ`
-- [ ] Run `sysctl net.ipv4.ip_forward` and `cat /proc/sys/net/ipv4/ip_forward`. Same value, two interfaces
-- [ ] Run `ls /sys/class/net/` to find your network interface names
-
-**Space**
-- [ ] Run `sudo du -xh --max-depth=1 /var | sort -h` and `sudo journalctl --disk-usage`. What uses the most space?
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. Where do configuration files live? Logs? Installed programs?
 > Configs: `/etc`. Logs: `/var/log` (plus the journal via `journalctl`). Programs: `/usr/bin` and `/usr/sbin` (your own: `/usr/local/bin` or `/opt`).
@@ -376,7 +378,7 @@ Do these on **both** VMs and note the differences in a table in Obsidian.
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > These details explain how the hierarchy interacts with the boot process, systemd, security, and containers.

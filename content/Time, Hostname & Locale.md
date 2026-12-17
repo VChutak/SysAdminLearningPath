@@ -137,6 +137,11 @@ timedatectl set-local-rtc 1        # RTC stores local time (only for Windows dua
 >
 > - [ ] Lab `timezone-set` passed
 
+**Practice:**
+
+- [ ] Run `timedatectl`, `hostnamectl`, `localectl` and identify every field
+- [ ] Change the time zone with `timedatectl set-timezone`; confirm `/etc/localtime` now points elsewhere
+
 ## 3. How It's Actually Stored (the Files Behind the Commands)
 
 | What | File | Notes |
@@ -168,6 +173,10 @@ TZ='America/New_York' date     # same instant, different wall clock
 > Bogus                                  # but the LABEL still shows your garbage string!
 > ```
 > glibc falls back to UTC for the actual calculation but **echoes back whatever string you gave it** as the zone abbreviation. A typo'd `TZ` in a script or cron job (Section on cron environment in [[Cron Jobs]]) produces **correct-looking output with a wrong label**, or silently uses UTC when you meant something else. Always validate: `TZ='Zone/City' date` and eyeball the **offset**, not just the label; or check the zone exists first: `test -f "/usr/share/zoneinfo/$TZ" && echo ok`.
+
+**Practice:**
+
+- [ ] Reproduce the `TZ=Bogus/Zone` trap and explain what actually happened
 
 ---
 
@@ -257,6 +266,12 @@ sudo ufw allow 123/udp                                                          
 ```
 See [[Firewall]]. A pure **client** does not need an inbound rule — it initiates outbound UDP 123 and expects the replies back on the existing connection-tracked flow.
 
+**Practice:**
+
+- [ ] Install and enable `chronyd`; add a specific `server ... iburst` line
+- [ ] Run `chronyc tracking` and `chronyc sources -v`; identify the `*`/`+`/`^?` symbols
+- [ ] Deliberately break `chrony.conf` with a bad directive and see it refuse to start
+
 ---
 
 ## 5. Hostname: Three Kinds, One File
@@ -302,6 +317,11 @@ hostname -s              # short name only
 hostname -d              # domain part only
 ```
 If `/etc/hosts` has no FQDN entry and DNS doesn't know the host either, `hostname -f` errors with `hostname: Name or service not known`. Certificates, Kerberos SPNs and some cluster software (Kubernetes kubelet, Elasticsearch) **require** a working FQDN.
+
+**Practice:**
+
+- [ ] Change the hostname with `hostname` only; reboot (or open a new login) and show it reverted
+- [ ] Change the hostname correctly with `hostnamectl set-hostname`; update `/etc/hosts` to match
 
 ---
 
@@ -370,6 +390,11 @@ sudo localectl set-x11-keymap us,ro pc105
 ```
 Mostly relevant for workstations/consoles; servers are usually accessed over SSH where the **client's** terminal/locale matters more.
 
+**Practice:**
+
+- [ ] Generate a locale with `locale-gen`, set it as default, confirm with `locale`
+- [ ] Write a one-line script that breaks under a non-`C` locale, then fix it with `LC_ALL=C`
+
 ---
 
 ## 7. RHEL vs Ubuntu Differences
@@ -421,22 +446,7 @@ Mostly relevant for workstations/consoles; servers are usually accessed over SSH
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] Run `timedatectl`, `hostnamectl`, `localectl` and identify every field
-- [ ] Change the time zone with `timedatectl set-timezone`; confirm `/etc/localtime` now points elsewhere
-- [ ] Reproduce the `TZ=Bogus/Zone` trap and explain what actually happened
-- [ ] Install and enable `chronyd`; add a specific `server ... iburst` line
-- [ ] Run `chronyc tracking` and `chronyc sources -v`; identify the `*`/`+`/`^?` symbols
-- [ ] Deliberately break `chrony.conf` with a bad directive and see it refuse to start
-- [ ] Change the hostname with `hostname` only; reboot (or open a new login) and show it reverted
-- [ ] Change the hostname correctly with `hostnamectl set-hostname`; update `/etc/hosts` to match
-- [ ] Generate a locale with `locale-gen`, set it as default, confirm with `locale`
-- [ ] Write a one-line script that breaks under a non-`C` locale, then fix it with `LC_ALL=C`
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- What's the difference between `hostname newname` and `hostnamectl set-hostname newname`?
 > `hostname` changes only the current in-memory (transient) kernel name — lost on reboot. `hostnamectl set-hostname` writes `/etc/hostname`, making it persistent.

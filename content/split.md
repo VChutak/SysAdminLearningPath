@@ -71,6 +71,11 @@ split -n 2/3 ten.txt                # print only the 2nd of 3 pieces to stdout (
 | `--filter=CMD` | Pipe each piece through a command (`$FILE` = the output name) |
 | `-u` | Unbuffered output |
 
+**Practice:**
+
+- [ ] Try `-b`, `-C`, `-n 3`, `-n l/3`, and `-n 2/3` on `ten.txt` or `blob.bin`; compare how lines are cut
+- [ ] Add the header line back to each piece of a CSV
+
 ---
 
 ## 2. Output Names and the Suffix Limit
@@ -84,6 +89,12 @@ split -l 1 -a 4 -d ten.txt line_                      # 4-digit suffixes: line_0
 - **Overwrites silently.** If `part_00` exists it is replaced. Always run in an empty directory.
 - Reading from a **pipe**: use `-` as the input: `seq 100 | split -l 10 - chunk_`.
 
+**Practice:**
+
+- [ ] Use `-d`, `-a 3`, and `--additional-suffix=.txt`
+- [ ] Split a pipe input: `seq 100 | split -l 25 - chunk_`
+- [ ] Reproduce `output file suffixes exhausted` with `seq 150 | split -l 1 -d -a 2 -` and fix it with `-a 3`; then drop `-a` and look at the auto-grown names
+
 ---
 
 ## 3. Reassemble and Verify
@@ -95,6 +106,11 @@ sha256sum blob.bin                           # compare checksums before/after
 split -b 1000 blob.bin blob_ ; cat blob_* | sha256sum        # same hash as the original
 ```
 The order of the glob matters: with `-d` and **different suffix lengths** (`part_9`, `part_10`) `*` would sort `part_10` before `part_9`. `split` always pads (`part_09`, `part_10`), so keep its generated names.
+
+**Practice:**
+
+- [ ] `split -l 4 ten.txt` and `cat x*`; compare with `cmp`
+- [ ] Split `blob.bin` and prove the rebuilt file has the same `sha256sum`
 
 ---
 
@@ -130,6 +146,12 @@ csplit file '/^START/' '{*}'                            # split at lines matchin
 > ```
 >
 > - [ ] Lab `split-reassemble` passed
+
+**Practice:**
+
+- [ ] Make a tar archive of `/etc`, split it in 100 KB pieces and restore it from the pieces
+- [ ] Use `--filter='gzip > $FILE.gz'` and list the compressed pieces
+- [ ] Split `access.log` into one file per status with `awk`, and by pattern with `csplit`
 
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -185,22 +207,7 @@ csplit file '/^START/' '{*}'                            # split at lines matchin
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] `split -l 4 ten.txt` and `cat x*`; compare with `cmp`
-- [ ] Try `-b`, `-C`, `-n 3`, `-n l/3`, and `-n 2/3` on `ten.txt` or `blob.bin`; compare how lines are cut
-- [ ] Use `-d`, `-a 3`, and `--additional-suffix=.txt`
-- [ ] Split a pipe input: `seq 100 | split -l 25 - chunk_`
-- [ ] Split `blob.bin` and prove the rebuilt file has the same `sha256sum`
-- [ ] Make a tar archive of `/etc`, split it in 100 KB pieces and restore it from the pieces
-- [ ] Use `--filter='gzip > $FILE.gz'` and list the compressed pieces
-- [ ] Reproduce `output file suffixes exhausted` with `seq 150 | split -l 1 -d -a 2 -` and fix it with `-a 3`; then drop `-a` and look at the auto-grown names
-- [ ] Split `access.log` into one file per status with `awk`, and by pattern with `csplit`
-- [ ] Add the header line back to each piece of a CSV
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. How do you split a file into 1000-line pieces?
 > `split -l 1000 file prefix_`.
@@ -228,7 +235,7 @@ csplit file '/^START/' '{*}'                            # split at lines matchin
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Streaming, parallelism, and content-based splitting.

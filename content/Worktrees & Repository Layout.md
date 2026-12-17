@@ -76,6 +76,12 @@ Good uses: a hotfix next to an unfinished feature; reviewing a colleague's pull 
 > [!tip] Worktrees and AI agents
 > Coding agents that run in parallel each get their **own worktree on their own branch** (Claude Code, for example, can start a session in a new worktree). The agents cannot overwrite each other's files or your uncommitted work, and each one's result arrives as a branch you review and merge through a pull request ([[Branching Workflows & Pull Requests]]). When a task is done or abandoned, `git worktree remove` and `git branch -D` clean it up completely.
 
+**Practice:**
+
+- [ ] Create a worktree for a fix branch, commit there, and see the commit from the main directory
+- [ ] Try to switch to a branch that is checked out in another worktree; then add a `--detach` worktree instead
+- [ ] Remove a worktree with uncommitted changes (see the refusal), and prune one deleted with `rm -rf`
+
 ---
 
 ## 2. Monorepo or Polyrepo
@@ -93,6 +99,10 @@ Good uses: a hotfix next to an unfinished feature; reviewing a colleague's pull 
 | Typical users | Google, Meta and many platform teams; small teams by default | many microservice organisations; open-source projects |
 
 There is no universal answer; most teams sit in between, for example one repository per product plus a separate infrastructure repository. Questions that decide it: How often do changes span several services? Can CI run only what changed? Who must be able to read what?
+
+**Practice:**
+
+- [ ] Write down, for a team you know, whether a monorepo or polyrepo fits better, and why
 
 ---
 
@@ -120,6 +130,10 @@ The traps, all from real use:
 
 Alternatives: a **package** (versioned, through a registry), a **subtree** (`git subtree` copies the other repository's history into a subdirectory, so plain clones just work), or simply **vendoring** a copy. For Terraform and Ansible, their own module and role sources pinned to a Git tag do this job better.
 
+**Practice:**
+
+- [ ] Add a submodule, clone the repository without and with `--recurse-submodules`
+
 ---
 
 ## 4. Huge Repositories: Partial Clone and Sparse Checkout
@@ -139,6 +153,10 @@ git sparse-checkout disable                      # everything again
 - **Partial clone** (`--filter=blob:none`): all commits and trees, but file contents only when needed. Requires server support: GitHub and GitLab have it; a plain path or `file://` URL does not (tested: `filtering not recognized by server, ignoring`).
 - **Sparse checkout**: the working directory contains only the listed directories. The sparse checkout itself was tested on such a clone.
 - **Shallow clone** (`--depth 1`): only the latest commit. Fine for CI builds; no history for `log`, `blame` or `bisect`.
+
+**Practice:**
+
+- [ ] Do a sparse checkout of two directories and widen it with `sparse-checkout add`
 
 ---
 
@@ -163,6 +181,10 @@ git show HEAD:big.iso            # what Git itself stores
 
 Commit `.gitattributes` **before** the large files. Files already in history stay there; moving them needs `git lfs migrate`, which rewrites history. Hosting plans limit LFS storage and bandwidth, and build artifacts and release binaries belong in an artifact registry, not in Git at all ([[D06 - CI-CD]]). The `check-added-large-files` hook ([[Signed Commits & Secret Scanning]]) stops accidents.
 
+**Practice:**
+
+- [ ] Track `*.iso` with Git LFS and look at what `git show HEAD:file.iso` returns
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -172,18 +194,6 @@ Commit `.gitattributes` **before** the large files. Files already in history sta
 - **CI in a monorepo takes an hour for a one-line change.** It builds everything: add path filters or a build tool that knows the dependency graph.
 - **A clone that takes 20 minutes**: someone committed large files years ago. Partial clone helps now; `git lfs migrate` or `git filter-repo` fixes history, at the cost of a rewrite.
 - **Pointer files instead of images** in a checkout: Git LFS is not installed on that machine. `git lfs install && git lfs pull`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Create a worktree for a fix branch, commit there, and see the commit from the main directory
-- [ ] Try to switch to a branch that is checked out in another worktree; then add a `--detach` worktree instead
-- [ ] Remove a worktree with uncommitted changes (see the refusal), and prune one deleted with `rm -rf`
-- [ ] Add a submodule, clone the repository without and with `--recurse-submodules`
-- [ ] Do a sparse checkout of two directories and widen it with `sparse-checkout add`
-- [ ] Track `*.iso` with Git LFS and look at what `git show HEAD:file.iso` returns
-- [ ] Write down, for a team you know, whether a monorepo or polyrepo fits better, and why
 
 ---
 

@@ -96,6 +96,10 @@ The EndpointSlice is the list of ready pod IPs behind the Service; kube-proxy pr
 | Headless (`clusterIP: None`) | DNS returns pod IPs directly | StatefulSets, client-side balancing |
 | `ExternalName` | DNS alias to an outside name | Pointing at an external database |
 
+**Practice:**
+
+- [ ] Create ClusterIP and NodePort Services and read the EndpointSlice
+
 ---
 
 ## 2. Cluster DNS
@@ -124,6 +128,10 @@ hello from api-548b6c654b-vvrl9 version 1.1.0 api-key missing
 The name is `<service>.<namespace>.svc.cluster.local`. Inside the same namespace `api` is enough, thanks to the search list; from another namespace use `api.shop`. The answer is the ClusterIP, and successive requests land on different pods.
 
 `ndots:5` means any name with fewer than five dots is first tried with each search suffix. A call to `api.example.com` from a pod therefore causes several failed lookups before the real one. For heavy external traffic, write names with a trailing dot (`api.example.com.`) or lower `ndots` in the pod's `dnsConfig`. Details of resolvers in [[DNS & Name Resolution]].
+
+**Practice:**
+
+- [ ] Resolve a Service from another namespace and read `/etc/resolv.conf`
 
 ---
 
@@ -257,6 +265,11 @@ Requests to that backend got HTTP 500. Always check `Accepted` and `ResolvedRefs
 
 Existing clusters are full of Ingress objects (`networking.k8s.io/v1`), and controllers still support them. The popular community ingress-nginx controller has been retired; new work should use the Gateway API, and migration tools such as `ingress2gateway` convert Ingress manifests.
 
+**Practice:**
+
+- [ ] Install a Gateway controller, create a Gateway and an HTTPRoute, and check their status
+- [ ] Split traffic 90/10 and route a test header to the new version
+
 ---
 
 ## 4. The NodePort That Answered on One Node
@@ -330,6 +343,10 @@ The lab kernel lacked the nftables support the plugin needs, so nothing was enfo
 > [!warning] Not enforced in the lab
 > The policies above are correct but were not enforced on the lab host, for the reason shown. The blocked and allowed results were not observed.
 
+**Practice:**
+
+- [ ] Write a default-deny policy and prove it blocks with a request that must fail
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -340,16 +357,6 @@ The lab kernel lacked the nftables support the plugin needs, so nothing was enfo
 - **Routes accepted but not working** (`ResolvedRefs=False`). Read status conditions.
 - **NetworkPolicies that do nothing** on a plugin that does not support them, or that block DNS when egress is denied.
 - **Lost client IPs** behind `externalTrafficPolicy: Cluster`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Create ClusterIP and NodePort Services and read the EndpointSlice
-- [ ] Resolve a Service from another namespace and read `/etc/resolv.conf`
-- [ ] Install a Gateway controller, create a Gateway and an HTTPRoute, and check their status
-- [ ] Split traffic 90/10 and route a test header to the new version
-- [ ] Write a default-deny policy and prove it blocks with a request that must fail
 
 ---
 

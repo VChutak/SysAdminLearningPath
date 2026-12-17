@@ -70,6 +70,12 @@ echo -e 'a\nb' | nl           # works on stdin
 | `-h STYLE` / `-f STYLE` | Numbering style for header / footer sections | rarely used |
 | `-p` | Don't restart numbering at each logical page | |
 
+**Practice:**
+
+- [ ] `nl blanks.txt` vs `nl -ba blanks.txt` vs `cat -n blanks.txt` vs `cat -b blanks.txt`
+- [ ] Use width 3, separator `: `, zero padding, and a start/increment of 100/10
+- [ ] Number two files at once and see the continuous numbering
+
 ---
 
 ## 2. Number Only Some Lines
@@ -99,6 +105,11 @@ nl -b p'ERROR' app.log                        # number only the error lines  (gr
 | Number the output of a command | `cmd \| nl -ba` · `cmd \| cat -n` |
 | Open at a line | `vim +42 file` · `nano +42 file` · `less +42g file` |
 
+**Practice:**
+
+- [ ] Print line 3 and lines 2–4 of a file with `sed -n`
+- [ ] Show a file with line numbers in `less` (`-N`) and in Vim (`:set number`)
+
 ---
 
 ## 4. Real-World Uses
@@ -114,6 +125,12 @@ python3 -m py_compile script.py                           # errors mention "line
 bash -n script.sh                                         # syntax errors report line numbers; look at them with nl -ba
 ```
 **Error messages that quote line numbers** (shell scripts, `visudo -c`, `sshd -t`, `nginx -t`, systemd unit parsing in `journalctl`) are why you want numbering tools: find the line, fix it, re-run the check.
+
+**Practice:**
+
+- [ ] Find the line of `PermitRootLogin` in `sshd_config` and open it at that line
+- [ ] Make a deliberate syntax error in a script, run `bash -n`, and locate the line
+- [ ] Number the output of `ls /etc | head`
 
 ---
 
@@ -168,21 +185,7 @@ bash -n script.sh                                         # syntax errors report
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] `nl blanks.txt` vs `nl -ba blanks.txt` vs `cat -n blanks.txt` vs `cat -b blanks.txt`
-- [ ] Use width 3, separator `: `, zero padding, and a start/increment of 100/10
-- [ ] Number only the lines that match a pattern; compare with `grep -n`
-- [ ] Find the line of `PermitRootLogin` in `sshd_config` and open it at that line
-- [ ] Print line 3 and lines 2–4 of a file with `sed -n`
-- [ ] Make a deliberate syntax error in a script, run `bash -n`, and locate the line
-- [ ] Show a file with line numbers in `less` (`-N`) and in Vim (`:set number`)
-- [ ] Number the output of `ls /etc | head`
-- [ ] Number two files at once and see the continuous numbering
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. Does `nl file` number blank lines?
 > No, by default only non-empty lines.
@@ -207,7 +210,7 @@ bash -n script.sh                                         # syntax errors report
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Logical pages, merging line numbers with other tools, and safe line-based edits.
@@ -237,6 +240,10 @@ When you must delete or insert several lines by number, work from the **bottom u
 
 ### A5. Pretty viewers
 `bat` (numbers + syntax highlighting + git markers), `less -N`, and `column -t` for table-like output. On Ubuntu the binary may be called `batcat`; on RHEL install `bat` from EPEL/Cargo.
+
+**Practice:**
+
+- [ ] Number only the lines that match a pattern; compare with `grep -n`
 
 ---
 

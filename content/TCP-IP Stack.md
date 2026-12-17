@@ -67,6 +67,10 @@ Application data (e.g. "GET / HTTP/1.1...")
 ```
 This is exactly what [[Packet Analysis]]'s real `tcpdump -X` hex dump showed: a captured packet is a literal nesting of headers, Ethernet on the outside, then IP, then TCP, then the raw application bytes — not an abstraction, an actual byte layout on the wire. Each layer's header carries exactly the information that layer is responsible for: the Ethernet header carries MAC addresses (Link layer's job — getting the frame across one physical hop), the IP header carries IP addresses (Internet layer's job — getting the packet across the whole route), the TCP header carries port numbers and sequence numbers (Transport layer's job — getting the byte stream reliably to the right application).
 
+**Practice:**
+
+- [ ] Capture a packet with `tcpdump -X` and manually identify the Ethernet, IP, and TCP headers by their byte offsets
+
 ---
 
 ## 3. Internet Layer: IP Addressing and the MTU Ceiling
@@ -80,6 +84,10 @@ ip route                # how this host decides where to send packets it doesn't
 Tested on a lab host: `eth0` carries `192.0.2.2/24`, and `ip route` shows `default via 192.0.2.1 dev eth0` — meaning any packet destined outside `192.0.2.0/24` gets handed to `192.0.2.1` (the default gateway) to figure out the next hop, exactly the "get it one hop closer, let the next router work out the rest" model that makes the whole global Internet route without any single device knowing the full path in advance.
 
 The **MTU** (Maximum Transmission Unit) is this layer's hard ceiling on packet size, enforced at the Link layer underneath it. Already tested directly in [[ping]] Section 3: the lab host's `eth0` has an MTU of **1400** bytes (not the "standard" 1500), and `ping -s 2000 -M do` was refused locally with `message too long, mtu=1400` before a single byte reached the wire — the Internet layer (via Path MTU Discovery) and the application above it are supposed to cooperate to keep packets under this ceiling, and when that cooperation breaks (an ICMP "Fragmentation Needed" message gets blocked somewhere), you get the classic "small requests work, large ones hang" bug covered in [[ICMP]] Section 7.
+
+**Practice:**
+
+- [ ] Check your own system's MTU and congestion control algorithm, and explain what each one actually governs
 
 ---
 
@@ -101,6 +109,10 @@ RHEL and Ubuntu default to **CUBIC**; the lab host used for these notes had been
 
 > [!warning] "UDP is unreliable" doesn't mean "UDP is broken when packets are missing"
 > DNS, covered elsewhere in this vault, runs over UDP by design and already handles its own retries at the application layer — a missing DNS reply isn't a bug, it's the expected behavior of a protocol choosing to accept occasional loss in exchange for lower overhead and no handshake delay, then handling the rare miss itself rather than asking the Transport layer to guarantee delivery it doesn't need.
+
+**Practice:**
+
+- [ ] Explain, in your own words, why DNS runs over UDP but a file download runs over TCP
 
 ---
 
@@ -157,14 +169,10 @@ Ports below 1024 are **privileged**: only root (or a process with `CAP_NET_BIND_
 - **Dual-stack IPv4/IPv6 troubleshooting**: a host with both protocols configured may prefer one over the other in ways that aren't obvious, and a service reachable over IPv4 but silently failing over IPv6 (or vice versa) looks identical to "intermittent" failure unless you explicitly test both (`ping -4` / `ping -6`, `curl -4` / `curl -6`) separately.
 - **`ethtool <iface>`**: shows and configures actual physical/driver-level settings (speed, duplex, link status) — the genuine Link-layer troubleshooting tool for "is this interface actually negotiating the speed it should be."
 
----
+**Practice:**
 
-## Hands-On Checklist
 - [ ] Draw the four-layer stack from memory and name one real tool from this vault that operates at each layer
-- [ ] Capture a packet with `tcpdump -X` and manually identify the Ethernet, IP, and TCP headers by their byte offsets
-- [ ] Check your own system's MTU and congestion control algorithm, and explain what each one actually governs
 - [ ] Deliberately cause a Transport-layer failure (connect to a closed port) and an Internet-layer failure (route to a nonexistent subnet) and compare how differently each one manifests
-- [ ] Explain, in your own words, why DNS runs over UDP but a file download runs over TCP
 
 ---
 

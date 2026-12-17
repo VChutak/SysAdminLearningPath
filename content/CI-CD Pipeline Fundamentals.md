@@ -92,6 +92,10 @@ test ─┘     (matrix: 3.12, 3.13)
 
 Lint and test run at the same time because neither needs the other. The image is built once, and that exact image is scanned, pushed and deployed everywhere: **build once, deploy many**.
 
+**Practice:**
+
+- [ ] Draw your project's pipeline: what can run in parallel, what must wait
+
 ---
 
 ## 3. Keep the Commands in the Repository, Not in the YAML
@@ -129,6 +133,12 @@ Then the pipeline steps are just `make lint` and `make test`. Benefits:
 > [!warning] Fast feedback first
 > Order work so the cheapest checks fail first: lint (seconds), unit tests (seconds to minutes), then image builds, integration tests and scans. A developer should know within five minutes that a push is broken. If the main pipeline takes 40 minutes, people stop waiting for it.
 
+**Practice:**
+
+- [ ] Create the demo project and run `make lint test` locally
+- [ ] Write a GitHub workflow or GitLab file whose steps only call `make`
+- [ ] Break a test on purpose and watch the pipeline fail at the right step
+
 ---
 
 ## 4. Artifacts vs. Caches
@@ -141,6 +151,10 @@ Then the pipeline steps are just `make lint` and `make test`. Benefits:
 | Keyed by | The run | A hash of the lock file, for example `requirements-dev.txt` |
 
 Never put something in a cache that the next job *needs* to be correct, and never trust a cache to be clean. A cache key built from the dependency file means a changed dependency gets a fresh cache.
+
+**Practice:**
+
+- [ ] Add a cache keyed by your dependency file, and an artifact (the test report)
 
 ---
 
@@ -190,6 +204,10 @@ pipeline finished in 1.7 s
 
 Also lint the files themselves: `actionlint` for GitHub workflows (see [[GitHub Actions Workflows]]); `gitlab-ci-local --list` validates GitLab files against the schema.
 
+**Practice:**
+
+- [ ] Run it locally with `act` or `gitlab-ci-local`
+
 ---
 
 ## 6. Measure Delivery: the DORA Metrics
@@ -205,6 +223,10 @@ The DevOps Research and Assessment program found four measures that separate hig
 
 The finding that matters: speed and stability rise *together*. Teams that deploy small changes often also break things less and recover faster. A pipeline is how you get there. Track the numbers for your own team over time rather than comparing with other companies.
 
+**Practice:**
+
+- [ ] Write down your team's (or your own project's) four DORA numbers, even if rough
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -215,18 +237,6 @@ The finding that matters: speed and stability rise *together*. Teams that deploy
 - **Secrets printed in logs** by `set -x` or a debug step. CI systems mask known secrets, but not values derived from them.
 - **Long queues** on shared runners at 10:00. Cancel superseded runs (`concurrency` in GitHub Actions, `interruptible` in GitLab).
 - **Jenkins servers** that grew for ten years with jobs configured by clicking. The modern fix is the same: a pipeline file in each repository (see [[GitLab CI & Jenkins]]).
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Create the demo project and run `make lint test` locally
-- [ ] Draw your project's pipeline: what can run in parallel, what must wait
-- [ ] Write a GitHub workflow or GitLab file whose steps only call `make`
-- [ ] Run it locally with `act` or `gitlab-ci-local`
-- [ ] Break a test on purpose and watch the pipeline fail at the right step
-- [ ] Add a cache keyed by your dependency file, and an artifact (the test report)
-- [ ] Write down your team's (or your own project's) four DORA numbers, even if rough
 
 ---
 

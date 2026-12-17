@@ -65,6 +65,10 @@ ls -l /var/log/containers/<pod>_<namespace>_<container>-<id>.log
 
 `journald` is a special case: on a host running only journald, the on-disk files may not exist at all (see [[Authentication Logs]] §1), so a shipper configured to tail `/var/log/auth.log` collects nothing. The shipper must be configured for the journal source, not the file, on those hosts.
 
+**Practice:**
+
+- [ ] Check `sysctl fs.inotify.max_user_watches` and `ls /var/log/containers/*.log | wc -l` on a Kubernetes node; explain what happens if the count exceeds the watch limit
+
 ---
 
 ## 2. Comparing Modern Log Shippers & Backends
@@ -102,6 +106,11 @@ A useful mental model: **Loki is for "show me the logs from these labels, then f
 Worth knowing so you don't try to make them do it:
 - **Long-term retention at low cost.** Both want cold storage offload (Loki → object storage naturally; ES → snapshots + searchable snapshots in OpenSearch). Neither is a substitute for S3 + Athena or Parquet for multi-year compliance retention.
 - **Metrics.** A log backend that you query with aggregations is not a metrics store. `count_over_time` in LogQL is fine for alerting on log patterns; it is not a replacement for Prometheus for service-level metrics.
+
+**Practice:**
+
+- [ ] Practice writing a basic LogQL query (`{unit="ssh.service"} |= "Failed"`) or shipping systemd journal logs locally via `Vector` / `Fluent Bit`
+- [ ] Take one production error that appears in logs and write both the LogQL and the KQL/Lucene query for it; note which one was faster and why
 
 ---
 
@@ -142,6 +151,10 @@ A service at `DEBUG` produces 50–100× the volume of the same service at `INFO
 - **Levels are runtime-configurable** (an endpoint or signal, not a restart), so `DEBUG` can be enabled for a specific service during an incident and turned off after.
 - **Sampling at the shipper** for high-volume debug traffic — keep 1 in N, or keep all errors and sample the rest.
 - **Rate limits per source** in the shipper, so one noisy service cannot starve the others (Vector `throttle` transform, Fluent Bit `ratelimit`).
+
+**Practice:**
+
+- [ ] Search the backend for a `trace_id` end-to-end across at least two services and confirm the correlation works; if it does not, identify where in the application the ID is not being propagated
 
 ---
 
@@ -216,6 +229,10 @@ Two properties worth understanding:
 ### Health of the Shipper Is a Metric
 Vector exposes its own internal metrics on `:9598/metrics` (Prometheus format) by default — `vector_component_sent_events_total`, `vector_component_errors_total`, `vector_buffer_byte_size`, `vector_events_in_total`. Those four are the minimum set to alert on. Fluent Bit has `fluentbit_output_retries_total`, `fluentbit_output_errors_total`, and `fluentbit_input_records_total` via its HTTP metrics endpoint. A pipeline with no self-metrics is a pipeline you will discover was broken during the post-mortem.
 
+**Practice:**
+
+- [ ] Enable the shipper's own metrics endpoint (Vector `:9598/metrics`, Fluent Bit HTTP metrics) and identify the four counters that would catch a silent pipeline failure
+
 ---
 
 ## 5. Kubernetes Collection: What Is Different
@@ -254,6 +271,11 @@ The fix is to **drop the `pod` label from the Loki stream selector** and keep `p
 
 ### Multi-Line in Containers
 The same problem as host logging, with an extra wrinkle: the `P` (partial) tag in CRI format exists specifically because the runtime splits lines over 16 KiB. A stack trace from a JVM is one *line* of >16 KiB, so it arrives as several `P` records followed by an `F` record. The shipper's multiline parser must reassemble by container ID and the `P`/`F` markers, not by content heuristics. The reliable alternative is the same as on hosts: **log JSON with the stack in a field**.
+
+**Practice:**
+
+- [ ] Parse one CRI log line from `/var/log/containers/` by hand and identify the runtime timestamp, stream, and tag; then confirm the shipper's `cri` parser strips them from the message
+- [ ] On an Elasticsearch/OpenSearch cluster, check the disk watermark state (`GET _cluster/health`, `GET _cat/allocation?v`) and explain what happens at 85% vs. 90%
 
 ---
 
@@ -322,6 +344,10 @@ The Elasticsearch/OpenSearch side has an analogous but different discipline — 
 - Without ILM, indices grow unboundedly and the cluster eventually refuses writes (`cluster_block_exception: FORBIDDEN/12/index read-only / allow delete (api)`) — the disk watermark is hit, the cluster goes read-only, and logging stops fleet-wide.
 - The equivalent of Loki's label discipline on ES is **index mapping discipline**: fields you will aggregate on become `keyword`; fields you will full-text search become `text`; unbounded fields should not be indexed at all (`"index": false`).
 
+**Practice:**
+
+- [ ] Design a Loki label set for a three-service deployment and justify each label as low-cardinality; then write the query that filters by `user_id` and `trace_id` without putting them in the selector
+
 ---
 
 ## 7. Reliability: Buffering, Backpressure, and Delivery Semantics
@@ -363,6 +389,11 @@ Events that consistently fail to ship — malformed, too large, wrong schema, re
 
 Without a DLQ, one malformed log line can cause a shipper to fall behind forever — and the symptom is "logs from this host stopped" for a reason nothing on the host explains.
 
+**Practice:**
+
+- [ ] Set a disk buffer (`buffer.type = "disk"` in Vector, or `storage.type filesystem` in Fluent Bit, or the WAL in Promtail/Alloy) and compute how many seconds of backend outage the configured size covers at your observed log rate
+- [ ] Write a dead-letter rule: route events that fail `parse_json` to a separate file sink instead of retrying them forever
+
 ---
 
 ## 8. Security and Privacy: Logs Leave the Trust Boundary
@@ -398,6 +429,10 @@ Even with no secrets, log bodies routinely contain PII: user IDs, email addresse
 - **Redact PII at the shipper** as with secrets, with the same caveat about regex.
 - **Retention shorter than the database's** — logs are not a system of record for PII.
 - **Deletion procedures** — if a user exercises a right to erasure, the answer must not be "we cannot delete it from Loki." Know how to delete by `user_id` before you need to.
+
+**Practice:**
+
+- [ ] Audit application logs for accidental cleartext secrets (`Authorization` headers, API keys, passwords) and design regex redaction rules
 
 ---
 
@@ -448,6 +483,10 @@ Worth being explicit about what the systems do and do not promise:
 - **Nothing guarantees that events from different hosts are in causal order** even with perfect clocks, because a fast host and a slow host will disagree about which happened first at the microsecond level.
 
 The practical rule: use logs to establish **relative order within one service**, and use trace IDs plus timestamps to establish **approximate order across services**. Do not build a causal argument on microsecond timestamps from different machines.
+
+**Practice:**
+
+- [ ] Verify NTP clock synchronization on your Linux host using `timedatectl status` and `chronyc tracking`
 
 ---
 
@@ -505,23 +544,10 @@ A centralized logging system that answers the first two well and the third poorl
 14. **Querying the whole retention window by mistake.** A LogQL query with `{env="prod"}` and no time bound, or an ES query with `@timestamp` unconstrained, will scan the entire retained dataset. On Loki this is a multi-minute query that ties up the querier; on ES it is a query that can OOM a data node. Every UI defaults to a time range for a reason — **always set one before adding a broad selector**.
 15. **Logs as a substitute for metrics.** `count_over_time({...} |= "error" [5m]) > 10` is a legitimate alert, but a system that alerts on **every** error by counting log lines will page on transient blips and miss slow degradations. Metrics (Prometheus) are cheap to aggregate and alert on; logs are expensive to count and should be reserved for patterns that require the log body (specific error strings, stack fingerprints). The rule: **alert on metrics, investigate with logs.**
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-- [ ] Verify NTP clock synchronization on your Linux host using `timedatectl status` and `chronyc tracking`
-- [ ] Practice writing a basic LogQL query (`{unit="ssh.service"} |= "Failed"`) or shipping systemd journal logs locally via `Vector` / `Fluent Bit`
-- [ ] Audit application logs for accidental cleartext secrets (`Authorization` headers, API keys, passwords) and design regex redaction rules
 - [ ] Identify the active shipper on a host (`systemctl status vector fluent-bit alloy promtail 2>/dev/null`) and confirm its config file location
-- [ ] Parse one CRI log line from `/var/log/containers/` by hand and identify the runtime timestamp, stream, and tag; then confirm the shipper's `cri` parser strips them from the message
-- [ ] Design a Loki label set for a three-service deployment and justify each label as low-cardinality; then write the query that filters by `user_id` and `trace_id` without putting them in the selector
-- [ ] Set a disk buffer (`buffer.type = "disk"` in Vector, or `storage.type filesystem` in Fluent Bit, or the WAL in Promtail/Alloy) and compute how many seconds of backend outage the configured size covers at your observed log rate
-- [ ] Check `sysctl fs.inotify.max_user_watches` and `ls /var/log/containers/*.log | wc -l` on a Kubernetes node; explain what happens if the count exceeds the watch limit
 - [ ] Demonstrate the rotation-inode trap: `tail -F` a file, rotate it, and show that the tailer is still reading the rotated file while the new file is unwatched; then confirm that Vector/Fluent Bit detect the inode change and reopen
-- [ ] Write a dead-letter rule: route events that fail `parse_json` to a separate file sink instead of retrying them forever
-- [ ] Enable the shipper's own metrics endpoint (Vector `:9598/metrics`, Fluent Bit HTTP metrics) and identify the four counters that would catch a silent pipeline failure
-- [ ] On an Elasticsearch/OpenSearch cluster, check the disk watermark state (`GET _cluster/health`, `GET _cat/allocation?v`) and explain what happens at 85% vs. 90%
-- [ ] Search the backend for a `trace_id` end-to-end across at least two services and confirm the correlation works; if it does not, identify where in the application the ID is not being propagated
-- [ ] Take one production error that appears in logs and write both the LogQL and the KQL/Lucene query for it; note which one was faster and why
 
 ---
 

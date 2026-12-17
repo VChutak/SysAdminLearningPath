@@ -48,6 +48,10 @@ What LUKS specifically adds on top of "just encrypt the bytes":
 - **A header** containing the encryption parameters (cipher, key size, salt) stored alongside the encrypted data — this is why a LUKS volume is self-describing and portable between systems, unlike a bare `dm-crypt` mapping with manually-remembered parameters.
 - **Passphrase changes without re-encrypting all your data** — because the actual data-encrypting key is itself encrypted by each passphrase in its own slot; changing a passphrase just re-wraps that key, it's near-instant regardless of volume size.
 
+**Practice:**
+
+- [ ] Create a small LUKS2 volume on a spare loopback file or test partition, format it, mount it, and write a file to it
+
 ---
 
 ## 2. LUKS1 vs. LUKS2
@@ -99,6 +103,10 @@ sudo cryptsetup isLuks /dev/sdb1       # exit code 0 if this device genuinely ha
 sudo cryptsetup open --test-passphrase /dev/sdb1   # check a passphrase without creating a mapping
 ```
 
+**Practice:**
+
+- [ ] Close and reopen the volume, confirming the passphrase is required each time and the data persists correctly
+
 ---
 
 ## 4. Key Slot Management: Multiple Passphrases, One Volume
@@ -113,6 +121,10 @@ sudo cryptsetup luksChangeKey /dev/sdb1        # change a passphrase in place (o
 > [!warning] Always keep at least one working passphrase, and ideally a second as backup
 > If every key slot is removed or forgotten, the data is **cryptographically unrecoverable** — there is no backdoor, no reset mechanism, no vendor support ticket that gets it back. Before removing a passphrase, confirm at least one other slot definitely still works by testing it (`cryptsetup open --test-passphrase`), not just assuming. The standard practice: one passphrase for daily use, one separate recovery passphrase stored securely elsewhere (a password manager, a sealed physical copy) — exactly the multi-key-slot capability LUKS was designed to support.
 
+**Practice:**
+
+- [ ] Add a second passphrase to a different key slot and confirm both independently unlock the same volume
+
 ---
 
 ## 5. Header Backup: Protecting Against the Single Point of Failure
@@ -126,6 +138,10 @@ sudo cryptsetup luksHeaderRestore /dev/sdb1 --header-backup-file luks-header-bac
 
 > [!failure] This is not optional for anything that matters
 > A header backup should be taken **immediately after** `luksFormat`, before any real data is written, and stored somewhere physically separate from the encrypted device itself (a different disk, off-site, in your actual backup system — see [[Backups]]). Treat it with the same sensitivity as the passphrase itself: anyone with both the header backup and a valid passphrase can decrypt the data, so a header backup is not something to casually email around.
+
+**Practice:**
+
+- [ ] Take a LUKS header backup immediately after formatting, then practice restoring it (on the test volume only)
 
 ---
 
@@ -176,6 +192,10 @@ sudo systemctl start systemd-cryptsetup@myvolume.service   # the systemd unit cr
 >
 > - [ ] Lab `luks-volume` passed
 
+**Practice:**
+
+- [ ] Configure `/etc/crypttab` and `/etc/fstab` so the volume mounts automatically with an interactive passphrase prompt at boot
+
 ## 7. Full-Disk Encryption During Installation
 
 Most RHEL and Ubuntu installers offer an "Encrypt my disk" option during OS installation — this is LUKS under the hood, applied to the root filesystem (and usually `/boot` stays unencrypted, or on some setups a separate small `/boot` partition is required, since the bootloader needs to read kernel/initrd files before any passphrase has been entered).
@@ -184,6 +204,10 @@ Most RHEL and Ubuntu installers offer an "Encrypt my disk" option during OS inst
 lsblk -f                      # a LUKS-encrypted root shows FSTYPE "crypto_LUKS" on the raw partition, with the real filesystem one layer down on the mapped device
 ```
 This is exactly the layering from Section 1, just set up by the installer instead of by hand — `/dev/sda2` shows as `crypto_LUKS`, and `/dev/mapper/luks-xxxx` (or similarly named) shows the actual `ext4`/`xfs` filesystem underneath it, unlocked automatically via an interactive boot-time prompt unless the installer was told to use a TPM-backed or keyfile-based unlock instead.
+
+**Practice:**
+
+- [ ] Run `lsblk -f` on a LUKS-encrypted system and identify the raw `crypto_LUKS` device versus its decrypted `/dev/mapper/` counterpart
 
 ---
 
@@ -241,16 +265,6 @@ This is exactly the layering from Section 1, just set up by the installer instea
 | Header backup | `cryptsetup luksHeaderBackup DEV --header-backup-file FILE` |
 | Boot unlock | `/etc/crypttab`: `NAME UUID=… none luks` · fstab: `/dev/mapper/NAME …` |
 | TPM2 / FIDO2 | `systemd-cryptenroll --tpm2-device=auto DEV` · `--fido2-device=auto` |
-
----
-
-## Hands-On Checklist
-- [ ] Create a small LUKS2 volume on a spare loopback file or test partition, format it, mount it, and write a file to it
-- [ ] Close and reopen the volume, confirming the passphrase is required each time and the data persists correctly
-- [ ] Add a second passphrase to a different key slot and confirm both independently unlock the same volume
-- [ ] Take a LUKS header backup immediately after formatting, then practice restoring it (on the test volume only)
-- [ ] Configure `/etc/crypttab` and `/etc/fstab` so the volume mounts automatically with an interactive passphrase prompt at boot
-- [ ] Run `lsblk -f` on a LUKS-encrypted system and identify the raw `crypto_LUKS` device versus its decrypted `/dev/mapper/` counterpart
 
 ---
 

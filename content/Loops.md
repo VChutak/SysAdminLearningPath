@@ -93,6 +93,13 @@ for pkg in $(rpm -qa); do …; done                           # OK: package name
 ```
 Anything involving **file names or free text**: use a `while read` loop or `find -print0` (Sections 3 and 4).
 
+**Practice:**
+
+- [ ] Loop over three words with `for`; then over `data/*.log` and confirm `my file.log` is handled as one item
+- [ ] Break it on purpose with `for f in $(ls data/*.log)` and read the result
+- [ ] `for f in data/*.nomatch; do echo "[$f]"; done`; fix with `nullglob` and with `[ -e "$f" ] || continue`
+- [ ] Count with `{1..5}`, `{0..20..5}`, `seq`, and `for ((i=0;i<5;i++))`; show that `{1..$n}` fails
+
 ---
 
 ## 2. `while` and `until`
@@ -128,6 +135,10 @@ done
 # break 2 / continue 2 act on the OUTER loop of nested loops
 ```
 A loop's own exit status is that of the **last command executed** (or 0 if it ran nothing). Don't use it as a "did everything succeed?" signal: track failures yourself (`fail=1`).
+
+**Practice:**
+
+- [ ] `while` counter to 5; `until systemctl is-active --quiet sshd` (test it on a stopped service, then start it from another terminal)
 
 ---
 
@@ -187,6 +198,15 @@ done < hosts.txt
 > ```
 >
 > - [ ] Lab `loop-users` passed
+
+**Practice:**
+
+- [ ] Read `users.txt` with `while IFS= read -r`; notice `carol` is missing; fix with `|| [ -n "$line" ]`
+- [ ] Parse `people.csv` with `IFS=, read -r`; print the `useradd` commands with `echo`, then create the users for real on a lab VM and delete them
+- [ ] Reproduce the pipe-subshell bug and fix it with `< <(…)`
+- [ ] Reproduce the `ssh` stdin bug with `while read h; do ssh $h date; done < hosts.txt` (use `localhost` twice) and fix it with `-n`
+- [ ] `find data -print0 | while IFS= read -r -d ''`; then do the same job with `find -exec`
+- [ ] Confirm `((i++))` at `i=0` kills a script with `set -e`
 
 ## 4. Real Sysadmin Loops
 
@@ -249,6 +269,11 @@ select h in web01 web02 db01 quit; do
 done
 ```
 
+**Practice:**
+
+- [ ] Write `retry()` and test it against a command that fails twice then succeeds (use a counter file)
+- [ ] Write a disk-usage-threshold loop and trigger it by lowering the threshold
+
 ---
 
 ## 5. Parallelism: `&`, `wait`, and `xargs -P`
@@ -268,6 +293,10 @@ find . -name '*.png' -print0 | xargs -0 -P "$(nproc)" -n 20 optipng    # one wor
 - `wait $pid` returns that job's exit status; `wait -n` (Bash 4.3+) waits for *any* job to finish.
 - **GNU `parallel`** (`dnf install parallel` from EPEL, `apt install parallel`) is more powerful and safer with output ordering.
 - Past a few dozen hosts, stop writing SSH loops: use **Ansible** (it handles parallelism, retries, and reporting).
+
+**Practice:**
+
+- [ ] Run 20 `sleep 2` jobs: sequentially, with `& wait`, and with `xargs -P 5`; time each (`time`)
 
 ---
 
@@ -349,30 +378,13 @@ find . -name '*.png' -print0 | xargs -0 -P "$(nproc)" -n 20 optipng    # one wor
 > 12. **Spawning unlimited background jobs** in a loop.
 > 13. **`break` when you meant `continue`**, and vice versa.
 
----
+**Practice:**
 
-## 11. Hands-On Checklist
-
-- [ ] Loop over three words with `for`; then over `data/*.log` and confirm `my file.log` is handled as one item
-- [ ] Break it on purpose with `for f in $(ls data/*.log)` and read the result
-- [ ] `for f in data/*.nomatch; do echo "[$f]"; done`; fix with `nullglob` and with `[ -e "$f" ] || continue`
 - [ ] Run `./args.sh` style loops over `"$@"` with and without quotes ([[Variables]])
-- [ ] Count with `{1..5}`, `{0..20..5}`, `seq`, and `for ((i=0;i<5;i++))`; show that `{1..$n}` fails
-- [ ] `while` counter to 5; `until systemctl is-active --quiet sshd` (test it on a stopped service, then start it from another terminal)
-- [ ] Read `users.txt` with `while IFS= read -r`; notice `carol` is missing; fix with `|| [ -n "$line" ]`
-- [ ] Parse `people.csv` with `IFS=, read -r`; print the `useradd` commands with `echo`, then create the users for real on a lab VM and delete them
-- [ ] Reproduce the pipe-subshell bug and fix it with `< <(…)`
-- [ ] Reproduce the `ssh` stdin bug with `while read h; do ssh $h date; done < hosts.txt` (use `localhost` twice) and fix it with `-n`
-- [ ] `find data -print0 | while IFS= read -r -d ''`; then do the same job with `find -exec`
-- [ ] Write `retry()` and test it against a command that fails twice then succeeds (use a counter file)
-- [ ] Write a disk-usage-threshold loop and trigger it by lowering the threshold
-- [ ] Run 20 `sleep 2` jobs: sequentially, with `& wait`, and with `xargs -P 5`; time each (`time`)
-- [ ] Use `flock -n /tmp/x.lock sleep 30` in two terminals to see the second refuse to run
-- [ ] Confirm `((i++))` at `i=0` kills a script with `set -e`
 
 ---
 
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. Why is `for f in $(ls *.log)` wrong and what do you write instead?
 > `ls` output is split on whitespace, so names with spaces break. Use `for f in *.log` (and quote `"$f"`).
@@ -412,7 +424,7 @@ find . -name '*.png' -print0 | xargs -0 -P "$(nproc)" -n 20 optipng    # one wor
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > Coprocesses, file descriptors, safe locking, and signal-aware loops.
@@ -459,6 +471,10 @@ Use `jq` (JSON), `yq` (YAML), `awk -F,` or `csvkit` for CSV with quoted fields: 
 - Each external command in a loop body is a **fork + exec**. For 100,000 iterations, replace `$(basename "$f")`, `echo | sed`, and `expr` with parameter expansion (`${f##*/}`) and built-ins.
 - `read` from a file is slow per line; for numeric or text aggregation use `awk` (often 50–100× faster).
 - `mapfile` reads a whole file into an array in one step.
+
+**Practice:**
+
+- [ ] Use `flock -n /tmp/x.lock sleep 30` in two terminals to see the second refuse to run
 
 ---
 

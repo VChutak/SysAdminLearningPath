@@ -71,6 +71,13 @@ sudo mkdir -p /srv/orders/{app,data}
 ```
 Cleanup at the end: `sudo systemctl disable --now orders-api; sudo rm /etc/systemd/system/orders-api.service`, remove the users, groups, the `/etc/sudoers.d/` file, and `/srv/orders`.
 
+**Practice:**
+
+Use the lab scenario from section 0 on **both** VMs.
+
+- [ ] **(Lab only!)** Temporarily allow `labdev` `/usr/bin/systemctl *` and prove escalation via `sudo systemctl edit --full orders-api` (change `User=` to root and `ExecStart=` to something visible). Then **remove** the rule and restore the unit
+- [ ] Add `AllowGroups platform-sre app-devs auditors <your-group>` in an sshd drop-in, test `ssh labaudit@localhost` (allowed) and a user outside those groups (denied), then remove it
+
 ---
 
 ## 1. Access Design: Roles First, Tools Second
@@ -96,6 +103,11 @@ The process experienced admins follow:
 
 5. **Test as each role** (`sudo -iu labdev`), and **document** it (a table like the one in section 0 is the documentation).
 6. **Review regularly**: group memberships, sudo rules, and ACLs drift over time.
+
+**Practice:**
+
+- [ ] Write the role table for a real or imaginary team in Obsidian (roles → needs → mechanism, as in section 1)
+- [ ] Run the audit commands in section 8 and write a short "access report" for your VM
 
 ---
 
@@ -166,6 +178,13 @@ exit
 
 In environments joined to **FreeIPA/IdM** or **Active Directory**, sudo rules are often stored **centrally** and delivered by SSSD (`sudoers: files sss` in `nsswitch.conf`). `sudo -l` shows them, but they're **not** in `/etc/sudoers.d/`. Manage them in the directory (`ipa sudorule-add ...`), not on the host.
 
+**Practice:**
+
+- [ ] Create `/etc/sudoers.d/20-orders-roles` from section 2.1 with `visudo -f`, validate it, and check `sudo -l -U labdev`
+- [ ] As `labdev`: restart `orders-api` (allowed), restart `sshd`/`ssh` (denied), and run `sudoedit /etc/orders/orders.conf` (create the dir first as root)
+- [ ] Check the systemd version (`systemctl --version`) and test whether `sudo journalctl` allows `!bash` in the pager on each distro
+- [ ] Set `MemoryMax=50M` on `orders-api` and check `systemctl status orders-api` (memory line)
+
 ---
 
 ## 3. Fine-Grained File Access with ACLs: Scenarios
@@ -219,6 +238,12 @@ find /srv -type d -exec sh -c 'getfacl -s "$1" 2>/dev/null' _ {} \;   # list onl
 ```
 Remember: `cp -a`, `tar --acls`, and `rsync -A` are needed to keep ACLs when copying or archiving (see [[Copying and Renaming]], [[Archiving and Compressing]]).
 
+**Practice:**
+
+- [ ] Create a file as `labdev` with `umask 022` in `/srv/orders/app` and verify the group still has `rw` (default ACL) with `getfacl`
+- [ ] `chmod g-w` a file with ACLs, watch `#effective` in `getfacl`, then fix the mask
+- [ ] Back up the ACLs with `getfacl -R`, remove them with `setfacl -b -R`, and restore them
+
 ---
 
 ## 4. polkit: Letting a Group Manage One Service Without sudo
@@ -252,6 +277,11 @@ exit
 - `pkaction | grep systemd` lists actions; `pkaction --action-id org.freedesktop.systemd1.manage-units --verbose` shows details.
 - The same mechanism controls `timedatectl`, `hostnamectl`, `nmcli`, `loginctl` (power off/reboot), and `udisksctl` (mounting).
 - On RHEL, members of **`wheel`** are treated as polkit administrators (they're asked for **their own** password), and on Ubuntu, members of **`sudo`**.
+
+**Practice:**
+
+- [ ] Add the rule from section 4, and as `labdev` run `systemctl restart orders-api` without sudo (works) and `systemctl restart sshd` (prompt/denied)
+- [ ] Explore with `pkaction | grep -i systemd` and `pkaction --verbose --action-id org.freedesktop.systemd1.manage-units`
 
 ---
 
@@ -341,6 +371,13 @@ Defaults for all users can be set with a drop-in for `user-.slice` (`/etc/system
 
 Quotas are common on shared hosting, university servers, and multi-tenant systems. On cloud servers, separate volumes or filesystems per application are more typical. See [[11 - Disks and Filesystems]].
 
+**Practice:**
+
+- [ ] Add the `limits.d` file from 5.1, log in again as `labdev`, and check `ulimit -n`, `ulimit -Hn`, and `ulimit -u`
+- [ ] Raise the soft limit as `labdev` (up to the hard limit), then try to exceed the hard limit
+- [ ] Compare `cat /proc/$(pgrep -o -u orders sleep)/limits` with your shell's `ulimit -a`. Then set `LimitNOFILE=4096` in the unit, restart, and check again
+- [ ] Cap `labdev`'s user slice with `systemctl set-property user-<UID>.slice MemoryMax=500M`
+
 ---
 
 ## 6. PAM: The Authentication Framework (Read It, Change It Carefully)
@@ -389,6 +426,11 @@ Modules you'll meet:
 
 > [!danger] A bad PAM change can lock everyone out, including root via SSH
 > Keep a root session open, change one thing at a time, and **test with a new login** (`ssh localhost`, `su - labdev`) before closing anything. Console access (VM console) is your last resort; on RHEL, `authselect` keeps backups (`authselect backup-list`, `authselect backup-restore`).
+
+**Practice:**
+
+- [ ] Read `/etc/pam.d/sshd`, `/etc/pam.d/sudo`, and `/etc/pam.d/su`, and identify each type and control
+- [ ] **RHEL:** `authselect current`, then `authselect enable-feature with-faillock`; test failed logins with `faillock --user labdev`
 
 ---
 
@@ -440,6 +482,11 @@ SFTP-only accounts (file transfer without a shell) and further SSH options are c
 >
 > - [ ] Lab `login-restrict` passed
 
+**Practice:**
+
+- [ ] Enable `pam_access` and restrict `app-devs` to `LOCAL` only; test with SSH vs. `su -`
+- [ ] Create `/etc/nologin` with a message, try to log in as `labdev`, then remove it
+
 ## 8. Auditing "Who Can Do What"
 
 ```bash
@@ -465,6 +512,11 @@ sudo journalctl _COMM=sudo --since today --no-pager | tail
 ```
 Tools like **OpenSCAP** (RHEL: `oscap` with CIS/STIG profiles) and **Lynis** (both distros) automate much of this.
 
+**Practice:**
+
+- [ ] Find the denial in `/var/log/secure` (RHEL) / `/var/log/auth.log` (Ubuntu) and in `journalctl _COMM=sudo`
+- [ ] Implement 3.1 and 3.3, then test as each user: `sudo -iu labdev touch /srv/orders/app/x`, `sudo -iu labaudit cat ...`, `sudo -iu labaudit touch ...` (denied)
+
 ---
 
 ## 9. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -482,6 +534,11 @@ Tools like **OpenSCAP** (RHEL: `oscap` with CIS/STIG profiles) and **Lynis** (bo
 | polkit admin identity | `wheel` members | `sudo` members |
 | Central sudo rules | FreeIPA/IdM sudo rules via SSSD | AD/LDAP via SSSD |
 | Security scanning | `oscap` (OpenSCAP, CIS/STIG profiles) | `usg` (Ubuntu Security Guide, Ubuntu Pro), Lynis |
+
+**Practice:**
+
+- [ ] **RHEL:** on a spare XFS disk/LV mounted with `uquota`, set and report quotas with `xfs_quota`. **Ubuntu:** on a spare ext4 filesystem, use `quotacheck`, `quotaon`, `setquota`, `repquota`
+- [ ] **Ubuntu:** run `sudo pam-auth-update` and look at the options (cancel without changes, or enable mkhomedir)
 
 ---
 
@@ -518,52 +575,7 @@ Tools like **OpenSCAP** (RHEL: `oscap` with CIS/STIG profiles) and **Lynis** (bo
 
 ---
 
-## 12. Hands-On Checklist
-
-Use the lab scenario from section 0 on **both** VMs.
-
-**Design**
-- [ ] Write the role table for a real or imaginary team in Obsidian (roles → needs → mechanism, as in section 1)
-
-**sudo**
-- [ ] Create `/etc/sudoers.d/20-orders-roles` from section 2.1 with `visudo -f`, validate it, and check `sudo -l -U labdev`
-- [ ] As `labdev`: restart `orders-api` (allowed), restart `sshd`/`ssh` (denied), and run `sudoedit /etc/orders/orders.conf` (create the dir first as root)
-- [ ] Find the denial in `/var/log/secure` (RHEL) / `/var/log/auth.log` (Ubuntu) and in `journalctl _COMM=sudo`
-- [ ] **(Lab only!)** Temporarily allow `labdev` `/usr/bin/systemctl *` and prove escalation via `sudo systemctl edit --full orders-api` (change `User=` to root and `ExecStart=` to something visible). Then **remove** the rule and restore the unit
-- [ ] Check the systemd version (`systemctl --version`) and test whether `sudo journalctl` allows `!bash` in the pager on each distro
-
-**ACLs**
-- [ ] Implement 3.1 and 3.3, then test as each user: `sudo -iu labdev touch /srv/orders/app/x`, `sudo -iu labaudit cat ...`, `sudo -iu labaudit touch ...` (denied)
-- [ ] Create a file as `labdev` with `umask 022` in `/srv/orders/app` and verify the group still has `rw` (default ACL) with `getfacl`
-- [ ] `chmod g-w` a file with ACLs, watch `#effective` in `getfacl`, then fix the mask
-- [ ] Back up the ACLs with `getfacl -R`, remove them with `setfacl -b -R`, and restore them
-
-**polkit**
-- [ ] Add the rule from section 4, and as `labdev` run `systemctl restart orders-api` without sudo (works) and `systemctl restart sshd` (prompt/denied)
-- [ ] Explore with `pkaction | grep -i systemd` and `pkaction --verbose --action-id org.freedesktop.systemd1.manage-units`
-
-**Limits**
-- [ ] Add the `limits.d` file from 5.1, log in again as `labdev`, and check `ulimit -n`, `ulimit -Hn`, and `ulimit -u`
-- [ ] Raise the soft limit as `labdev` (up to the hard limit), then try to exceed the hard limit
-- [ ] Compare `cat /proc/$(pgrep -o -u orders sleep)/limits` with your shell's `ulimit -a`. Then set `LimitNOFILE=4096` in the unit, restart, and check again
-- [ ] Set `MemoryMax=50M` on `orders-api` and check `systemctl status orders-api` (memory line)
-- [ ] Cap `labdev`'s user slice with `systemctl set-property user-<UID>.slice MemoryMax=500M`
-- [ ] **RHEL:** on a spare XFS disk/LV mounted with `uquota`, set and report quotas with `xfs_quota`. **Ubuntu:** on a spare ext4 filesystem, use `quotacheck`, `quotaon`, `setquota`, `repquota`
-
-**PAM and login control (snapshot + second session!)**
-- [ ] Read `/etc/pam.d/sshd`, `/etc/pam.d/sudo`, and `/etc/pam.d/su`, and identify each type and control
-- [ ] **RHEL:** `authselect current`, then `authselect enable-feature with-faillock`; test failed logins with `faillock --user labdev`
-- [ ] **Ubuntu:** run `sudo pam-auth-update` and look at the options (cancel without changes, or enable mkhomedir)
-- [ ] Add `AllowGroups platform-sre app-devs auditors <your-group>` in an sshd drop-in, test `ssh labaudit@localhost` (allowed) and a user outside those groups (denied), then remove it
-- [ ] Enable `pam_access` and restrict `app-devs` to `LOCAL` only; test with SSH vs. `su -`
-- [ ] Create `/etc/nologin` with a message, try to log in as `labdev`, then remove it
-
-**Audit**
-- [ ] Run the audit commands in section 8 and write a short "access report" for your VM
-
----
-
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. Why should access be designed around roles (groups) rather than individuals?
 > Rules stay small and understandable; adding or removing a person is just a group membership change, which is easy to audit and to offboard.
@@ -606,7 +618,7 @@ Use the lab scenario from section 0 on **both** VMs.
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Deeper sudo controls, PAM internals, cgroups, and enterprise access models.

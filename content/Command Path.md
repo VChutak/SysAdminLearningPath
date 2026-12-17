@@ -108,6 +108,16 @@ Check the exit code of the last command with `echo $?`. Codes 126 and 127 in **c
 > [!tip] Distro difference: Ubuntu suggests packages
 > On Ubuntu, a missing command often prints `Command 'tree' not found, but can be installed with: sudo apt install tree` (the `command-not-found` helper). On **RHEL servers** you just get `command not found`. Find the package with `dnf provides '*/tree'`. This is very useful on the RHCSA.
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] In `~/lab/path`, run `hello` (fails), `./hello` (works), and `echo $?` after each (127 vs. 0)
+- [ ] Run `chmod -x hello && ./hello; echo $?` (126), then restore with `chmod +x hello`
+- [ ] Temporarily prepend `~/lab/path` to PATH and run `hello`. Open a new terminal and check it's gone
+- [ ] Put `hello` only in `~/.local/bin` and run `sudo hello`. Read the error, then try `sudo "$(command -v hello)"`
+- [ ] Run `export PATH="$PATH:"` (trailing colon), then `cd ~/lab/path && hello`. It now works without `./`, because of the empty entry. Close the shell afterwards
+
 ---
 
 ## 3. Which Program Actually Runs? (Exact Precedence Order)
@@ -133,6 +143,10 @@ command -v kubectl       # script-friendly: prints the path, or nothing (exit co
 
 > [!warning] Don't rely on `which`
 > `which` only searches `$PATH` and can't see aliases, functions, or builtins. On RHEL it's even aliased to a wrapper that behaves differently than on Ubuntu, and it's often not installed on minimal images. Use `type -a` interactively and `command -v` in scripts (see [[Basic Commands]]).
+
+**Practice:**
+
+- [ ] Run `type -a ls python3 cd echo` and `type -t` on each. Which are aliases, builtins, and files?
 
 ---
 
@@ -226,6 +240,10 @@ Wrapping both sides in colons (`":$PATH:"`) makes the match exact, so `/usr/bin`
 >
 > - [ ] Lab `path-own-bin` passed
 
+**Practice:**
+
+- [ ] Copy `hello` into `~/.local/bin`. On Ubuntu, note whether you had to log out and back in
+
 ## 5. The Command Hash Table Trap (`hash -r`)
 
 To avoid scanning every PATH directory each time, Bash **remembers** where it found each command (the hash table).
@@ -245,6 +263,11 @@ bash: /usr/local/bin/kubectl: No such file or directory
 ```
 
 **Fix for both:** `hash -r` (or open a new shell).
+
+**Practice:**
+
+- [ ] Create `~/.local/bin/ls` containing `#!/bin/bash` and `echo "fake ls"`, make it executable, then run `hash -r` and `ls`. The **fake** runs, even through the `ls --color=auto` alias, because the alias still looks up `ls` in PATH, and `~/.local/bin` comes first. `\ls` and `command ls` run the fake too; only `/usr/bin/ls` gets the real one. Remove the fake afterwards: this is exactly how PATH hijacking works
+- [ ] Run `hello`, check `type hello` ("hashed"), move it to `~/bin/` (`mkdir -p ~/bin`), run `hello` again, read the error, then run `hash -r`
 
 ---
 
@@ -334,6 +357,12 @@ Then run `sudo systemctl daemon-reload && sudo systemctl restart myapp`. See [[0
 - **Ansible**: the `command`/`shell` modules run non-interactive shells that don't load `~/.bashrc`. Use full paths or `environment: { PATH: "..." }` on the task.
 - **CI runners** (GitHub Actions, GitLab): every job starts fresh. Add tool directories explicitly (e.g. `$GITHUB_PATH`).
 
+**Practice:**
+
+- [ ] Compare `printenv PATH` with `sudo printenv PATH`, and read `secure_path` with `sudo grep -r secure_path /etc/sudoers /etc/sudoers.d/`
+- [ ] Add a cron job `* * * * * echo "$PATH" > /tmp/cronpath.txt` via `crontab -e`. After a minute, compare it with your PATH. **Remove the job afterwards**
+- [ ] Run `systemctl show-environment` and compare it with your shell PATH
+
 ---
 
 ## 7. Security: Keep Your PATH Clean
@@ -383,6 +412,10 @@ This is also a common finding in security audits (CIS benchmarks check root's PA
 >
 > - [ ] Lab `path-clean` passed
 
+**Practice:**
+
+- [ ] Run the audit snippets from section 7 against your PATH and root's PATH
+
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
 
 | Topic | RHEL / Alma / Rocky | Ubuntu |
@@ -398,6 +431,11 @@ This is also a common finding in security audits (CIS benchmarks check root's PA
 | Extra PATH entries | none | `/usr/games`, `/usr/local/games`, `/snap/bin` |
 | Switch default `python3`/`java` version | `alternatives --config java` | `update-alternatives --config java` |
 
+**Practice:**
+
+- [ ] Run `echo "$PATH" | tr ':' '\n'` as your user, then in `sudo -i`, then in `su -` (RHEL). Compare the three lists
+- [ ] RHEL: `alternatives --list | head`; Ubuntu: `update-alternatives --get-selections | head`
+
 ---
 
 ## 9. Legacy vs. Modern Binary Locations & Practices
@@ -412,6 +450,10 @@ This is also a common finding in security audits (CIS benchmarks check root's PA
 | Relying on `~/.bashrc` PATH in services | Absolute paths or `Environment=PATH=...` in systemd units | Services and cron don't read shell startup files |
 | Manually juggling versions in PATH | **Version managers** (`pyenv`, `nvm`, `mise`, `asdf`) or **virtualenvs** (`source venv/bin/activate` prepends `venv/bin`) | They work by putting "shims" or a venv `bin/` **first** in PATH, which is why `type -a python3` shows several entries |
 | Multiple Java/Python versions fighting over PATH | **`alternatives`** (RHEL) / **`update-alternatives`** (Ubuntu): `/usr/bin/java` → `/etc/alternatives/java` → real binary | The system-supported way to choose a default version |
+
+**Practice:**
+
+- [ ] Create a Python venv (`python3 -m venv ~/lab/venv && source ~/lab/venv/bin/activate`) and check `type -a python3` and `echo $PATH`. Then `deactivate`
 
 ---
 
@@ -430,43 +472,7 @@ This is also a common finding in security audits (CIS benchmarks check root's PA
 
 ---
 
-## 11. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**Reading PATH**
-- [ ] Run `echo "$PATH" | tr ':' '\n'` as your user, then in `sudo -i`, then in `su -` (RHEL). Compare the three lists
-- [ ] Run `type -a ls python3 cd echo` and `type -t` on each. Which are aliases, builtins, and files?
-- [ ] Run `command -v tree; echo $?` before and after installing `tree`
-
-**Running your own scripts**
-- [ ] In `~/lab/path`, run `hello` (fails), `./hello` (works), and `echo $?` after each (127 vs. 0)
-- [ ] Run `chmod -x hello && ./hello; echo $?` (126), then restore with `chmod +x hello`
-- [ ] Temporarily prepend `~/lab/path` to PATH and run `hello`. Open a new terminal and check it's gone
-- [ ] Copy `hello` into `~/.local/bin`. On Ubuntu, note whether you had to log out and back in
-
-**Precedence and the hash table**
-- [ ] Create `~/.local/bin/ls` containing `#!/bin/bash` and `echo "fake ls"`, make it executable, then run `hash -r` and `ls`. The **fake** runs, even through the `ls --color=auto` alias, because the alias still looks up `ls` in PATH, and `~/.local/bin` comes first. `\ls` and `command ls` run the fake too; only `/usr/bin/ls` gets the real one. Remove the fake afterwards: this is exactly how PATH hijacking works
-- [ ] Run `hello`, check `type hello` ("hashed"), move it to `~/bin/` (`mkdir -p ~/bin`), run `hello` again, read the error, then run `hash -r`
-
-**sudo, cron, systemd**
-- [ ] Compare `printenv PATH` with `sudo printenv PATH`, and read `secure_path` with `sudo grep -r secure_path /etc/sudoers /etc/sudoers.d/`
-- [ ] Put `hello` only in `~/.local/bin` and run `sudo hello`. Read the error, then try `sudo "$(command -v hello)"`
-- [ ] Add a cron job `* * * * * echo "$PATH" > /tmp/cronpath.txt` via `crontab -e`. After a minute, compare it with your PATH. **Remove the job afterwards**
-- [ ] Simulate cron's environment: `env -i PATH=/usr/bin:/bin HOME="$HOME" /bin/sh -c 'command -v hello || echo "not found"'`
-- [ ] Run `systemctl show-environment` and compare it with your shell PATH
-
-**Security**
-- [ ] Run the audit snippets from section 7 against your PATH and root's PATH
-- [ ] Run `export PATH="$PATH:"` (trailing colon), then `cd ~/lab/path && hello`. It now works without `./`, because of the empty entry. Close the shell afterwards
-
-**Versions**
-- [ ] RHEL: `alternatives --list | head`; Ubuntu: `update-alternatives --get-selections | head`
-- [ ] Create a Python venv (`python3 -m venv ~/lab/venv && source ~/lab/venv/bin/activate`) and check `type -a python3` and `echo $PATH`. Then `deactivate`
-
----
-
-## 12. Self-Check Questions
+## 11. Self-Check Questions
 
 > [!question]- 1. What is `$PATH`, and in what order is it searched?
 > A colon-separated list of directories where the shell looks for commands. Left to right; the first match wins.
@@ -506,7 +512,7 @@ Do these on **both** VMs.
 
 ---
 
-## 13. Advanced (Read After You're Comfortable With Sections 1–12)
+## 12. Advanced (Read After You're Comfortable With Sections 1–12)
 
 > [!info] This section is optional for now
 > These are the internals behind PATH resolution and the edge cases you'll hit in automation and security work.
@@ -588,6 +594,11 @@ strace -f -e trace=execve bash -c 'mytool --version' 2>&1 | head
 # 4. Is it a shebang interpreter problem?
 head -1 /path/to/script        # does the interpreter path exist on THIS host?
 ```
+
+**Practice:**
+
+- [ ] Run `command -v tree; echo $?` before and after installing `tree`
+- [ ] Simulate cron's environment: `env -i PATH=/usr/bin:/bin HOME="$HOME" /bin/sh -c 'command -v hello || echo "not found"'`
 
 ---
 

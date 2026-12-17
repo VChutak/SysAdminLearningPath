@@ -178,6 +178,10 @@ output "urls" {
 
 References (`docker_network.app.id`) tell Terraform the order: it builds a dependency graph and creates independent resources in parallel. You almost never need `depends_on`.
 
+**Practice:**
+
+- [ ] Run `terraform state list` and `terraform output -json urls`
+
 ---
 
 ## 3. Init, Format, Validate
@@ -196,6 +200,10 @@ Success! The configuration is valid.
 ```
 
 **`.terraform.lock.hcl`** records the exact provider versions and checksums chosen. Commit it, so CI and your colleagues use the same providers; upgrade deliberately with `terraform init -upgrade`. Do **not** commit the `.terraform/` folder (downloaded plugins) or state files.
+
+**Practice:**
+
+- [ ] Write the four files above and run `init`, `fmt`, `validate`
 
 ---
 
@@ -273,6 +281,13 @@ Plan: 2 to add, 0 to change, 2 to destroy.
 > [!warning] Always read the destroy count
 > For a container, a replacement is a short outage. For a database or a disk it is **data loss**. Before every apply, check the `to destroy` number and search the plan for `must be replaced`. For critical resources add `lifecycle { prevent_destroy = true }`, which makes any plan that would destroy them fail.
 
+**Practice:**
+
+- [ ] Plan with `-out`, apply the saved plan, and `curl` both containers
+- [ ] Plan a port change and find the `forces replacement` line
+- [ ] Add `lifecycle { prevent_destroy = true }` to the network and try `terraform destroy`
+- [ ] Destroy everything and confirm with `docker ps`
+
 ---
 
 ## 5. Variables and Validation
@@ -297,6 +312,11 @@ env must be dev, staging or prod.
 ```
 
 Mark secrets with `sensitive = true` so they are hidden in plan output. They are still stored in the state in plain text (see [[Terraform State & Backends]]); in recent versions, `ephemeral` variables and resources avoid storing them at all.
+
+**Practice:**
+
+- [ ] Scale to three replicas with `-var`, then back to two
+- [ ] Trigger the validation error with `-var env=test`
 
 ---
 
@@ -343,19 +363,6 @@ Everything in this spine applies to both. The certification is Terraform's.
 - **Hard-coded values everywhere**: IDs, regions, CIDRs. Move them into variables, locals or data sources.
 - **Provider upgrades** that rename attributes. Read the provider's changelog and upgrade in a branch with a plan.
 - **Unpinned versions** (`version = ">= 3"`) that suddenly pull a new major version. Use `~>`.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Write the four files above and run `init`, `fmt`, `validate`
-- [ ] Plan with `-out`, apply the saved plan, and `curl` both containers
-- [ ] Scale to three replicas with `-var`, then back to two
-- [ ] Plan a port change and find the `forces replacement` line
-- [ ] Trigger the validation error with `-var env=test`
-- [ ] Run `terraform state list` and `terraform output -json urls`
-- [ ] Add `lifecycle { prevent_destroy = true }` to the network and try `terraform destroy`
-- [ ] Destroy everything and confirm with `docker ps`
 
 ---
 

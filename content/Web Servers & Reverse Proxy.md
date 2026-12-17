@@ -116,6 +116,11 @@ server {
 >
 > - [ ] Lab `nginx-proxy` passed
 
+**Practice:**
+
+- [ ] Configure an nginx `location` block to reverse-proxy to a simple local test application, and confirm `X-Forwarded-For` is being set correctly
+- [ ] Set up nginx with TLS termination using a self-signed or Let's Encrypt certificate, and confirm plain HTTP redirects to HTTPS
+
 ## 3. HAProxy: Core Concepts
 
 HAProxy's configuration is organized around four section types, and understanding what each one is for is most of understanding HAProxy itself:
@@ -163,6 +168,12 @@ frontend stats
 ```
 HAProxy's built-in real-time stats dashboard (showing each backend's health, connection counts, and response times at a glance) is one of its most practically useful features for day-to-day operations — genuinely worth enabling on any non-trivial deployment, usually restricted to an internal network or behind authentication rather than exposed publicly.
 
+**Practice:**
+
+- [ ] Install HAProxy, configure a `frontend`/`backend` pair load-balancing across two or three test servers, and confirm `balance roundrobin` distributes requests evenly
+- [ ] Deliberately stop one backend server and confirm HAProxy's health check correctly removes it from rotation without any requests failing
+- [ ] Enable HAProxy's stats page and use it to watch real traffic distribution live
+
 ---
 
 ## 4. nginx vs. HAProxy: When to Reach for Which
@@ -204,6 +215,10 @@ sudo ausearch -m AVC -ts recent
 ```
 On Ubuntu, AppArmor doesn't confine nginx by default, and the firewall (`ufw`) is usually inactive: `sudo ufw allow 'Nginx Full'` when it is enabled. See [[SELinux]] and [[Firewall]].
 
+**Practice:**
+
+- [ ] Install nginx, create a server block for a test domain, and confirm it serves static content correctly
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -223,16 +238,6 @@ On Ubuntu, AppArmor doesn't confine nginx by default, and the firewall (`ufw`) i
 - **HAProxy ACLs**: pattern-matching rules (`acl is_api path_beg /api`) that let one `frontend` route different paths or hostnames to entirely different `backend` pools — HAProxy's equivalent of nginx's `location` block routing, with a more explicit, rule-based syntax.
 - **Rate limiting**: both tools support it natively (`limit_req` in nginx, `stick-table` with rate tracking in HAProxy) — a first line of defense against abuse or accidental traffic spikes, implemented at the proxy layer rather than burdening every individual backend with its own rate-limiting logic.
 - **Connection draining during a deploy**: gracefully taking a backend out of rotation (stop sending *new* connections, let *existing* ones finish) before actually stopping it — HAProxy supports this natively via its admin socket (`set server backend/web1 state drain`); achieving the same with nginx typically requires removing the backend from the config and reloading, a cruder but workable equivalent.
-
----
-
-## Hands-On Checklist
-- [ ] Install nginx, create a server block for a test domain, and confirm it serves static content correctly
-- [ ] Configure an nginx `location` block to reverse-proxy to a simple local test application, and confirm `X-Forwarded-For` is being set correctly
-- [ ] Set up nginx with TLS termination using a self-signed or Let's Encrypt certificate, and confirm plain HTTP redirects to HTTPS
-- [ ] Install HAProxy, configure a `frontend`/`backend` pair load-balancing across two or three test servers, and confirm `balance roundrobin` distributes requests evenly
-- [ ] Deliberately stop one backend server and confirm HAProxy's health check correctly removes it from rotation without any requests failing
-- [ ] Enable HAProxy's stats page and use it to watch real traffic distribution live
 
 ---
 

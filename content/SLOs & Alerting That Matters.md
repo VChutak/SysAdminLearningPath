@@ -68,6 +68,10 @@ Good SLIs:
 
 The budget is a decision tool: with budget left, ship features and take risks; with the budget spent, slow down releases and spend time on reliability. That is why 100% is the wrong target: it leaves no room to change anything.
 
+**Practice:**
+
+- [ ] Define an availability and a latency SLI for one service, and an SLO with its error budget in minutes
+
 ---
 
 ## 2. Burn Rate
@@ -138,6 +142,12 @@ Every alert has:
 
 **SLO tooling:** writing these by hand for many services is tedious. **Sloth** and **Pyrra** generate the recording rules and alerts from a short SLO spec, and the **OpenSLO** format describes SLOs vendor-neutrally. They produce the same kind of rules as above.
 
+**Practice:**
+
+- [ ] Write recording rules for the SLI at 5m, 30m, 1h and 6h
+- [ ] Write fast-burn and slow-burn alerts with `for`, severity, summary and runbook link
+- [ ] Write a no-data alert
+
 ---
 
 ## 4. Test the Rules Before Production
@@ -192,6 +202,10 @@ When a test fails, it prints what it expected and what it got:
         got:[ 0: Labels:{alertname="CheckoutErrorBudgetFastBurn", service_name="shop-api", severity="page"} ... ]
 ```
 
+**Practice:**
+
+- [ ] Unit-test the alerts with `promtool test rules` and make one test fail on purpose
+
 ---
 
 ## 5. Alertmanager: Route, Group, Inhibit, Silence
@@ -244,6 +258,10 @@ Found:
 oncall
 ```
 
+**Practice:**
+
+- [ ] Route pages and tickets to different receivers, add an inhibit rule, test routes with `amtool`
+
 ---
 
 ## 6. Break It and Watch
@@ -291,6 +309,10 @@ ShopApiNoTelemetry pending
 
 The fast burn is gone: no requests, no 5-minute ratio, nothing to compare. A total outage made the error alert *resolve*. Only the no-data alert catches it (and the slow burn, until its 30-minute window empties too).
 
+**Practice:**
+
+- [ ] Break a service, watch the alert go pending then firing, silence it, fix it, watch it resolve
+
 ---
 
 ## 7. Alerts That Matter
@@ -311,18 +333,6 @@ The fast burn is gone: no requests, no 5-minute ratio, nothing to compare. A tot
 - **An outage that paged nobody** because the error-ratio alert had no data. Add the no-data alert.
 - **Silences that never end** (set for 30 days and forgotten) hiding a new problem.
 - **SLOs nobody agreed to**: set them with the product owner, from real user expectations and past data.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Define an availability and a latency SLI for one service, and an SLO with its error budget in minutes
-- [ ] Write recording rules for the SLI at 5m, 30m, 1h and 6h
-- [ ] Write fast-burn and slow-burn alerts with `for`, severity, summary and runbook link
-- [ ] Write a no-data alert
-- [ ] Unit-test the alerts with `promtool test rules` and make one test fail on purpose
-- [ ] Route pages and tickets to different receivers, add an inhibit rule, test routes with `amtool`
-- [ ] Break a service, watch the alert go pending then firing, silence it, fix it, watch it resolve
 
 ---
 

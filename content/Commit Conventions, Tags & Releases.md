@@ -65,6 +65,10 @@ Co-Authored-By: Jane Doe <jane@example.com>
 
 A year later, `git log` and `git blame` ([[Git for Sysadmins]]) are how someone finds out why a setting is what it is. "fix stuff" tells them nothing.
 
+**Practice:**
+
+- [ ] Rewrite three of your recent commit messages in the subject, body, trailer format
+
 ---
 
 ## 2. Conventional Commits
@@ -91,6 +95,10 @@ git commit -q --allow-empty -m "docs: update README"
 ```
 
 Only `feat` and `fix` are defined by the specification itself; the other types come from common configurations (the Angular convention). With squash merges ([[Branching Workflows & Pull Requests]]) the pull request title becomes the commit subject, so teams check the **title** format in CI rather than every commit.
+
+**Practice:**
+
+- [ ] Make one `feat`, one `fix` and one breaking commit; say which version each would produce from `1.4.2`
 
 ---
 
@@ -169,6 +177,13 @@ git ls-remote --tags origin | grep -vc '\^{}'      # 4: every release tag is on 
 
 **Never move a published tag.** Others have already fetched it, and Git does not update an existing tag on fetch; their `v1.2.0` and yours would differ silently. Release `v1.2.1` instead. **Signed tags** (`git tag -s`, or `tag.gpgSign true`) prove who made the release: [[Signed Commits & Secret Scanning]].
 
+**Practice:**
+
+- [ ] Create an annotated and a lightweight tag; compare them with `git cat-file -t` and `git show`
+- [ ] List tags in version order with `--sort=-v:refname`
+- [ ] Push tags with `--follow-tags` and check them with `git ls-remote --tags origin`
+- [ ] Run `git describe` on a tagged commit and three commits later
+
 ---
 
 ## 5. A Changelog From History
@@ -189,6 +204,10 @@ git shortlog -sn v1.0.0..HEAD                                        # commits p
 
 **Release tools** do all of this automatically from conventional commits: read the commits since the last tag, decide the bump, write `CHANGELOG.md`, tag, and create the GitHub or GitLab release. **release-please** opens a "release PR" that you merge to release; **semantic-release** releases on every merge to `main`. Either way, the commit messages are the input, which is why teams enforce the format.
 
+**Practice:**
+
+- [ ] Generate a changelog for a range of tags with `git log --format`
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -198,18 +217,6 @@ git shortlog -sn v1.0.0..HEAD                                        # commits p
 - **CI fails on the pull request title.** The repository checks the Conventional Commits format; rename the title (`fix: ...`), not the commits.
 - **"Should this be MAJOR?"** If anyone who uses it must change something (a config key, an API field, a CLI flag), yes.
 - **`fatal: No names found, cannot describe anything.`** There is no annotated tag yet; tag a first release, or use `git describe --tags --always`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Rewrite three of your recent commit messages in the subject, body, trailer format
-- [ ] Make one `feat`, one `fix` and one breaking commit; say which version each would produce from `1.4.2`
-- [ ] Create an annotated and a lightweight tag; compare them with `git cat-file -t` and `git show`
-- [ ] List tags in version order with `--sort=-v:refname`
-- [ ] Push tags with `--follow-tags` and check them with `git ls-remote --tags origin`
-- [ ] Run `git describe` on a tagged commit and three commits later
-- [ ] Generate a changelog for a range of tags with `git log --format`
 
 ---
 

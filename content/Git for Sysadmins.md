@@ -71,6 +71,10 @@ mkdir -p etc/nginx etc/ssh
 
 This is the whole idea behind **"infrastructure as code"**: configuration (and the scripts/playbooks that enforce it) lives in a repository, changes go through the same diff/review/commit discipline as application code, and the repository **is** the audit trail — see [[Ansible Basics]] for playbooks specifically, this note is the version-control layer underneath them (and under raw config files directly, where Ansible isn't in use yet).
 
+**Practice:**
+
+- [ ] Tag a commit, then `git checkout` that tag to confirm it reproduces the exact state
+
 ---
 
 ## 2. The Core Loop: `add`, `commit`, `diff`, `log`, `blame`
@@ -153,6 +157,12 @@ git show v1.0-hardened --stat            # what that tag points at
 ```
 A tag is a **permanent, named bookmark** to a specific commit — invaluable for "this is the configuration state we validated and signed off on; here's exactly how to get back to it" (`git checkout v1.0-hardened`).
 
+**Practice:**
+
+- [ ] Initialize a repo, commit two tracked "config files," make a change, and read the `git diff` before committing it
+- [ ] Run `git log --oneline` and `git log -p -- FILE` on that file's history
+- [ ] Run `git blame` on a file with more than one commit touching it
+
 ---
 
 ## 3. Undoing Changes: `revert` (Safe) vs `reset --hard` (Destructive)
@@ -219,6 +229,11 @@ git log --oneline
 > [!failure] `reset --hard` on a shared branch is how teams lose each other's work
 > If this repo had already been pushed and a colleague had pulled it, their local history still has the two "erased" commits. The next time *they* push, Git will refuse (Section 5) or, if someone force-pushes to "fix" it, **genuinely delete** whatever anyone else had built on top of those commits. `reset --hard` is a **local cleanup tool for commits nobody else has seen yet** — never a rollback tool for something already shared. For a shared/production config repo, `revert` is almost always the right answer.
 
+**Practice:**
+
+- [ ] Make a "bad" commit, then undo it with `git revert` and confirm both commits remain in `git log`
+- [ ] On a throwaway copy, undo the same bad commit with `git reset --hard HEAD~1` and compare what `git log` looks like afterward
+
 ---
 
 ## 4. Branches and Merge Conflicts (Tested, Real Conflict)
@@ -273,6 +288,10 @@ I resolved it by keeping both changes (TLS **and** the extra port), confirmed th
 > [!tip] `git merge --abort` is always available
 > If a conflict looks messier than expected, `git merge --abort` cleanly backs out of the merge attempt entirely, restoring the pre-merge state — no harm done, try again with more care (or ask the other author what they intended).
 
+**Practice:**
+
+- [ ] Create two branches that edit the same line differently, merge them, and resolve the resulting conflict by hand
+
 ---
 
 ## 5. Working With a Remote: Push, Clone, and Rejected Pushes (Tested)
@@ -307,6 +326,11 @@ git push origin main     # now succeeds
 ```
 > [!failure] Never "fix" a rejected push with `--force` out of frustration
 > `git push --force` **overwrites** the remote branch with your local history, discarding whatever commits existed there that you don't have — exactly the shared-history destruction described in Section 3.2. `git pull` (integrate, then push normally) is the correct response to a rejected push nearly every time. Reserve `--force` (or the safer `--force-with-lease`) for rare, deliberate history rewrites everyone involved has agreed to.
+
+**Practice:**
+
+- [ ] Create a bare repo, push to it, clone it fresh elsewhere, and confirm the history matches
+- [ ] Reproduce a rejected push between two clones, then resolve it with `git pull`
 
 ---
 
@@ -372,6 +396,11 @@ The commit was **refused** (exit code 1) — exactly the "catch it before it's p
 >
 > - [ ] Lab `git-config` passed
 
+**Practice:**
+
+- [ ] Write a `.gitignore`, deliberately pick a filename it does NOT match, and confirm with `git status --short`
+- [ ] Write and test a pre-commit hook that blocks committing a file matching a pattern you choose
+
 ## 7. RHEL vs Ubuntu Differences
 
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |
@@ -418,23 +447,7 @@ Git itself behaves identically on both — this is one of the few tools in this 
 
 ---
 
-## 9. Hands-On Checklist
-
-- [ ] Initialize a repo, commit two tracked "config files," make a change, and read the `git diff` before committing it
-- [ ] Run `git log --oneline` and `git log -p -- FILE` on that file's history
-- [ ] Run `git blame` on a file with more than one commit touching it
-- [ ] Make a "bad" commit, then undo it with `git revert` and confirm both commits remain in `git log`
-- [ ] On a throwaway copy, undo the same bad commit with `git reset --hard HEAD~1` and compare what `git log` looks like afterward
-- [ ] Create two branches that edit the same line differently, merge them, and resolve the resulting conflict by hand
-- [ ] Create a bare repo, push to it, clone it fresh elsewhere, and confirm the history matches
-- [ ] Reproduce a rejected push between two clones, then resolve it with `git pull`
-- [ ] Write a `.gitignore`, deliberately pick a filename it does NOT match, and confirm with `git status --short`
-- [ ] Write and test a pre-commit hook that blocks committing a file matching a pattern you choose
-- [ ] Tag a commit, then `git checkout` that tag to confirm it reproduces the exact state
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- What's the key difference between `git revert` and `git reset --hard`, and when would you use each?
 > `revert` creates a **new commit** undoing a previous one, preserving all history — safe for anything already shared/pushed. `reset --hard` **erases** commits entirely and rewrites history — only safe for your own local, not-yet-shared commits.

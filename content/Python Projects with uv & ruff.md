@@ -99,6 +99,11 @@ build-backend = "uv_build"
 
 With `src/diskcheck/`, Python can only import the package after it has been installed into the environment. That sounds like a nuisance but it is the point: your tests then run against the installed package, exactly as users will get it, and not against whatever file happens to sit in the current directory. `uv run` installs the project for you (as an editable install), so you never notice the extra step.
 
+**Practice:**
+
+- [ ] `uv init --package diskcheck` and read every file it made
+- [ ] Write the `diskcheck` code from section 4 and run it with two thresholds, then check `$?`
+
 ---
 
 ## 2. Dependencies and the Lock File
@@ -172,6 +177,13 @@ print(httpx.get("https://example.com", timeout=10).status_code)
 
 `chmod +x fetch.py && ./fetch.py` then works on any machine that has uv, with no setup. This is a good middle ground between a Bash script and a full project.
 
+**Practice:**
+
+- [ ] Install uv for your user and run `uv --version`
+- [ ] `uv add httpx pyyaml` and `uv add --dev pytest ruff mypy`; open `uv.lock` and find httpx in it
+- [ ] Delete `.venv`, run `uv sync`, and see it come back identical
+- [ ] Write a PEP 723 single-file script and run it with `./script.py`
+
 ---
 
 ## 3. Lint and Format with `ruff`
@@ -212,6 +224,11 @@ select = ["E", "F", "I", "B", "UP", "S"]
 > [!tip] Format, then never argue about format again
 > The value of a formatter is that nobody discusses layout in code review. Run `ruff format` on save in your editor and `ruff format --check` in CI. The style it produces follows PEP 8.
 
+**Practice:**
+
+- [ ] Break the formatting on purpose, run `ruff format --check`, then `ruff format`
+- [ ] Add `select = ["E", "F", "I", "B", "UP", "S"]` and fix what `ruff check` reports
+
 ---
 
 ## 4. Code Layout for a Small Tool
@@ -225,7 +242,6 @@ import shutil
 import sys
 from dataclasses import dataclass
 
-
 @dataclass
 class Result:
     mount: str
@@ -236,11 +252,9 @@ class Result:
     def ok(self) -> bool:
         return self.used_pct < self.limit
 
-
 def check(mount: str, limit: int) -> Result:
     usage = shutil.disk_usage(mount)
     return Result(mount, round(usage.used / usage.total * 100, 1), limit)
-
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
@@ -248,7 +262,6 @@ def main(argv: list[str] | None = None) -> int:
     for r in results:
         print(f"{'OK  ' if r.ok else 'FAIL'} {r.mount:<10} {r.used_pct:5.1f}% (limit {r.limit}%)")
     return 0 if all(r.ok for r in results) else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
@@ -289,6 +302,10 @@ uv tool uninstall diskcheck
 
 The `.whl` (wheel) is what you would upload to a package index, or copy to a server. Internal tools are often published to a private index (Artifactory, Nexus, GitLab's package registry) instead of PyPI.
 
+**Practice:**
+
+- [ ] `uv build` and install the wheel with `uv tool install`
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -298,20 +315,6 @@ The `.whl` (wheel) is what you would upload to a package index, or copy to a ser
 - **Other project tools**: Poetry, PDM, Hatch and pip-tools solve the same problem. They all read `[project]` in `pyproject.toml` now, so the concepts carry over; only the commands differ.
 - **CI that runs `pip install -r requirements.txt` without pins** and breaks one morning because a dependency released a new major version. A committed lock file plus `uv sync --locked` prevents that.
 - **`ModuleNotFoundError` in a `src/` project when running `python src/diskcheck/__init__.py` directly.** Use `uv run diskcheck` or `uv run python -m diskcheck`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Install uv for your user and run `uv --version`
-- [ ] `uv init --package diskcheck` and read every file it made
-- [ ] `uv add httpx pyyaml` and `uv add --dev pytest ruff mypy`; open `uv.lock` and find httpx in it
-- [ ] Delete `.venv`, run `uv sync`, and see it come back identical
-- [ ] Write the `diskcheck` code from section 4 and run it with two thresholds, then check `$?`
-- [ ] Break the formatting on purpose, run `ruff format --check`, then `ruff format`
-- [ ] Add `select = ["E", "F", "I", "B", "UP", "S"]` and fix what `ruff check` reports
-- [ ] Write a PEP 723 single-file script and run it with `./script.py`
-- [ ] `uv build` and install the wheel with `uv tool install`
 
 ---
 

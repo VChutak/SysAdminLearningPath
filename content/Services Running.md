@@ -137,6 +137,15 @@ sudo ss -tlnp | grep systemd
 ```
 So on Ubuntu 22.10+ you configure the SSH port in `ssh.socket` (or a drop-in), not only in `sshd_config`.
 
+**Practice:**
+
+- [ ] On both distros: `systemctl --failed`, `systemctl is-system-running`, running services, enabled unit files, timers, sockets, masked units
+- [ ] Install a package that ships a service (e.g. `httpd`/`apache2`) and compare its state right after install on RHEL vs. Ubuntu (`systemctl is-enabled`, `is-active`, `status` preset line)
+- [ ] Read a full `systemctl status` for `sshd`/`ssh`; find the unit file path, drop-ins (`systemctl cat`), main PID, and cgroup
+- [ ] Create a crash-looping test unit: `/etc/systemd/system/crashy.service` with `ExecStart=/bin/false`, `Restart=always`, `RestartSec=2`; start it; watch `activating (auto-restart)`, then `failed (Result: start-limit-hit)`; check `NRestarts`; `reset-failed` and remove it
+- [ ] Find an `active (exited)` unit and explain why it's normal (`systemctl cat` shows `Type=oneshot` + `RemainAfterExit=yes`)
+- [ ] Ubuntu 22.10+: find `ssh.socket` in `systemctl list-sockets` and see `systemd` owning port 22 in `ss`
+
 ---
 
 ## 2. Correlating Services to Open Network Ports (`ss -tulpn`)
@@ -205,6 +214,14 @@ Also cloud security groups / network ACLs, and the load balancer's health check.
 >
 > - [ ] Lab `services-listeners` passed
 
+**Practice:**
+
+- [ ] `mask` a test service, try to start it, `unmask` it
+- [ ] Change Apache/httpd to listen on `127.0.0.1:8080`; confirm with `ss`, `curl` locally (works) and from another VM (refused); revert
+- [ ] RHEL: set httpd to port 8081, see it fail with `Permission denied`, find the AVC, fix it with `semanage port -a -t http_port_t -p tcp 8081`, open the port in firewalld, test from another VM
+- [ ] Create a port conflict (`python3 -m http.server 8080` in one terminal, then start a service on 8080); find the holder with `ss 'sport = :8080'`, `lsof -i :8080`, `fuser -v 8080/tcp`
+- [ ] For one service, do the full check: `is-active`, `is-enabled`, `ss -tlnp`, `firewall-cmd --list-all` / `ufw status`, `curl` locally, `nc -zv` from another VM
+
 ## 3. Mapping Processes to Services (Process Trees & cgroups)
 
 ```bash
@@ -219,6 +236,12 @@ systemd-cgtop                      # live CPU/memory/IO per cgroup (needs accoun
 ```
 - Every systemd service has its own **cgroup**, so systemd can see and stop **all** its processes, including children that double-forked. That's why `systemctl stop` is more reliable than killing a PID.
 - `system.slice` = services; `user.slice/user-1000.slice/session-5.scope` = things started from a login session; `machine.slice` = VMs and systemd-nspawn/podman containers (depending on setup).
+
+**Practice:**
+
+- [ ] `sudo ss -tulpn`; map every listening port to a process and unit (`ps -o pid,unit,args -p PID` or `systemctl status PID`)
+- [ ] `pstree -ap`, `systemd-cgls`, `systemd-cgtop`: find nginx/httpd workers and sshd sessions
+- [ ] Start `nohup sleep 9999 &` and find it under `user.slice` (`ps -o pid,unit,cmd -p $!`); then run the same as a transient service with `sudo systemd-run --unit=sleeper sleep 9999` and find it under `system.slice`
 
 ---
 
@@ -261,6 +284,10 @@ If a parent dies first, its children are **orphans**: they're re-parented to PID
 > ```
 >
 > - [ ] Lab `services-zombies` passed
+
+**Practice:**
+
+- [ ] Create a zombie: `(sleep 1 & exec sleep 300) &`; after a second, list it with `ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/'`; try `kill -9` on the zombie (no effect); kill the **parent** and watch it disappear
 
 ## 5. RHEL vs. Ubuntu Quick Reference (for this topic)
 
@@ -323,36 +350,7 @@ If a parent dies first, its children are **orphans**: they're re-parented to PID
 
 ---
 
-## 9. Hands-On Checklist
-
-**Inventory**
-- [ ] On both distros: `systemctl --failed`, `systemctl is-system-running`, running services, enabled unit files, timers, sockets, masked units
-- [ ] Install a package that ships a service (e.g. `httpd`/`apache2`) and compare its state right after install on RHEL vs. Ubuntu (`systemctl is-enabled`, `is-active`, `status` preset line)
-- [ ] Read a full `systemctl status` for `sshd`/`ssh`; find the unit file path, drop-ins (`systemctl cat`), main PID, and cgroup
-
-**States**
-- [ ] Create a crash-looping test unit: `/etc/systemd/system/crashy.service` with `ExecStart=/bin/false`, `Restart=always`, `RestartSec=2`; start it; watch `activating (auto-restart)`, then `failed (Result: start-limit-hit)`; check `NRestarts`; `reset-failed` and remove it
-- [ ] Find an `active (exited)` unit and explain why it's normal (`systemctl cat` shows `Type=oneshot` + `RemainAfterExit=yes`)
-- [ ] `mask` a test service, try to start it, `unmask` it
-
-**Ports**
-- [ ] `sudo ss -tulpn`; map every listening port to a process and unit (`ps -o pid,unit,args -p PID` or `systemctl status PID`)
-- [ ] Change Apache/httpd to listen on `127.0.0.1:8080`; confirm with `ss`, `curl` locally (works) and from another VM (refused); revert
-- [ ] RHEL: set httpd to port 8081, see it fail with `Permission denied`, find the AVC, fix it with `semanage port -a -t http_port_t -p tcp 8081`, open the port in firewalld, test from another VM
-- [ ] Create a port conflict (`python3 -m http.server 8080` in one terminal, then start a service on 8080); find the holder with `ss 'sport = :8080'`, `lsof -i :8080`, `fuser -v 8080/tcp`
-- [ ] Ubuntu 22.10+: find `ssh.socket` in `systemctl list-sockets` and see `systemd` owning port 22 in `ss`
-
-**Processes**
-- [ ] `pstree -ap`, `systemd-cgls`, `systemd-cgtop`: find nginx/httpd workers and sshd sessions
-- [ ] Start `nohup sleep 9999 &` and find it under `user.slice` (`ps -o pid,unit,cmd -p $!`); then run the same as a transient service with `sudo systemd-run --unit=sleeper sleep 9999` and find it under `system.slice`
-- [ ] Create a zombie: `(sleep 1 & exec sleep 300) &`; after a second, list it with `ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/'`; try `kill -9` on the zombie (no effect); kill the **parent** and watch it disappear
-
-**Reachability**
-- [ ] For one service, do the full check: `is-active`, `is-enabled`, `ss -tlnp`, `firewall-cmd --list-all` / `ufw status`, `curl` locally, `nc -zv` from another VM
-
----
-
-## 10. Self-Check Questions
+## 9. Self-Check Questions
 
 > [!question]- 1. What are the first commands you run to review services on an unfamiliar server?
 > `systemctl --failed`, `systemctl is-system-running`, the running and enabled service lists, `systemctl list-timers`, `systemctl list-sockets`, and `sudo ss -tulpn`.
@@ -395,7 +393,7 @@ If a parent dies first, its children are **orphans**: they're re-parented to PID
 
 ---
 
-## 11. Advanced (Read After You're Comfortable With Sections 1–10)
+## 10. Advanced (Read After You're Comfortable With Sections 1–10)
 
 > [!info] This section is optional for now
 > Dependencies, boot analysis, security exposure, and fleet-wide inventory.

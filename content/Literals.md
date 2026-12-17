@@ -78,6 +78,10 @@ touch "$name"          # creates ONE file:  Alice Smith
 rm $name               # dangerous: tries to delete files "Alice" and "Smith"
 ```
 
+**Practice:**
+
+- [ ] In `~/lab-shell`: `name="Alice Smith"`, then `touch $name` and `touch "$name"`; compare with `ls`; clean up
+
 ---
 
 ## 2. The Four Ways to Quote
@@ -109,6 +113,10 @@ echo "$name_backup"           # EMPTY: Bash looks for a variable called name_bac
 ### What to quote: the rule
 > [!important] Quote every `$variable` and `$(command)` unless you deliberately *want* splitting and globbing.
 > `"$var"`, `"$(cmd)"`, `"${arr[@]}"`, `"$@"`. The exceptions are rare: inside `[[ ... ]]` on the left side, in an assignment `x=$y`, and in `case $x in`, where no splitting happens. When in doubt, quote it. A tool such as **ShellCheck** will flag the misses (see [[Debugging]]).
+
+**Practice:**
+
+- [ ] Print the same sentence with single quotes, double quotes, `\$`, and `$'...'` (with a tab and a newline)
 
 ---
 
@@ -168,6 +176,11 @@ printf '%.1f\n' 3.14159              # 3.1  (printf formats floats, but cannot c
 ```
 **Useful number tools:** `seq 1 5` (1…5), `shuf`, `$RANDOM` (0–32767), `numfmt --to=iec 1048576` (→ `1.0M`), `expr` (old style, avoid).
 
+**Practice:**
+
+- [ ] Do `$(( 7 / 2 ))`, `$(( 7 % 2 ))`, `$(( 2**10 ))`, `$(( 0x1F ))`; reproduce the `08` error and fix it with `10#08`
+- [ ] Compute `10/3` to 2 decimals with `bc` and with `awk`
+
 ---
 
 ## 5. Here-Documents and Here-Strings (Multi-line Literals)
@@ -221,6 +234,11 @@ sudo tee -a /etc/hosts >/dev/null <<< "10.0.1.50 db01"
 >
 > - [ ] Lab `quote-conf` passed
 
+**Practice:**
+
+- [ ] Create `app.conf` with a here-doc that **expands** `$HOSTNAME`, then another with `<<'EOF'` that does **not**
+- [ ] Write a root-owned file with `sudo tee` and a here-string, then append a line with `tee -a`
+
 ## 6. Things That Look Like Literals but Are Not
 
 | Written | What happens | Example |
@@ -240,6 +258,11 @@ files=$(ls)              # one string; filenames with spaces/newlines will be ma
 files=(*.log)            # an array: correct way to hold file names (see [[Variables]])
 echo "$(date)"           # quote command substitution too
 ```
+
+**Practice:**
+
+- [ ] `mkdir -p proj/{src,docs,tests}`; `cp app.conf{,.bak}`; `echo {1..5}`; try `n=5; echo {1..$n}` and explain
+- [ ] `ls *.nomatch` and `shopt -s nullglob; echo *.nomatch`
 
 ---
 
@@ -262,6 +285,11 @@ printf '%(%F %T)T\n' -1                     # Bash 4.2+: current date/time witho
 echo "error: failed" >&2                    # messages for humans go to stderr (see [[Redirects]])
 ```
 
+**Practice:**
+
+- [ ] `printf '[%s]\n' $name "$name"` and explain the difference
+- [ ] Use `printf '%-10s %5d\n'` to print an aligned two-column table
+
 ---
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -276,6 +304,11 @@ echo "error: failed" >&2                    # messages for humans go to stderr (
 | Script that must run on both | Use `#!/bin/bash` (and say so), or write strict POSIX `sh` | Same: `#!/usr/bin/env bash` or POSIX |
 | `echo -e` | works in bash | works in bash, **prints `-e` in dash** |
 | ShellCheck | EPEL (`dnf install epel-release` then `ShellCheck`) | `apt install shellcheck` |
+
+**Practice:**
+
+- [ ] Compare `echo -e 'a\tb'` under `bash` and `dash` (`dash -c "echo -e 'a\tb'"`); then use `printf`
+- [ ] Check `ls -l /bin/sh` on both RHEL and Ubuntu VMs; run a `[[ ]]` test with `sh -c` on each
 
 ---
 
@@ -325,28 +358,13 @@ echo "error: failed" >&2                    # messages for humans go to stderr (
 > 11. **Forgetting that a failed glob stays literal**, so `rm *.tmp` with no matches tries to remove a file named `*.tmp` (and errors).
 > 12. **Using `eval` to "fix" quoting.** It only makes it more dangerous.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-- [ ] In `~/lab-shell`: `name="Alice Smith"`, then `touch $name` and `touch "$name"`; compare with `ls`; clean up
-- [ ] `printf '[%s]\n' $name "$name"` and explain the difference
-- [ ] Print the same sentence with single quotes, double quotes, `\$`, and `$'...'` (with a tab and a newline)
-- [ ] Print `It's "quoted"` correctly in one command
 - [ ] Show why `echo "$name_backup"` is empty and fix it with `${name}_backup`
-- [ ] Do `$(( 7 / 2 ))`, `$(( 7 % 2 ))`, `$(( 2**10 ))`, `$(( 0x1F ))`; reproduce the `08` error and fix it with `10#08`
-- [ ] Compute `10/3` to 2 decimals with `bc` and with `awk`
-- [ ] Create `app.conf` with a here-doc that **expands** `$HOSTNAME`, then another with `<<'EOF'` that does **not**
-- [ ] Write a root-owned file with `sudo tee` and a here-string, then append a line with `tee -a`
-- [ ] `mkdir -p proj/{src,docs,tests}`; `cp app.conf{,.bak}`; `echo {1..5}`; try `n=5; echo {1..$n}` and explain
-- [ ] `ls *.nomatch` and `shopt -s nullglob; echo *.nomatch`
-- [ ] Compare `echo -e 'a\tb'` under `bash` and `dash` (`dash -c "echo -e 'a\tb'"`); then use `printf`
-- [ ] Use `printf '%-10s %5d\n'` to print an aligned two-column table
-- [ ] Check `ls -l /bin/sh` on both RHEL and Ubuntu VMs; run a `[[ ]]` test with `sh -c` on each
 
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. What is the difference between `'$HOME'` and `"$HOME"`?
 > Single quotes keep the text literally (`$HOME`); double quotes allow expansion (`/home/alice`).
@@ -386,7 +404,7 @@ echo "error: failed" >&2                    # messages for humans go to stderr (
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Escaping for other shells, templating, safe data handling, and quoting inside remote commands.
@@ -435,6 +453,10 @@ curl -s https://api.example.com/x | jq -r '.items[].name'      # parse, don't gr
 | `globstar` | `**` matches recursively (Bash 4+) |
 | `extglob` | `!(*.log)`, `+(a\|b)`, `@(x\|y)` patterns |
 | `nocaseglob` / `nocasematch` | Case-insensitive globbing / `case` and `[[ ]]` matching |
+
+**Practice:**
+
+- [ ] Print `It's "quoted"` correctly in one command
 
 ---
 

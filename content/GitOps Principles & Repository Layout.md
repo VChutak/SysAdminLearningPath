@@ -64,6 +64,10 @@ The OpenGitOps project (part of the CNCF) defines GitOps by four principles:
 
 The tools that implement this for Kubernetes are **Flux** and **Argo CD**, both CNCF graduated projects. They are covered in [[GitOps with Flux]] and [[GitOps with Argo CD]].
 
+**Practice:**
+
+- [ ] Explain in one sentence each what the four principles give you
+
 ---
 
 ## 2. Push vs Pull
@@ -122,6 +126,10 @@ The ideas behind it:
 - **Environments are folders, not branches.** One branch (`main`), one folder per environment. Branch-per-environment (`staging` and `production` branches) looks simple but drifts: merges between them carry unrelated changes and conflicts. Folders make the difference between environments a visible diff.
 - **One repository or several.** Small teams keep apps and cluster config together. Larger organisations split a platform repository (clusters, shared controllers, policies) from application repositories, owned by different teams and protected by CODEOWNERS (see [[Branching Workflows & Pull Requests]]).
 
+**Practice:**
+
+- [ ] Create a repository with `apps/<app>/base`, two environment overlays and `clusters/<name>/`
+
 ---
 
 ## 4. Promotion and Rollback Are Commits
@@ -149,6 +157,10 @@ Promotion can be automated: a CI job that opens a pull request to production onc
 
 > [!warning] Not run in the lab
 > Image update automation and automated promotion tools were not installed. Their controllers are published on registries that the lab network could not reach.
+
+**Practice:**
+
+- [ ] Make a release commit, promote it with a second commit, and roll back with `git revert`
 
 ---
 
@@ -207,6 +219,11 @@ After adding `spec.decryption` (provider `sops`, `secretRef: sops-age`) to the F
 > [!warning] Not run in the lab
 > External Secrets Operator and Sealed Secrets were not installed; only SOPS was tested.
 
+**Practice:**
+
+- [ ] Encrypt a Secret with SOPS and age, commit it, and check that only the values are encrypted
+- [ ] Explain when you would use External Secrets instead of SOPS
+
 ---
 
 ## 6. What GitOps Does Not Do
@@ -225,16 +242,6 @@ After adding `spec.decryption` (provider `sops`, `secretRef: sops-age`) to the F
 - **Environment branches that drifted apart.** Moving to folders is a common migration project.
 - **Huge single repositories** where every team waits on one review queue. Split by ownership.
 - **CI that still deploys "just this one thing".** Two writers fight: the agent reverts what CI applied.
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Create a repository with `apps/<app>/base`, two environment overlays and `clusters/<name>/`
-- [ ] Explain in one sentence each what the four principles give you
-- [ ] Make a release commit, promote it with a second commit, and roll back with `git revert`
-- [ ] Encrypt a Secret with SOPS and age, commit it, and check that only the values are encrypted
-- [ ] Explain when you would use External Secrets instead of SOPS
 
 ---
 

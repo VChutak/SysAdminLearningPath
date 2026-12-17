@@ -114,6 +114,14 @@ systemctl --user status notes-sync     # a user service
 > sudo ss -tulpn | grep ':80 ' # which process listens on port 80
 > ```
 
+**Practice:**
+
+Do these on **both** VMs.
+
+- [ ] Run `systemctl status nginx` and label every line in your notes (file path, enablement, preset, drop-ins, since, main PID, tasks, memory, cgroup tree, log lines)
+- [ ] Add a drop-in (`sudo systemctl edit nginx`, e.g. `MemoryMax=512M`) and find the `Drop-In:` line and the `max:` in `Memory:`
+- [ ] Use `systemctl status nginx -l --no-pager -n 30`, then `systemctl status <PID of an nginx worker>`
+
 ---
 
 ## 2. Unit States Explained
@@ -215,6 +223,12 @@ systemd-analyze exit-status 203 217 226
 > ```
 > `failed` → `Result: exit-code` → `status=217/USER` → the log says "Failed to determine user credentials". The user doesn't exist.
 
+**Practice:**
+
+- [ ] Inspect each `fail-*` unit from section 0 and match it to the tables in section 3 (`203/EXEC`, `217/USER`, `200/CHDIR`, exit `2`, `oom-kill`)
+- [ ] Run `systemd-analyze exit-status 203 217 200 226`
+- [ ] Create a crash-looping unit (`Restart=always`, `ExecStart=/bin/false`) and watch `activating (auto-restart)` → `failed (Result: start-limit-hit)`; read `NRestarts` along the way
+
 ---
 
 ## 4. Script-Friendly Status Commands
@@ -274,6 +288,13 @@ Useful properties:
 
 `systemctl status` follows the old LSB convention: **0** = running, **3** = not running, **4** = no such unit. In a script with `set -e`, a plain `systemctl status myapp` on a stopped service **aborts the script**. Use `is-active` for checks, or `systemctl status myapp --no-pager || true` when you only want to print it.
 
+**Practice:**
+
+- [ ] Write a small script that prints `OK`/`DOWN` for `nginx`, `sshd`/`ssh`, and `crond`/`cron` using `is-active --quiet`, and exits non-zero if any is down
+- [ ] Compare `systemctl is-enabled` output and exit codes (`echo $?`) for an enabled, a disabled, a static (e.g. `systemd-journald`), and a masked unit
+- [ ] Run `set -e; systemctl status lab-nonexistent; echo "after"` in a subshell (`bash -c '...'`) and see that it aborts; then use `is-active`
+- [ ] Extract `MainPID`, `ActiveState`, `NRestarts`, `MemoryCurrent`, `FragmentPath`, and `ActiveEnterTimestamp` with `systemctl show -p ... --value`
+
 ---
 
 ## 5. The Big Picture: System-Wide Status
@@ -304,6 +325,13 @@ systemd-cgls -u nginx.service
 ```
 These show **which service** uses the resources, which `top` doesn't tell you directly.
 
+**Practice:**
+
+- [ ] `systemctl reset-failed` and confirm `systemctl --failed` is empty
+- [ ] `systemctl is-system-running` (running or degraded?) and `systemctl --failed`
+- [ ] `systemctl list-units --type=service --state=running`; `systemctl list-unit-files --state=enabled`; compare the counts on RHEL vs. Ubuntu
+- [ ] `systemctl list-sockets` and `systemctl list-timers --all`
+
 ---
 
 ## 6. "Active" Is Not "Healthy": Verify It Really Works
@@ -330,6 +358,12 @@ sudo tail -n 20 /var/log/nginx/error.log     # 5. the app's own logs ([[Checking
 
 On the RHCSA, the graders check **behavior** (can a client reach the web page, does the mount work after reboot), not just `systemctl status`. Test like they do.
 
+**Practice:**
+
+- [ ] Watch `systemd-cgtop` while running `curl` in a loop against nginx
+- [ ] Break the nginx content (`chmod 000 /usr/share/nginx/html/index.html` on RHEL, or `/var/www/html/index.nginx-debian.html` on Ubuntu): `systemctl status` still says active, but `curl` shows 403. Restore it
+- [ ] `sudo systemctl reset-failed` and remove any test drop-ins (`systemctl revert nginx`)
+
 ---
 
 ## 7. What You Will Run Into at Work (Real-World Traps)
@@ -341,6 +375,12 @@ On the RHCSA, the graders check **behavior** (can a client reach the web page, d
 5. **"Unit not found".** Usually the distro naming (`sshd`/`ssh`, `httpd`/`apache2`, `crond`/`cron`, `chronyd`/`chrony`, `mariadb`/`mysql`), or the package isn't installed. Use `systemctl list-unit-files | grep -i ssh`.
 6. **Climbing `NRestarts`.** The service looks healthy whenever you look, but it's crashing and being restarted constantly. Check `systemctl show -p NRestarts` and `journalctl -u SVC | grep -i "start"`.
 7. **Status is fine on one server out of fifty.** For fleets, use **Ansible** (`ansible all -m ansible.builtin.systemd_service -a "name=nginx" --check`, or `-m command -a "systemctl is-active nginx"`), `systemctl -H user@host status nginx` (over SSH), or monitoring (Prometheus node_exporter's systemd collector, Zabbix, Nagios checks). On RHEL, **Cockpit** (`sudo systemctl enable --now cockpit.socket` → `https://host:9090`) shows service status in a browser.
+
+**Practice:**
+
+- [ ] Find which unit your **own shell** belongs to: `systemctl status $$` (a `session-N.scope`)
+- [ ] Verify sshd's port with `sudo ss -tlnp | grep ssh`. **Ubuntu 22.10+:** check `ssh.socket` vs. `ssh.service` states
+- [ ] **RHEL:** enable Cockpit (`systemctl enable --now cockpit.socket`), open `https://<vm-ip>:9090` (allow it in firewalld if needed), and browse **Services**
 
 ---
 
@@ -375,45 +415,7 @@ On the RHCSA, the graders check **behavior** (can a client reach the web page, d
 
 ---
 
-## 10. Hands-On Checklist
-
-Do these on **both** VMs.
-
-**Reading status**
-- [ ] Run `systemctl status nginx` and label every line in your notes (file path, enablement, preset, drop-ins, since, main PID, tasks, memory, cgroup tree, log lines)
-- [ ] Add a drop-in (`sudo systemctl edit nginx`, e.g. `MemoryMax=512M`) and find the `Drop-In:` line and the `max:` in `Memory:`
-- [ ] Use `systemctl status nginx -l --no-pager -n 30`, then `systemctl status <PID of an nginx worker>`
-- [ ] Find which unit your **own shell** belongs to: `systemctl status $$` (a `session-N.scope`)
-
-**Failures**
-- [ ] Inspect each `fail-*` unit from section 0 and match it to the tables in section 3 (`203/EXEC`, `217/USER`, `200/CHDIR`, exit `2`, `oom-kill`)
-- [ ] Run `systemd-analyze exit-status 203 217 200 226`
-- [ ] Create a crash-looping unit (`Restart=always`, `ExecStart=/bin/false`) and watch `activating (auto-restart)` → `failed (Result: start-limit-hit)`; read `NRestarts` along the way
-- [ ] `systemctl reset-failed` and confirm `systemctl --failed` is empty
-
-**Scripting**
-- [ ] Write a small script that prints `OK`/`DOWN` for `nginx`, `sshd`/`ssh`, and `crond`/`cron` using `is-active --quiet`, and exits non-zero if any is down
-- [ ] Compare `systemctl is-enabled` output and exit codes (`echo $?`) for an enabled, a disabled, a static (e.g. `systemd-journald`), and a masked unit
-- [ ] Run `set -e; systemctl status lab-nonexistent; echo "after"` in a subshell (`bash -c '...'`) and see that it aborts; then use `is-active`
-- [ ] Extract `MainPID`, `ActiveState`, `NRestarts`, `MemoryCurrent`, `FragmentPath`, and `ActiveEnterTimestamp` with `systemctl show -p ... --value`
-
-**System-wide**
-- [ ] `systemctl is-system-running` (running or degraded?) and `systemctl --failed`
-- [ ] `systemctl list-units --type=service --state=running`; `systemctl list-unit-files --state=enabled`; compare the counts on RHEL vs. Ubuntu
-- [ ] `systemctl list-sockets` and `systemctl list-timers --all`
-- [ ] Watch `systemd-cgtop` while running `curl` in a loop against nginx
-
-**Active vs. healthy**
-- [ ] Break the nginx content (`chmod 000 /usr/share/nginx/html/index.html` on RHEL, or `/var/www/html/index.nginx-debian.html` on Ubuntu): `systemctl status` still says active, but `curl` shows 403. Restore it
-- [ ] Verify sshd's port with `sudo ss -tlnp | grep ssh`. **Ubuntu 22.10+:** check `ssh.socket` vs. `ssh.service` states
-- [ ] **RHEL:** enable Cockpit (`systemctl enable --now cockpit.socket`), open `https://<vm-ip>:9090` (allow it in firewalld if needed), and browse **Services**
-
-**Cleanup**
-- [ ] `sudo systemctl reset-failed` and remove any test drop-ins (`systemctl revert nginx`)
-
----
-
-## 11. Self-Check Questions
+## 10. Self-Check Questions
 
 > [!question]- 1. What does the `Loaded:` line tell you?
 > Whether the unit was found, which file defines it, whether it's enabled/disabled/masked/static, and the distro's preset policy.
@@ -459,7 +461,7 @@ Do these on **both** VMs.
 
 ---
 
-## 12. Advanced (Read After You're Comfortable With Sections 1–11)
+## 11. Advanced (Read After You're Comfortable With Sections 1–11)
 
 > [!info] This section is optional for now
 > Monitoring integration, deeper inspection, and remote status.

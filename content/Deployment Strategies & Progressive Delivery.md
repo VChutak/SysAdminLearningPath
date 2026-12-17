@@ -70,6 +70,10 @@ The test app has a new setting: `ERROR_RATE`. Version `1.3.0` sets it to `0.4`, 
 
 Blue/green and canary need two versions to coexist: the database schema and the APIs must work with both (expand first, contract later).
 
+**Practice:**
+
+- [ ] Explain when you would use recreate instead of rolling
+
 ---
 
 ## 2. Argo Rollouts
@@ -140,6 +144,10 @@ web-active   -> hello from web-7d7b945dbf-2zzs7 version 1.2.0
 ```
 
 Until `scaleDownDelaySeconds` passes, the old pods still run, so switching back is instant. Add `prePromotionAnalysis` to run tests against the preview Service before promotion and `postPromotionAnalysis` to watch the active one after.
+
+**Practice:**
+
+- [ ] Run a blue/green Rollout, test the preview Service, promote, and switch back during the delay
 
 ---
 
@@ -262,6 +270,11 @@ The canary was scaled down, `api-stable` kept pointing at `1.2.0`, and the Rollo
 
 The lesson goes beyond this tool: **check that your check can fail.** Run every new analysis once against a version you know is broken.
 
+**Practice:**
+
+- [ ] Write a canary with an analysis step, and test it against a version you know is broken
+- [ ] Reproduce the race: analysis directly after `setWeight`, then fix it with a pause or background analysis
+
 ---
 
 ## 5. Weights and Traffic Routing
@@ -272,6 +285,10 @@ With a traffic router, Argo Rollouts sets exact weights in the routing layer whi
 
 > [!warning] Not run in the lab
 > Traffic routing through the Gateway API plugin or a service mesh was not tested; all weights here were replica-based.
+
+**Practice:**
+
+- [ ] Write down how the canary weight is applied in your setup (replicas or a traffic router)
 
 ---
 
@@ -317,16 +334,6 @@ With Argo CD or Flux, the image change still comes from Git. The Rollout then de
 - **Blue/green and the database.** Both colours share one database; the new schema must work with the old code until promotion is final.
 - **Costs.** Blue/green doubles capacity during the release; plan quotas and cluster autoscaling for it.
 - **Analysis owned by nobody.** Thresholds copied from a blog post, never tested against a bad release.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Explain when you would use recreate instead of rolling
-- [ ] Run a blue/green Rollout, test the preview Service, promote, and switch back during the delay
-- [ ] Write a canary with an analysis step, and test it against a version you know is broken
-- [ ] Reproduce the race: analysis directly after `setWeight`, then fix it with a pause or background analysis
-- [ ] Write down how the canary weight is applied in your setup (replicas or a traffic router)
 
 ---
 

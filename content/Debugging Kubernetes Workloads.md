@@ -98,6 +98,11 @@ The status alternates between `Error` (it just exited) and `CrashLoopBackOff` (t
 
 If a container exits too fast to inspect, override the command temporarily (`command: ["sleep", "3600"]`) or use `kubectl debug POD --copy-to=POD-debug --container=api -- sh` to start a copy with a shell instead of the app.
 
+**Practice:**
+
+- [ ] Break an app's start-up and find the cause from the exit code and logs
+- [ ] Read the kubelet log on a node
+
 ---
 
 ## 3. CreateContainerConfigError
@@ -109,6 +114,10 @@ cfg-779cb6bf4d-mfbct     0/1     CreateContainerConfigError   0          15s
 ```
 
 The container was never started: the kubelet could not build its environment because the referenced ConfigMap does not exist (or is in another namespace, or lacks the key). Create it, or fix the name; the pod starts on its own once it exists. Mark references `optional: true` only if the app really works without them.
+
+**Practice:**
+
+- [ ] Reference a missing ConfigMap and read `CreateContainerConfigError`
 
 ---
 
@@ -133,6 +142,10 @@ DNS worked (the name resolved to the ClusterIP), but the connection was refused:
 5. Then policies and gateways: NetworkPolicies, route status ([[Services, DNS & Gateway API]]).
 
 `kubectl port-forward svc/shop 8080:80` tests a Service from your machine and skips everything in front of it.
+
+**Practice:**
+
+- [ ] Break a Service selector and debug it from DNS to endpoints to labels
 
 ---
 
@@ -191,6 +204,11 @@ overlay         252G   41G   29G  60% /
 > [!note] Attaching was unreliable in the lab
 > In the lab, `kubectl run -i` and `kubectl debug -i` often printed `couldn't attach to pod ... falling back to streaming logs`. The commands still ran; their output came from `kubectl logs POD -c CONTAINER`.
 
+**Practice:**
+
+- [ ] Attach an ephemeral container with `--target` and list the app's processes
+- [ ] Open a node shell with `kubectl debug node/...` and list containers with `crictl`
+
 ---
 
 ## 7. When the Cluster Itself Is Broken
@@ -232,17 +250,6 @@ A NetworkPolicy plugin failing quietly ([[Services, DNS & Gateway API]]) was als
 - **Events gone**: they are kept for about an hour. Look early, or export them.
 - **Debugging in production by editing live objects**, which the next deploy reverts. Reproduce, fix in Git, redeploy.
 - **AI explanations of `describe` output** that sound right and miss the one event that matters. Use them to speed up reading, then confirm in the output.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Break an app's start-up and find the cause from the exit code and logs
-- [ ] Reference a missing ConfigMap and read `CreateContainerConfigError`
-- [ ] Break a Service selector and debug it from DNS to endpoints to labels
-- [ ] Attach an ephemeral container with `--target` and list the app's processes
-- [ ] Open a node shell with `kubectl debug node/...` and list containers with `crictl`
-- [ ] Read the kubelet log on a node
 
 ---
 

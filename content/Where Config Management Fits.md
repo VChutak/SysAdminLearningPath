@@ -66,6 +66,10 @@ Where it is the wrong tool:
 - Creating cloud resources with state and dependencies: Terraform tracks them, Ansible does not
 - Secrets storage: use a secrets manager
 
+**Practice:**
+
+- [ ] Draw your environment's layers and write the owning tool next to each
+
 ---
 
 ## 2. Drift
@@ -109,6 +113,12 @@ web-prd-3                  : ok=11   changed=3    unreachable=0    failed=0    s
 Two clean hosts and one drifted host. Now there is a decision: if the hand-made change was right, put it into the code and roll it out properly; if it was wrong, a normal run reverts it. Either way the code stays the truth.
 
 Run check mode on a schedule (nightly, from CI or AWX) and alert when a host reports `changed`. That turns silent drift into a ticket.
+
+**Practice:**
+
+- [ ] Change a managed file by hand and find it with `--check --diff`
+- [ ] Decide for one real drift whether to keep it (put it in code) or revert it
+- [ ] Schedule a nightly check-mode run and decide who gets the alert
 
 ---
 
@@ -169,15 +179,6 @@ You will mostly meet Ansible in new work and Puppet or Chef in older large compa
 - **Two tools managing the same file**, flipping it back and forth. Find the owner and remove the other.
 - **Playbooks nobody dares to run** because the servers drifted so far that a run would change hundreds of things. Run check mode, fix the code or the servers in small steps, and then run regularly.
 - **Ansible used as a deployment tool for containers** with long `docker run` tasks. Fine for a few hosts; move to an orchestrator as it grows.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Change a managed file by hand and find it with `--check --diff`
-- [ ] Decide for one real drift whether to keep it (put it in code) or revert it
-- [ ] Draw your environment's layers and write the owning tool next to each
-- [ ] Schedule a nightly check-mode run and decide who gets the alert
 
 ---
 

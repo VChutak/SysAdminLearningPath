@@ -120,6 +120,11 @@ bridge link                     # veth-pod1 and veth-pod2 attached to br0
 sudo ip netns exec pod1 curl -s 10.244.0.12:8080/      # pod to pod, directly: pod2 xff=None
 ```
 
+**Practice:**
+
+- [ ] Build the two pods with `pods.sh` and reach pod2 from pod1 by its IP
+- [ ] On a kind or minikube cluster: find kube-proxy's rules for a Service (`nft list ruleset` or `iptables-save | grep KUBE-SVC`)
+
 ---
 
 ## 2. The Service Virtual IP
@@ -152,6 +157,12 @@ Kubernetes Service types, in these terms:
 | `LoadBalancer` | A cloud load balancer in front of the NodePorts (or of the pods directly) |
 | Headless (`clusterIP: None`) | No virtual IP at all: DNS returns the pod IPs ([[DNS for Services & Service Discovery]]) |
 
+**Practice:**
+
+- [ ] Reach the Service IP from the host and from a pod; read one `conntrack` entry and name both halves
+- [ ] `ping 10.96.0.10` and explain why it fails while `curl` works
+- [ ] Add a third pod and a third map element; check the spread with `uniq -c`
+
 ---
 
 ## 3. The Hairpin Problem
@@ -181,6 +192,10 @@ sudo pkill -f "backend.py pod"
 sudo ip netns del pod1; sudo ip netns del pod2
 sudo ip link del br0; sudo nft delete table ip svc
 ```
+
+**Practice:**
+
+- [ ] Remove the hairpin and masquerade lines, rebuild, and reproduce the timeouts from `pod1`; put them back
 
 ---
 
@@ -251,6 +266,11 @@ The common building blocks:
 > [!example] Zero trust in one sentence
 > "Being on the network" should give you nothing; every request proves who it is, and is allowed only what that identity needs.
 
+**Practice:**
+
+- [ ] Write a NetworkPolicy that allows only pods labelled `app=web` to reach pods labelled `app=db` on port 5432
+- [ ] List the internal web apps you use and decide which could move behind an identity-aware proxy instead of the VPN
+
 ---
 
 ## 7. What You Will Stumble Upon at Work
@@ -261,19 +281,6 @@ The common building blocks:
 - **Conntrack table full** (`nf_conntrack: table full, dropping packet` in `dmesg`) on busy nodes: raise `net.netfilter.nf_conntrack_max` and look for connection leaks.
 - **Docker publishing ports past the firewall**: Docker's own NAT rules are applied before ufw and firewalld rules, so `-p 8080:80` is reachable even if the host firewall "blocks" 8080. Bind to `127.0.0.1:8080:80` or use the `DOCKER-USER` chain ([[Firewall & Packet Filtering]]).
 - **A mesh sidecar not ready** when the application starts, so the first requests fail: startup ordering (native sidecars in recent Kubernetes versions fix it).
-
----
-
-## 8. Hands-On Checklist
-
-- [ ] Build the two pods with `pods.sh` and reach pod2 from pod1 by its IP
-- [ ] Reach the Service IP from the host and from a pod; read one `conntrack` entry and name both halves
-- [ ] Remove the hairpin and masquerade lines, rebuild, and reproduce the timeouts from `pod1`; put them back
-- [ ] `ping 10.96.0.10` and explain why it fails while `curl` works
-- [ ] Add a third pod and a third map element; check the spread with `uniq -c`
-- [ ] On a kind or minikube cluster: find kube-proxy's rules for a Service (`nft list ruleset` or `iptables-save | grep KUBE-SVC`)
-- [ ] Write a NetworkPolicy that allows only pods labelled `app=web` to reach pods labelled `app=db` on port 5432
-- [ ] List the internal web apps you use and decide which could move behind an identity-aware proxy instead of the VPN
 
 ---
 

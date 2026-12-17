@@ -85,6 +85,10 @@ trace_id=c75e59d7e6661122a25c5d0cdd4e9881  span_id=fd926102186ec298
 
 The `extra={"order.amount": ...}` from Python became `order_amount`; the trace and span IDs came from the SDK. The `trace_id` is metadata, not a label: one label value per request would destroy Loki's index (the same cardinality rule as for Prometheus).
 
+**Practice:**
+
+- [ ] List Loki's labels and explain why `trace_id` is not one of them
+
 ---
 
 ## 2. LogQL
@@ -120,6 +124,11 @@ sum by (severity_text) (rate({service_name="shop-api"}[2m]))
 Other functions: `count_over_time`, `bytes_over_time`, and `unwrap` to take a number from a field (`avg_over_time({...} | json | unwrap duration_ms [5m])`). Loki can evaluate such queries as **alerting and recording rules** through its ruler, so "more than 10 checkout failures a minute" can alert even where there is no metric.
 
 **Performance rules:** select the smallest set of streams with labels, put line filters before parsers, keep time ranges short. A query that starts with `{deployment_environment_name="lab"}` and parses JSON scans every line of the environment.
+
+**Practice:**
+
+- [ ] Write a LogQL query for ERROR lines and one for error lines per minute by severity
+- [ ] Filter logs on a structured metadata field with a number comparison
 
 ---
 
@@ -168,6 +177,11 @@ Read it top-down: the request took 866 ms, the payment call 856 ms of it. The pa
 
 > [!note] Lab detail: IDs in the v2 API
 > The `/api/v2/traces/` JSON encodes span and trace IDs in base64 (`/ZJhAhhu...`), not hex. Convert with `base64 -d | xxd -p` when you want to match them to the hex `span_id` in logs. Grafana does this for you.
+
+**Practice:**
+
+- [ ] Find failed and slow traces with TraceQL
+- [ ] Read a trace tree and name the span responsible for the latency
 
 ---
 
@@ -219,6 +233,10 @@ datasources:
 > [!warning] Not run in the lab
 > The links were provisioned and Grafana listed the three datasources, but clicking through them was not tested in a browser in this lab. The same correlation was done with the APIs above.
 
+**Practice:**
+
+- [ ] Go from an error log line to its trace and from a span to its logs
+
 ---
 
 ## 5. Retention and Cost
@@ -241,17 +259,6 @@ Drop health-check logs and spans in the Collector (`filter` processor) before th
 - **Logs with no trace ID** because they are written outside any request (startup, background jobs): give jobs their own spans.
 - **Clock skew** between hosts making child spans start before their parent in the waterfall.
 - **Developers grepping one pod with `kubectl logs`** during an incident while the logs of all pods are in Loki.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] List Loki's labels and explain why `trace_id` is not one of them
-- [ ] Write a LogQL query for ERROR lines and one for error lines per minute by severity
-- [ ] Filter logs on a structured metadata field with a number comparison
-- [ ] Find failed and slow traces with TraceQL
-- [ ] Read a trace tree and name the span responsible for the latency
-- [ ] Go from an error log line to its trace and from a span to its logs
 
 ---
 

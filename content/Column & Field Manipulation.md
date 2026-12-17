@@ -113,6 +113,13 @@ awk -F: '{print $1 "\t" $7}' /etc/passwd
 ps aux | awk '{print $2, $11}'
 ```
 
+**Practice:**
+
+- [ ] Extract all non-system usernames (`UID >= 1000`) and their home directories from `/etc/passwd` using `cut -d ':'`
+- [ ] Demonstrate the `cut -d ' '` failure on `ps aux | cut -d ' ' -f 2` and the `awk '{print $2}'` fix; explain why `cut` returns empty
+- [ ] Use `cut --complement -d ':' -f 2 /etc/passwd` to strip the password-hash field, then pipe through `head`; confirm the line count matches the original
+- [ ] Use `cut -s -d ':' -f 1 /etc/passwd` on a file with a comment line and show that `-s` suppresses the comment; then remove `-s` and show the comment pass through as-is
+
 ---
 
 ## 2. `tr`: Character Translation, Deletion & Whitespace Squeezing
@@ -240,6 +247,11 @@ echo "straße" | perl -CSD -pe 's/ß/ss/g'
 ```
 
 The general rule: **`tr` is for byte-level and single-byte-character work; `sed`/`perl` for anything involving multibyte characters.** The `[:upper:]`/`[:lower:]` classes are the exception — they are defined to work correctly on whatever the locale considers upper/lower, which is why they are the portable form.
+
+**Practice:**
+
+- [ ] Generate a 32-character random token with `LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32` and explain what `LC_ALL=C` changes; run the same command without it and observe the difference
+- [ ] Use `tr ':' '\n' <<< "$PATH"` to render `$PATH` line by line, and `nl` the output to number the entries; explain why the first entry wins when two binaries share a name
 
 ---
 
@@ -397,6 +409,17 @@ cat chunk-00 chunk-01 ... chunk-07 > result.txt
 
 The two gotchas: `-P 8` must match the `-n 8` (otherwise you have idle workers or contention), and the reassembly order must be the chunk order, not the `ls` order (which on some filesystems is not lexicographic). `ls chunk-* | sort` is the safe reassembly input.
 
+**Practice:**
+
+- [ ] Convert a multi-line file of hostnames into a single comma-separated string using `paste -sd ','`
+- [ ] Split a sample log file into 100-line chunks using `split -l 100 -d` and recombine them with `cat`
+- [ ] Create two files with a shared key, sort both on the key, and `join` them; then unsort one and re-run, and confirm the row count drops (the silent failure)
+- [ ] Use `join -a 1 -e 'NULL' -o 1.1,1.2,2.2` for a LEFT JOIN and `join -v 1` for "unmatched only"; explain what each returns
+- [ ] Use `split -b 100M -d -a 3` on a >10 GB file and confirm the suffix pattern is `part-000`, `part-001`, ...; use `split -n l/8 -d` on a text file and confirm each chunk has complete lines
+- [ ] Use `split --filter='gzip > $FILE.gz'` to compress chunks on the fly and confirm the intermediate uncompressed files never exist
+- [ ] Build a pipeline that uses `paste -d ','` to merge two sorted files, then `sort` and `uniq -c` to count duplicates; explain why `paste` is the right tool here and `join` is not
+- [ ] On a UTF-8 file, run `cut -b 1-10` and `cut -c 1-10` on the same line and pipe both through `iconv -f utf-8 -t utf-8 > /dev/null`; identify which one fails and why
+
 ---
 
 ## 4. `expand` & `unexpand`: Tab-to-Space Normalization
@@ -474,6 +497,11 @@ cat -A clean-manifest.yaml | head
 ```
 
 This is the check the checklist's "verify zero `\t` bytes remain" refers to. `grep -P '\t'` is the scriptable equivalent. `od -c` or `hexdump -C` is the byte-level equivalent when even `cat -A` is not enough.
+
+**Practice:**
+
+- [ ] Sanitize a tab-indented YAML snippet using `expand -t 2` and verify zero `\t` bytes remain with `cat -A`
+- [ ] Take a Makefile with a real tab in a recipe line, run `expand -t 4` on it, and confirm `make` now fails with `missing separator`; then restore the tab with `unexpand -t 4 --first-only` and confirm `make` works
 
 ---
 
@@ -628,6 +656,13 @@ mlr --icsv --ojson cat data.csv
 
 The `then` chaining is the key concept — `mlr` verbs compose, and the result is a pipeline that would be three `awk` scripts and a `paste` in the legacy form.
 
+**Practice:**
+
+- [ ] Convert a colon-delimited file to tab-delimited with `cut -d ':' -f 1,3 --output-delimiter=$'\t'` and verify with `cat -A`
+- [ ] Use `tr -d '\r'` to sanitize a Windows-created script; `file` it before and after and confirm the `with CRLF line terminators` suffix disappears
+- [ ] Construct a small quoted CSV, run `cut -d ',' -f 1` on it, and show that the output is wrong; then run the same extraction with `mlr --csv cut -f name` (or `csvcut -c name`) and show the correct output
+- [ ] Use `tr -s ' '` to squeeze spaces in a log line that contains a quoted multi-space string, and show that the quoted content changed; then do the same extraction with `awk '{print $N}'` and show that it did not
+
 ---
 
 ## 7. What You Will Stumble Upon at Work (Real-World Traps)
@@ -644,30 +679,6 @@ The `then` chaining is the key concept — `mlr` verbs compose, and the result i
 10. **`cut -d ','` on a quoted CSV producing plausible-but-wrong output.** Covered in §5: the failure is silent. The diagnostic is to check whether the CSV has any quoted fields containing commas (a `grep -c '"[^"]*,[^"]*"'` heuristic), and if so, to use a CSV parser. The rule of thumb: **if the source of the CSV is a spreadsheet export, a data warehouse, or an application API, assume it has quoted commas and use `mlr`/`csvkit`.**
 11. **`tr -s ' '` squeezing spaces inside quoted strings.** The squeeze is unconditional — it does not know about quoting. A log line with a quoted message that contains multiple spaces (`msg="hello    world"`) becomes `msg="hello world"` after `tr -s ' '`, which changes the data. The fix is to use `awk`'s field-aware parsing (which does not touch the content) instead of `tr | cut`. The diagnostic is a diff of the original and processed lines that shows whitespace-only changes inside quotes.
 12. **`split -n` (bytes) cutting a line in half.** Covered in §3: `-n 8` splits by bytes, and a byte split can land mid-line. The fix is `-n l/8` (line-balanced). The diagnostic is to check that the last line of each chunk is complete (no truncation) and that the concatenation matches the original.
-
----
-
-## 8. Hands-On Checklist
-- [ ] Extract all non-system usernames (`UID >= 1000`) and their home directories from `/etc/passwd` using `cut -d ':'`
-- [ ] Convert a multi-line file of hostnames into a single comma-separated string using `paste -sd ','`
-- [ ] Split a sample log file into 100-line chunks using `split -l 100 -d` and recombine them with `cat`
-- [ ] Sanitize a tab-indented YAML snippet using `expand -t 2` and verify zero `\t` bytes remain with `cat -A`
-- [ ] Demonstrate the `cut -d ' '` failure on `ps aux | cut -d ' ' -f 2` and the `awk '{print $2}'` fix; explain why `cut` returns empty
-- [ ] Use `cut --complement -d ':' -f 2 /etc/passwd` to strip the password-hash field, then pipe through `head`; confirm the line count matches the original
-- [ ] Use `cut -s -d ':' -f 1 /etc/passwd` on a file with a comment line and show that `-s` suppresses the comment; then remove `-s` and show the comment pass through as-is
-- [ ] Convert a colon-delimited file to tab-delimited with `cut -d ':' -f 1,3 --output-delimiter=$'\t'` and verify with `cat -A`
-- [ ] Use `tr -d '\r'` to sanitize a Windows-created script; `file` it before and after and confirm the `with CRLF line terminators` suffix disappears
-- [ ] Generate a 32-character random token with `LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32` and explain what `LC_ALL=C` changes; run the same command without it and observe the difference
-- [ ] Create two files with a shared key, sort both on the key, and `join` them; then unsort one and re-run, and confirm the row count drops (the silent failure)
-- [ ] Use `join -a 1 -e 'NULL' -o 1.1,1.2,2.2` for a LEFT JOIN and `join -v 1` for "unmatched only"; explain what each returns
-- [ ] Use `split -b 100M -d -a 3` on a >10 GB file and confirm the suffix pattern is `part-000`, `part-001`, ...; use `split -n l/8 -d` on a text file and confirm each chunk has complete lines
-- [ ] Use `split --filter='gzip > $FILE.gz'` to compress chunks on the fly and confirm the intermediate uncompressed files never exist
-- [ ] Construct a small quoted CSV, run `cut -d ',' -f 1` on it, and show that the output is wrong; then run the same extraction with `mlr --csv cut -f name` (or `csvcut -c name`) and show the correct output
-- [ ] Build a pipeline that uses `paste -d ','` to merge two sorted files, then `sort` and `uniq -c` to count duplicates; explain why `paste` is the right tool here and `join` is not
-- [ ] Take a Makefile with a real tab in a recipe line, run `expand -t 4` on it, and confirm `make` now fails with `missing separator`; then restore the tab with `unexpand -t 4 --first-only` and confirm `make` works
-- [ ] Use `tr -s ' '` to squeeze spaces in a log line that contains a quoted multi-space string, and show that the quoted content changed; then do the same extraction with `awk '{print $N}'` and show that it did not
-- [ ] Use `tr ':' '\n' <<< "$PATH"` to render `$PATH` line by line, and `nl` the output to number the entries; explain why the first entry wins when two binaries share a name
-- [ ] On a UTF-8 file, run `cut -b 1-10` and `cut -c 1-10` on the same line and pipe both through `iconv -f utf-8 -t utf-8 > /dev/null`; identify which one fails and why
 
 ---
 

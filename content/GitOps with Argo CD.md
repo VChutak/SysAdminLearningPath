@@ -149,6 +149,10 @@ argocd/shop-argo  https://kubernetes.default.svc  shop-argo  Synced  Healthy  Ma
 
 Manual sync is common for production at first: Argo CD shows the diff, a person presses sync.
 
+**Practice:**
+
+- [ ] Create an Application with manual sync, read the diff, then sync it
+
 ---
 
 ## 3. Drift, Self-Heal and Prune
@@ -186,6 +190,10 @@ Sync Status:        Synced to  (d0dd026)
 ```
 
 Fields that something else manages on purpose (replicas under an HPA, a mutating webhook's sidecar) cause endless OutOfSync. Declare them with `ignoreDifferences` in the Application, and add the sync option `RespectIgnoreDifferences=true` so a sync does not overwrite them either.
+
+**Practice:**
+
+- [ ] Turn on automated sync with self-heal and prune, and watch a manual change revert
 
 ---
 
@@ -228,6 +236,10 @@ done
 If the hook fails, the sync fails and the Deployment is not touched. Other hooks: `Sync`, `PostSync` (smoke tests, notifications), `SyncFail`.
 
 **Sync waves** order normal resources: `argocd.argoproj.io/sync-wave: "-1"` on a namespace or CRD makes it apply (and become healthy) before wave 0. Flux expresses the same with separate Kustomizations and `dependsOn`.
+
+**Practice:**
+
+- [ ] Add a PreSync Job and confirm it runs before the Deployment updates
 
 ---
 
@@ -283,6 +295,10 @@ The older pattern, **app of apps**, is one Application whose path contains other
 > [!warning] Not run in the lab
 > Projects with restrictions, SSO through Dex, RBAC policies, and managing several clusters were not tested.
 
+**Practice:**
+
+- [ ] Generate one Application per folder with an ApplicationSet
+
 ---
 
 ## 6. Rollback
@@ -300,6 +316,10 @@ $ argocd app rollback shop-argo 0
 
 With automated sync, a rollback would be undone at once, because Git still points at the new revision. So the GitOps rollback is the same as with Flux: `git revert`. `argocd app rollback` is an emergency tool for apps with manual sync (or after disabling auto-sync), and the fix must still go to Git.
 
+**Practice:**
+
+- [ ] Try `argocd app rollback` with auto-sync on, read the error, and roll back with `git revert`
+
 ---
 
 ## 7. Argo CD or Flux?
@@ -316,6 +336,10 @@ With automated sync, a rollback would be undone at once, because Git still point
 
 Both are CNCF graduated and both work well. Argo CD suits organisations with many teams who want a shared interface; Flux suits teams who prefer everything as Kubernetes resources and one agent per cluster. Do not run both against the same resources.
 
+**Practice:**
+
+- [ ] Install Argo CD, log in, and change the admin password
+
 ---
 
 ## 8. What You Will Stumble Upon at Work
@@ -325,17 +349,6 @@ Both are CNCF graduated and both work well. Argo CD suits organisations with man
 - **Large CRDs failing with client-side apply** (`metadata.annotations: Too long`). Use the sync option `ServerSideApply=true` (see [[Deployment Strategies & Progressive Delivery]]).
 - **The admin password left in `argocd-initial-admin-secret`.** Rotate it and use SSO.
 - **Hooks that never finish** and block every sync; give Jobs a `backoffLimit` and `activeDeadlineSeconds`.
-
----
-
-## 9. Hands-On Checklist
-
-- [ ] Install Argo CD, log in, and change the admin password
-- [ ] Create an Application with manual sync, read the diff, then sync it
-- [ ] Turn on automated sync with self-heal and prune, and watch a manual change revert
-- [ ] Add a PreSync Job and confirm it runs before the Deployment updates
-- [ ] Generate one Application per folder with an ApplicationSet
-- [ ] Try `argocd app rollback` with auto-sync on, read the error, and roll back with `git revert`
 
 ---
 

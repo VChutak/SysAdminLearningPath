@@ -67,6 +67,10 @@ echo -e "a\nb\nc" | tail -n 1      # works on stdin
 | `--pid=PID` | With `-f`, stop when process PID ends |
 | `-s SEC` | Polling interval for `-f` (only when it can't use inotify) |
 
+**Practice:**
+
+- [ ] `tail`, `tail -n 3`, `tail -3` on `access.log`; `tail -n +6 numbers.txt` and explain `+`
+
 ---
 
 ## 2. Following Logs: `-f` vs. `-F`
@@ -117,6 +121,15 @@ journalctl -n 50 --no-pager            # the last 50 entries, like tail -n 50
 ```
 Use the journal for anything managed by systemd ([[Checking Service Logs]]); use `tail` for files.
 
+**Practice:**
+
+- [ ] Follow `live.log` in one terminal while appending lines from another; stop with Ctrl+C
+- [ ] Simulate rotation: `tail -f live.log` in terminal 1; in terminal 2 `mv live.log live.log.1; echo new > live.log`. Observe `-f` stops, then repeat with `-F`
+- [ ] Follow a service live: `journalctl -fu sshd` while restarting it from another terminal
+- [ ] Filter a live log with `tail -F … | grep --line-buffered`, and compare with and without `--line-buffered`
+- [ ] Use `timeout 20 tail -F …` and `tail --pid` so the command ends by itself
+- [ ] Find on both RHEL and Ubuntu where the system, auth, and web-server logs live
+
 ---
 
 ## 3. Other Everyday Uses
@@ -130,6 +143,11 @@ tail -n 20 ~/.bash_history
 less +F /var/log/messages                       # like tail -f, but Ctrl+C lets you scroll back; F resumes following
 ls -lt | tail -n +2 | head -n 5                 # newest entries without the "total" line
 ```
+
+**Practice:**
+
+- [ ] Skip a header: `tail -n +2` on a CSV and sort the rest, keeping the header on top
+- [ ] `less +F` a log; press Ctrl+C to scroll, `F` to resume
 
 ---
 
@@ -148,6 +166,10 @@ ls -lt | tail -n +2 | head -n 5                 # newest entries without the "to
 | SELinux denials | `sudo tail -f /var/log/audit/audit.log` · `ausearch -m avc -ts recent` | AppArmor: `journalctl -k -f \| grep DENIED` |
 
 See [[Logs Location]] for the full map.
+
+**Practice:**
+
+- [ ] Follow `/var/log/secure` (RHEL) or `/var/log/auth.log` (Ubuntu) and generate a failed `ssh`/`sudo` login to see it appear
 
 ---
 
@@ -197,22 +219,7 @@ See [[Logs Location]] for the full map.
 
 ---
 
-## 8. Hands-On Checklist
-
-- [ ] `tail`, `tail -n 3`, `tail -3` on `access.log`; `tail -n +6 numbers.txt` and explain `+`
-- [ ] Skip a header: `tail -n +2` on a CSV and sort the rest, keeping the header on top
-- [ ] Follow `live.log` in one terminal while appending lines from another; stop with Ctrl+C
-- [ ] Simulate rotation: `tail -f live.log` in terminal 1; in terminal 2 `mv live.log live.log.1; echo new > live.log`. Observe `-f` stops, then repeat with `-F`
-- [ ] Follow `/var/log/secure` (RHEL) or `/var/log/auth.log` (Ubuntu) and generate a failed `ssh`/`sudo` login to see it appear
-- [ ] Follow a service live: `journalctl -fu sshd` while restarting it from another terminal
-- [ ] Filter a live log with `tail -F … | grep --line-buffered`, and compare with and without `--line-buffered`
-- [ ] Use `timeout 20 tail -F …` and `tail --pid` so the command ends by itself
-- [ ] `less +F` a log; press Ctrl+C to scroll, `F` to resume
-- [ ] Find on both RHEL and Ubuntu where the system, auth, and web-server logs live
-
----
-
-## 9. Self-Check Questions
+## 8. Self-Check Questions
 
 > [!question]- 1. What does `tail -n +5 file` print?
 > Everything from line 5 to the end of the file.
@@ -240,7 +247,7 @@ See [[Logs Location]] for the full map.
 
 ---
 
-## 10. Advanced (Read After You're Comfortable With Sections 1–9)
+## 9. Advanced (Read After You're Comfortable With Sections 1–9)
 
 > [!info] This section is optional for now
 > Better log viewers, rotation details, and polling.

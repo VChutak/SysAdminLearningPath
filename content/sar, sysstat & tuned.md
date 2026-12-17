@@ -46,6 +46,11 @@ sar -u -f /var/log/sa/sa15         # CPU usage from a SPECIFIC PAST DAY'S record
 > [!tip] `sar`'s real value is entirely in that second command
 > Anyone can watch live CPU usage with `top`. The actual, distinctive value `sar` brings to day-to-day troubleshooting is answering "what was CPU/memory/disk/network doing three hours ago, on a specific day, without me having had `top` open and watching it at that exact moment" — this after-the-fact historical query capability is the entire reason this tool exists and is worth learning separately from the live-monitoring tools already covered elsewhere.
 
+**Practice:**
+
+- [ ] Run `sar -u`, `sar -r`, and `sar -d` live and interpret each subsystem's key columns
+- [ ] Pull a full day's historical CPU report with `sar -u -f /var/log/sa/saDD` for a past day and identify the busiest hour
+
 ---
 
 ## 2. How the Data Actually Gets Collected
@@ -66,6 +71,10 @@ This is directly the same background-scheduled-task pattern already seen repeate
 
 > [!warning] Retention is limited by default
 > `/etc/sysstat/sysstat` (or `/etc/sysconfig/sysstat` on some RHEL versions) controls `HISTORY`, the number of days of data kept before old files are rotated out — the out-of-the-box default is commonly just a week or so. For any system where "what happened last month" might genuinely need answering later, increasing this retention window is a real, common first configuration change worth making proactively, not after the data needed has already been rotated away.
+
+**Practice:**
+
+- [ ] Confirm `sysstat` is installed and its collection cron job/timer is active, then inspect `/var/log/sa/` for today's accumulated data file
 
 ---
 
@@ -132,6 +141,10 @@ There is no single default profile: at install, `tuned` applies what `tuned-adm 
 > [!note] One command replaces a long list of manual tweaks
 > Before `tuned` existed, achieving the same effect meant manually editing multiple separate files — CPU frequency governor settings, I/O scheduler selection per block device, several individual `sysctl` values — and keeping all of them consistent and correctly applied after every reboot. `tuned-adm profile <name>` applies a whole coordinated, tested bundle of these settings in one command, and keeps them applied automatically going forward via its own running service, rather than relying on a startup script to reapply loose, manually-tracked settings every boot.
 
+**Practice:**
+
+- [ ] List available `tuned` profiles, check which is currently active, and switch to a different one
+
 ---
 
 ## 5. Custom and Layered Profiles
@@ -163,6 +176,10 @@ This is the standard, expected real-world pattern for production tuning — star
 > ```
 >
 > - [ ] Lab `sar-read` passed
+
+**Practice:**
+
+- [ ] Create a simple custom profile that inherits from an existing one and overrides exactly one `sysctl` value, then activate it
 
 ## 6. Where This Fits RHCSA / Linux+ / Real Work
 
@@ -214,15 +231,6 @@ In real day-to-day work:
 | A past day | `sar -u -f /var/log/sa/saDD` |
 | Collection timers | `systemctl list-timers 'sysstat*'` |
 | Export to CSV/JSON | `sadf -d /var/log/sa/saDD -- -u` / `sadf -j ...` |
-
----
-
-## Hands-On Checklist
-- [ ] Confirm `sysstat` is installed and its collection cron job/timer is active, then inspect `/var/log/sa/` for today's accumulated data file
-- [ ] Run `sar -u`, `sar -r`, and `sar -d` live and interpret each subsystem's key columns
-- [ ] Pull a full day's historical CPU report with `sar -u -f /var/log/sa/saDD` for a past day and identify the busiest hour
-- [ ] List available `tuned` profiles, check which is currently active, and switch to a different one
-- [ ] Create a simple custom profile that inherits from an existing one and overrides exactly one `sysctl` value, then activate it
 
 ---
 

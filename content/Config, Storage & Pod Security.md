@@ -104,6 +104,11 @@ servus from api-6fc4c7d885-jj9qg version 1.1.0 api-key set
 
 Environment variables are read once, when the container starts. Mounted files are updated by the kubelet after a delay (about a minute), but only if the app rereads them, and never for `subPath` mounts. The dependable approaches: restart with `rollout restart`, or make the ConfigMap name part of the template so a change creates a rollout (Kustomize's `configMapGenerator` and Helm checksum annotations do this; see [[Helm, Kustomize & Operators]]).
 
+**Practice:**
+
+- [ ] Inject a ConfigMap as environment variables and a Secret as files; change the ConfigMap and roll the pods
+- [ ] Decode a Secret with `base64 -d` and explain what actually protects it
+
 ---
 
 ## 2. Persistent Storage
@@ -206,6 +211,10 @@ Two start lines in one file: the data outlived the pod. Each pod also gets a DNS
 
 For real databases, prefer a managed database or an operator (CloudNativePG, for example) over a hand-written StatefulSet: backups, failover and upgrades are the hard part. Volume snapshots (`VolumeSnapshot`) need a CSI driver that supports them.
 
+**Practice:**
+
+- [ ] Run a StatefulSet, delete a pod, and confirm the data survived
+
 ---
 
 ## 3. Hardening Pods
@@ -249,6 +258,10 @@ tmp-writable
 
 Not root, no capabilities, nothing writable except `/tmp`. An attacker who gets code execution cannot install tools or modify the app. Note `gid=0`: set `runAsGroup` (and `fsGroup` for volume ownership) too. The secret file is a symlink into `..data/`, which is how the kubelet swaps all keys at once when the Secret changes.
 
+**Practice:**
+
+- [ ] Harden a pod (non-root, read-only root, no capabilities) and keep it working with an `emptyDir`
+
 ---
 
 ## 4. Pod Security Admission
@@ -268,6 +281,10 @@ Error from server (Forbidden): pods "rootpod" is forbidden: violates PodSecurity
 ```
 
 Two things to notice. Labelling a namespace does not evict running pods; it only warns about them (here `api-next`, created without a security context). And the error lists exactly what to add. Roll out in steps: `warn` and `audit` first, fix the workloads, then `enforce`. Pin a version (`enforce-version=v1.37`) so a cluster upgrade cannot tighten rules unexpectedly. For rules beyond the standards (only images from our registry, required labels), use a policy engine: Kyverno, OPA Gatekeeper, or the built-in `ValidatingAdmissionPolicy`.
+
+**Practice:**
+
+- [ ] Enforce `restricted` on a namespace and read the rejection of a root pod
 
 ---
 
@@ -300,6 +317,10 @@ no
 
 Exactly what was granted, in one namespace, and nothing more. `kubectl auth can-i --list --as=...` prints everything an identity may do. People usually come in through the cloud's identity system or OIDC, mapped to groups that are bound to roles; avoid handing out `cluster-admin`, and remember that permission to create pods in a namespace is effectively permission to read every Secret that pods there can mount.
 
+**Practice:**
+
+- [ ] Create a read-only ServiceAccount and test it with `kubectl auth can-i`
+
 ---
 
 ## 6. What You Will Stumble Upon at Work
@@ -310,17 +331,6 @@ Exactly what was granted, in one namespace, and nothing more. `kubectl auth can-
 - **Data lost after deleting a claim** with reclaim policy `Delete`.
 - **Containers that only work as root** and need `/` writable. Fix the image (a non-root user, writable paths as volumes) rather than relaxing the namespace.
 - **ServiceAccounts with `cluster-admin`** because "it needed some permission".
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Inject a ConfigMap as environment variables and a Secret as files; change the ConfigMap and roll the pods
-- [ ] Decode a Secret with `base64 -d` and explain what actually protects it
-- [ ] Run a StatefulSet, delete a pod, and confirm the data survived
-- [ ] Harden a pod (non-root, read-only root, no capabilities) and keep it working with an `emptyDir`
-- [ ] Enforce `restricted` on a namespace and read the rejection of a root pod
-- [ ] Create a read-only ServiceAccount and test it with `kubectl auth can-i`
 
 ---
 

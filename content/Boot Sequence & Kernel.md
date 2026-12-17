@@ -123,6 +123,10 @@ sudo systemctl reboot --firmware-setup                    # reboot straight into
 - **Secure Boot** makes the kernel refuse **unsigned modules** (VirtualBox, NVIDIA, ZFS, custom builds). See Advanced A2.
 - **Cloud and VM images** are often UEFI or BIOS with very small boot menus; the stages are the same.
 
+**Practice:**
+
+- [ ] Decide UEFI vs BIOS (`/sys/firmware/efi`), find the ESP (`findmnt /boot/efi`), run `efibootmgr -v` and `mokutil --sb-state`
+
 ---
 
 ## 3. The Kernel: Version, Files, Command Line, and Old Kernels
@@ -163,6 +167,13 @@ ls /boot                                             # a small /boot that fills 
 > A kernel update never overwrites the working kernel. If the new one won't boot, choose the previous entry in the GRUB menu (hold `Shift` on BIOS, or `Esc` on UEFI Ubuntu; on RHEL the menu appears briefly), then fix the problem. That is the safest rollback you have. Never remove the old kernel until the new one has run for a while.
 
 **Is a reboot needed after updates?** RHEL: `sudo needs-restarting -r` (from `dnf-utils`; exit code 1 = reboot needed). Ubuntu: `[ -f /var/run/reboot-required ] && cat /var/run/reboot-required`. A kernel update does not affect the running kernel until you reboot (live patching is the exception: Advanced A4).
+
+**Practice:**
+
+- [ ] `uname -r`, `uname -a`, `cat /proc/cmdline`; identify the `root=` and any `rd.*`/`crashkernel` parameters
+- [ ] List `/boot` on RHEL and Ubuntu; match each `vmlinuz`/`initramfs` to a kernel version; find `config-*`
+- [ ] Install a second kernel (RHEL: `dnf install kernel`; Ubuntu: a newer `linux-image-*`/HWE), reboot into the new one, then back to the old one from the GRUB menu
+- [ ] Check `grubby --default-kernel` (RHEL); check `dpkg -l 'linux-image-*'` and `apt autoremove --purge --dry-run` (Ubuntu)
 
 ---
 
@@ -220,6 +231,11 @@ systemd-analyze verify /etc/systemd/system/myapp.service    # lint a unit file
 >
 > - [ ] Lab `boot-analyze` passed
 
+**Practice:**
+
+- [ ] `sudo dmesg -T -l err,warn`; `journalctl -k -b`; `journalctl --list-boots` (is the journal persistent?)
+- [ ] `systemd-analyze`, `blame | head`, `critical-chain`; save `plot > boot.svg` and open it
+
 ## 5. The `initramfs`: Why It Exists and When to Rebuild It
 
 The kernel can't read your root filesystem until it has the right **drivers** (NVMe, RAID, LVM, encrypted disk, network storage) and has done any **setup** (LUKS passphrase, `vgchange -ay`). Those drivers are modules stored *on* the root filesystem: a chicken-and-egg problem. The **initramfs** is a small archive holding just enough to solve it. The bootloader loads it into RAM, and it mounts the real root and hands over.
@@ -266,6 +282,12 @@ Configuration: `/etc/initramfs-tools/initramfs.conf` (`MODULES=most` or `dep`), 
 | `Kernel panic - not syncing: VFS: Unable to mount root fs` | The kernel got no root device at all | Boot an older kernel, then rebuild the initramfs; check `root=` and the disk |
 
 The usual fix: boot an **older kernel** or a **rescue ISO**, mount and `chroot` into the real system (bind-mount `/dev`, `/proc`, `/sys`, and on UEFI the ESP), then rebuild the initramfs and the GRUB configuration ([[GRUB]]).
+
+**Practice:**
+
+- [ ] List its contents with `lsinitrd` (RHEL) or `lsinitramfs` (Ubuntu); find a storage driver such as `virtio_blk` or `nvme`
+- [ ] Back it up, rebuild it with `dracut -f` / `update-initramfs -u`, compare the size and the timestamp, and **reboot** to prove it still works
+- [ ] Break the boot on purpose (wrong `root=` UUID once in the GRUB editor, not saved) and read the emergency shell and `rdsosreport.txt`; reboot to recover
 
 ---
 
@@ -325,6 +347,14 @@ sudo update-initramfs -u    # Ubuntu: same
 | A module loads on one kernel and not after an update | An **out-of-tree** module (NVIDIA, VirtualBox, ZFS) must be rebuilt: `dkms status` (Advanced A5) |
 | Hardware doesn't work and no driver loaded | `lspci -k` / `lsusb`: shows "Kernel driver in use" and "Kernel modules" for each device; `dmesg -T \| grep -i firmware` (missing firmware blobs) |
 
+**Practice:**
+
+- [ ] `lsmod`, `modinfo overlay`, `modprobe --show-depends xfs`
+- [ ] `modprobe dummy` / `modprobe -r dummy`; try to unload a module that's in use and read the error
+- [ ] Persist `overlay` and `br_netfilter` in `/etc/modules-load.d/k8s.conf`; reboot and verify with `lsmod`
+- [ ] Block a harmless module (`dummy`) with `blacklist` **and** `install … /bin/true`; test with `modprobe -n -v dummy`; remove the file afterwards
+- [ ] `lspci -k` (or `lsusb`) and match a device to its driver
+
 ---
 
 ## 7. Kernel Parameters: `sysctl`
@@ -380,6 +410,13 @@ sysctl vm.swappiness net.ipv4.ip_forward   # verify
 > - **`sysctl -w` of an unknown key or a bad value** fails with an error message; check `echo $?`. In a file, use the leading `-` only when you truly accept the failure.
 > - **Not every setting is a sysctl.** Per-process limits (`ulimit`, `LimitNOFILE=`) and boot-time kernel options (`/proc/cmdline`) are different mechanisms.
 
+**Practice:**
+
+- [ ] Read `net.ipv4.ip_forward` with `sysctl` and `cat /proc/sys/…`; change it with `-w`; reboot and see it revert
+- [ ] Create `/etc/sysctl.d/99-custom.conf` with `vm.swappiness = 10`; apply with `sysctl --system`; reboot and verify
+- [ ] RHEL: run `tuned-adm active` and find a sysctl that tuned sets; see which file wins
+- [ ] Find out which files `sysctl --system` applied and in what order
+
 ---
 
 ## 8. RHEL vs. Ubuntu Quick Reference (for this topic)
@@ -403,6 +440,11 @@ sysctl vm.swappiness net.ipv4.ip_forward   # verify
 | Old kernel cleanup | `installonly_limit` (default 3), `dnf remove kernel-<ver>` | `apt autoremove --purge` |
 | Live kernel patching | `kpatch` (RHEL subscription) | Canonical Livepatch (Ubuntu Pro) |
 | Mandatory access control | SELinux: a new kernel/module **doesn't** need relabeling, but file edits under `/etc` may | AppArmor |
+
+**Practice:**
+
+- [ ] Add a module via `/etc/dracut.conf.d/` (RHEL) or `/etc/initramfs-tools/modules` (Ubuntu), rebuild, and confirm with `lsinitrd`/`lsinitramfs`
+- [ ] Check the reboot-needed flags (`needs-restarting -r`, `/var/run/reboot-required`)
 
 ---
 
@@ -460,45 +502,13 @@ sysctl vm.swappiness net.ipv4.ip_forward   # verify
 > 13. **Treating the kernel version number as a feature list** (RHEL's 5.14 includes many newer back-ports).
 > 14. **Disabling SELinux/Secure Boot "to make the module load"** instead of signing it or fixing the label.
 
----
+**Practice:**
 
-## 12. Hands-On Checklist
-
-**Look around (safe, any system)**
-- [ ] `uname -r`, `uname -a`, `cat /proc/cmdline`; identify the `root=` and any `rd.*`/`crashkernel` parameters
-- [ ] Decide UEFI vs BIOS (`/sys/firmware/efi`), find the ESP (`findmnt /boot/efi`), run `efibootmgr -v` and `mokutil --sb-state`
-- [ ] List `/boot` on RHEL and Ubuntu; match each `vmlinuz`/`initramfs` to a kernel version; find `config-*`
-- [ ] `sudo dmesg -T -l err,warn`; `journalctl -k -b`; `journalctl --list-boots` (is the journal persistent?)
-- [ ] `systemd-analyze`, `blame | head`, `critical-chain`; save `plot > boot.svg` and open it
-
-**Initramfs (in a VM snapshot)**
-- [ ] List its contents with `lsinitrd` (RHEL) or `lsinitramfs` (Ubuntu); find a storage driver such as `virtio_blk` or `nvme`
-- [ ] Back it up, rebuild it with `dracut -f` / `update-initramfs -u`, compare the size and the timestamp, and **reboot** to prove it still works
-- [ ] Add a module via `/etc/dracut.conf.d/` (RHEL) or `/etc/initramfs-tools/modules` (Ubuntu), rebuild, and confirm with `lsinitrd`/`lsinitramfs`
-- [ ] Break the boot on purpose (wrong `root=` UUID once in the GRUB editor, not saved) and read the emergency shell and `rdsosreport.txt`; reboot to recover
-
-**Modules**
-- [ ] `lsmod`, `modinfo overlay`, `modprobe --show-depends xfs`
-- [ ] `modprobe dummy` / `modprobe -r dummy`; try to unload a module that's in use and read the error
-- [ ] Persist `overlay` and `br_netfilter` in `/etc/modules-load.d/k8s.conf`; reboot and verify with `lsmod`
-- [ ] Block a harmless module (`dummy`) with `blacklist` **and** `install … /bin/true`; test with `modprobe -n -v dummy`; remove the file afterwards
-- [ ] `lspci -k` (or `lsusb`) and match a device to its driver
-
-**sysctl**
-- [ ] Read `net.ipv4.ip_forward` with `sysctl` and `cat /proc/sys/…`; change it with `-w`; reboot and see it revert
-- [ ] Create `/etc/sysctl.d/99-custom.conf` with `vm.swappiness = 10`; apply with `sysctl --system`; reboot and verify
 - [ ] Add the Kubernetes `net.bridge.*` keys **without** the module and read the error; then fix it with `modules-load.d`
-- [ ] RHEL: run `tuned-adm active` and find a sysctl that tuned sets; see which file wins
-- [ ] Find out which files `sysctl --system` applied and in what order
-
-**Kernels**
-- [ ] Install a second kernel (RHEL: `dnf install kernel`; Ubuntu: a newer `linux-image-*`/HWE), reboot into the new one, then back to the old one from the GRUB menu
-- [ ] Check `grubby --default-kernel` (RHEL); check `dpkg -l 'linux-image-*'` and `apt autoremove --purge --dry-run` (Ubuntu)
-- [ ] Check the reboot-needed flags (`needs-restarting -r`, `/var/run/reboot-required`)
 
 ---
 
-## 13. Self-Check Questions
+## 12. Self-Check Questions
 
 > [!question]- 1. List the boot stages in order and what each one hands over to the next.
 > Firmware (UEFI/BIOS) → bootloader (GRUB2) → kernel → initramfs (finds and mounts root) → systemd as PID 1 → `default.target`.
@@ -544,7 +554,7 @@ sysctl vm.swappiness net.ipv4.ip_forward   # verify
 
 ---
 
-## 14. Advanced (Read After You're Comfortable With Sections 1–13)
+## 13. Advanced (Read After You're Comfortable With Sections 1–13)
 
 > [!info] This section is optional for now
 > Kernel command-line options, Secure Boot and module signing, crash dumps, live patching, DKMS, and initramfs debugging.

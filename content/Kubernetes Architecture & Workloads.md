@@ -117,6 +117,10 @@ Back up etcd (`etcdctl snapshot save`) and you have backed up the cluster's stat
 
 On managed clusters (EKS, GKE, AKS) the provider runs the control plane; you never see these pods, but they still exist.
 
+**Practice:**
+
+- [ ] Create a three-node kind cluster and find the static pod manifests
+
 ---
 
 ## 2. A Deployment
@@ -173,6 +177,10 @@ pod/api-6fcd5f58f-h82hc   1/1     Running   0          1s    10.244.1.2   lab-wo
 ```
 
 The chain: the Deployment created a ReplicaSet named after a hash of the pod template (`6fcd5f58f`), and the ReplicaSet created three pods. Delete one pod and the ReplicaSet makes a new one within seconds (`api-6fcd5f58f-nz7b8` replaced `-42hx4` in the lab). Never manage pods or ReplicaSets of a Deployment directly; change the Deployment.
+
+**Practice:**
+
+- [ ] Deploy three replicas, delete a pod, and watch it come back
 
 ---
 
@@ -236,6 +244,11 @@ The warning matters: `rollout undo` and `set image` change the live object, not 
 > [!note] Why the old pods stayed "Terminating" for 30 seconds
 > The demo app ran Python as PID 1 without a SIGTERM handler, so it ignored the stop signal and was killed after the 30-second `terminationGracePeriodSeconds`. Real apps should handle SIGTERM: stop accepting connections, finish in-flight requests, exit. See [[Resources, Probes & Autoscaling]].
 
+**Practice:**
+
+- [ ] Roll out a new version, then a broken one, and roll back
+- [ ] Read `rollout history` with change causes
+
 ---
 
 ## 4. Workload Types
@@ -268,6 +281,10 @@ kube-proxy   3         3         3       3            3           kubernetes.io/
 
 Useful Job settings: `backoffLimit` (retries), `activeDeadlineSeconds` (time limit), `ttlSecondsAfterFinished` (clean up). For CronJobs: `concurrencyPolicy: Forbid` so a slow run does not overlap the next, and `timeZone: Europe/Berlin` instead of guessing UTC.
 
+**Practice:**
+
+- [ ] Run a Job and a CronJob, and list the DaemonSets
+
 ---
 
 ## 5. Imperative vs. Declarative
@@ -289,16 +306,6 @@ kubectl diff -f deploy.yaml                       # what would change
 - **Rollbacks with `rollout undo`** that the next pipeline run silently reverts. Roll back in Git.
 - **Pods created by hand** in production, which nobody recreates when the node dies.
 - **CronJobs that pile up** because each run takes longer than the interval. Use `concurrencyPolicy: Forbid`.
-
----
-
-## 7. Hands-On Checklist
-
-- [ ] Create a three-node kind cluster and find the static pod manifests
-- [ ] Deploy three replicas, delete a pod, and watch it come back
-- [ ] Roll out a new version, then a broken one, and roll back
-- [ ] Read `rollout history` with change causes
-- [ ] Run a Job and a CronJob, and list the DaemonSets
 
 ---
 

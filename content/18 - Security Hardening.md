@@ -60,6 +60,11 @@ sudo aa-enforce  /etc/apparmor.d/usr.sbin.nginx
 > [!failure] "Just disable it" is never the fix
 > On either system, the correct response to a denial is: switch the **one affected policy/profile** to permissive/complain, reproduce the problem, read the log (`ausearch -m avc` / `journalctl -k | grep apparmor`), add exactly the rule that's missing, then re-enforce. Disabling the whole framework removes protection from every **other** service on the box too, for the sake of fixing one.
 
+**Practice:**
+
+- [ ] Trigger one real denial (a service reading from a nonstandard path) and find it in the log
+- [ ] Fix it with the narrowest possible rule — a single `fcontext`/profile line — not a framework-wide disable
+
 ---
 
 ## 2. The Firewall Layer: `nftables`, `firewalld`, `ufw`
@@ -101,13 +106,9 @@ sudo ufw allow from 192.0.2.0/24 to any port 22 proto tcp
 > ```
 > Every change must survive a reboot: use `-P` on booleans, `--permanent` plus `--reload` on firewalld, and `semanage` plus `restorecon` (never `chcon` alone) for contexts. Default file permissions (umask) are covered in [[04 - Working with Files]].
 
----
-
-## 3. Hands-On Checklist
+**Practice:**
 
 - [ ] Check whether this host runs SELinux or AppArmor, and confirm its current mode
-- [ ] Trigger one real denial (a service reading from a nonstandard path) and find it in the log
-- [ ] Fix it with the narrowest possible rule — a single `fcontext`/profile line — not a framework-wide disable
 - [ ] Open exactly one port with `firewalld`/`ufw`, verify it persists after `--reload`/reboot
 - [ ] Confirm SSH access survives before applying any default-deny firewall policy
 
