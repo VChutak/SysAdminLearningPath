@@ -12,6 +12,8 @@ const site = getSite();
     <h1>Flashcards</h1>
     <p class="muted sync-status" data-sync-status></p>
   </div>
+  <nav class="mode-switch" aria-label="What to review"><a href="/review/" data-mode="due">Due</a><a href="/review/?weak=1" data-mode="weak">Weak spots</a></nav>
+
 
   <div class="review-controls">
     <div class="field compact">
@@ -76,11 +78,16 @@ const site = getSite();
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { confButtons, confFromKey, recordConfidence, type Conf } from '../lib/confidence';
+    import { weakness, modeSwitch } from '../lib/weak';
 
     type C = { id: string; slug: string; note: string; url: string; spine: string | null; q: string; a: string; kind?: string };
     const $ = (id: string) => document.getElementById(id)!;
     const params = new URLSearchParams(location.search);
     const noteFilter = params.get('note');
+    // ?weak=1: only the cards you keep missing, worst first, whether or not they are due
+    const WEAK = params.has('weak');
+    modeSwitch(WEAK);
+    if (WEAK) (document.getElementById('new-limit')!.closest('.field') as HTMLElement).hidden = true;
     // ?notes=a,b,c&label=... : the cards of several notes, e.g. one exam objective
     const noteList = (params.get('notes') || '').split(',').filter(Boolean);
     const focus = noteFilter ? new Set([noteFilter]) : noteList.length ? new Set(noteList) : null;
@@ -116,6 +123,10 @@ const site = getSite();
       const s = getState();
       const t = today();
       const deck = all.filter(inDeck);
+      if (WEAK) {
+        queue = deck.filter((c) => weakness(s.cards[c.id]) > 0).sort((a, b) => weakness(s.cards[b.id]) - weakness(s.cards[a.id])).slice(0, 40);
+        return stats();
+      }
       const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).sort((a, b) => s.cards[a.id].due - s.cards[b.id].due);
       const limit = focus ? Infinity : Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
       const fresh = deck.filter((c) => !s.cards[c.id]).slice(0, Math.max(0, limit));
@@ -144,8 +155,8 @@ const site = getSite();
     }
 
     /* ---------- saving and resuming the session ---------- */
-    const SKEY = 'review';
-    const ctx = () => `${noteFilter || ''}|${noteList.join(',')}|${deckSel.value}|${kindSel.value}`;
+    const SKEY = WEAK ? 'review-weak' : 'review';
+    const ctx = () => `${WEAK ? 'weak|' : ''}${noteFilter || ''}|${noteList.join(',')}|${deckSel.value}|${kindSel.value}`;
     function remember() {
       if (!current) return endSession(SKEY);
       saveSession(SKEY, { ids: [current, ...queue].map((c) => c.id), ctx: ctx(), pos: doneCount, total: doneCount + queue.length + 1, extra: { doneCount, extraNew } });
@@ -173,8 +184,10 @@ const site = getSite();
         $('card').hidden = true;
         $('done').hidden = false;
         const deck = all.filter(inDeck);
-        const unseen = deck.filter((c) => !getState().cards[c.id]).length;
-        $('done-text').textContent = doneCount
+        const unseen = WEAK ? 0 : deck.filter((c) => !getState().cards[c.id]).length;
+        $('done-text').textContent = WEAK
+          ? doneCount ? `You went through ${doneCount} weak card${doneCount === 1 ? '' : 's'}. They come back on their normal schedule.` : 'No weak flashcards in this deck. They appear once you miss cards in reviews.'
+          : doneCount
           ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. ${unseen ? `${unseen} cards in this deck are still new.` : 'Every card in this deck has been seen.'}`
           : unseen
             ? `Nothing is due. You've reached today's limit of new cards.`

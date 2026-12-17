@@ -121,10 +121,9 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       <aside class="sidebar" id="sidebar">
         <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
-        <a href="/mix/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/mix') }]} data-mix-link><Icon name="sync" size={20} /> Mixed review</a>
+        <a href="/mix/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
         <a href="/review/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
         <a href="/drill/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/drill') }]}><Icon name="keyboard" size={20} /> Drill</a>
-        <a href="/mix/?weak=1" class="side-home" data-weak-link><Icon name="focus" size={20} /> Weak spots</a>
         <a href="/homelab-project/" class:list={['side-home', { active: path.startsWith('/homelab') }]}><Icon name="home" size={20} /> Homelab project</a>
         <a href="/runbooks/" class:list={['side-home', { active: path.startsWith('/runbooks') }]}><Icon name="play" size={20} /> Runbooks</a>
         <a href="/breakfix/" class:list={['side-home', { active: path.startsWith('/breakfix') }]}><Icon name="restart" size={20} /> Break-fix lab</a>
@@ -227,11 +226,6 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
           fab.classList.toggle('fab-hidden', y > lastY && y > 80);
           lastY = y;
         }, { passive: true });
-      }
-      // the weak-spot view is the mixed review page with ?weak: mark the right sidebar entry
-      if (location.pathname.startsWith('/mix') && new URLSearchParams(location.search).has('weak')) {
-        document.querySelector('[data-mix-link]')?.classList.remove('active');
-        document.querySelector('[data-weak-link]')?.classList.add('active');
       }
       // settings menu: dark mode and lesson mode switches
       const sBtn = document.getElementById('settings-btn')!;

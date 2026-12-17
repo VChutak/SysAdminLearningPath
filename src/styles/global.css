@@ -1585,3 +1585,12 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .hl-chip.hl-ready { background: var(--md-secondary-container); border-color: transparent; color: var(--md-on-secondary-container); }
 .hl-chip.hl-done { background: var(--md-tertiary-container, var(--md-secondary-container)); border-color: transparent; color: var(--md-on-tertiary-container, var(--md-on-secondary-container)); }
 .hl-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -4px 0 12px; }
+
+/* Due | Weak spots switch on the review pages */
+.mode-switch { display: inline-flex; margin: 4px 0 8px; border: 1px solid var(--md-outline); border-radius: 20px; overflow: hidden; }
+.mode-switch a { padding: 6px 18px; font-size: 0.875rem; font-weight: 500; color: var(--md-on-surface); text-decoration: none; }
+.mode-switch a + a { border-left: 1px solid var(--md-outline); }
+.mode-switch a:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.mode-switch a.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.weak-line { margin: 12px 0 0; padding: 10px 16px; border-radius: var(--shape-m); background: var(--md-surface-container); font-size: 0.9rem; }
+.weak-line[hidden] { display: none; }

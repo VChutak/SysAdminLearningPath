@@ -31,6 +31,8 @@ const freshCount = checked.length - stale.length;
     <ul class="continue-list" id="continue-list"></ul>
   </div>
 
+  <p class="weak-line" id="weak-line" hidden></p>
+
   <h2 class="section-title first" id="plan-h">Today's plan</h2>
   <ol class="plan" id="plan" aria-live="polite">
     <li class="muted">Working out your plan…</li>
@@ -901,4 +903,29 @@ const freshCount = checked.length - stale.length;
   <template data-icon="sync"><Icon name="sync" size={22} /></template>
   <template data-icon="play"><Icon name="play" size={22} /></template>
   <template data-icon="exam"><Icon name="exam" size={22} /></template>
+  <script>
+    // one line: the notes whose flashcards and drill items you keep missing
+    import { getState, subscribe } from '../lib/progress-client';
+    import { weakness } from '../lib/weak';
+    const line = document.getElementById('weak-line')!;
+    fetch('/data/study.json').then((r) => r.json()).then((d: { notes: { slug: string; title: string }[] }) => {
+      const title = new Map(d.notes.map((n) => [n.slug, n.title]));
+      const render = () => {
+        const s = getState();
+        const score: Record<string, number> = {};
+        for (const [id, c] of Object.entries(s.cards)) {
+          const w = weakness(c);
+          const slug = id.split(':')[0];
+          if (w && title.has(slug)) score[slug] = (score[slug] || 0) + w;
+        }
+        const top = Object.entries(score).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+        line.hidden = !top.length;
+        if (!top.length) return;
+        const names = top.slice(0, 3).map((k) => `<a href="/mix/?weak=1&note=${encodeURIComponent(k)}">${title.get(k)}</a>`).join(', ');
+        line.innerHTML = `<b>${top.length} note${top.length === 1 ? ' has' : 's have'} weak spots:</b> ${names}${top.length > 3 ? ` and ${top.length - 3} more` : ''}. <a href="/mix/?weak=1">Practise them</a>`;
+      };
+      render();
+      subscribe(render);
+    }).catch(() => {});
+  </script>
 </Base>
