@@ -141,6 +141,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
               return (
                 <li class:list={['spine-item', { open, 'is-planned': s.planned }]}>
                   <div class:list={['spine-row', { active: s.title === current }]}>
+                    <a href={s.url} class="num spine-num" title={`Open ${p.name}`} aria-label={`Open the ${p.name} spine page`}>{p.num}</a>
                     <button
                       type="button"
                       class="spine-link"
@@ -149,14 +150,10 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
                       data-spine={s.slug}
                       disabled={!subs.length}
                     >
-                      <span class="num">{p.num}</span>
                       <span class="spine-name">{p.name}</span>
                       <span class="spine-bar" aria-hidden="true"><i></i></span>
                       {subs.length > 0 && <Icon name="expand" size={20} class="spine-chev" />}
                     </button>
-                    <a href={s.url} class="spine-go" title={`Open ${p.name}`} aria-label={`Open the ${p.name} spine page`}>
-                      <Icon name="arrow" size={18} />
-                    </a>
                   </div>
                   {subs.length > 0 && (
                     <div class="sub-wrap" id={`sub-${s.slug}`}>
