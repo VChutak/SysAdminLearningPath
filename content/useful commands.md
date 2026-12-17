@@ -11,8 +11,6 @@ created: 2026-12-17
 
 **Parent:** [[Basic Commands]]
 
-#Bunch of useful commands
-
 MIME type rather than human description:
 ```bash
 file -i /usr/bin/ssh          # application/x-pie-executable; charset=binary
