@@ -926,7 +926,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 
 /* dashboard */
 .section-title.first { margin-top: 20px; }
-.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 980px; }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .plan-item {
   display: flex; align-items: center; gap: 16px; padding: 14px 16px 14px 18px; border-radius: var(--shape-l);
   background: var(--md-surface-container);
@@ -947,7 +947,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .kpi-link { color: inherit; transition: background-color 0.15s; }
 .kpi-link:hover { text-decoration: none; background: var(--md-surface-high); }
 
-.heat-wrap { position: relative; margin-top: 16px; padding: 18px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); max-width: 980px; }
+.heat-wrap { position: relative; margin-top: 16px; padding: 18px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); }
 .heat { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
 .heat-col { display: grid; grid-template-rows: 18px repeat(7, 16px); gap: 3px; flex: 0 0 16px; }
 .heat-days { flex-basis: 30px; font-size: 0.7rem; color: var(--md-on-surface-variant); }
@@ -975,8 +975,8 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
   padding: 6px 10px; border-radius: var(--shape-s); background: var(--md-inverse-surface); color: var(--md-inverse-on-surface); font-size: 0.8rem; box-shadow: var(--elev-2);
 }
 
-.meters { display: grid; gap: 4px; max-width: 980px; margin-top: 8px; }
-.meter { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 56px; align-items: center; gap: 16px; padding: 10px 12px; border-radius: var(--shape-m); color: var(--md-on-surface); }
+.meters { display: grid; gap: 4px; margin-top: 8px; }
+.meter { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) minmax(56px, max-content); align-items: center; gap: 16px; padding: 10px 12px; border-radius: var(--shape-m); color: var(--md-on-surface); }
 .meter:hover { background: var(--md-surface-container); text-decoration: none; }
 .meter .pbar { height: 8px; border-radius: 4px; }
 .meter-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
@@ -1031,10 +1031,10 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .exp-yours p { white-space: pre-wrap; color: var(--md-on-surface-variant); font-size: 0.9rem; }
 
 /* dashboard: week + problem spots */
-.dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 980px; }
+.dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .dash-head .section-title { margin-bottom: 8px; }
 .dash-head .segmented { margin-top: 26px; }
-.week { max-width: 980px; padding: 18px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); }
+.week { padding: 18px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); }
 .wk-range { margin: 0 0 14px; }
 .wk-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .wk-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--shape-m); background: var(--md-surface-high); }
@@ -1045,7 +1045,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .wk-h { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--md-primary); margin: 18px 0 6px; }
 .wk-focus { margin: 0; padding-left: 1.2em; }
 .wk-focus li { margin: 4px 0; }
-.prob-notes, .prob-items { list-style: none; margin: 0; padding: 0; max-width: 980px; display: grid; gap: 4px; }
+.prob-notes, .prob-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .prob-notes li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 12px; border-radius: var(--shape-m); background: var(--md-surface-container); }
 .prob-notes li > a:first-child { font-weight: 500; }
 .prob-notes .muted { font-size: 0.85rem; }

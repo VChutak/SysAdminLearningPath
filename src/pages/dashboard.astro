@@ -58,7 +58,7 @@ const freshCount = checked.length - stale.length;
   <div id="problems"><p class="muted">Looking…</p></div>
 
   <h2 class="section-title">How well you know what you know</h2>
-  <p class="muted exam-intro">Before each flashcard answer you can say Sure, Not sure or Guess. If "Sure" is not nearly always right, you are overconfident somewhere: those cards are listed under Problem spots as confident misses.</p>
+  <p class="muted exam-intro">Before each flashcard answer you can say Sure, Not sure or Guess. Each bar is the share of those answers you got right (anything but Again). If "Sure" is not nearly always right, you are overconfident somewhere: those cards are listed under Problem spots as confident misses.</p>
   <div id="calib"></div>
 
   <dialog class="rw-dlg" id="rw-dlg" aria-labelledby="rw-title">
@@ -317,7 +317,7 @@ const freshCount = checked.length - stale.length;
             ? 'Nothing due. A round now only brings in new items.'
             : Object.values(s.notes).some((n) => n.s === 'learning' || n.s === 'learned')
               ? 'Nothing due yet: a few new items from the notes you are learning.'
-              : 'Nothing due yet. Mark a note Learning (the bar at the top of each note) and its cards and commands come in here.',
+              : 'Nothing due yet. Tick a task in a note and its cards and commands come in here.',
         href: '/mix/',
         cta: mixDue || rr.length || !studiedToday ? 'Start' : 'Open',
         done: !mixDue && !rr.length && studiedToday,
@@ -676,7 +676,7 @@ const freshCount = checked.length - stale.length;
         `<div class="meters">${rows
           .map((x) => {
             const p = pct(x);
-            return `<div class="meter"><span class="meter-name">${CONF_LABEL[x.k]} <span class="muted">${plural(x.n, 'answer')}</span></span><span class="pbar"><i style="width:${p ?? 0}%"></i></span><span class="meter-val">${p == null ? '-' : p + '%'}</span></div>`;
+            return `<div class="meter"><span class="meter-name">${CONF_LABEL[x.k]} <span class="muted">${plural(x.n, 'answer')}</span></span><span class="pbar"><i style="width:${p ?? 0}%"></i></span><span class="meter-val" title="${x.d} of ${x.n} right">${p == null ? '-' : p + '% right'}</span></div>`;
           })
           .join('')}</div><p class="calib-verdict">${verdict}</p>`;
     }
