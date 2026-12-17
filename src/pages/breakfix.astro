@@ -114,7 +114,7 @@ import NeedsTutor from '../components/NeedsTutor.astro';
           const rr = s.meta['bfr:' + x.id];
           const status = rr ? `Real: ${rr.n} min, ${s.meta['bfh:' + x.id]?.n ?? 0} hints` : r ? `${r.n}%${r.n >= 70 ? ', solved' : ''}` : inProgress ? 'In progress' : 'Not tried';
           return `<button type="button" class="bf-card${r && r.n >= 70 ? ' solved' : ''}" data-id="${x.id}">
-            <span class="bf-card-top"><span class="rb-tag">${esc(x.area)}</span><span class="bf-level l${x.level}">${LEVEL[x.level] || ''}</span></span>
+            <span class="bf-card-top"><span class="rb-tag">${esc(x.area)}</span><span class="bf-level lvl${x.level}" role="img" aria-label="${LEVEL[x.level] || ''}" title="${LEVEL[x.level] || ''}">${[1, 2, 3].map((i) => `<i class="${i <= x.level ? 'on' : ''}"></i>`).join('')}</span></span>
             <b>${esc(x.title)}</b>${x.real ? `<span class="bf-real-tag">${x.real.vm ? 'Real lab, VM' : 'Real lab'}</span>` : ''}
             <span class="muted bf-card-ticket">${esc(x.ticket)}</span>
             <span class="bf-card-foot"><span class="muted">${esc(hostName(x.host))}</span><span class="bf-status">${status}</span></span>

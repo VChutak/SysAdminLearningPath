@@ -1109,8 +1109,10 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .bf-card-top, .bf-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
 .bf-card-ticket { font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bf-card-foot { margin-top: auto; }
-.bf-level { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--md-on-surface-variant); }
-.bf-level.l3 { color: var(--md-tertiary); }
+.bf-level { display: inline-flex; gap: 4px; align-items: center; }
+.bf-level i { display: block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--md-outline-variant); }
+.bf-level i.on { background: var(--md-primary); }
+.bf-level.lvl3 i.on { background: var(--md-tertiary); }
 .bf-status { font-weight: 500; }
 .solved .bf-status { color: var(--md-primary); }
 .bf-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-left: -12px; }
