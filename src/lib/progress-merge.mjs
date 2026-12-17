@@ -5,7 +5,7 @@
 // {
 //   v: 1,
 //   cards:  { [cardId]: { due, ivl, ease, reps, lapses, u } },   // spaced repetition
-//   notes:  { [slug]:   { s: 'learning' | 'learned' | 'none', u } },
+//   notes:  { [slug]:   { s: 'learning' | 'practised' | 'learned' | 'none', u } },
 //   checks: { [checkId]: { d: 0 | 1, u } },                       // checklist items
 //   meta:   { [key]: { n, u } }                                   // e.g. new cards seen per day,
 //                                                                 //  'a:<day>' activity, 'run:<slug>' runbook runs

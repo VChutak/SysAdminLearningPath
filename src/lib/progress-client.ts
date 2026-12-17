@@ -7,7 +7,7 @@ export type Card = { due: number; ivl: number; ease: number; reps: number; lapse
 export type State = {
   v: 1;
   cards: Record<string, Card>;
-  notes: Record<string, { s: 'learning' | 'learned' | 'none'; u: number }>;
+  notes: Record<string, { s: 'learning' | 'practised' | 'learned' | 'none'; u: number }>;
   checks: Record<string, { d: 0 | 1; u: number }>;
   meta: Record<string, { n: number; u: number; d?: number }>;
   drill: Record<string, Card>;

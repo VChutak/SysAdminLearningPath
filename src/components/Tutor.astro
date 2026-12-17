@@ -311,7 +311,7 @@ import Icon from './Icon.astro';
       const status = (n: any) => st.notes[n.slug]?.s;
       const linked = (me?.links || []).map((l: string) => study.notes.find((n: any) => n.slug === l)).filter(ok);
       const pool =
-        [linked.filter((n: any) => ['learned', 'learning'].includes(status(n))),
+        [linked.filter((n: any) => ['learned', 'practised', 'learning'].includes(status(n))),
          study.notes.filter((n: any) => ok(n) && status(n) === 'learned' && n.spine === me?.spine),
          study.notes.filter((n: any) => ok(n) && status(n) === 'learned'),
          linked].find((l: any[]) => l.length) || [];

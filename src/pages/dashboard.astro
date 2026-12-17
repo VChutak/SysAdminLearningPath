@@ -24,6 +24,8 @@ const freshCount = checked.length - stale.length;
     <p class="muted sync-status" data-sync-status></p>
   </div>
 
+  <a class="btn-filled go-next" id="go-next" href="/mix/" hidden><span class="go-label">Continue</span><span class="go-what" id="go-what"></span></a>
+
   <div id="continue" hidden>
     <h2 class="section-title first">Continue where you left off</h2>
     <ul class="continue-list" id="continue-list"></ul>
@@ -41,7 +43,7 @@ const freshCount = checked.length - stale.length;
       <div class="field compact narrow"><input type="number" id="wp-days" min="1" max="7" placeholder=" " /><label for="wp-days">Study days</label></div>
     </div>
   </div>
-  <p class="muted exam-intro">The next notes of your active track that fit the time you have, split over your study days. A fifth of the time is kept for mixed review. Times are estimates: reading plus about 5 minutes per hands-on task.</p>
+  <p class="muted exam-intro">The next notes of your active track that fit the time you have, split over your study sessions. Sessions are not calendar days: the plan is worked out again from what is left every time you open this page, so "Next session" is always what to do the next time you sit down, whenever that is. A fifth of the time is kept for mixed review. Times are rough estimates.</p>
   <div class="wp" id="wp"></div>
 
   <div class="dash-head">
@@ -303,6 +305,10 @@ const freshCount = checked.length - stale.length;
       const dueBy = { cmd: 0, opt: 0, err: 0, fill: 0 };
       let tasksDue = 0; // hands-on recall: only in mixed review
       for (const [id, c] of Object.entries(s.drill)) if (c.ease !== 0 && c.due <= t) id.startsWith('task:') ? tasksDue++ : dueBy[MODE_OF(id)]++;
+      // ticked 3+ days ago and not asked yet: they come back in mixed review (up to 3 a session)
+      const nowMs = Date.now();
+      const tasksReady = Object.entries(s.checks).filter(([id, c]) => c.d && nowMs - c.u >= 3 * 864e5 && !s.drill['task:' + id]).length;
+      tasksDue = Math.min(tasksDue + tasksReady, Math.max(tasksDue, 3));
       const drillDue = dueBy.cmd + dueBy.opt + dueBy.err + dueBy.fill;
       const rr = dueRereads(s, notes.filter((n) => n.spine && !n.runbook && !n.isSpine).map((n) => n.slug));
       const mixDue = dueCards + drillDue + tasksDue;
@@ -315,7 +321,7 @@ const freshCount = checked.length - stale.length;
           ? `Shuffled together in one session${mixDue > 25 ? ' of 25 (do another round for the rest)' : ''}, with a few new items from the notes you are learning.`
           : studiedToday
             ? 'Nothing due. A round now only brings in new items.'
-            : Object.values(s.notes).some((n) => n.s === 'learning' || n.s === 'learned')
+            : Object.values(s.notes).some((n) => n.s !== 'none')
               ? 'Nothing due yet: a few new items from the notes you are learning.'
               : 'Nothing due yet. Tick a task in a note and its cards and commands come in here.',
         href: '/mix/',
@@ -332,16 +338,16 @@ const freshCount = checked.length - stale.length;
       for (let i = 0; i < spineOrder.length && !nextNote; i++) {
         const sp = spineOrder[(startAt + i) % spineOrder.length];
         const inSpine = learnable.filter((n) => n.spine === sp && !n.isSpine);
-        nextNote = inSpine.find((n) => s.notes[n.slug]?.s === 'learning') || inSpine.find((n) => s.notes[n.slug]?.s !== 'learned');
+        nextNote = inSpine.find((n) => ['learning', 'practised'].includes(s.notes[n.slug]?.s as string)) || inSpine.find((n) => s.notes[n.slug]?.s !== 'learned');
       }
       if (nextNote) {
         const st = s.notes[nextNote.slug]?.s;
         items.push({
           icon: 'book',
-          title: `${st === 'learning' ? 'Finish' : 'Read'} ${nextNote.title}`,
-          sub: `${nextNote.spine!.replace(/^(\d+) - /, '$1 · ')}${nextNote.checks ? `, ${plural(nextNote.checks, 'task')}` : ''}. Mark it Learned when you can explain it.`,
+          title: `${st === 'learning' || st === 'practised' ? 'Finish' : 'Read'} ${nextNote.title}`,
+          sub: `${nextNote.spine!.replace(/^(\d+) - /, '$1 · ')}${nextNote.checks ? `, ${plural(nextNote.checks, 'task')}` : ''}. It counts as Learned once its tasks are done and you recall it on a later day.`,
           href: nextNote.url,
-          cta: st === 'learning' ? 'Continue' : 'Start',
+          cta: st === 'learning' || st === 'practised' ? 'Continue' : 'Start',
         });
       } else if (track !== 'linux' && !learnable.some((n) => !n.isSpine)) {
         const tr = tracks.find((x) => x.id === track);
@@ -409,6 +415,14 @@ const freshCount = checked.length - stale.length;
 
     function renderPlan(s: State) {
       const items = plan(s);
+      // one button for when you only have a few minutes: the first thing not done yet
+      const first = items.find((i) => !i.done);
+      const go = $('go-next') as HTMLAnchorElement;
+      go.hidden = !first;
+      if (first) {
+        go.href = first.href;
+        $('go-what').textContent = first.title;
+      }
       $('plan').innerHTML = items
         .map(
           (i) => `<li class="plan-item${i.done ? ' done' : ''}">
@@ -434,7 +448,7 @@ const freshCount = checked.length - stale.length;
       const t = today();
       const topics = notes.filter((n) => n.spine && !n.isSpine && !n.runbook);
       const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
-      const learning = topics.filter((n) => s.notes[n.slug]?.s === 'learning').length;
+      const learning = topics.filter((n) => ['learning', 'practised'].includes(s.notes[n.slug]?.s as string)).length;
       const taskTotal = notes.reduce((a, n) => a + n.checks, 0);
       const tasks = Object.values(s.checks).filter((c) => c.d).length;
       const cardTotal = notes.reduce((a, n) => a + n.cards, 0);
@@ -516,7 +530,7 @@ const freshCount = checked.length - stale.length;
       const probs = problemNotes(s).slice(0, 2);
       if (probs.length) focus.push(`Re-read ${probs.map((x) => `<a href="${esc(x.note.url)}">${esc(x.note.title)}</a>`).join(' and ')}: that is where most of your misses come from.`);
       if (!w.runs && notes.some((n) => n.runbook)) focus.push('Run one runbook on a VM. Doing the task end to end is what the exam tests.');
-      if (!w.exp.length && w.learned.length) focus.push(`You marked ${plural(w.learned.length, 'note')} Learned. Check one with Explain it back.`);
+      if (!w.exp.length && w.learned.length) focus.push(`${plural(w.learned.length, 'note')} became Learned. Explain one back to keep it fresh.`);
       else if (w.exp.length && avgExp < 70) focus.push('Your explanations averaged under 70%. Read the gaps the tutor listed, then explain the same notes again in a few days.');
       const weak = weakestObjective(s);
       if (weak && focus.length < 4) focus.push(`Spend one session on ${esc(weak.exam.name)}: ${esc(weak.obj.text)} (${Math.round(weak.score * 100)}%).`);
@@ -828,13 +842,13 @@ const freshCount = checked.length - stale.length;
         }
       }
       const label = (sp: string | null) => (sp || '').replace(/^(D?\d+) - /, '$1 · ');
-      const partLbl = { whole: '', start: ' · start, continues next day', cont: ' · continued' };
+      const partLbl = { whole: '', start: ' · start, continues next session', cont: ' · continued' };
       $('wp').innerHTML =
         byDay
           .map((list, i) => {
             const mins = list.reduce((a, x) => a + x.m, 0);
-            return `<div class="wp-day"><div class="wp-day-h"><b>Day ${i + 1}</b><span class="muted">${fmtMin(mins + review)}</span></div>
-              <ul>${list.map((x) => `<li><a href="${esc(x.n.url)}">${esc(x.n.title)}</a><span class="muted">${esc(label(x.n.spine))} · ${fmtMin(x.m)}${partLbl[x.part]}${s.notes[x.n.slug]?.s === 'learning' && x.part !== 'cont' ? ' · in progress' : ''}</span></li>`).join('')}
+            return `<div class="wp-day"><div class="wp-day-h"><b>${i === 0 ? 'Next session' : `Session ${i + 1}`}</b><span class="muted">${fmtMin(mins + review)}</span></div>
+              <ul>${list.map((x) => `<li><a href="${esc(x.n.url)}">${esc(x.n.title)}</a><span class="muted">${esc(label(x.n.spine))} · ${fmtMin(x.m)}${partLbl[x.part]}${['learning', 'practised'].includes(s.notes[x.n.slug]?.s as string) && x.part !== 'cont' ? ' · in progress' : ''}</span></li>`).join('')}
               <li class="muted">Mixed review · ${fmtMin(review)}</li></ul></div>`;
           })
           .join('') +

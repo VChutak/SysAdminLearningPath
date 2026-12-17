@@ -50,6 +50,7 @@ const { title, slug } = Astro.props;
   import { Marked } from 'marked';
   import { getState, subscribe, update, now, today, logActivity } from '../lib/progress-client';
   import { rereadOf, markReread } from '../lib/reread';
+  import { syncStatus } from '../lib/mastery';
   import { requestUnlock } from '../lib/auth-ui';
 
   const dlg = document.getElementById('exp-dlg') as HTMLDialogElement | null;
@@ -166,8 +167,9 @@ const { title, slug } = Astro.props;
           if (rr && rr.due <= today() && score >= 70) markReread(s, slug, true, now());
           logActivity(s, 2);
         });
+        syncStatus(slug);
         $('exp-prev').textContent = prev ? ` · last time ${prev.n}%` : '';
-        $('exp-status').textContent = score >= 70 ? 'Nice. Mark the note as Learned if you haven\'t.' : 'Read the gaps, re-read those parts of the note, then try again tomorrow.';
+        $('exp-status').textContent = score >= 70 ? 'Nice. That counts as remembering it: with its tasks done, the note is Learned.' : 'Read the gaps, re-read those parts of the note, then try again tomorrow.';
         localStorage.removeItem(draftKey);
       } catch (e: any) {
         if (e?.name === 'AbortError') return;

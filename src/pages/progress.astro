@@ -52,7 +52,7 @@ import Icon from '../components/Icon.astro';
       const t = today();
       const topics = notes.filter((n) => !n.isSpine && !n.runbook && !n.isIndex && !n.planned);
       const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
-      const learning = topics.filter((n) => s.notes[n.slug]?.s === 'learning');
+      const learning = topics.filter((n) => ['learning', 'practised'].includes(s.notes[n.slug]?.s as string));
       const checksTotal = notes.reduce((a, n) => a + n.checks, 0);
       const doneBy = (slug: string, max: number) =>
         Math.min(max, Object.entries(s.checks).filter(([k, v]) => v.d && k.startsWith(slug + ':')).length);
@@ -104,8 +104,8 @@ import Icon from '../components/Icon.astro';
       }
 
       $('learning').innerHTML = learning.length
-        ? learning.map((n) => `<a class="card" href="${n.url}"><span class="card-title">${esc(n.title)}</span><span class="muted">${esc(n.spine || '')}</span></a>`).join('')
-        : '<p class="muted">Nothing yet. Mark a note as “Learning” at the top of the note, or tick off one of its hands-on tasks.</p>';
+        ? learning.map((n) => `<a class="card" href="${n.url}"><span class="card-title">${esc(n.title)}</span><span class="muted">${esc(n.spine || '')}${s.notes[n.slug]?.s === 'practised' ? ' · Practised: recall left' : ''}</span></a>`).join('')
+        : '<p class="muted">Nothing yet. Tick a hands-on task in a note, or answer one of its flashcards.</p>';
     }
 
     subscribe(() => {

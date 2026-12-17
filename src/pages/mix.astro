@@ -156,6 +156,7 @@ import Icon from '../components/Icon.astro';
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName, onLeave, type Card } from '../lib/progress-client';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
+    import { syncStatus } from '../lib/mastery';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { dueRereads, markReread, rereadOf, INTERVALS, inDays } from '../lib/reread';
@@ -207,8 +208,9 @@ import Icon from '../components/Icon.astro';
     let tasks: TaskItem[] = [];
     let conf: Conf | null = null;
     $('conf-group').innerHTML = confButtons('btn-tonal');
-    const WEEK = 7 * 864e5;
-    const TASKS_PER_SESSION = 2;
+    // a ticked task first comes back after 3 days, then on the drill schedule
+    const FIRST_RETURN = 3 * 864e5;
+    const TASKS_PER_SESSION = 3;
     let queue: Item[] = [];
     let total = 0;
     let last: Snap | null = null; // for Undo
@@ -222,7 +224,7 @@ import Icon from '../components/Icon.astro';
 
     /* ---------- building the session ---------- */
     const slugOfUrl = (u: string) => u.replace(/^\/|\/$/g, '');
-    const learning = (slug: string) => srcSel.value === 'all' || ['learning', 'learned'].includes(getState().notes[slug]?.s);
+    const learning = (slug: string) => srcSel.value === 'all' || ['learning', 'practised', 'learned'].includes(getState().notes[slug]?.s as string);
     const progressOf = (x: Item): Card | undefined => (x.kind === 'card' ? getState().cards[x.id] : getState().drill[x.id]);
     const noteSlugOf = (x: Item) =>
       x.kind === 'card' || x.kind === 'reread' || x.kind === 'task' ? x.slug
@@ -241,9 +243,9 @@ import Icon from '../components/Icon.astro';
       const due = (list: Item[]) => list.filter((x) => { const c = progressOf(x); return c && c.ease !== 0 && c.due <= t; }).sort((a, b) => progressOf(a)!.due - progressOf(b)!.due);
       byKind.card = due(cards);
       for (const k of ['cmd', 'opt', 'fill', 'err'] as const) byKind[k] = due(pools[k]);
-      // hands-on tasks you ticked off a week or more ago come back as recall questions
+      // hands-on tasks you ticked off 3 or more days ago come back, to do from memory
       const tnow = Date.now();
-      const freshTasks = tasks.filter((x) => { const c = s.checks[x.tid]; return c && c.d && tnow - c.u >= WEEK && !s.drill[x.id]; });
+      const freshTasks = tasks.filter((x) => { const c = s.checks[x.tid]; return c && c.d && tnow - c.u >= FIRST_RETURN && !s.drill[x.id]; });
       byKind.task = [...due(tasks), ...freshTasks.sort(() => Math.random() - 0.5)].slice(0, TASKS_PER_SESSION);
       // then a few new ones from the notes you are learning, within today's limits
       for (const [k, cfg] of Object.entries(NEW)) {
@@ -312,7 +314,7 @@ import Icon from '../components/Icon.astro';
       if (learned.length < 2) return null;
       const by = new Map(notes.map((n) => [n.slug, n]));
       const pairs: [NoteRef, NoteRef][] = [];
-      for (const a of learned) for (const l of a.links) if (['learned', 'learning'].includes(st(l)) && by.get(l)?.file) pairs.push([a, by.get(l)!]);
+      for (const a of learned) for (const l of a.links) if (['learned', 'practised', 'learning'].includes(st(l) as string) && by.get(l)?.file) pairs.push([a, by.get(l)!]);
       if (!pairs.length) {
         const sh = [...learned].sort(() => Math.random() - 0.5);
         const a = sh[0];
@@ -681,6 +683,7 @@ import Icon from '../components/Icon.astro';
           recordConfidence(s, cf, g, { section: 'cards', id: x.id });
         } else s.drill[x.id] = schedule(prev, g, t, now());
       });
+      if (x.kind === 'card') syncStatus(x.id.split(':')[0]);
       if (!missed.has(x.id)) {
         done[x.kind] = (done[x.kind] || 0) + 1;
         if (g >= 3) firstRight++;
@@ -718,7 +721,7 @@ import Icon from '../components/Icon.astro';
       const n = Object.entries(done).filter(([k]) => k !== 'reread' && k !== 'link').reduce((a, [, v]) => a + v, 0);
       const parts = Object.entries(done).map(([k, v]) => count(k, v));
       ($('again') as HTMLButtonElement).hidden = !total;
-      const noMine = !total && srcSel.value === 'mine' && !Object.values(getState().notes).some((n) => n.s === 'learning' || n.s === 'learned');
+      const noMine = !total && srcSel.value === 'mine' && !Object.values(getState().notes).some((n) => n.s !== 'none');
       ($('use-all') as HTMLButtonElement).hidden = !noMine;
       if (!total) {
         $('done-h').textContent = 'Nothing to review right now';

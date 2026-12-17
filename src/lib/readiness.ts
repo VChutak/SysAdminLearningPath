@@ -5,7 +5,7 @@ import { MASTERED_DAYS } from './srs';
 /** 0..1 per note: Learned = 1, Learning = 0.5, or the share of its cards mastered if higher. */
 export function noteScore(s: State, slug: string, cards: number) {
   const st = s.notes[slug]?.s;
-  const base = st === 'learned' ? 1 : st === 'learning' ? 0.5 : 0;
+  const base = st === 'learned' ? 1 : st === 'practised' ? 0.75 : st === 'learning' ? 0.5 : 0;
   if (!cards) return base;
   return Math.max(base, Math.min(1, masteredCards(s, slug) / cards));
 }

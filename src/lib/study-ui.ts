@@ -3,6 +3,7 @@
 import { iconSvg, SYM } from './icons';
 import { getState, subscribe, update, now, today, logActivity, getStatus, statusText, deviceName, onLeave } from './progress-client';
 import { lineHash } from './linehash.mjs';
+import { syncStatus } from './mastery';
 
 const spineMap: Record<string, string[]> = JSON.parse(document.getElementById('spine-map')?.textContent || '{}');
 const slug = document.body.dataset.slug || '';
@@ -68,19 +69,13 @@ if (body && slug) {
     if (k > 1) id += `-${k}`;
     input.disabled = false;
     input.dataset.check = id;
-    input.addEventListener('change', () =>
+    input.addEventListener('change', () => {
       update((s) => {
         s.checks[id] = { d: input.checked ? 1 : 0, u: now() };
         if (input.checked) logActivity(s);
-        // status follows the ticks: one ticked = learning, all ticked = learned
-        const ids = [...body.querySelectorAll<HTMLInputElement>('input[data-check]')].map((i) => i.dataset.check!);
-        const done = ids.filter((c) => s.checks[c]?.d).length;
-        const cur = s.notes[slug]?.s || 'none';
-        const want = done === ids.length ? 'learned' : done > 0 ? 'learning' : cur;
-        if (want === 'learned' && cur !== 'learned') logActivity(s);
-        if (want !== cur) s.notes[slug] = { s: want as any, u: now() };
-      }),
-    );
+      });
+      syncStatus(slug);
+    });
   });
 }
 

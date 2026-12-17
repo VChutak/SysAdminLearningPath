@@ -1501,3 +1501,18 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .mine-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--md-on-surface-variant); margin: 4px 0 12px; }
 .card.is-mine { outline: 1px dashed var(--md-tertiary); outline-offset: -1px; }
 .card.is-mine .mine-tag { align-self: flex-start; margin-top: 6px; }
+
+/* quick recall check after a lesson */
+.lesson-check { margin: 24px 0; padding: 18px 20px; border-radius: var(--shape-l); background: var(--md-surface-container); border-left: 4px solid var(--md-primary); }
+.lesson-check .lc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.lesson-check .lc-sub { margin: 4px 0 12px; font-size: 0.85rem; }
+.lesson-check .cp-a { margin-top: 12px; }
+.cp-left { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.cp-left li { color: var(--md-on-surface-variant); }
+.cp-left li.ok { color: var(--md-primary); }
+
+/* dashboard: one button to the most useful next thing */
+.go-next { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 16px 22px; margin: 8px 0 8px; border-radius: var(--shape-l); text-decoration: none; height: auto; }
+.go-next .go-label { font-size: 1.15rem; font-weight: 600; }
+.go-next .go-what { font-size: 0.9rem; opacity: 0.85; text-align: left; }
+.go-next:hover { text-decoration: none; }

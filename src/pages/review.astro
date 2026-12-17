@@ -72,6 +72,7 @@ const site = getSite();
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName } from '../lib/progress-client';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
+    import { syncStatus } from '../lib/mastery';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
     import { confButtons, confFromKey, recordConfidence, type Conf } from '../lib/confidence';
@@ -223,6 +224,7 @@ const site = getSite();
         s.cards[c.id] = schedule(prev, g, t, now());
         recordConfidence(s, cf, g, { section: 'cards', id: c.id });
       });
+      syncStatus(c.id.split(':')[0]);
       doneCount++;
       if (g === 1) queue.splice(Math.min(3, queue.length), 0, c); // again: back in a few cards
       next();

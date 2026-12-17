@@ -1,20 +1,21 @@
 ---
 // End-of-note checkpoint: when you reach the end of a note, three of its
 // flashcards (due or new ones first), graded like on the Flashcards page, then
-// "Mark Learned" and "Next note". Retrieval right after reading is what moves
-// a note from "read it" to "know it".
+// what is left before the note counts as Learned, and "Next note". Retrieval
+// right after reading is what moves a note from "read it" to "know it".
 import Icon from './Icon.astro';
 import { getStudy } from '../lib/study.mjs';
 
 interface Props {
   slug: string;
   next?: { title: string; url: string } | null;
+  tasks?: number;
 }
-const { slug, next = null } = Astro.props;
+const { slug, next = null, tasks = 0 } = Astro.props;
 const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((c: any) => ({ id: c.id, q: c.q, a: c.a }));
 ---
 
-<section class="checkpoint" id="checkpoint" data-slug={slug} hidden data-pagefind-ignore aria-label="Checkpoint">
+<section class="checkpoint" id="checkpoint" data-slug={slug} data-tasks={tasks} data-cards={cards.length} hidden data-pagefind-ignore aria-label="Checkpoint">
   <h2>Checkpoint</h2>
   <p class="cp-sub" id="cp-sub"></p>
   <div class="cp-card" id="cp-card" hidden>
@@ -34,6 +35,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
   </div>
   <div class="cp-done" id="cp-done" hidden>
     <p id="cp-result"></p>
+    <ul class="cp-left" id="cp-left"></ul>
     <button type="button" class="btn-filled" id="cp-learned"><Icon name="check" size={18} /> Mark Learned</button>
     {next && <a class="btn-tonal" href={next.url}>Next note: {next.title} <Icon name="arrow" size={18} /></a>}
     {cards.length > 3 && <a class="btn-text" href={`/review/?note=${slug}`}>All {cards.length} flashcards</a>}
@@ -45,6 +47,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
   import { getState, update, now, today, logActivity, subscribe } from '../lib/progress-client';
   import { schedule, type Grade } from '../lib/srs';
   import { addCopyButton } from '../lib/study-ui';
+  import { progressOf, syncStatus } from '../lib/mastery';
 
   const box = document.getElementById('checkpoint');
   if (box) {
@@ -78,14 +81,33 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
       $('cp-count').textContent = $('cp-count2').textContent = `${i + 1} of ${picks.length}`;
     }
 
+    const tot = { c: Number(box.dataset.cards) || 0, t: Number(box.dataset.tasks) || 0 };
     function done() {
       $('cp-card').hidden = true;
       $('cp-done').hidden = false;
-      const learned = getState().notes[slug]?.s === 'learned';
-      ($('cp-learned') as HTMLButtonElement).hidden = learned;
-      $('cp-result').textContent = picks.length
-        ? `${right} of ${picks.length} right.${right === picks.length ? (learned ? ' Still solid.' : ' Ready to mark it Learned.') : ' Worth another look at the parts you missed before moving on.'}`
-        : learned ? 'You have marked this note Learned.' : 'Finished reading? Mark it Learned so it enters your reviews and re-reads.';
+      const s = getState();
+      const learned = s.notes[slug]?.s === 'learned';
+      const p = progressOf(s, slug, tot);
+      // the button is only for notes with nothing to tick or recall
+      ($('cp-learned') as HTMLButtonElement).hidden = learned || !p.manual;
+      const score = picks.length ? `${right} of ${picks.length} right. ` : '';
+      if (learned) {
+        $('cp-result').textContent = score + 'This note is Learned. Its flashcards keep coming back in your reviews so it stays that way.';
+        $('cp-left').innerHTML = '';
+        return;
+      }
+      if (p.manual) {
+        $('cp-result').textContent = 'This note has no tasks or flashcards. Mark it Learned when you can explain it without looking.';
+        $('cp-left').innerHTML = '';
+        return;
+      }
+      $('cp-result').textContent = score + 'It counts as Learned when both of these are true:';
+      const li = (ok: boolean, t: string) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</li>`;
+      $('cp-left').innerHTML =
+        (p.total ? li(p.tasksAll, `Hands-on tasks done: ${Math.min(p.done, p.total)} of ${p.total}`) : '') +
+        li(p.recall, p.cards
+          ? `Remembered on a later day: ${p.rem} of ${p.need} flashcards needed (a card counts after two right answers on different days; they come back in your reviews), or Explain it back scored 70 or more`
+          : 'Explain it back scored 70 or more');
     }
 
     function start() {
@@ -119,6 +141,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
         });
         if (g >= 3) right++;
         i++;
+        syncStatus(slug);
         show();
       }),
     );
@@ -130,7 +153,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
       done();
     });
     subscribe(() => {
-      if (!$('cp-done').hidden) ($('cp-learned') as HTMLButtonElement).hidden = getState().notes[slug]?.s === 'learned';
+      if (!$('cp-done').hidden) done();
     });
 
     // the checkpoint appears when the end of the note comes into view

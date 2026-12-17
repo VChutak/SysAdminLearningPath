@@ -165,13 +165,13 @@ const site = getSite();
       if (v === 'all') return true;
       const s = getState();
       if (x.kind === 'err') {
-        if (v === 'mine') return x.notes.some((n) => ['learning', 'learned'].includes(s.notes[n.s]?.s));
+        if (v === 'mine') return x.notes.some((n) => ['learning', 'practised', 'learned'].includes(s.notes[n.s]?.s as string));
         return x.notes.some((n) => spineOfUrl.get(n.u) === Number(v.slice(1)));
       }
       const note = (x.kind === 'fill' ? fillData : data).notes[x.note];
       if (v === 'mine') {
         const st = s.notes[slugOfUrl(note.u)]?.s;
-        return st === 'learning' || st === 'learned';
+        return st === 'learning' || st === 'practised' || st === 'learned';
       }
       return note.s === Number(v.slice(1));
     }
