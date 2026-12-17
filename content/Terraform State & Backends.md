@@ -1,6 +1,7 @@
 ---
 title: "Terraform State & Backends"
 parent: "[[D07 - Infrastructure as Code]]"
+order: 2
 status: sub-node
 aliases:
   - "Terraform state"

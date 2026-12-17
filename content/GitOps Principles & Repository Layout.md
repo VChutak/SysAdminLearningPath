@@ -1,6 +1,7 @@
 ---
 title: "GitOps Principles & Repository Layout"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
+order: 1
 status: sub-node
 aliases:
   - "GitOps"

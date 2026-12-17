@@ -1,6 +1,7 @@
 ---
 title: "Debugging Kubernetes Workloads"
 parent: "[[D09 - Kubernetes]]"
+order: 6
 status: sub-node
 aliases:
   - "CrashLoopBackOff"

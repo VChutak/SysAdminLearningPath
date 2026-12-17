@@ -1,6 +1,7 @@
 ---
 title: "Terraform Modules & Environments"
 parent: "[[D07 - Infrastructure as Code]]"
+order: 3
 status: sub-node
 aliases:
   - "Terraform modules"

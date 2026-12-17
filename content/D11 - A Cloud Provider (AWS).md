@@ -73,7 +73,7 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[AWS Accounts, IAM & Organizations]]: Explain the account, the root user, IAM users, roles and policies, and why roles with short-lived credentials beat access keys
 1. [[VPC Networking on AWS]]: Plan a VPC address range and subnets across availability zones

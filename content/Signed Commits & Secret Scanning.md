@@ -1,6 +1,7 @@
 ---
 title: "Signed Commits & Secret Scanning"
 parent: "[[D01 - Git and Version Control]]"
+order: 4
 status: sub-node
 aliases:
   - "Signed Commits"

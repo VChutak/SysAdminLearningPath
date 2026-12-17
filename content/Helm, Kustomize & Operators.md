@@ -1,6 +1,7 @@
 ---
 title: "Helm, Kustomize & Operators"
 parent: "[[D09 - Kubernetes]]"
+order: 5
 status: sub-node
 aliases:
   - "Helm"

@@ -1,6 +1,7 @@
 ---
 title: "Resources, Probes & Autoscaling"
 parent: "[[D09 - Kubernetes]]"
+order: 4
 status: sub-node
 aliases:
   - "Requests and limits"

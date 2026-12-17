@@ -68,7 +68,7 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[Ansible Roles & Project Layout]]: Lay out an Ansible project that a team can share: `ansible.cfg`, inventories, roles, playbooks
 1. [[Inventories, Variables & Vault at Scale]]: Keep one inventory per environment, with `group_vars` and `host_vars` next to it

@@ -1,6 +1,7 @@
 ---
 title: "Rolling Updates & Running Ansible at Scale"
 parent: "[[D08 - Config Management at Scale]]"
+order: 4
 status: sub-node
 aliases:
   - "Ansible serial"

@@ -1,6 +1,7 @@
 ---
 title: "VPC Networking on AWS"
 parent: "[[D11 - A Cloud Provider (AWS)]]"
+order: 2
 status: sub-node
 aliases:
   - "AWS VPC"

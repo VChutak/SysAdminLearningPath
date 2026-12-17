@@ -1,6 +1,7 @@
 ---
 title: "Python Projects with uv & ruff"
 parent: "[[D02 - Programming for Ops]]"
+order: 1
 status: sub-node
 aliases:
   - "uv"

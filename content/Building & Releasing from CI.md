@@ -1,6 +1,7 @@
 ---
 title: "Building & Releasing from CI"
 parent: "[[D06 - CI-CD]]"
+order: 5
 status: sub-node
 aliases:
   - "Release pipeline"

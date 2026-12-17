@@ -1,6 +1,7 @@
 ---
 title: "Logs and Traces with Loki & Tempo"
 parent: "[[D12 - Observability]]"
+order: 3
 status: sub-node
 aliases:
   - "Grafana Loki"

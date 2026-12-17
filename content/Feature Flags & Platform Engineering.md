@@ -1,6 +1,7 @@
 ---
 title: "Feature Flags & Platform Engineering"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
+order: 5
 status: sub-node
 aliases:
   - "Feature flags"

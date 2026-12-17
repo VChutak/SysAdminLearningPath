@@ -1,6 +1,7 @@
 ---
 title: "Worktrees & Repository Layout"
 parent: "[[D01 - Git and Version Control]]"
+order: 5
 status: sub-node
 aliases:
   - "Git Worktrees"

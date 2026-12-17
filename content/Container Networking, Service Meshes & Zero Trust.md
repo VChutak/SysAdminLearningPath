@@ -1,6 +1,7 @@
 ---
 title: "Container Networking, Service Meshes & Zero Trust"
 parent: "[[D03 - Networking for DevOps]]"
+order: 5
 status: sub-node
 aliases:
   - "Container networking"

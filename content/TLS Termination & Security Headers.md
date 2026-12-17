@@ -1,6 +1,7 @@
 ---
 title: "TLS Termination & Security Headers"
 parent: "[[D04 - Web Servers and Reverse Proxies]]"
+order: 2
 status: sub-node
 aliases:
   - "HSTS"

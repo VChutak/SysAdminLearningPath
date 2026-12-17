@@ -70,7 +70,7 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[Instrumenting Services with OpenTelemetry]]: Explain traces, spans, metrics and logs, and how context links them
 1. [[PromQL, Histograms & Recording Rules]]: Choose the right signals for a service (RED) and a resource (USE)

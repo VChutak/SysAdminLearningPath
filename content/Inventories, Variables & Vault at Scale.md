@@ -1,6 +1,7 @@
 ---
 title: "Inventories, Variables & Vault at Scale"
 parent: "[[D08 - Config Management at Scale]]"
+order: 2
 status: sub-node
 aliases:
   - "Ansible inventory"

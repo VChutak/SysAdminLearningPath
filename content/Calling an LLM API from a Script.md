@@ -1,6 +1,7 @@
 ---
 title: "Calling an LLM API from a Script"
 parent: "[[D02 - Programming for Ops]]"
+order: 5
 status: sub-node
 aliases:
   - "LLM API"

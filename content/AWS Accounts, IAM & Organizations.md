@@ -1,6 +1,7 @@
 ---
 title: "AWS Accounts, IAM & Organizations"
 parent: "[[D11 - A Cloud Provider (AWS)]]"
+order: 1
 status: sub-node
 aliases:
   - "AWS IAM"

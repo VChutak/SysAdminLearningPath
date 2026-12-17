@@ -1,6 +1,7 @@
 ---
 title: "Files, Data Formats & Subprocess in Python"
 parent: "[[D02 - Programming for Ops]]"
+order: 2
 status: sub-node
 aliases:
   - "pathlib"

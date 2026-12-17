@@ -1,6 +1,7 @@
 ---
 title: "GitOps with Flux"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
+order: 2
 status: sub-node
 aliases:
   - "Flux"

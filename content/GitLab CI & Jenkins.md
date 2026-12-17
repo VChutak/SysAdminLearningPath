@@ -1,6 +1,7 @@
 ---
 title: "GitLab CI & Jenkins"
 parent: "[[D06 - CI-CD]]"
+order: 4
 status: sub-node
 aliases:
   - "GitLab CI"

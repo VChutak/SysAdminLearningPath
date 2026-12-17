@@ -1,6 +1,7 @@
 ---
 title: "nginx Configuration in Depth"
 parent: "[[D04 - Web Servers and Reverse Proxies]]"
+order: 1
 status: sub-node
 aliases:
   - "nginx location matching"

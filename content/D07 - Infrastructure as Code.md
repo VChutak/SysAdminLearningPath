@@ -70,7 +70,7 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[Terraform Fundamentals]]: Explain declarative infrastructure and the write, plan, apply loop
 1. [[Terraform State & Backends]]: Explain what the state contains and why it must be shared, locked and protected

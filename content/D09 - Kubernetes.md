@@ -76,9 +76,9 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
-1. [[Kubernetes Architecture & Workloads]]: Name the control plane parts (API server, etcd, scheduler, controller manager) and what runs on every node
+1. [[Kubernetes Architecture & Workloads]]: Name the control plane parts (API server, etcd, scheduler, controller manager) and what runs on every node (kubelet, container runtime, kube-proxy)
 1. [[Services, DNS & Gateway API]]: Choose between ClusterIP, NodePort, LoadBalancer and headless Services
 1. [[Config, Storage & Pod Security]]: Inject configuration with ConfigMaps and Secrets as environment variables or files, and roll pods when they change
 1. [[Resources, Probes & Autoscaling]]: Set CPU and memory requests and limits, and predict the QoS class and what happens at each limit

@@ -1,6 +1,7 @@
 ---
 title: "Testing Python with pytest & Type Hints"
 parent: "[[D02 - Programming for Ops]]"
+order: 4
 status: sub-node
 aliases:
   - "pytest"

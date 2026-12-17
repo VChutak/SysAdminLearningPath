@@ -1,6 +1,7 @@
 ---
 title: "Registries, Digests & Multi-Arch Images"
 parent: "[[D05 - Containers in Depth]]"
+order: 3
 status: sub-node
 aliases:
   - "Container registry"

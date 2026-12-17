@@ -1,6 +1,7 @@
 ---
 title: "AWS Storage & Databases"
 parent: "[[D11 - A Cloud Provider (AWS)]]"
+order: 4
 status: sub-node
 aliases:
   - "Amazon S3"

@@ -1,6 +1,7 @@
 ---
 title: "CI-CD Pipeline Fundamentals"
 parent: "[[D06 - CI-CD]]"
+order: 1
 status: sub-node
 aliases:
   - "CI/CD"

@@ -1,6 +1,7 @@
 ---
 title: "EC2, Auto Scaling & Load Balancers"
 parent: "[[D11 - A Cloud Provider (AWS)]]"
+order: 3
 status: sub-node
 aliases:
   - "EC2"

@@ -1,6 +1,7 @@
 ---
 title: "Terraform Fundamentals"
 parent: "[[D07 - Infrastructure as Code]]"
+order: 1
 status: sub-node
 aliases:
   - "Terraform"

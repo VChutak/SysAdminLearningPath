@@ -65,7 +65,8 @@ export function getSite() {
       if (spineSet.has(a.title) && spineSet.has(b.title)) return spines.indexOf(a) - spines.indexOf(b);
       const ra = rank.get(a.title) ?? 1e9;
       const rb = rank.get(b.title) ?? 1e9;
-      return ra - rb || a.title.localeCompare(b.title);
+      // within a spine, an `order:` number in the frontmatter sets reading order
+      return ra - rb || (a.order ?? 1e9) - (b.order ?? 1e9) || a.title.localeCompare(b.title);
     });
   }
 

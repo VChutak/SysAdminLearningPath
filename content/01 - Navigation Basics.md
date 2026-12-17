@@ -25,6 +25,7 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 1. [[Basic Commands]]: Command-line fluency is not about memorizing hundreds of obscure flags—it is about understanding how the shell parses arguments, how paths resolve,
    - [[OS Machine ID]]: When auditing or automating Linux cloud servers, it is important to distinguish between the OS-level installation ID and the cloud provider's
    - [[tracking original vs. current user]]: When working on Linux servers and switching accounts via sudo or su, your session tracks two distinct identities:
+   - [[useful commands]]: MIME type rather than human description:
 1. [[Moving Files / Directories]]: Move and rename files and directories with `mv`
 1. [[Creating & Deleting Files / Dirs]]: Create empty files, files with content, and whole directory trees in one command
 1. [[Directory Hierarchy Overview]]: Explain what each top-level directory under `/` is for

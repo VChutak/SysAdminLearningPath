@@ -1,6 +1,7 @@
 ---
 title: "SBOMs, Scanning & Signing Images"
 parent: "[[D05 - Containers in Depth]]"
+order: 4
 status: sub-node
 aliases:
   - "SBOM"

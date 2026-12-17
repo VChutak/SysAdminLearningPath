@@ -1,6 +1,7 @@
 ---
 title: "Config, Storage & Pod Security"
 parent: "[[D09 - Kubernetes]]"
+order: 3
 status: sub-node
 aliases:
   - "ConfigMaps and Secrets"

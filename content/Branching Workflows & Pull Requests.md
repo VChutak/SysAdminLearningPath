@@ -1,6 +1,7 @@
 ---
 title: "Branching Workflows & Pull Requests"
 parent: "[[D01 - Git and Version Control]]"
+order: 1
 status: sub-node
 aliases:
   - "Pull Requests"

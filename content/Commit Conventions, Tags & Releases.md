@@ -1,6 +1,7 @@
 ---
 title: "Commit Conventions, Tags & Releases"
 parent: "[[D01 - Git and Version Control]]"
+order: 3
 status: sub-node
 aliases:
   - "Conventional Commits"

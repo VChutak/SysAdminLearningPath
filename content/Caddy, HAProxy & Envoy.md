@@ -1,6 +1,7 @@
 ---
 title: "Caddy, HAProxy & Envoy"
 parent: "[[D04 - Web Servers and Reverse Proxies]]"
+order: 4
 status: sub-node
 aliases:
   - "Caddy"

@@ -1,6 +1,7 @@
 ---
 title: "PromQL, Histograms & Recording Rules"
 parent: "[[D12 - Observability]]"
+order: 2
 status: sub-node
 aliases:
   - "PromQL"

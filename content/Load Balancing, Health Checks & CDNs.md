@@ -1,6 +1,7 @@
 ---
 title: "Load Balancing, Health Checks & CDNs"
 parent: "[[D03 - Networking for DevOps]]"
+order: 4
 status: sub-node
 aliases:
   - "Load balancing"

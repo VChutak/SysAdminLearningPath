@@ -1,6 +1,7 @@
 ---
 title: "Securing CI-CD Pipelines"
 parent: "[[D06 - CI-CD]]"
+order: 3
 status: sub-node
 aliases:
   - "Pipeline security"

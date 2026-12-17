@@ -66,7 +66,7 @@ Keep it safe:
 
 ## Sub-notes in reading order
 
-Every note under this spine, in roadmap order. Work through them top to bottom.
+Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[GitOps Principles & Repository Layout]]: Explain the four GitOps principles and what each one gives you
 1. [[GitOps with Flux]]: Bootstrap Flux so that it manages itself from a Git repository
