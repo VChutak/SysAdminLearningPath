@@ -107,7 +107,6 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         {hasOutline && <button class="icon-btn" data-outline-toggle aria-pressed="false" title="Outline" aria-label="Toggle the outline"><Icon name="toc" /></button>}
         {slug && <button class="icon-btn focus-btn" id="focus-btn" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><span class="fo-on"><Icon name="focus" /></span><span class="fo-off"><Icon name="focusExit" /></span></button>}
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
-        <button class="icon-btn" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
         <div class="settings">
           <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu"><Icon name="settings" /></button>
           <div class="settings-menu" id="settings-menu" role="menu" hidden>
@@ -196,6 +195,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     </div>
 
     <!-- phones: the main places within thumb reach -->
+    <button class="fab" id="lock-btn" title="Unlock editing" aria-label="Unlock editing"><span class="locked"><Icon name="lock" /></span><span class="unlocked"><Icon name="lockOpen" /></span></button>
     <nav class="bottombar" aria-label="Quick navigation">
       <a href="/dashboard/" class:list={[{ active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={22} /><span>Today</span></a>
       <a href="/mix/" class:list={[{ active: path.startsWith('/mix') }]}><Icon name="sync" size={22} /><span>Review</span></a>
@@ -214,6 +214,17 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     </script>
     <script>
       const root = document.documentElement;
+      // unlock FAB: hides while scrolling down, comes back on scroll up
+      {
+        const fab = document.getElementById('lock-btn')!;
+        let lastY = scrollY;
+        addEventListener('scroll', () => {
+          const y = scrollY;
+          if (Math.abs(y - lastY) < 8) return;
+          fab.classList.toggle('fab-hidden', y > lastY && y > 80);
+          lastY = y;
+        }, { passive: true });
+      }
       // settings menu: dark mode and lesson mode switches
       const sBtn = document.getElementById('settings-btn')!;
       const sMenu = document.getElementById('settings-menu')!;
