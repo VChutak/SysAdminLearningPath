@@ -84,7 +84,7 @@ homelab/
 
 ## Stage 1: Servers
 
-Read first: [[01 - Navigation Basics]] to [[12 - Booting Linux]], especially [[08 - User Management]], [[09 - Service Management (systemd)]] and [[10 - Package Management]].
+Read first: [[01 - Navigation Basics]] to [[12 - Booting Linux]], especially [[08 - User Management]], [[09 - Service Management (systemd)]] and [[10 - Package Management]]. All twelve spines count toward this stage.
 
 - [ ] Create the three VMs with static IP addresses and hostnames that resolve to each other
 - [ ] Create your own admin user with `sudo`, log in with an SSH key, and stop using the console
@@ -119,7 +119,7 @@ Done when rebuilding the whole lab from nothing takes one command and under 30 m
 
 ## Stage 4: Monitoring
 
-Read first: [[20 - Monitoring & Observability]], [[Monitoring]].
+Read first: [[20 - Monitoring & Observability]], [[Monitoring]], [[D12 - Observability]].
 
 - [ ] `node_exporter` on every VM, `postgres_exporter` on `db1`, and Prometheus on `mon1` scraping them and the app's `/metrics`
 - [ ] A Grafana dashboard with the four golden signals of the app: traffic, errors, latency, saturation
@@ -141,7 +141,7 @@ Done when you have restored from backup on a clean machine, timed it, and would 
 
 ## Stage 6: Containers
 
-Read first: [[16 - Containerization]], [[cgroups]], [[Kubernetes Basics]], and the DevOps spines on containers and Kubernetes.
+Read first: [[16 - Containerization]], [[cgroups]], [[D05 - Containers in Depth]], [[D09 - Kubernetes]].
 
 - [ ] Run Linkbox in a container: non-root user, health check, memory and CPU limits, image tagged with the Git commit
 - [ ] Compose or Podman with a systemd unit (Quadlet) on `web1`, PostgreSQL still on `db1`
@@ -152,7 +152,7 @@ Done when the app restarts by itself after you kill the container, and updating 
 
 ## Stage 7: CI/CD
 
-Read first: the DevOps spines on Git and CI/CD, [[Git for Sysadmins]].
+Read first: [[Git for Sysadmins]], [[D01 - Git and Version Control]], [[D06 - CI-CD]].
 
 - [ ] A GitHub Actions workflow: on every push, run the tests, `ansible-lint`, `shellcheck` and `promtool check rules`
 - [ ] On a push to `main`: build and push the image, then deploy it (Ansible over SSH through a self-hosted runner or a VPN; never open SSH to the internet for this)
@@ -163,7 +163,7 @@ Done when a merged pull request is running in your lab a few minutes later, with
 
 ## Stage 8: Incidents
 
-Read first: [[15 - Troubleshooting]], [[Incident Response & Runbooks]], and the DevOps spine on reliability and incident response.
+Read first: [[15 - Troubleshooting]], [[Incident Response & Runbooks]], [[D14 - Reliability and Incident Response]].
 
 - [ ] A runbook for every alert in `docs/runbooks/`: symptoms, checks, fix, how to escalate
 - [ ] Break something on purpose (fill the disk, stop PostgreSQL, deploy a bad version), let the alert find it, and fix it with your runbook
