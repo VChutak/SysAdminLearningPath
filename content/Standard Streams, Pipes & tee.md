@@ -6,6 +6,7 @@ aliases:
   - "Standard Streams - Pipes - Tee"
 tags: [devops, linux, stdio, stdin, stdout, stderr, pipes, tee, bash, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Standard Streams, Pipes & `tee` (`stdin` / `stdout` / `stderr` / `pipe` / `tee`)

@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, split, large-files, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # split
@@ -160,7 +161,7 @@ csplit file '/^START/' '{*}'                            # split at lines matchin
 | `split` | GNU coreutils (supports `-d`, `-n`, `--filter`) | GNU coreutils |
 | BusyBox `split` (Alpine/rescue) | Fewer options; no `-n` or `--filter` | same |
 | `csplit` | coreutils | coreutils |
-| Large dumps/backups | `tar`, `xz -T0`, `zstd -T0` (zstd in RHEL 8+) | same (`apt install zstd`) |
+| Large dumps/backups | `tar`, `xz -T0`, `zstd -T0` (zstd in the base repos) | same (`apt install zstd`) |
 | Free space check before splitting | `df -h .` | `df -h .` |
 | Temp/work directory | Use a filesystem with room, not `/tmp` (often small/tmpfs) | same |
 

@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, join, merge, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # join
@@ -183,7 +184,7 @@ awk 'NR==FNR {b[$1]=$2; next} $1 in b {print $1, $2, b[$1]}' B A
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
 | :--- | :--- | :--- |
 | `join` | GNU coreutils | GNU coreutils |
-| `--header`, `-o auto` | Supported on RHEL 8/9 | Supported on 20.04+ |
+| `--header`, `-o auto` | Supported on RHEL 9 and 10 | Supported on 22.04 and 24.04 |
 | Default locale affects sort order | `en_US.UTF-8` | `C.UTF-8` / `en_US.UTF-8` |
 | Process substitution `<( )` | Bash | Bash (not dash `/bin/sh`) |
 | Packages list | `rpm -qa` | `dpkg-query -W -f='${Package}\n'` |

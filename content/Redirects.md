@@ -6,6 +6,7 @@ aliases:
   - "Redirects (stdin, stdout, stderr & File Descriptors)"
 tags: [devops, linux, redirects, stdio, stdin, stdout, stderr, bash, pipes, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Redirects (`stdin`, `stdout`, `stderr` & File Descriptors)

@@ -8,6 +8,7 @@ aliases:
   - "Prometheus"
 tags: [devops, linux, rhcsa, linux-plus, monitoring, prometheus, node-exporter, promql, alerting, observability, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Monitoring (Prometheus, node_exporter, PromQL & Alerting)

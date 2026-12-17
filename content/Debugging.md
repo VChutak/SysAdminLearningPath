@@ -4,6 +4,7 @@ parent: "[[17 - Shell Programming]]"
 status: sub-node
 tags: [devops, linux, bash, scripting, shell, debugging, shellcheck, troubleshooting, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Debugging
@@ -393,7 +394,7 @@ main "$@"
 | Security denials | SELinux (`ausearch`, `sealert`, `ls -Z`) | AppArmor (`aa-status`, `journalctl -k`) |
 | `rsyslog` file logs | `/var/log/messages`, `/var/log/secure` | `/var/log/syslog`, `/var/log/auth.log` |
 | Default shell for scripts started by `systemd` | None (direct exec) | None (direct exec) |
-| Bash version | 4.4 (RHEL 8) / 5.1 (RHEL 9) | 5.0 – 5.2 |
+| Bash version | 5.2 (RHEL 10) / 5.1 (RHEL 9) | 5.2 (24.04) |
 | Core dumps from crashing helpers | `coredumpctl` | `coredumpctl` (if `systemd-coredump` installed) |
 
 **Practice:**

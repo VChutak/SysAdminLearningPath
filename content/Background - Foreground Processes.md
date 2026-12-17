@@ -6,6 +6,7 @@ aliases:
   - "Background - Foreground Processes"
 tags: [devops, linux, processes, jobs, foreground, background, nohup, disown, tmux, screen, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Background / Foreground Processes (`&`, `jobs`, `fg`, `bg`, `nohup`, `disown`, `tmux`)

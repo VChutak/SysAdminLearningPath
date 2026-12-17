@@ -6,6 +6,7 @@ aliases:
   - "Soft Links - Hard Links"
 tags: [devops, linux, symlinks, hardlinks, ln, inodes, deployments, filesystems, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Soft Links / Hard Links (`ln`, Inodes & Zero-Downtime Atomic Swaps)
@@ -389,7 +390,7 @@ When several versions of a tool are installed (`java`, `python`, `editor`, `ipta
 | Interactive choice | `sudo alternatives --config java` | `sudo update-alternatives --config java` |
 | Show details | `alternatives --display java` | `update-alternatives --display java` |
 | List all | `alternatives --list` | `update-alternatives --get-selections` |
-| Typical | `java`, `python` (RHEL 8), `mta`, `iptables` | `editor`, `java`, `iptables` (`iptables-nft` vs. `iptables-legacy`), `x-www-browser` |
+| Typical | `java`, `python` (RHEL 8 only; RHEL 9/10 ship `python3` directly), `mta`, `iptables` | `editor`, `java`, `iptables` (`iptables-nft` vs. `iptables-legacy`), `x-www-browser` |
 
 > [!warning] Don't edit `/etc/alternatives/` links by hand
 > The alternatives database tracks them. Manual changes get overwritten (or confuse it) on the next package update. Use the commands above.

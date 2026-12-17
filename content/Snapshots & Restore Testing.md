@@ -7,6 +7,7 @@ aliases:
   - "Snapshots and Restore Testing"
 tags: [devops, linux, backup, lvm, btrfs, snapshots, disaster-recovery, rhcsa]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Snapshots & Restore Testing (LVM, Btrfs)

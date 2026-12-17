@@ -7,6 +7,7 @@ aliases:
   - "Sorting, Deduplication & awk Processing (sort, uniq, awk)"
 tags: [devops, linux, sort, uniq, awk, log-analysis, text-processing, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Sorting, Deduplication & `awk` Processing (`sort`, `uniq`, `awk`)

@@ -6,6 +6,7 @@ aliases:
   - "stdout-stdin-stderr"
 tags: [devops, linux, text-processing, stdin, stdout, stderr, redirection, file-descriptors, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # stdout / stdin / stderr

@@ -6,6 +6,7 @@ aliases:
   - "Command Help (man, --help, info, tldr)"
 tags: [devops, linux, man, info, help, tldr, documentation, cli, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Command Help (`man`, `--help`, `info`, `tldr`)

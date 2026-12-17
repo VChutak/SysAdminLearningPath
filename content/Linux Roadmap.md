@@ -8,6 +8,7 @@ aliases:
   - "Linux Roadmap Master Index"
 tags: [devops, linux, roadmap, index, operating-systems, cli]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Linux Roadmap Master Index

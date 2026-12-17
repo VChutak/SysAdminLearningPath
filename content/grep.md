@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, grep, regex, search, logs, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # grep
@@ -244,7 +245,7 @@ grep '^wheel' /etc/group                                 # RHEL admin group;   U
 
 | Topic | RHEL / Alma / Rocky | Ubuntu / Debian |
 | :--- | :--- | :--- |
-| `grep` | GNU grep 3.x (`-P` supported: built with PCRE2 on RHEL 8/9) | GNU grep 3.x (`-P` supported) |
+| `grep` | GNU grep 3.11 on RHEL 10 (`-P` supported, built with PCRE2) | GNU grep 3.11 on 24.04 (`-P` supported) |
 | `egrep` / `fgrep` | Deprecated wrappers (warning in grep ≥ 3.8) | same |
 | Auth log | `/var/log/secure` | `/var/log/auth.log` |
 | System log | `/var/log/messages` | `/var/log/syslog` |

@@ -6,6 +6,7 @@ aliases:
   - "Cockpit"
 tags: [devops, linux, rhel, cockpit, web-console, gui, sysadmin, virtualization]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Cockpit Web Console

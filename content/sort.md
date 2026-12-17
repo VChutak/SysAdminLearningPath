@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, sort, locale, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # sort
@@ -196,7 +197,7 @@ sort file > file.tmp && mv file.tmp file      # ✓ explicit
 | `sort` | GNU coreutils (8.x) | GNU coreutils (8.x/9.x) |
 | Default locale | `en_US.UTF-8` | `C.UTF-8` (cloud/server) or `en_US.UTF-8`: **check with `locale`** |
 | Order of `A a B b` in default locale | `a A b B` | `A B a b` under `C.UTF-8`; `a A b B` under `en_US.UTF-8` |
-| `sort -V`, `-h`, `--debug`, `--parallel` | Supported (RHEL 8/9) | Supported |
+| `sort -V`, `-h`, `--debug`, `--parallel` | Supported (RHEL 9 and 10) | Supported |
 | Temp directory | `/tmp` (a disk directory by default); `TMPDIR` | `/tmp` (disk); `TMPDIR` |
 | Sorting package/kernel versions | `rpm -qa \| sort -V` · `rpmdev-vercmp` | `dpkg -l`, `sort -V`, `dpkg --compare-versions` |
 | BusyBox `sort` (Alpine, rescue) | Lacks `-h`, `-V` in some builds | same |

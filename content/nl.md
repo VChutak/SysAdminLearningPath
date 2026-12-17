@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, nl, line-numbers, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # nl

@@ -8,6 +8,7 @@ aliases:
   - "Process Priorities Forking"
 tags: [devops, linux, nice, renice, ionice, scheduling, fork, exec, copy-on-write, cgroups, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Process Priorities & Process Forking (`nice`, `renice`, `ionice`, `fork()` & `exec()`)

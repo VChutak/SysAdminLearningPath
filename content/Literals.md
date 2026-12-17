@@ -4,6 +4,7 @@ parent: "[[17 - Shell Programming]]"
 status: sub-node
 tags: [devops, linux, bash, scripting, shell, quoting, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Literals
@@ -39,7 +40,7 @@ category: Linux Roadmap
 
 ```bash
 mkdir -p ~/lab-shell && cd ~/lab-shell
-echo "$BASH_VERSION"                        # Bash 4.x on RHEL 8, 5.x on RHEL 9 / Ubuntu 22.04+
+echo "$BASH_VERSION"                        # 5.2 on RHEL 10 and Ubuntu 24.04, 5.1 on RHEL 9
 ls -l /bin/sh                               # RHEL: -> bash   |   Ubuntu/Debian: -> dash   (matters, Section 9)
 touch "my file.txt" report.log notes.log    # a name with a SPACE: the classic test case
 name="Alice Smith"
@@ -299,7 +300,7 @@ echo "error: failed" >&2                    # messages for humans go to stderr (
 | Login and interactive shell | **bash** | **bash** |
 | **`/bin/sh` is…** | **bash** (in POSIX mode) | **dash**: faster but far less featureful |
 | `$'...'`, `[[ ]]`, `${v^^}`, arrays, `<<<`, `<()` under `sh script.sh` | Mostly work (bash POSIX mode) | **Fail or misbehave** under dash |
-| Bash version | RHEL 8: 4.4 · RHEL 9: 5.1 | Ubuntu 20.04: 5.0 · 22.04: 5.1 · 24.04: 5.2 |
+| Bash version | RHEL 10: 5.2 · RHEL 9: 5.1 | Ubuntu 24.04: 5.2 · 22.04: 5.1 |
 | Who uses `/bin/sh` | `cron`, `system()` calls, `sh -c`, git hooks, many Makefiles | same |
 | Script that must run on both | Use `#!/bin/bash` (and say so), or write strict POSIX `sh` | Same: `#!/usr/bin/env bash` or POSIX |
 | `echo -e` | works in bash | works in bash, **prints `-e` in dash** |

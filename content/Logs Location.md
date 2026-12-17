@@ -4,6 +4,7 @@ parent: "[[14 - Logs Management]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, logs, var-log, journald, auditd, forensics, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Logs Location (`/var/log/`, `journald` Storage, Kernel & Audit Logs Across Distros)

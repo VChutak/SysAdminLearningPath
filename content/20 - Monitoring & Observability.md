@@ -8,6 +8,7 @@ aliases:
 tags: [devops, linux, monitoring, observability, prometheus, metrics, alerting, logging]
 category: Linux Roadmap
 outcome: "Monitor servers with metrics, logs and alerts, so problems are noticed before users notice them."
+verified: 2026-12-17
 ---
 
 # 20 - Monitoring & Observability

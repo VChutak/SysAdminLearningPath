@@ -7,6 +7,7 @@ aliases:
   - "Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)"
 tags: [devops, linux, rhcsa, linux-plus, git, version-control, configuration-management, gitops, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)

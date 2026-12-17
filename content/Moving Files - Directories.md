@@ -6,6 +6,7 @@ aliases:
   - "Moving Files - Directories"
 tags: [devops, linux, mv, rename, rsync, atomic-operations, filesystems, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Moving Files / Directories

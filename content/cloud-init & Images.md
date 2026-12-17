@@ -6,6 +6,7 @@ aliases:
   - "Cloud-init and Images"
 tags: [devops, linux, cloud, cloud-init, virtualization, kvm, automation, images]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # cloud-init & Images

@@ -6,6 +6,7 @@ aliases:
   - "Available Memory - Disk"
 tags: [devops, linux, memory, free, disk, df, du, inodes, oom, swap, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Available Memory / Disk (`free`, `df`, `du`, Page Cache & OOM Diagnostics)

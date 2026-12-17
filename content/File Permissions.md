@@ -6,6 +6,7 @@ aliases:
   - "File Permissions (chmod, chown, umask, Special Bits & ACLs)"
 tags: [devops, linux, permissions, chmod, chown, umask, acl, capabilities, selinux, apparmor, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # File Permissions (`chmod`, `chown`, `umask`, Special Bits & ACLs)

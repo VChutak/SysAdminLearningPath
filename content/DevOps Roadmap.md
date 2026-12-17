@@ -5,6 +5,7 @@ status: index
 track: devops
 tags: [devops, roadmap, index]
 category: DevOps Roadmap
+verified: 2026-12-17
 ---
 
 # DevOps Roadmap

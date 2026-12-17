@@ -4,6 +4,7 @@ parent: "[[05 - Text Processing]]"
 status: sub-node
 tags: [devops, linux, text-processing, paste, columns, merge, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # paste

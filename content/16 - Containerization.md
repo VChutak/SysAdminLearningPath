@@ -6,6 +6,7 @@ status: core-concept
 tags: [devops, linux, containerization, cgroups, namespaces, ulimits, containerd, runc, docker]
 category: Linux Roadmap
 outcome: "Run, inspect and build containers with Podman and Docker, and explain the namespaces and cgroups that make them work."
+verified: 2026-12-17
 ---
 
 # 16 - Containerization

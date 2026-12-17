@@ -4,6 +4,7 @@ parent: "[[17 - Shell Programming]]"
 status: sub-node
 tags: [devops, linux, bash, scripting, shell, variables, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Variables
@@ -304,7 +305,7 @@ shopt -s lastpipe                     # Bash 4.2+, scripts only (job control off
 | :--- | :--- | :--- |
 | Per-user interactive config | `~/.bashrc` (sourced by `~/.bash_profile`) | `~/.bashrc`; login shells read `~/.profile` |
 | System-wide variables | `/etc/profile.d/*.sh` (the usual place); `/etc/environment` is also read by PAM | `/etc/profile.d/*.sh`; `/etc/environment` (read by PAM: `KEY=value` lines **only**, no `$` expansion or commands) |
-| Bash version | 4.4 (RHEL 8) / 5.1 (RHEL 9): associative arrays, `${v^^}` OK | 5.0 – 5.2 |
+| Bash version | 5.2 (RHEL 10) / 5.1 (RHEL 9): associative arrays, `${v^^}` OK | 5.2 (24.04) |
 | `/bin/sh` | bash | **dash**: no arrays, no `${v^^}`, no `[[ ]]` |
 | Variables for services | `Environment=` / `EnvironmentFile=/etc/sysconfig/app` (convention) | `Environment=` / `EnvironmentFile=/etc/default/app` (convention) |
 | `sudo` environment | `env_reset`; `secure_path` | `env_reset`; `secure_path` |

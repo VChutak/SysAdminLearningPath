@@ -6,6 +6,7 @@ aliases:
   - "Authentication Logs (auth.log, secure, journalctl & Login Forensics)"
 tags: [devops, linux, authentication-logs, security, ssh, pam, sudo, auditd, journalctl, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Authentication Logs (`auth.log`, `secure`, `journalctl` & Login Forensics)

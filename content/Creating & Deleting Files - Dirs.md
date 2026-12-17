@@ -6,6 +6,7 @@ aliases:
   - "Creating - Deleting Files - Dirs"
 tags: [devops, linux, mkdir, touch, rm, rmdir, shred, inodes, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Creating & Deleting Files / Dirs

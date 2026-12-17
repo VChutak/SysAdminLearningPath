@@ -6,6 +6,7 @@ aliases:
   - "Services Running (systemctl, ss, Process Trees & Zombie Daemons)"
 tags: [devops, linux, services, systemd, systemctl, ss, ports, daemons, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Services Running (`systemctl`, `ss`, Process Trees & Zombie Daemons)

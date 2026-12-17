@@ -6,6 +6,7 @@ aliases:
   - "KVM and libvirt"
 tags: [devops, linux, virtualization, kvm, libvirt, qemu, hypervisor, rhcsa]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Virtualization: KVM & libvirt
@@ -36,10 +37,13 @@ cat /proc/cpuinfo | grep -E 'vmx|svm'  # confirm the CPU itself supports hardwar
 
 ## 2. libvirt — The Management Layer
 
-**libvirt** is a daemon (`libvirtd`) plus a standardized API that provides a consistent way to create, start, stop, and configure VMs — regardless of which actual hypervisor is underneath (KVM/QEMU is the most common on Linux, but libvirt also supports others). Nearly every day-to-day interaction with KVM goes through libvirt's tools rather than talking to QEMU directly:
+**libvirt** is a set of daemons plus a standardized API that provides a consistent way to create, start, stop, and configure VMs — regardless of which actual hypervisor is underneath (KVM/QEMU is the most common on Linux, but libvirt also supports others). Nearly every day-to-day interaction with KVM goes through libvirt's tools rather than talking to QEMU directly:
+
+> [!note] RHEL 10 and Ubuntu 24.04
+> RHEL 9 and 10 use **modular daemons**: `virtqemud` (QEMU/KVM), `virtnetworkd`, `virtstoraged` and others, each socket-activated. The single `libvirtd` is deprecated there. Ubuntu 24.04 still runs `libvirtd` by default. On RHEL: `for d in qemu network nodedev nwfilter secret storage interface; do sudo systemctl enable --now virt${d}d.socket; done`.
 
 ```bash
-systemctl status libvirtd
+systemctl status virtqemud.socket  # RHEL 9/10 (Ubuntu 24.04: systemctl status libvirtd)
 virsh list --all                   # list all VMs (running and stopped) libvirt knows about
 virsh start web01                  # start a defined VM
 virsh shutdown web01               # graceful shutdown (ACPI signal, same as pressing the power button)
@@ -148,7 +152,7 @@ This directly reuses [[Ethernet & ARP/RARP|Ethernet and ARP]] and [[IP Routing]]
 
 ## 8. Advanced / Troubleshooting
 
-- **`virt-manager`**: a GUI front-end to the exact same libvirt API `virsh` uses — useful for visual/exploratory work or when first learning, though most real production/server work happens headlessly via `virsh`/`virt-install` over SSH, without a GUI available at all.
+- **`virt-manager`** (deprecated in RHEL 9, removed from RHEL 10, where Cockpit's Virtual Machines page replaces it; still packaged on Ubuntu): a GUI front-end to the exact same libvirt API `virsh` uses — useful for visual/exploratory work or when first learning, though most real production/server work happens headlessly via `virsh`/`virt-install` over SSH, without a GUI available at all.
 - **CPU and memory overcommit**: libvirt allows allocating more total vCPUs/memory across all VMs than the physical host actually has — safe in moderation (not every VM uses its full allocation simultaneously) but a real source of performance problems if pushed too far; [[sar, sysstat & tuned|Sysstat and Tuning]]'s `%steal` metric is directly the tool for detecting exactly this kind of host-level contention from inside an affected guest.
 - **virtio drivers**: paravirtualized device drivers (virtio-net, virtio-blk) that guest OSes use to talk to QEMU's virtual devices far more efficiently than fully-emulated generic hardware — a guest OS without proper virtio driver support (common on some older or minimal OS installs) can see dramatically worse disk/network performance than an otherwise identical guest with them properly installed.
 - **SPICE/VNC consoles**: `virsh console` or a graphical console connection are how a VM's display is actually reached when it has no network connectivity yet to SSH into (mid-installation, or a networking misconfiguration inside the guest itself) — the virtualization equivalent of physical console access on real hardware.

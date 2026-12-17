@@ -9,6 +9,7 @@ aliases:
   - "top"
 tags: [devops, linux, rhcsa, linux-plus, top, htop, btop, cpu, memory, performance, monitoring, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Using `top` / `htop` (CPU States `us`/`sy`/`wa`/`st`, `VIRT`/`RES`/`SHR` Memory & Live Controls)
@@ -154,7 +155,7 @@ free -h                                         # 4) available memory and swap
 ps -eo pid,ppid,stat,%cpu,%mem,rss,etime,comm --sort=-%cpu | head      # 5) top CPU users with state and age
 ps -eo pid,ppid,stat,%cpu,%mem,rss,etime,comm --sort=-rss | head        # 6) top memory users
 ps -eo stat,pid,wchan:20,comm | awk '$1 ~ /^D/'                          # 7) processes stuck in D state (and where)
-cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io           # 8) PSI: stall time (RHEL 9 / Ubuntu 22.04+ kernels)
+cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io           # 8) PSI: stall time (may need `psi=1` on RHEL; on by default on Ubuntu)
 ```
 **What you see → what it means → next step:**
 

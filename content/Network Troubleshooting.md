@@ -4,6 +4,7 @@ parent: "[[15 - Troubleshooting]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, networking, troubleshooting, tcpdump, ss, curl, openssl, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Network Troubleshooting (End-to-End Incident Playbook: DNS, Sockets, TLS, MTU & Packet Drops)

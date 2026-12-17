@@ -4,6 +4,7 @@ parent: "[[01 - Navigation Basics]]"
 status: sub-node
 tags: [devops, linux, cli, navigation, posix, sysadmin, bash, coreutils]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Basic Commands
@@ -479,14 +480,14 @@ For anything written to a file, parsed by another tool, or shipped in a script t
 | **`which`** | **`type -a`** / **`command -v`** | `which` is external and non-POSIX (not even installed on minimal RHEL/container images). Use `command -v` in scripts and `type -a` interactively |
 | **`ls -l` on 500,000+ files** | **`ls -f`** or **`find . -maxdepth 1`** | Standard `ls -l` sorts all filenames in memory and calls `stat()` on every file—hanging SSH sessions on bloated mail/session directories. `ls -f` disables sorting and streams directory entries immediately |
 | **Classic `ls` / `find`** | **`eza`** / **`fd`** (Rust CLI tools) | Increasingly installed on developer workstations and jump hosts for git-aware tree listings and parallel search, though **never rely on them in server automation** (stick to POSIX/GNU Coreutils) |
-| **Split `/bin` vs `/usr/bin`** | **UsrMerge (`/bin -> usr/bin`)** | On modern Ubuntu, Debian, and RHEL 8/9+, `/bin`, `/sbin`, `/lib` are symlinks to `/usr/bin`, `/usr/sbin`, `/usr/lib`. Older enterprise RHEL 6/7 hosts still keep them separate |
+| **Split `/bin` vs `/usr/bin`** | **UsrMerge (`/bin -> usr/bin`)** | On modern Ubuntu, Debian, and RHEL 9 and 10, `/bin`, `/sbin`, `/lib` are symlinks to `/usr/bin`, `/usr/sbin`, `/usr/lib`. Older enterprise RHEL 6/7 hosts still keep them separate |
 
 ### Three More Splits Worth Knowing
 The table above covers the four you will hit first; three more show up often enough to be worth a line each:
 
 - **`/bin/sh` is not Bash.** On Debian/Ubuntu it is `dash`; on RHEL/Fedora it is `bash` in POSIX mode; on Alpine it is `busybox ash`; on macOS it is `bash` 3.2. A script written against Bash features (`[[ ]]`, arrays, `set -o pipefail`, `local`) and invoked as `sh` will fail on half the fleet. If you need Bash, say so in the shebang: `#!/usr/bin/env bash`.
 - **BusyBox vs. GNU Coreutils.** Alpine and embedded images ship **BusyBox**, whose `ls`, `find`, `grep`, `sed`, and `stat` accept *some* GNU flags and reject others. `stat --printf` works on GNU, not BusyBox; `find -printf` is GNU-only. A diagnostic one-liner that works on your laptop may fail on the container you are debugging—and the failure often looks like "the file isn't there" rather than "the flag isn't supported."
-- **`ss` vs. `netstat`.** `netstat` is deprecated on modern distributions (net-tools is no longer installed by default on RHEL 8+/Ubuntu 20.04+); `ss` is the replacement and the one to learn. Both are outside this note's scope but are the same legacy/modern split.
+- **`ss` vs. `netstat`.** `netstat` is deprecated on modern distributions (net-tools is no longer installed by default on RHEL 9/10 or Ubuntu 24.04); `ss` is the replacement and the one to learn. Both are outside this note's scope but are the same legacy/modern split.
 
 ### UsrMerge in Practice
 On a modern host, `/bin` is a symlink, which means `pwd -P` and `readlink -f` give different answers than the path you typed:

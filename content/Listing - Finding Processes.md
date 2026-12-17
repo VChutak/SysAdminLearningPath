@@ -7,6 +7,7 @@ aliases:
   - "Listing_-_Finding_Processes"
 tags: [devops, linux, processes, ps, pgrep, top, htop, lsof, procfs, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Listing / Finding Processes (`ps`, `pgrep`, `top`, `htop`, `lsof` & `/proc`)

@@ -4,6 +4,7 @@ parent: "[[17 - Shell Programming]]"
 status: sub-node
 tags: [devops, linux, bash, scripting, shell, loops, automation, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Loops
@@ -322,7 +323,7 @@ find . -name '*.png' -print0 | xargs -0 -P "$(nproc)" -n 20 optipng    # one wor
 | Portable sequence | `seq` (coreutils) | `seq` (coreutils) |
 | `xargs -P`, `-0`, `find -print0` | GNU versions | GNU versions |
 | `parallel` | EPEL | `apt install parallel` |
-| `wait -n` | Bash 4.3+ (RHEL 8: yes) | yes |
+| `wait -n` | Bash 4.3+ (RHEL 9 and 10: yes) | yes |
 | Loop and cron scripts | `/bin/sh` (bash) | `/bin/sh` (**dash**): a script with `#!/bin/sh` and `for ((…))` breaks on Ubuntu |
 | Services instead of daemon loops | systemd units and **timers** | systemd units and **timers** |
 

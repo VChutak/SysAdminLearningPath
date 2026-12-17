@@ -6,6 +6,7 @@ aliases:
   - "Ulimits (Resource Limits)"
 tags: [devops, linux, ulimits, resource-limits, containers, cgroups, systemd]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Ulimits (Resource Limits)

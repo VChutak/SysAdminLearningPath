@@ -7,6 +7,7 @@ aliases:
   - "Reading - Filtering Logs"
 tags: [devops, linux, rhcsa, linux-plus, logs, grep, awk, sed, jq, journalctl, troubleshooting, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Reading & Filtering Logs (`tail -F`, `zgrep`, `awk`, `jq` & High-Speed Incident Forensics)

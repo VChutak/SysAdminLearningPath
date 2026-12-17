@@ -6,6 +6,7 @@ aliases:
   - "Kubernetes"
 tags: [devops, linux, containers, kubernetes, orchestration, k8s]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Kubernetes Basics

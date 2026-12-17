@@ -4,6 +4,7 @@ parent: "[[21 - Backup & Recovery]]"
 status: sub-node
 tags: [devops, linux, backup, disaster-recovery, rto, rpo, runbooks, dr]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Disaster Recovery: RPO, RTO, Runbooks

@@ -7,6 +7,7 @@ aliases:
   - "Network Diagnostics Packet Capture"
 tags: [devops, linux, rhcsa, linux-plus, ss, tcpdump, mtr, traceroute, nc, troubleshooting, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Network Diagnostics & Packet Capture (`ss`, `ping`, `mtr`, `nc`, `tcpdump`, `ethtool`)

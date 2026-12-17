@@ -7,6 +7,7 @@ aliases:
   - "Ansible Basics (Playbooks, Inventory, Idempotency & Vault)"
 tags: [devops, linux, rhcsa, linux-plus, ansible, automation, configuration-management, iac, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Ansible Basics (Playbooks, Inventory, Idempotency & Vault)

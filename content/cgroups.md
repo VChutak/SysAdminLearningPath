@@ -7,6 +7,7 @@ aliases:
   - "cgroups (Control Groups)"
 tags: [devops, linux, cgroups, containers, docker, kubernetes, resource-management]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # cgroups (Control Groups)
@@ -18,102 +19,121 @@ category: Linux Roadmap
 
 ---
 
-## 1. Two Versions You Will Meet in the Wild
+## 1. Two Versions, and Which One You Have
 
-| | cgroup v1 | cgroup v2 |
+| | cgroup v1 (legacy) | cgroup v2 (current) |
 | :--- | :--- | :--- |
-| Mount style | **Separate hierarchy per controller** (`/sys/fs/cgroup/memory/`, `/sys/fs/cgroup/cpu/`, etc.) | **Single unified hierarchy** (`/sys/fs/cgroup/`), all controllers together |
-| Default on | Older distros, many existing Docker hosts | Modern systemd distros (Ubuntu 22.04+, RHEL 9+, Fedora) by default |
-| Key files | `memory.limit_in_bytes`, `cpu.cfs_quota_us` | `memory.max`, `cpu.max` (different names, same ideas) |
-| Check which you have | `cat /sys/fs/cgroup/cgroup.controllers` — **exists only on v2** | — |
+| Layout | **One hierarchy per controller** (`/sys/fs/cgroup/memory/`, `/sys/fs/cgroup/cpu/`, ...) | **One unified tree** at `/sys/fs/cgroup/`, all controllers together |
+| RHEL | Default on RHEL 8; optional on RHEL 9 | **Only option on RHEL 10** (v1 support was removed); default since RHEL 9 |
+| Ubuntu | Default up to 21.04 | Default since 21.10, so on 22.04 and 24.04 |
+| Key files | `memory.limit_in_bytes`, `cpu.cfs_quota_us`, `cpu.shares` | `memory.max`, `cpu.max`, `cpu.weight` (different names, same ideas) |
 
 ```bash
-mount | grep cgroup
+stat -fc %T /sys/fs/cgroup        # cgroup2fs = v2, tmpfs = v1 or hybrid
+cat /sys/fs/cgroup/cgroup.controllers   # exists only on v2: the controllers you can use
+cat /proc/self/cgroup             # v2 prints one line: 0::/user.slice/...
 ```
-Tested in this sandbox: the system is actually running **cgroup v1 in hybrid mode** — separate `cgroup` mounts for `memory`, `cpu`, `cpuacct`, `cpuset`, `devices`, `freezer`, `blkio`, `pids`, and `systemd`, plus a `cgroup2` mount at `/sys/fs/cgroup/unified` that nothing was actively using. `cat /sys/fs/cgroup/cgroup.controllers` correctly failed with "No such file or directory," which is itself the fast way to tell v1 from v2 on any box. Since both still show up in production (a lot of long-lived Docker hosts are still v1), this note demonstrates v1 commands directly — the concepts carry over 1:1 to v2 with renamed files.
 
-> [!note] Finding your own cgroup
-> `cat /proc/self/cgroup` (or `/proc/<pid>/cgroup` for another process) shows exactly which cgroup a process belongs to, per controller. Tested here: this very shell session is already confined to a real memory cgroup (path under `/process_api/.../claude-code-bash`) with a live **6 GiB memory limit** already applied (`memory.limit_in_bytes` = `6442450944`) — proof that cgroup confinement isn't just a container thing, it's how most modern sandboxes, including this one, isolate everyday processes too.
+On a v1 host `stat` prints `tmpfs` and `cgroup.controllers` does not exist; you will still meet v1 on old Docker hosts and RHEL 8. Everything below uses v2, with the v1 name in a table where it differs.
+
+> [!note] Every process already lives in a cgroup
+> systemd puts each service in its own cgroup (`system.slice/sshd.service`) and each login in `user.slice/user-1000.slice/session-N.scope`. `systemd-cgls` shows the tree, `systemd-cgtop` shows live use per cgroup.
+
+> [!tip] Use systemd on a real host
+> Writing to `/sys/fs/cgroup` by hand is how you learn the files. On a real server, let systemd own the tree: `systemd-run --scope -p MemoryMax=20M CMD` for a one-off, `systemctl set-property UNIT MemoryMax=512M` or a `[Service]` drop-in for a service. Hand-made cgroups under systemd's tree can be moved or removed by it.
 
 **Practice:**
 
-- [ ] Run `mount | grep cgroup` and `cat /sys/fs/cgroup/cgroup.controllers` to determine whether your system is on v1, v2, or hybrid
+- [ ] Run `stat -fc %T /sys/fs/cgroup` and `cat /proc/self/cgroup` and say whether the host is on v1 or v2
 
 ---
 
 ## 2. Memory: the Controller Behind Every "Container OOM-Killed"
 
-```bash
-mkdir /sys/fs/cgroup/memory/test_demo
-echo $$ > /sys/fs/cgroup/memory/test_demo/cgroup.procs    # put the current shell in it
-echo $((20*1024*1024)) > /sys/fs/cgroup/memory/test_demo/memory.limit_in_bytes   # 20 MiB ceiling
+On v2 a child cgroup can only use controllers its parent passes down in `cgroup.subtree_control`. The quickest way to experiment without fighting that is a transient scope from systemd:
 
-python3 -c "x = bytearray(100*1024*1024)"   # try to allocate 100 MiB
+```bash
+sudo systemd-run --scope -p MemoryMax=20M -p MemorySwapMax=0 \
+  python3 -c "x = bytearray(100*1024*1024)"   # try to allocate 100 MiB
+echo $?                                       # 137 = 128 + SIGKILL
 ```
-Tested end to end: the shell joined a cgroup capped at 20 MiB, then a Python process inside it tried to allocate 100 MiB. The result was immediate — `Killed`, **exit code 137** (128 + signal 9 — SIGKILL). Checking `memory.oom_control` right after confirmed `oom_kill 1`: a clean, directly attributable kill, not a crash or a bug in the application. `memory.failcnt` also jumped (to 2125 in this test), tracking every time the cgroup pushed back against an allocation before the kernel gave up and invoked the OOM killer.
+
+The same by hand, as root:
+
+```bash
+echo +memory | sudo tee /sys/fs/cgroup/cgroup.subtree_control   # usually already enabled
+sudo mkdir /sys/fs/cgroup/test_demo
+echo 20M | sudo tee /sys/fs/cgroup/test_demo/memory.max
+echo 0   | sudo tee /sys/fs/cgroup/test_demo/memory.swap.max
+echo $$  | sudo tee /sys/fs/cgroup/test_demo/cgroup.procs      # move this shell in
+python3 -c "x = bytearray(100*1024*1024)"                      # Killed, exit 137
+grep oom_kill /sys/fs/cgroup/test_demo/memory.events           # oom_kill 1
+```
+
+Tested on a v1 host with the v1 file names (below): the Python process was `Killed` with **exit code 137** and the cgroup recorded `oom_kill 1`. The v2 files follow the kernel's cgroup-v2 documentation.
 
 > [!failure] This is the #1 container debugging mistake
 > **Exit code 137 from a container almost always means the cgroup memory limit was hit — not a ulimit, not a crash, not (usually) a bug.** The fix is either raise `--memory`/the Kubernetes `resources.limits.memory`, or fix a real memory leak — not to go hunting through application logs for a stack trace that was never written, because SIGKILL gives the process zero chance to log anything on its way out.
 
 ```bash
-cat /sys/fs/cgroup/memory/<path>/memory.usage_in_bytes   # current usage, right now
-cat /sys/fs/cgroup/memory/<path>/memory.limit_in_bytes   # the ceiling
-cat /sys/fs/cgroup/memory/<path>/memory.failcnt          # how many times a charge was refused
-dmesg | grep -i "killed process"                          # kernel log entry for the actual OOM kill
+cat /sys/fs/cgroup/<path>/memory.current   # usage right now
+cat /sys/fs/cgroup/<path>/memory.max       # the ceiling ("max" = none)
+cat /sys/fs/cgroup/<path>/memory.events    # high, max, oom, oom_kill counters
+cat /sys/fs/cgroup/<path>/memory.stat      # anon, file (page cache), ... breakdown
+journalctl -k | grep -i "killed process"   # the kernel's own OOM record
 ```
+
+| v2 file | v1 name |
+| :--- | :--- |
+| `memory.max` | `memory.limit_in_bytes` |
+| `memory.current` | `memory.usage_in_bytes` |
+| `memory.events` (`max`, `oom_kill`) | `memory.failcnt`, `memory.oom_control` |
+| `memory.high` (throttle before the hard limit) | no direct equivalent |
 
 **Practice:**
 
-- [ ] Find your own shell's cgroup membership with `cat /proc/self/cgroup`
-- [ ] Create a memory cgroup with a small limit, join it, and deliberately trigger an OOM kill — confirm the exit code is 137 and `memory.oom_control` shows `oom_kill 1`
-- [ ] Create a CPU-quota-limited cgroup and time a CPU-bound loop inside vs. outside it
+- [ ] Find your own shell's cgroup with `cat /proc/self/cgroup`
+- [ ] Trigger an OOM kill with `systemd-run --scope -p MemoryMax=20M` and confirm exit code 137
+- [ ] Read `memory.events` for that cgroup (or `journalctl -k`) and find the kill
 
 ---
 
 ## 3. PIDs: Capping Fork Bombs and Runaway Thread Spawning
 
 ```bash
-mkdir /sys/fs/cgroup/pids/test_pids2
-echo 2 > /sys/fs/cgroup/pids/test_pids2/pids.max
-
-bash -c '
-echo $$ > /sys/fs/cgroup/pids/test_pids2/cgroup.procs
-/bin/true & /bin/true & /bin/true & /bin/true &
-wait
-'
+sudo systemd-run --scope -p TasksMax=2 bash -c '/bin/true & /bin/true & /bin/true & wait'
+# bash: fork: retry: Resource temporarily unavailable
 ```
-Tested: with `pids.max` set to 2 (the shell itself plus the limit), trying to fork four more background processes produced `bash: fork: retry: Resource temporarily unavailable` **three times in a row** — the kernel refusing the fork outright once the cgroup's process count ceiling was hit. This is the cgroup-level twin of the `ulimit -u` (nproc) failure covered in [[ulimits]] — same error message, different enforcement layer. `pids.max` is what actually stops a fork bomb inside one container from taking down the whole host: without it, an attacker or a buggy script inside a container can fork until the **entire machine's** PID table is exhausted, starving every other container too.
+
+`TasksMax=` writes `pids.max` (same name on v1 and v2). Tested on v1 with `pids.max` set to 2: forking more background processes gave `fork: retry: Resource temporarily unavailable`. This is the cgroup-level twin of the `ulimit -u` (nproc) failure in [[ulimits]]: same message, different enforcement layer. `pids.max` is what stops a fork bomb inside one container from exhausting the **whole machine's** PID table. systemd already sets a default `TasksMax` for user sessions and services.
 
 **Practice:**
 
-- [ ] Create a `pids.max`-limited cgroup and prove fork is refused past the limit
+- [ ] Run a scope with `TasksMax=2` and prove fork is refused past the limit
 
 ---
 
-## 4. CPU: Quota, Period, and Shares
+## 4. CPU: Quota and Weight
 
 ```bash
-mkdir /sys/fs/cgroup/cpu/test_cpu
-echo 100000 > /sys/fs/cgroup/cpu/test_cpu/cpu.cfs_period_us   # 100ms period
-echo 10000  > /sys/fs/cgroup/cpu/test_cpu/cpu.cfs_quota_us    # 10ms of that period = 10% of one core
-
-bash -c '
-echo $$ > /sys/fs/cgroup/cpu/test_cpu/cgroup.procs
-time python3 -c "
+sudo systemd-run --scope -p CPUQuota=10% \
+  bash -c 'time python3 -c "
 x=0
 for i in range(200_000_000): x+=1
-"
-'
+"'
+cat /sys/fs/cgroup/<path>/cpu.max    # "10000 100000": 10 ms per 100 ms period
+cat /sys/fs/cgroup/<path>/cpu.stat   # nr_throttled, throttled_usec
 ```
-Tested: with the quota capped to roughly 10% of one core, the same busy-loop that normally finishes in a couple of seconds took **8.9 seconds real time** (vs. nearly 8.8 seconds of actual `user` CPU time — meaning the process was genuinely throttled, repeatedly starved of CPU and rescheduled, rather than just running slowly on contended hardware).
 
-| Mechanism | What it does | Where you'll see it |
-| :--- | :--- | :--- |
-| `cpu.cfs_quota_us` / `cpu.cfs_period_us` | **Hard cap**: X microseconds of CPU time per period, full stop, even if the CPU is otherwise idle | `docker run --cpus=1.5` |
-| `cpu.shares` (v1) / `cpu.weight` (v2) | **Relative priority** when CPUs are contended — doesn't cap anything if the CPU is idle | Kubernetes `resources.requests.cpu` |
+Tested on v1 with the quota at about 10% of one core: the loop took **8.9 s of real time** even though the machine was otherwise idle.
+
+| Mechanism | v2 file | v1 files | What it does | Where you'll see it |
+| :--- | :--- | :--- | :--- | :--- |
+| Quota | `cpu.max` (`QUOTA PERIOD`) | `cpu.cfs_quota_us` / `cpu.cfs_period_us` | **Hard cap**, even if the CPU is otherwise idle | `docker run --cpus=1.5`, `CPUQuota=` |
+| Weight | `cpu.weight` (1–10000, default 100) | `cpu.shares` (default 1024) | **Relative share** when CPUs are contended; caps nothing on an idle box | Kubernetes `requests.cpu`, `CPUWeight=` |
 
 > [!warning] A quota throttles even an idle machine
-> Unlike `cpu.shares`, a quota (`--cpus=1.5` in Docker terms) kicks in **even if no other process wants the CPU** — tested above, the box wasn't otherwise busy, and the process was still throttled to roughly its quota. This is the classic "why is my container slow, the host has tons of free CPU" ticket.
+> Unlike a weight, a quota (`--cpus=1.5`) kicks in **even if no other process wants the CPU**. This is the classic "why is my container slow, the host has tons of free CPU" ticket: check `nr_throttled` in `cpu.stat`.
 
 ---
 
@@ -125,11 +145,11 @@ docker run --memory=512m --memory-swap=512m --cpus=1.5 --pids-limit=100 myimage
 
 | Flag | cgroup file it writes |
 | :--- | :--- |
-| `--memory=512m` | `memory.limit_in_bytes` |
-| `--cpus=1.5` | `cpu.cfs_quota_us` / `cpu.cfs_period_us` |
+| `--memory=512m` | `memory.max` (v1: `memory.limit_in_bytes`) |
+| `--cpus=1.5` | `cpu.max` = `150000 100000` (v1: `cpu.cfs_quota_us`) |
 | `--pids-limit=100` | `pids.max` |
 
-In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and `resources.requests` becomes the scheduling weight (`cpu.shares`/`cpu.weight`) used only under contention — the same distinction as Section 4's hard-quota-vs-shares table, just renamed for the Kubernetes API. `kubectl describe pod` showing `OOMKilled: true` and exit code `137` is, under the hood, exactly the same kernel mechanism just demonstrated by hand in Section 2.
+In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and `resources.requests` becomes the weight (`cpu.weight`, `cpu.shares` on v1) used only under contention — the same distinction as Section 4's hard-quota-vs-shares table, just renamed for the Kubernetes API. `kubectl describe pod` showing `OOMKilled: true` and exit code `137` is, under the hood, exactly the same kernel mechanism just demonstrated by hand in Section 2.
 
 ---
 
@@ -152,19 +172,20 @@ In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and 
 ## 6. What You Will Stumble Upon at Work
 
 - **"The container died, no error in the logs, just gone."** Check `docker inspect <container> --format '{{.State.OOMKilled}}'` or `kubectl describe pod` for `OOMKilled: true` before looking anywhere else — SIGKILL gives zero chance to log a graceful error.
-- **"The host has 90% free CPU but my container is crawling."** A `--cpus` quota throttles regardless of host contention — check `cpu.cfs_quota_us`/`cpu.stat` (`nr_throttled`, `throttled_time`) for the smoking gun.
+- **"The host has 90% free CPU but my container is crawling."** A `--cpus` quota throttles regardless of host contention — check `cpu.max` and `cpu.stat` (`nr_throttled`, `throttled_usec`) for the smoking gun.
 - **A runaway script inside one container slows down every other container on the box.** Missing or too-high `pids-limit` — a fork bomb exhausts the whole machine's PID table, not just that container's share.
-- **Setting `--memory` with no `--memory-swap` and being surprised swap still gets used.** By default Docker sets swap to roughly double the memory limit unless told otherwise — explicit `--memory-swap` equal to `--memory` disables swap for that container entirely.
-- **Monitoring tools reporting "container memory usage" numbers that don't match `top`/`free` on the host.** `top` shows host-wide memory; `memory.usage_in_bytes` for the cgroup is the number that actually determines when the OOM killer fires for that container — always check the cgroup file directly when debugging, not host-wide tools.
+- **Setting `--memory` with no `--memory-swap` and being surprised swap still gets used.** With only `--memory`, Docker lets the container use the same amount again in swap (total = 2× the limit) — explicit `--memory-swap` equal to `--memory` disables swap for that container entirely.
+- **Monitoring tools reporting "container memory usage" numbers that don't match `top`/`free` on the host.** `top` shows host-wide memory; `memory.current` for the cgroup is the number that actually determines when the OOM killer fires for that container — always check the cgroup file directly when debugging, not host-wide tools.
 
 ---
 
 ## 7. Advanced / Troubleshooting
 
 - **`systemd-cgtop`**: a live, `top`-style view of every cgroup's CPU, memory, and task count on a systemd host — the fastest way to see which cgroup (and therefore which service or container) is actually consuming resources right now.
-- **`memory.stat`**: a detailed breakdown inside each memory cgroup (`rss`, `cache`, `swap`, per-type counts) — far more informative than the single `usage_in_bytes` number when diagnosing *why* a cgroup is near its limit.
-- **cgroup v1/v2 coexistence ("hybrid mode")**: many distros currently in transition mount both simultaneously, exactly as seen in this sandbox (separate v1 controllers plus an unused v2 `unified` mount) — don't assume a box is "on v2" just because `/sys/fs/cgroup/unified` exists; check which hierarchy the processes you care about are actually in via `/proc/<pid>/cgroup`.
-- **`memory.oom_control` and `oom_kill_disable`**: setting this to `1` disables the automatic OOM kill for that cgroup and instead freezes the offending process, letting a monitoring tool react first — powerful, but risky: a frozen-not-killed process can hang a container indefinitely rather than cleanly dying and letting an orchestrator restart it.
+- **`memory.stat`**: a detailed breakdown inside each memory cgroup (`anon`, `file`, `kernel`, ...; `rss`/`cache` on v1) — far more informative than the single `memory.current` number when diagnosing *why* a cgroup is near its limit.
+- **cgroup v1/v2 "hybrid" mode**: older systemd hosts mount v1 controllers plus a v2 tree at `/sys/fs/cgroup/unified`. Don't assume v2 because that directory exists; `stat -fc %T /sys/fs/cgroup` and `/proc/<pid>/cgroup` tell you what processes really use. RHEL 10 boots v2 only.
+- **`memory.high` and PSI**: v2 can throttle a cgroup at `memory.high` before the hard `memory.max`, and each cgroup has `memory.pressure`/`cpu.pressure` files. `systemd-oomd` uses that pressure to kill a cgroup before the kernel OOM killer does.
+- **`memory.oom.group`** (v2): set to `1` so an OOM kill takes the whole cgroup, not one process, leaving a clean dead state an orchestrator can restart. The v1 `oom_kill_disable` switch (freeze instead of kill) has no v2 equivalent.
 - **Cleaning up manually created test cgroups**: `rmdir` the cgroup directory — a cgroup can only be removed once every process has left it or exited, which is also why orphaned, empty test cgroups occasionally accumulate on hosts people have been debugging on.
 
 ---

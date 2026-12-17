@@ -7,6 +7,7 @@ aliases:
   - "Incident_Response_and_Runbooks"
 tags: [devops, linux, troubleshooting, incident-response, runbooks, process, oncall]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Incident Response & Runbooks

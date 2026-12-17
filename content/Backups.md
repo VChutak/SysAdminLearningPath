@@ -4,6 +4,7 @@ parent: "[[21 - Backup & Recovery]]"
 status: sub-node
 tags: [devops, linux, rhcsa, linux-plus, backups, rsync, tar, restic, borg, disaster-recovery, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Backups (`tar`, `rsync`, `restic`/`borg` & Restore Strategy)
@@ -322,7 +323,7 @@ Both beat plain `tar`/`rsync` for **long-running retention with limited storage*
 | Topic | RHEL / Rocky / Alma | Ubuntu / Debian |
 | :--- | :--- | :--- |
 | `tar`/`rsync` | In the base install | In the base install |
-| `restic` package | Available via EPEL on RHEL 8/9 (`dnf install epel-release && dnf install restic`) | In the default Ubuntu repos |
+| `restic` package | Available via EPEL on RHEL 9/10 (`dnf install epel-release && dnf install restic`) | In the default Ubuntu repos |
 | `borgbackup` package | Via EPEL, or `pip install borgbackup` | In the default Ubuntu repos |
 | SELinux and backups | Restoring files can lose their SELinux **context**; `restorecon -Rv` after a bulk restore is routine ([[SELinux]]) | AppArmor rarely interferes |
 | Standard backup target | NFS mount, local LVM-snapshot-then-copy, or RHEL's `dnf`-installed `borgbackup`/`restic` | Same tools; `deja-dup`/`timeshift` seen on desktop installs (not server-relevant) |

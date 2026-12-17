@@ -4,6 +4,7 @@ parent: "[[06 - Server Review]]"
 status: sub-node
 tags: [devops, linux, uptime, load-average, cpu, iowait, psi, performance, sysadmin]
 category: Linux Roadmap
+verified: 2026-12-17
 ---
 
 # Uptime and Load (`uptime`, `w`, `/proc/loadavg` & PSI)
@@ -161,7 +162,7 @@ cat /proc/pressure/cpu /proc/pressure/io /proc/pressure/memory
 - Per service/cgroup: `cat /sys/fs/cgroup/system.slice/nginx.service/io.pressure`; `systemd-cgtop` shows resource use per unit.
 
 > [!warning] PSI may be switched off on RHEL
-> PSI exists since kernel 4.20. RHEL 8 and 9 ship it **compiled in but possibly disabled**: if `/proc/pressure/` doesn't exist, enable it with `sudo grubby --update-kernel=ALL --args="psi=1"` and reboot (see [[GRUB]]). Ubuntu 20.04+ has it enabled.
+> PSI exists since kernel 4.20. RHEL kernels (8, 9 and 10) ship it **compiled in but possibly disabled**: if `/proc/pressure/` doesn't exist, enable it with `sudo grubby --update-kernel=ALL --args="psi=1"` and reboot (see [[GRUB]]). Ubuntu 20.04+ has it enabled.
 
 ### 2.5 Quick triage matrix
 
@@ -256,7 +257,7 @@ uname -r; ls /boot/vmlinuz-* | tail -1                    # Ubuntu
 | `iostat`, `mpstat`, `pidstat`, `sar` | `sysstat` (`systemctl enable --now sysstat`) | `sysstat` (+ `ENABLED="true"` in `/etc/default/sysstat` on older releases) |
 | `sar` history files | `/var/log/sa/saDD` | `/var/log/sysstat/saDD` |
 | `htop`, `stress-ng`, `iotop` | **EPEL** (`htop`, `stress-ng`); `iotop` in base | Main repos |
-| PSI | Kernel supports it; may need **`psi=1`** (RHEL 8/9) | Enabled |
+| PSI | Kernel supports it; may need **`psi=1`** (RHEL kernels) | Enabled |
 | Reboot needed? | `dnf needs-restarting -r` (`dnf-utils`/`yum-utils`) | `/var/run/reboot-required`, `needrestart` |
 | Live kernel patching | `kpatch` (RHEL subscription) | Canonical Livepatch (Ubuntu Pro) |
 | Performance tuning | **`tuned`** (`tuned-adm active/recommend/profile`): RHCSA | `tuned` available (not default); usually manual sysctl tuning |
