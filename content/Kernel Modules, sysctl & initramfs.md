@@ -251,6 +251,24 @@ sudo update-initramfs -u -k all                   # Ubuntu: update for every ins
 > [!question]- 5. When must you rebuild the initramfs?
 > After changes the early boot depends on: new storage drivers, crypttab, RAID or LVM for the root filesystem, or module options and blacklists for early-loaded modules. New kernel packages rebuild it automatically.
 
+> [!question]- 6. How do you see a module's parameters, and set one permanently?
+> `modinfo -p NAME` (or `modinfo NAME`) lists them; current values are under `/sys/module/NAME/parameters/`. Make one permanent with `options NAME key=value` in a file in `/etc/modprobe.d/`.
+
+> [!question]- 7. How do you really stop a module from ever loading, even on request?
+> `blacklist NAME` only stops automatic loading by alias. Add `install NAME /bin/false` in `/etc/modprobe.d/` so an explicit `modprobe NAME` fails too, and rebuild the initramfs if the module is in it.
+
+> [!question]- 8. `modprobe -r` says the module is in use. How do you find out by what?
+> `lsmod | grep NAME`: the "Used by" column shows the count and the dependent modules. Remove those first, or stop the process or unmount the filesystem that holds it.
+
+> [!question]- 9. What is the difference between `sysctl -w` and a file in `/etc/sysctl.d/`?
+> `sysctl -w` changes the running kernel only, until reboot. A file in `/etc/sysctl.d/` is applied at every boot (and now with `sysctl --system`).
+
+> [!question]- 10. Where is a sysctl key in the filesystem?
+> Under `/proc/sys`, with dots turned into slashes: `net.ipv4.ip_forward` is `/proc/sys/net/ipv4/ip_forward`.
+
+> [!question]- 11. What is the initramfs, and why can a missing driver in it stop the boot?
+> A small archive the boot loader loads with the kernel. It contains the drivers and tools needed to find and mount the real root filesystem (storage controllers, LVM, LUKS, RAID). Without them the system drops to an emergency shell.
+
 ---
 
 ## Quick Cheat Sheet

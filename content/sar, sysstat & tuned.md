@@ -223,6 +223,24 @@ In real day-to-day work:
 > [!question]- You installed sysstat on Ubuntu but `/var/log/sysstat` stays empty. Why?
 > Collection is disabled by default: set `ENABLED="true"` in `/etc/default/sysstat` and enable the `sysstat` service.
 
+> [!question]- What is the main advantage of `sar` over `top`?
+> History. `sar` reads what sysstat collected every 10 minutes, so you can see what the CPU, memory and disks were doing at 03:00 last night, after the problem has gone.
+
+> [!question]- In `sar -u`, what do high `%iowait` and high `%steal` each tell you?
+> `%iowait`: the CPU was idle while processes waited for disk I/O, so look at the storage. `%steal`: the hypervisor gave this VM's CPU time to other guests, so the host is overcommitted.
+
+> [!question]- Which `sar` reports show the run queue and the network?
+> `sar -q` (run-queue length and load averages) and `sar -n DEV` (packets and bytes per interface; `sar -n EDEV` for errors).
+
+> [!question]- How do you look at only the hour around an incident in yesterday's data?
+> `sar -u -s 09:00:00 -e 10:00:00 -f /var/log/sa/saDD` (on Ubuntu, `/var/log/sysstat/saDD`).
+
+> [!question]- What does tuned do, and what does `tuned-adm verify` check?
+> tuned applies a profile of kernel and device settings (CPU governor, sysctls, disk options) suited to a workload. `verify` checks that the live settings still match the active profile.
+
+> [!question]- Which tuned profile fits a KVM host, and which fits a VM?
+> `virtual-host` for the hypervisor, `virtual-guest` inside VMs. `tuned-adm recommend` usually picks the guest profile automatically on a VM.
+
 ---
 
 ## Quick Cheat Sheet

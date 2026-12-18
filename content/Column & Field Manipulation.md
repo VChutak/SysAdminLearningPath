@@ -687,6 +687,72 @@ The `then` chaining is the key concept — `mlr` verbs compose, and the result i
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Print the user name and login shell from `/etc/passwd` with `cut`.
+> `cut -d: -f1,7 /etc/passwd`.
+
+> [!question]- 2. Why does `echo "a  b" | cut -d' ' -f2` print an empty line, and what do you use instead?
+> `cut` treats every single space as a separator, so two spaces make an empty field 2. Use `awk '{print $2}'`, which splits on runs of whitespace, or squeeze first with `tr -s ' '`.
+
+> [!question]- 3. What does `cut -s` do?
+> It skips lines that contain no delimiter. Without it, such lines are printed whole.
+
+> [!question]- 4. What are `tr`'s three modes?
+> Translate one set of characters to another (`tr 'a-z' 'A-Z'`), delete characters (`tr -d '\r'`), and squeeze runs of a character into one (`tr -s ' '`).
+
+> [!question]- 5. A script copied from Windows fails with `/bin/bash^M: bad interpreter`. How do you fix it with `tr`?
+> Strip the carriage returns: `tr -d '\r' < script.sh > script.unix.sh` (or `sed -i 's/\r$//' script.sh`, or `dos2unix`).
+
+> [!question]- 6. Why doesn't `tr` take a file name, and how do you feed it a file?
+> It reads only standard input. Use `tr ... < file`, or a pipe.
+
+> [!question]- 7. How do you show each `PATH` entry on its own line?
+> `tr ':' '\n' <<< "$PATH"`.
+
+> [!question]- 8. Why does `tr 'ß' 'ss'` give the wrong result on UTF-8 text?
+> GNU `tr` works on bytes, not characters, and maps one character to one character. Use `sed 's/ß/ss/g'` for multibyte text.
+
+> [!question]- 9. What do `paste -d, a.txt b.txt`, `paste - - -` and `paste -sd,` do?
+> Join the two files' lines side by side with a comma; arrange standard input into three columns; join all lines of one input into a single comma-separated line.
+
+> [!question]- 10. What must be true of `join`'s inputs, and what happens otherwise?
+> Both must be sorted on the join field, in the same locale. Otherwise `join` warns `input is not in sorted order` and silently misses matches. Sort with `<(sort -k1,1 file)`.
+
+> [!question]- 11. How do you list hosts in `hosts.txt` that have no owner in `owners.txt`?
+> `join -v 1 <(sort hosts.txt) <(sort owners.txt)`.
+
+> [!question]- 12. How do you cut a 5 GB dump into 500 MB pieces and put it back together?
+> `split -b 500M -d dump.sql dump-part-`, then `cat dump-part-* > dump.sql` (the numeric suffixes keep the order), and compare checksums.
+
+> [!question]- 13. What does `unexpand -t 4` do differently from `unexpand -t 4 --first-only`?
+> `-t` implies `-a`, converting every run of spaces to tabs, even inside lines. `--first-only` converts only the leading indentation.
+
+> [!question]- 14. Why is `cut -d,` the wrong tool for real CSV, and what do you use?
+> It splits on commas inside quoted fields too. Use a CSV-aware tool such as `mlr --csv cut -f name,amount file.csv`, csvkit or Python's `csv` module. For JSON, use `jq`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Fields by delimiter | `cut -d: -f1,7 /etc/passwd` · `cut -d, -f1-3,5-` |
+| All fields but one | `cut -d: --complement -f2` |
+| Characters by position | `cut -c1-10` |
+| Whitespace-separated fields | `awk '{print $2}'` |
+| Change the output separator | `cut -d: -f1,3 --output-delimiter=$'\t'` |
+| Case / delete / squeeze | `tr 'A-Z' 'a-z'` · `tr -d '\r'` · `tr -s ' '` |
+| Random token | `LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom \| head -c 32` |
+| Side by side / one line | `paste -d, a b` · `paste -sd, file` |
+| Join on field 1 | `join -t: <(sort -t: -k1,1 a) <(sort -t: -k1,1 b)` |
+| Unmatched lines | `join -v 1 <(sort a) <(sort b)` |
+| Split / rejoin | `split -b 500M -d F part-` · `split -n l/8 -d F chunk-` · `cat part-* > F` |
+| Tabs and spaces | `expand -t 2 F` · `unexpand -t 4 --first-only F` · `cat -A F` |
+| CSV / JSON | `mlr --icsv --ojson cat F.csv` · `jq -r '.items[].name' F.json` |
+
+---
+
 ## Connections
 - **Parent:** [[05 - Text Processing]]
 - **Sibling Sub-Nodes:** [[Standard Streams, Pipes & tee]], [[Line Filtering & Searching|Line Filtering & Searching (grep, head, tail, wc, nl)]], [[Sorting, Deduplication & awk Processing|Sorting, Deduplication & Awk Processing (sort, uniq, awk)]]

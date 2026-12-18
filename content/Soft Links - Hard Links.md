@@ -75,7 +75,7 @@ A filename is just a **label pointing to an inode**. That's what makes links pos
 - A **soft link** = a **separate tiny file** whose content is a **path** to another name
 
 ```bash
-ls -li target.txt          # 418 -rw-r--r--. 1 vali vali 17 ... target.txt
+ls -li target.txt          # 418 -rw-r--r--. 1 alice alice 17 ... target.txt
 stat target.txt            # Inode: 418   Links: 1
 df -i .                    # filesystems have a limited number of inodes (see [[Creating & Deleting Files - Dirs]])
 ```

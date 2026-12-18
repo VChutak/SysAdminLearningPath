@@ -187,6 +187,61 @@ A container hitting its **cgroup memory limit** gets OOM-killed by the kernel (`
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What are the soft and hard limits, and who can change each?
+> The soft limit is the one enforced. Any process can lower it, or raise it up to the hard limit. The hard limit is the ceiling; anyone can lower it, but only root can raise it.
+
+> [!question]- 2. You ran `ulimit -n 4096` in your shell. Does the running nginx service get the new limit?
+> No. A `ulimit` change applies only to that shell and the processes it starts afterwards.
+
+> [!question]- 3. What error does a program get when it hits the open-files limit?
+> `EMFILE`: "Too many open files" (Errno 24).
+
+> [!question]- 4. Which limits do `-n`, `-u` and `-c` control?
+> `-n`: open file descriptors (nofile). `-u`: processes and threads per user (nproc). `-c`: maximum core dump size, `0` by default, which disables core dumps.
+
+> [!question]- 5. How do you see every limit of your shell, and of a running process?
+> `ulimit -a` (add `-H` for hard values). For another process: `cat /proc/PID/limits` or `prlimit --pid PID`.
+
+> [!question]- 6. Write the `limits.conf` lines that give alice a soft limit of 4096 and a hard limit of 8192 open files.
+> `alice soft nofile 4096` and `alice hard nofile 8192`, in `/etc/security/limits.conf` or a file in `/etc/security/limits.d/`.
+
+> [!question]- 7. You edited `limits.conf`, but a systemd service still has the old limit. Why?
+> `limits.conf` is applied by `pam_limits.so` when a PAM session opens: login, `su`, `sudo`, cron. systemd services don't go through PAM.
+
+> [!question]- 8. How do you raise the open-files limit for a systemd service, and confirm it?
+> Add `LimitNOFILE=65536` under `[Service]` (best in a drop-in via `systemctl edit SVC`), run `daemon-reload` and restart it, then check `systemctl show SVC -p LimitNOFILE` or `/proc/PID/limits`.
+
+> [!question]- 9. Where is the default limit for every unit systemd starts?
+> `DefaultLimitNOFILE=` (and the other `DefaultLimit*=` settings) in `/etc/systemd/system.conf`.
+
+> [!question]- 10. How do you raise a limit on a process that is already running, without restarting it?
+> `prlimit --pid PID --nofile=8192:16384` (as root, or within the process's hard limit).
+
+> [!question]- 11. What is the difference between a ulimit and a cgroup limit?
+> A ulimit applies per process (and per user for nproc) and is inherited by children. A cgroup limit applies to a whole group of processes together, such as a service or a container. Memory is capped with cgroups today, not `ulimit -v`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| All limits, soft / hard | `ulimit -a` · `ulimit -Ha` |
+| Open files, soft / hard | `ulimit -Sn` · `ulimit -Hn` |
+| Change for this shell | `ulimit -Sn 4096` |
+| A process's limits | `cat /proc/PID/limits` · `prlimit --pid PID` |
+| Change a running process | `prlimit --pid PID --nofile=SOFT:HARD` |
+| At login, su, sudo, cron | `/etc/security/limits.d/NN-name.conf`: `user soft nofile 4096` |
+| A systemd service | `systemctl edit SVC` → `[Service]` `LimitNOFILE=65536`, then restart |
+| What a unit got | `systemctl show SVC -p LimitNOFILE` |
+| systemd-wide default | `/etc/systemd/system.conf` `DefaultLimitNOFILE=` |
+| Containers | `podman run --ulimit nofile=4096:8192 IMAGE` |
+| Count open files | `ls /proc/PID/fd \| wc -l` |
+
+---
+
 ## Connections
 - **Parent Node:** [[16 - Containerization]]
 - **Related Notes:** [[cgroups]], [[Podman]], [[Cron Jobs]], [[Monitoring]], [[07 - Process Management]], [[Backups]]

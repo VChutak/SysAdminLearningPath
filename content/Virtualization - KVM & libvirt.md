@@ -173,6 +173,65 @@ This directly reuses [[Ethernet & ARP/RARP|Ethernet and ARP]] and [[IP Routing]]
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What are KVM, QEMU and libvirt, and how do they fit together?
+> KVM is a kernel module that turns Linux into a hypervisor using the CPU's virtualisation extensions. QEMU emulates the VM's hardware and runs each guest as a process. libvirt is the management layer (daemon, API and XML definitions) that `virsh`, `virt-install`, virt-manager and Cockpit talk to.
+
+> [!question]- 2. How do you confirm a host can run KVM guests?
+> The CPU flags `vmx` (Intel) or `svm` (AMD) in `/proc/cpuinfo`, the `kvm_intel` or `kvm_amd` module in `lsmod`, and `/dev/kvm` present. `virt-host-validate` checks all of it.
+
+> [!question]- 3. Which libvirt service runs on RHEL 9/10, and which on Ubuntu 24.04?
+> RHEL uses the modular daemons, mainly `virtqemud.socket`. Ubuntu 24.04 uses the monolithic `libvirtd`.
+
+> [!question]- 4. What is the difference between `virsh shutdown` and `virsh destroy`?
+> `shutdown` sends an ACPI power-button event so the guest shuts down cleanly. `destroy` cuts the power immediately: use it only when the guest doesn't respond. Neither deletes the VM.
+
+> [!question]- 5. How do you make a VM start when the host boots?
+> `virsh autostart NAME` (`--disable` turns it off).
+
+> [!question]- 6. Where is a VM's definition kept, and how do you change it safely?
+> As libvirt XML. `virsh dumpxml NAME` shows it; `virsh edit NAME` edits and validates it. Don't edit the files under `/etc/libvirt/qemu/` by hand.
+
+> [!question]- 7. Why is qcow2 the usual disk format, and how do you see its real size?
+> It is thin-provisioned (it grows as data is written) and supports snapshots and backing files through copy-on-write. `qemu-img info disk.qcow2` shows the virtual size and the space actually used.
+
+> [!question]- 8. What does a qcow2 backing file let you do?
+> Create many VMs from one base image: `qemu-img create -f qcow2 -b base.qcow2 -F qcow2 vm1.qcow2` writes only the differences to `vm1.qcow2`. The base must never change afterwards.
+
+> [!question]- 9. Compare NAT, bridged and isolated VM networking.
+> NAT (the `default` network on `virbr0`): guests reach out through the host's address, outside machines can't reach them. Bridged: guests sit on the physical network with their own addresses. Isolated: guests talk only to each other and the host.
+
+> [!question]- 10. A VM won't start because the network `default` is inactive. How do you fix it?
+> `virsh net-start default` and `virsh net-autostart default`. Check with `virsh net-list --all`.
+
+> [!question]- 11. How do you find the IP address a NAT guest received?
+> `virsh domifaddr NAME`, or `virsh net-dhcp-leases default`.
+
+> [!question]- 12. How do you take and revert a snapshot of a VM?
+> `virsh snapshot-create-as NAME before-upgrade`, `virsh snapshot-list NAME`, `virsh snapshot-revert NAME before-upgrade`. Internal snapshots need qcow2 disks.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Host ready | `virt-host-validate` · `lsmod \| grep kvm` · `grep -cE 'vmx\|svm' /proc/cpuinfo` |
+| List / start / stop | `virsh list --all` · `virsh start VM` · `virsh shutdown VM` · `virsh destroy VM` |
+| Start at boot | `virsh autostart VM` |
+| Console | `virsh console VM` (serial) · Cockpit or virt-manager (graphical) |
+| Definition | `virsh dumpxml VM` · `virsh edit VM` |
+| Create from an image | `virt-install --name VM --memory 2048 --vcpus 2 --disk path=IMG --import --os-variant OS` |
+| Disk images | `qemu-img create -f qcow2 D.qcow2 20G` · `qemu-img info D.qcow2` · `qemu-img resize D.qcow2 +10G` |
+| Thin clone | `qemu-img create -f qcow2 -b base.qcow2 -F qcow2 vm1.qcow2` |
+| Networks | `virsh net-list --all` · `virsh net-start default` · `virsh net-autostart default` |
+| Guest IP | `virsh domifaddr VM` · `virsh net-dhcp-leases default` |
+| Snapshots | `virsh snapshot-create-as VM NAME` · `virsh snapshot-revert VM NAME` |
+| Remove completely | `virsh undefine VM --remove-all-storage` |
+
+---
+
 ## Connections
 - **Parent Node:** [[22 - Cloud & Virtualization]]
 - **Related Notes:** [[cloud-init & Images]], [[Terraform Intro|Infrastructure as Code: Terraform Intro]], [[cgroups]], [[sar, sysstat & tuned|Sysstat and Tuning]], [[Ethernet & ARP/RARP|Ethernet and ARP]], [[IP Routing]], [[Snapshots & Restore Testing]]

@@ -172,7 +172,7 @@ ss -ltnpZ                      # listening sockets with the owning process conte
 | :--- | :--- | :--- |
 | `/var/www/html/index.html` | `httpd_sys_content_t` | Web content the web server may read |
 | `/etc/ssh/sshd_config` | `etc_t` | Normal configuration file |
-| `/home/vali/.ssh/authorized_keys` | `ssh_home_t` | Readable by sshd, not by arbitrary services |
+| `/home/alice/.ssh/authorized_keys` | `ssh_home_t` | Readable by sshd, not by arbitrary services |
 | `/var/log/messages` | `var_log_t` | Log file |
 | `/srv/web/index.html` | **`var_t`** | **Generic type; no web service may read it** |
 

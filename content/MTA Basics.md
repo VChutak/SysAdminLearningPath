@@ -11,7 +11,7 @@ aliases:
   - "mailq"
 tags: [devops, linux, lpic-1, mail, mta, postfix, exim, sendmail, aliases, smtp, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-15
+verified: 2026-12-18
 ---
 
 # MTA Basics (Postfix, `/etc/aliases`, `~/.forward` & the Mail Queue)
@@ -265,7 +265,44 @@ On RHEL, login with a password also needs the **`cyrus-sasl-plain`** package. Ma
 
 ---
 
-## 9. Self-Check Questions
+## 9. Read the Output
+
+Real output from Postfix 3.8 on Ubuntu 24.04 (the log goes to a file via `maillog_file`; on a normal host it is in `/var/log/mail.log`, `/var/log/maillog` or `journalctl -u postfix`). Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
+
+> [!output] Was this message delivered, and to whom?
+> ```text
+> postfix/local[2485]: B75C645E99C: to=<alice@mail01.example.internal>, orig_to=<alice>, relay=local, delay=0.02, delays=0.01/0.01/0/0, dsn=2.0.0, status=sent (delivered to mailbox)
+> ```
+> Yes. `status=sent` with a `2.x.x` DSN is success. It was addressed to plain `alice` (`orig_to`), Postfix added the local domain, and the `local` delivery agent put it in `/var/mail/alice`. `B75C645E99C` is the queue ID: grep the log for it to see the message's whole path.
+
+> [!output] Why did this fail, and will Postfix try again?
+> ```text
+> postfix/local[2485]: BAA5945E99C: to=<ghostuser@mail01.example.internal>, orig_to=<ghostuser>, relay=local, delay=0.01, delays=0/0/0/0, dsn=5.1.1, status=bounced (unknown user: "ghostuser")
+> postfix/bounce[2488]: BAA5945E99C: sender non-delivery notification: BC25045E9A1
+> ```
+> There is no local user or alias `ghostuser`. A `5.x.x` DSN is a permanent failure, so there is no retry: Postfix sends a bounce (non-delivery notification, queue ID `BC25045E9A1`) to the sender. Create the account or add an alias in `/etc/aliases` and run `newaliases`.
+
+> [!output] The message is not lost. What is wrong, and what happens next?
+> ```text
+> postfix/smtp[2511]: connect to 127.0.0.1[127.0.0.1]:2525: Connection refused
+> postfix/smtp[2511]: 9E8A945E9A4: to=<someone@example.org>, relay=none, delay=0.04, delays=0.02/0.02/0/0, dsn=4.4.1, status=deferred (connect to 127.0.0.1[127.0.0.1]:2525: Connection refused)
+> ```
+> Postfix tried to hand the message to the configured `relayhost` and nothing listens on that address and port. A `4.x.x` DSN with `status=deferred` is temporary: the message stays in the queue and is retried with increasing delays (by default for up to 5 days). Fix the relay host, port or firewall, then `postqueue -f` to retry now.
+
+> [!output] What does this queue listing tell you?
+> ```text
+> -Queue ID-  --Size-- ----Arrival Time---- -Sender/Recipient-------
+> 9E8A945E9A4     322 Fri Dec 18 14:14:21  root@mail01
+>                     (connect to 127.0.0.1[127.0.0.1]:2525: Connection refused)
+>                                          someone@example.org
+>
+> -- 0 Kbytes in 1 Request.
+> ```
+> One message from root to `someone@example.org` is waiting, with the reason for the last failed attempt in brackets. `postcat -q 9E8A945E9A4` shows its content, `postqueue -f` retries it, `postsuper -d 9E8A945E9A4` deletes it. A queue that keeps growing means outbound mail is broken.
+
+---
+
+## 10. Self-Check Questions
 
 > [!question]- 1. What is the difference between an MTA, an MDA and an MUA?
 > The MTA moves mail between servers with SMTP; the MDA delivers it into a mailbox; the MUA is the program a person uses to read and write mail.

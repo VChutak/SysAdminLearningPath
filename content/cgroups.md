@@ -202,6 +202,59 @@ In Kubernetes, a pod's `resources.limits` becomes the cgroup's hard ceiling and 
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What is a cgroup, and what is a controller?
+> A cgroup is a group of processes in a tree under `/sys/fs/cgroup`; every process is in exactly one. A controller (memory, cpu, io, pids) attaches limits and accounting to a group, and they apply to all of its processes and child groups.
+
+> [!question]- 2. How do you tell whether a host uses cgroup v1 or v2?
+> `stat -fc %T /sys/fs/cgroup` prints `cgroup2fs` on v2 and `tmpfs` on v1 or hybrid. On v2, `/sys/fs/cgroup/cgroup.controllers` exists and `/proc/self/cgroup` is a single `0::/...` line.
+
+> [!question]- 3. Which current distributions use v2, and which still use v1?
+> v2: default since RHEL 9 and Ubuntu 21.10 (so 22.04 and 24.04); RHEL 10 supports only v2. v1: RHEL 8 and old Docker hosts.
+
+> [!question]- 4. Where does systemd put services and logins in the cgroup tree, and how do you see it?
+> Services under `system.slice/NAME.service`, logins under `user.slice/user-UID.slice/session-N.scope`. `systemd-cgls` shows the tree; `systemd-cgtop` shows live use per group.
+
+> [!question]- 5. A container exits with code 137. What is the most likely cause, and how do you confirm it?
+> 137 = 128 + SIGKILL: usually the cgroup memory limit was hit. Check `memory.events` for `oom_kill` and `journalctl -k | grep -i "killed process"`. Fix the leak or raise the limit.
+
+> [!question]- 6. What is the difference between `memory.max` and `memory.high`?
+> `memory.max` is the hard limit: past it, the OOM killer kills a process in the group. `memory.high` is a softer threshold where the kernel throttles and reclaims before the hard limit is reached.
+
+> [!question]- 7. What happens when a group hits `pids.max`, and which systemd setting writes it?
+> New `fork()` calls fail (`fork: retry: Resource temporarily unavailable`); existing processes keep running. systemd's `TasksMax=` sets it.
+
+> [!question]- 8. `cpu.max` shows `10000 100000`. What does it mean, and which file shows if the group is being throttled?
+> 10 ms of CPU per 100 ms period: 10% of one CPU (`CPUQuota=10%`). `cpu.stat` shows `nr_throttled` and `throttled_usec`.
+
+> [!question]- 9. How do you cap memory on a running service, and for a one-off command, the systemd way?
+> `systemctl set-property SERVICE MemoryMax=512M` (persists as a drop-in). One-off: `systemd-run --scope -p MemoryMax=20M CMD`.
+
+> [!question]- 10. Give the v1 names of `memory.max`, `memory.current` and `cpu.weight`.
+> `memory.limit_in_bytes`, `memory.usage_in_bytes` and `cpu.shares`.
+
+> [!question]- 11. How do Docker's `--memory` and a Kubernetes memory limit relate to cgroups?
+> They are written into the container's cgroup as `memory.max`. A pod's CPU limit becomes `cpu.max` and its CPU request becomes `cpu.weight`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Which version | `stat -fc %T /sys/fs/cgroup` |
+| A process's cgroup | `cat /proc/PID/cgroup` |
+| The tree / live use | `systemd-cgls` · `systemd-cgtop` |
+| Memory now / limit / events | `cat .../memory.current` · `memory.max` · `memory.events` |
+| CPU limit and throttling | `cat .../cpu.max` · `cat .../cpu.stat` |
+| Limit a running service | `systemctl set-property SVC MemoryMax=512M CPUQuota=50% TasksMax=200` |
+| Limit one command | `systemd-run --scope -p MemoryMax=100M -p CPUQuota=20% CMD` |
+| What a unit has | `systemctl show SVC -p MemoryMax,CPUQuotaPerSecUSec,TasksMax` |
+| Kernel OOM record | `journalctl -k \| grep -i "killed process"` |
+
+---
+
 ## Connections
 - **Parent Node:** [[16 - Containerization]]
 - **Related Notes:** [[ulimits]], [[Podman]], [[Monitoring]], [[07 - Process Management]]

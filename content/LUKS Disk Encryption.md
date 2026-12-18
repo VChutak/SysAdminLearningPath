@@ -265,6 +265,21 @@ This is exactly the layering from Section 1, just set up by the installer instea
 > [!question]- 6. What does `lsblk -f` show for an encrypted partition?
 > FSTYPE `crypto_LUKS` on the raw partition, with the real filesystem on the `/dev/mapper/...` device below it once opened.
 
+> [!question]- 7. What does LUKS protect against, and what does it not?
+> Data at rest: a stolen disk, a returned or discarded drive, a lost laptop. It does nothing while the volume is unlocked and mounted, so a running, compromised system exposes the data.
+
+> [!question]- 8. What is a key slot, and why can you change a passphrase without re-encrypting the disk?
+> The data is encrypted with one master (volume) key. Each key slot stores that master key encrypted with a different passphrase or key file, so adding or changing a passphrase only rewrites a slot.
+
+> [!question]- 9. How do you check which key slots are in use, and test a passphrase without unlocking?
+> `cryptsetup luksDump DEV` lists the slots (keyslots in LUKS2); `cryptsetup open --test-passphrase DEV` checks a passphrase.
+
+> [!question]- 10. What is the difference between `luksRemoveKey` and `luksKillSlot`?
+> `luksRemoveKey` removes the slot that matches the passphrase you type. `luksKillSlot DEV N` removes slot N by number, for example a forgotten or leaked passphrase, after you prove you know another one.
+
+> [!question]- 11. How does Clevis or `systemd-cryptenroll --tpm2-device=auto` unlock a volume at boot?
+> It seals a key in the machine's TPM (or with Clevis, a Tang network server) that is released only on that machine in a trusted boot state, so no one has to type a passphrase. Keep a passphrase slot as a fallback.
+
 ---
 
 ## Quick Cheat Sheet

@@ -240,6 +240,27 @@ This is also exactly why a certificate alone being "valid" doesn't guarantee a s
 > [!question]- How do you check from a script whether a certificate expires within 30 days?
 > `openssl x509 -in cert.pem -noout -checkend 2592000`; exit code 1 means it expires within that window.
 
+> [!question]- What can the public key do that the private key protects?
+> Anyone can use the public key (inside the certificate) to verify signatures made with the private key and to set up a session only the private key's holder can complete. The private key never leaves the server; whoever has it can impersonate the site.
+
+> [!question]- Describe the chain of trust from a server certificate to the browser.
+> The server (leaf) certificate is signed by an intermediate CA, which is signed by a root CA in the client's trust store. The server must send the leaf and the intermediates; the root is already on the client.
+
+> [!question]- `curl` says "unable to get local issuer certificate" for a site that works in a browser. What is the usual cause?
+> The server sends only its leaf certificate, not the intermediate. Browsers often fetch or cache the intermediate; `curl` and most tools don't. Configure the full chain file (leaf + intermediates) on the server.
+
+> [!question]- How do you check that a private key and a certificate belong together?
+> Compare their public keys: `openssl x509 -in cert.pem -noout -pubkey | sha256sum` and `openssl pkey -in key.pem -pubout | sha256sum` must give the same hash.
+
+> [!question]- Why does `openssl s_client` need `-servername` on a server that hosts several sites?
+> It sets SNI, the name the client asks for. Without it, the server returns its default certificate, which may belong to another site.
+
+> [!question]- How do Let's Encrypt certificates stay valid, and how do you confirm renewal works?
+> They last 90 days, and certbot's timer (or cron job) renews them about 30 days before expiry. `certbot renew --dry-run` tests the whole process; `systemctl list-timers | grep certbot` shows the timer.
+
+> [!question]- Which file permissions should a private key have, and who should own it?
+> `0600` (or `0640` with the service's group), owned by root. A world-readable key means every local user can impersonate the service.
+
 ---
 
 ## Quick Cheat Sheet

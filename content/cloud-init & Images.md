@@ -66,12 +66,12 @@ hostname: web01
 fqdn: web01.example.internal
 
 users:
-  - name: vali
+  - name: alice
     groups: sudo
     shell: /bin/bash
     sudo: ALL=(ALL) NOPASSWD:ALL
     ssh_authorized_keys:
-      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... vali@workstation
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... alice@workstation
 
 package_update: true
 packages:
@@ -168,6 +168,55 @@ Real organizations commonly use *both* together: a golden image built with Packe
 **Practice:**
 
 - [ ] Read `cloud-init analyze` output on a real VM and identify which stage took the longest
+
+---
+
+## Self-Check Questions
+
+> [!question]- 1. What problem does cloud-init solve?
+> Cloud images are generic: no hostname, users or keys. cloud-init runs at first boot, reads configuration for this particular machine, and turns the generic image into a unique, reachable server.
+
+> [!question]- 2. What is a datasource? Give two examples.
+> Where cloud-init gets its configuration. On AWS, the instance metadata service; on Azure, GCP and OpenStack, their equivalents; on a local KVM VM, the NoCloud datasource, a small ISO with the files on it.
+
+> [!question]- 3. What must the first line of a cloud-config user-data file be, and what happens if it isn't?
+> Exactly `#cloud-config`. Without it, cloud-init doesn't treat the file as cloud-config (a file starting with `#!` is run as a shell script instead), so none of the settings apply.
+
+> [!question]- 4. Which user-data keys create a sudo user that can SSH in with a key on first boot?
+> `users:` with `name`, `groups` or `sudo`, `shell` and `ssh_authorized_keys`. No password is needed.
+
+> [!question]- 5. What do `packages`, `package_update` and `runcmd` do?
+> Install the listed packages, refresh the package index (and `package_upgrade` upgrades), and run shell commands once, late in the first boot.
+
+> [!question]- 6. How do you test user-data on a local KVM host?
+> Build a NoCloud seed with `cloud-localds seed.iso user-data meta-data`, attach it as a CD-ROM next to the cloud image, and boot with `virt-install --import`.
+
+> [!question]- 7. Your user-data didn't apply. Where do you look?
+> `cloud-init status --long`, then `/var/log/cloud-init.log` and `/var/log/cloud-init-output.log` (the output of your commands). `cloud-init schema --config-file user-data` catches YAML and key mistakes before you boot.
+
+> [!question]- 8. Why does editing user-data and rebooting change nothing on an existing VM?
+> Most modules run once per instance, at first boot. To rerun on the same machine, `cloud-init clean --logs` and reboot (on a test machine), or build a new instance.
+
+> [!question]- 9. Compare a generic image plus cloud-init with a golden image.
+> Generic plus cloud-init: one official base, configured at boot; slower boot, always-fresh base, all configuration in a versioned file. Golden image (built with Packer): pre-baked, fast and identical boots, but images must be rebuilt for every change and patch. Many teams bake the slow parts and let cloud-init do the per-machine parts.
+
+> [!question]- 10. Why must you never put secrets in user-data?
+> Anything that can read the instance metadata, or the cloud API, can read user-data later. Fetch secrets at boot from a secrets manager using the machine's own identity.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Status of first boot | `cloud-init status --long` · `cloud-init status --wait` |
+| Logs | `/var/log/cloud-init.log` · `/var/log/cloud-init-output.log` |
+| Validate user-data | `cloud-init schema --config-file user-data` |
+| What it received | `cloud-init query userdata` · `cloud-init query ds` |
+| Build a NoCloud seed | `cloud-localds seed.iso user-data meta-data` |
+| Boot a cloud image locally | `virt-install --import --disk path=IMG,format=qcow2 --disk path=seed.iso,device=cdrom ...` |
+| Run it again (test VM) | `cloud-init clean --logs && reboot` |
+| Minimal user-data | `#cloud-config` · `hostname:` · `users:` · `packages:` · `runcmd:` |
 
 ---
 

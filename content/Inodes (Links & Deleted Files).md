@@ -81,7 +81,7 @@ An inode stores:
 The **name** lives in the **directory**. A directory is simply a table of `name → inode number`. This one design decision explains hard links, renames, and deletion:
 
 ```text
-directory /home/vali:       name        inode
+directory /home/alice:       name        inode
                             report.txt  12   ─┐
                             backup.txt  12   ─┴─> inode 12 ──> data blocks   (link count = 2)
 ```

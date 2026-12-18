@@ -204,6 +204,21 @@ Other complementary layers commonly seen together in a real hardened configurati
 > [!question]- How do you unban an address?
 > `fail2ban-client set sshd unbanip 203.0.113.50`
 
+> [!question]- What are a jail, a filter and an action in fail2ban?
+> A jail ties it together for one service: which log to watch, the limits, and what to do. A filter is the set of regexes that recognise a failure in that log. An action is what happens on a ban, usually a firewalld or nftables rule.
+
+> [!question]- How do you check that a filter actually matches your log lines?
+> `fail2ban-regex /var/log/secure /etc/fail2ban/filter.d/sshd.conf` (or `fail2ban-regex systemd-journal sshd`); it reports how many lines matched.
+
+> [!question]- Why must your own admin network be in `ignoreip`?
+> So a few mistyped passwords from your office, VPN or monitoring host can't ban you from your own servers.
+
+> [!question]- What does `bantime.increment = true` add?
+> Repeat offenders get longer bans each time, so a persistent attacker is kept out much longer than a one-off mistake.
+
+> [!question]- On a host where sshd allows only keys, what does fail2ban still add?
+> Less log noise and less load from scanners, and protection for other services (web logins, mail authentication) that still accept passwords. Key-only SSH remains the main defence.
+
 ---
 
 ## Quick Cheat Sheet

@@ -58,7 +58,7 @@ logged | journal, secure or auth.log
 
 ```bash
 id root           # uid=0(root) gid=0(root) groups=0(root)
-id                # you: e.g. uid=1000(vali) ... groups=...,10(wheel)  or  ...,27(sudo)
+id                # you: e.g. uid=1000(alice) ... groups=...,10(wheel)  or  ...,27(sudo)
 whoami            # your username;  'sudo whoami' → root
 ```
 

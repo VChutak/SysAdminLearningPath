@@ -223,6 +223,56 @@ A very common, standard real pipeline chains all three together: Terraform creat
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What does Infrastructure as Code fix that clicking through a console doesn't?
+> Console changes leave no record, can't be reviewed, and can't be repeated exactly. IaC keeps the infrastructure in version-controlled files: changes go through review, every environment is built the same way, and the history shows who changed what.
+
+> [!question]- 2. What do `init`, `plan`, `apply` and `destroy` each do?
+> `init` downloads the providers and sets up the backend. `plan` shows what would change without changing anything. `apply` makes the changes after confirmation. `destroy` removes everything the configuration manages.
+
+> [!question]- 3. Why is reading `terraform plan` the most important habit?
+> It is the last point where you can see that a change will destroy or replace something (`-/+` or `destroy`) before it happens. Read every line, especially replacements of databases and disks.
+
+> [!question]- 4. What is a provider?
+> A plugin that translates Terraform resources into API calls for one platform: `aws`, `azurerm`, `libvirt`, `dns`, `local` and so on. `init` downloads the versions the configuration allows.
+
+> [!question]- 5. What are variables and outputs used for?
+> Variables make one configuration reusable (instance count, environment name, region) without editing the code. Outputs print values after `apply` (IPs, names) and pass them to other configurations or scripts.
+
+> [!question]- 6. What is the state file, and why must it never be lost or hand-edited?
+> `terraform.tfstate` maps each resource in the code to the real object it created. Lose it and Terraform no longer knows what it manages, so the next apply may try to create duplicates. It can also hold secrets in plain text.
+
+> [!question]- 7. Why keep state in a remote backend such as S3, not on a laptop?
+> So the whole team uses one state, it is versioned and encrypted, and it is locked while someone runs `apply`. Terraform and OpenTofu 1.10+ can lock in S3 itself with `use_lockfile = true`.
+
+> [!question]- 8. Where does Terraform's job end, and what do cloud-init and Ansible do?
+> Terraform decides which infrastructure exists (VMs, networks, firewall rules, buckets). cloud-init handles a VM's first boot. Ansible (or another config tool) keeps a running server's configuration correct over its life.
+
+> [!question]- 9. Someone changed a security group in the console. What will the next `terraform plan` show?
+> Drift: a change that puts the resource back to what the code says. Either accept the revert or bring the code in line with the change; don't leave the two disagreeing.
+
+> [!question]- 10. Why commit `.terraform.lock.hcl` but not `terraform.tfstate` or `.terraform/`?
+> The lock file pins provider versions so everyone gets the same ones. State belongs in the remote backend (it may hold secrets), and `.terraform/` is a download cache.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Set up providers and backend | `terraform init` |
+| Tidy and check the code | `terraform fmt` · `terraform validate` |
+| Preview | `terraform plan` · `terraform plan -out=tfplan` |
+| Apply exactly what you reviewed | `terraform apply tfplan` |
+| Set a variable | `-var 'env=prod'` · `terraform.tfvars` · `TF_VAR_env=prod` |
+| Show outputs | `terraform output` · `terraform output -raw NAME` |
+| What it manages | `terraform state list` · `terraform state show ADDRESS` |
+| Remove everything | `terraform destroy` |
+| Commit | `*.tf`, `.terraform.lock.hcl` · ignore `.terraform/`, `*.tfstate*` |
+
+---
+
 ## Connections
 - **Parent Node:** [[22 - Cloud & Virtualization]]
 - **Related Notes:** [[cloud-init & Images]], [[19 - Automation & Config Management]], [[Kubernetes Basics]], [[CIS Baselines & OpenSCAP]]

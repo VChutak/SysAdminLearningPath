@@ -353,7 +353,7 @@ You need **console access** (a VM console, physical screen, or cloud serial cons
 5. Set the password:
    ```bash
    passwd root            # Ubuntu: root is normally locked; usually you reset YOUR admin user instead:
-   passwd youruser        #   e.g. passwd vali
+   passwd youruser        #   e.g. passwd alice
    ```
 6. **RHEL only (SELinux):** fix the label of `/etc/shadow`, either the quick way:
    ```bash

@@ -178,6 +178,59 @@ In real day-to-day work, this entire area shows up constantly in regulated or se
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Why is "harden the server" not a usable instruction on its own?
+> Hardening touches dozens of areas (SSH, firewall, PAM, permissions, kernel modules, logging). Without a defined baseline, nobody can say when the work is finished or prove it was done. A benchmark turns it into a checklist that can be tested.
+
+> [!question]- 2. What does each CIS control contain?
+> A number and title, the rationale, an audit procedure (how to check it), a remediation procedure (how to fix it), and the profile level it belongs to.
+
+> [!question]- 3. What is the difference between CIS Level 1 and Level 2?
+> Level 1 is the broadly applicable foundation with little operational impact. Level 2 is stricter, for higher-security environments, and more likely to break something.
+
+> [!question]- 4. What do the `openscap-scanner` and `scap-security-guide` packages each provide?
+> `openscap-scanner` provides the engine, the `oscap` command. `scap-security-guide` provides the content: the CIS, STIG and other profiles in SCAP data-stream files under `/usr/share/xml/scap/ssg/content/`.
+
+> [!question]- 5. How do you see which profiles a data stream offers?
+> `oscap info /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml` (RHEL 9 uses `ssg-rhel9-ds.xml`).
+
+> [!question]- 6. Write the scan command that produces a results file and an HTML report for CIS Level 1 Server.
+> `oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 --results results.xml --report report.html /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml`.
+
+> [!question]- 7. What are the three main results a rule can have in the report?
+> pass, fail, and notapplicable (plus others such as notchecked or error when a rule could not be evaluated).
+
+> [!question]- 8. Why should you not run `--remediate` blindly on a production server?
+> Some fixes change behaviour that applications or automation depend on: a disabled kernel module, a stricter password policy, closed services. Generate the fix, review it, test it on a copy, then roll it out.
+
+> [!question]- 9. How do you get a reviewable fix instead of changing the system directly?
+> `oscap xccdf generate fix --fix-type ansible` (or `bash`) with the profile and the data stream, or from a results file; then review and apply it like any other playbook.
+
+> [!question]- 10. A rule must not apply to your environment. What is the clean way to handle it?
+> Tailor the profile (a tailoring file made with SCAP Workbench or `autotailor`, passed with `--tailoring-file`) and document the reason as an exception, rather than ignoring the failure in every report.
+
+> [!question]- 11. How does a STIG differ from a CIS Benchmark?
+> STIGs come from DISA and are mandatory for US Department of Defense systems. CIS Benchmarks come from an independent nonprofit and are widely used as the default baseline elsewhere. Both are shipped as OpenSCAP profiles.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Install | `dnf install openscap-scanner scap-security-guide` |
+| Content files | `ls /usr/share/xml/scap/ssg/content/` |
+| List profiles | `oscap info /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml` |
+| Scan with a report | `oscap xccdf eval --profile PROFILE --results results.xml --report report.html DS.xml` |
+| Generate an Ansible fix | `oscap xccdf generate fix --fix-type ansible --profile PROFILE DS.xml > fix.yml` |
+| Generate a Bash fix | `oscap xccdf generate fix --fix-type bash --profile PROFILE DS.xml > fix.sh` |
+| Remediate during the scan (test hosts) | `oscap xccdf eval --remediate --profile PROFILE DS.xml` |
+| Use a tailored profile | `oscap xccdf eval --tailoring-file tailoring.xml --profile TAILORED_ID ... DS.xml` |
+| Manual spot checks | `stat -c %a /etc/shadow` · `modprobe -n -v cramfs` · `sshd -T \| grep -i permitroot` |
+
+---
+
 ## Connections
 - **Parent Node:** [[18 - Security Hardening]]
 - **Related Notes:** [[Auditd|Auditing with auditd]], [[fail2ban & Brute-Force Defence]], [[Sudoers & PAM]], [[TLS Certificates|TLS Certificates (openssl, certbot)]], [[19 - Automation & Config Management]], [[Patch Management]], [[Kubernetes Basics]]

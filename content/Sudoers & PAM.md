@@ -298,6 +298,27 @@ Password **aging** is separate from PAM: `chage -M 90 -W 7 alice` for one accoun
 > [!question]- Which command shows what a given user may run with sudo, without their password?
 > `sudo -l -U username`, run as root.
 
+> [!question]- Why is `NOPASSWD: ALL` for a user dangerous, and what is the safer alternative?
+> Anyone who gets that user's session (a stolen key, a compromised app) becomes root without knowing a password. Grant `NOPASSWD` only for specific, full-path commands the automation needs.
+
+> [!question]- Why must commands in sudoers be written with full paths, and why is allowing an editor or `less` risky?
+> Full paths stop a user from running a different program with the same name from their own `PATH`. Many programs (editors, pagers, `find`, `tar`) can start a shell, which turns a narrow rule into full root; use `sudoedit` for editing files.
+
+> [!question]- Name PAM's four management groups.
+> `auth` (prove who you are), `account` (are you allowed now: expiry, time, access lists), `password` (change credentials and their quality rules), `session` (set up and tear down: limits, home directory, logging).
+
+> [!question]- What do the `sufficient` and `optional` control flags mean?
+> `sufficient`: if this module succeeds and no earlier `required` module failed, stop and succeed. `optional`: the result only matters if it is the only module of its type.
+
+> [!question]- On RHEL, why should you use `authselect` instead of editing `/etc/pam.d/system-auth` by hand?
+> `authselect` generates those files from a profile; hand edits are overwritten the next time it runs. Turn features on with `authselect enable-feature with-faillock` (or `with-mkhomedir`) and check with `authselect current`.
+
+> [!question]- A user is locked out by faillock. How do you see and clear it?
+> `faillock --user alice` shows the failed attempts; `faillock --user alice --reset` clears them.
+
+> [!question]- How do you test a sudoers drop-in for syntax errors before relying on it?
+> `visudo -cf /etc/sudoers.d/name` checks one file; `visudo -c` checks the whole configuration. Keep a root shell open while testing.
+
 ---
 
 ## Quick Cheat Sheet

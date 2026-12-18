@@ -359,7 +359,7 @@ greet() {
   local name=${1:-world}        # local = invisible outside the function
   echo "hello, $name"
 }
-greet "Vali"
+greet "Alice"
 result=$(greet)                 # capture what a function PRINTS
 ```
 

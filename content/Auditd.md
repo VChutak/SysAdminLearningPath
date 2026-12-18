@@ -212,6 +212,24 @@ Beyond certification, `auditd` is frequently a hard **compliance requirement** i
 > [!question]- Why does `systemctl restart auditd` fail on RHEL?
 > The unit sets `RefuseManualStop=yes` so a stop cannot go unrecorded. Use `service auditd restart` (or `augenrules --load` when only rules changed).
 
+> [!question]- What does the `-p wa` part of a watch rule mean, and what other letters exist?
+> Record writes (`w`) and attribute changes (`a`: permissions, owner, timestamps). The other letters are `r` (read) and `x` (execute).
+
+> [!question]- What is the difference between a watch rule (`-w`) and a syscall rule (`-a always,exit -S ...`)?
+> A watch follows one file or directory. A syscall rule records a system call (for example `execve`, or `unlinkat` by a given user) across the whole system, filtered with `-F` fields such as `auid>=1000` or `arch=b64`.
+
+> [!question]- How do you make audit output readable, with names instead of numbers?
+> Add `-i` to `ausearch` (it translates UIDs, syscall numbers and hex-encoded fields), e.g. `ausearch -k passwd_changes -i`.
+
+> [!question]- How do you find every command a particular login user ran, even through sudo?
+> `ausearch -ua 1000 -m EXECVE -i` (needs an `execve` syscall rule), or search by the user's `auid`, which stays the same across `sudo` and `su`.
+
+> [!question]- What does `-e 2` at the end of the rules do, and what is the catch?
+> It makes the audit configuration immutable until reboot, so an attacker with root can't silently remove rules. The catch: you also can't change rules without rebooting.
+
+> [!question]- What happens when the audit log disk fills up, and where is that decided?
+> Whatever `space_left_action`, `admin_space_left_action` and `disk_full_action` in `/etc/audit/auditd.conf` say: log to syslog, email, suspend logging, go single-user, or halt. High-security systems choose halt rather than lose records.
+
 ---
 
 ## Quick Cheat Sheet

@@ -61,13 +61,13 @@ file inode | owner UID 1000
 -> ls asks NSS
 nsswitch.conf | passwd: files sss
 -> lookup
-/etc/passwd or SSSD | 1000 = vali
+/etc/passwd or SSSD | 1000 = alice
 -> prints
-ls -l output | vali
+ls -l output | alice
 ```
 
 ```bash
-id                     # uid=1000(vali) gid=1000(vali) groups=1000(vali),10(wheel)
+id                     # uid=1000(alice) gid=1000(alice) groups=1000(alice),10(wheel)
 id -u; id -g; id -G    # just the numbers: UID, primary GID, all GIDs
 id -un; id -gn; id -Gn # just the names
 ls -l /etc/hosts       # -rw-r--r--. 1 root root ...    (names, looked up via NSS)
@@ -405,10 +405,10 @@ With classic NFS (`sec=sys`), the **client sends numbers**. If `alice` is UID 10
 
 ### 9.2 Containers and rootless Podman/Docker
 
-- A container image's `/etc/passwd` is **separate** from the host's: UID 1000 might be `node` inside and `vali` outside. The **number** is what decides file access on bind mounts (see [[File Permissions]]).
+- A container image's `/etc/passwd` is **separate** from the host's: UID 1000 might be `node` inside and `alice` outside. The **number** is what decides file access on bind mounts (see [[File Permissions]]).
 - **Rootless containers** use **subordinate IDs**: your host account gets a private range of 65,536 UIDs:
   ```bash
-  grep "$USER" /etc/subuid /etc/subgid      # vali:100000:65536
+  grep "$USER" /etc/subuid /etc/subgid      # alice:100000:65536
   podman unshare cat /proc/self/uid_map     # 0 1000 1 / 1 100000 65536
   ```
   Container root (UID 0) = **your** UID on the host; container UID 1 = host UID 100000, and so on. Files created by container UID 1000 appear on the host as **UID 100999**. To fix ownership on a bind-mounted directory, use `podman unshare chown 1000:1000 ./data` (see [[16 - Containerization]]).

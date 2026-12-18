@@ -207,7 +207,7 @@ sudo crontab -u alice -l
 No user field: the job runs **as the user who owns the crontab**.
 ```cron
 # m  h  dom mon dow  command
-30 2 * * *  /home/vali/bin/backup.sh >> /home/vali/backup.log 2>&1
+30 2 * * *  /home/alice/bin/backup.sh >> /home/alice/backup.log 2>&1
 ```
 
 ### 3.2 `/etc/crontab` and `/etc/cron.d/` (system jobs)
@@ -408,7 +408,7 @@ Fifty servers all pulling updates at exactly `0 3 * * *` hammer the mirror. Add 
 ### A tested crontab template
 
 ```cron
-# ===== /home/vali crontab : managed in git, do not edit on the server =====
+# ===== /home/alice crontab : managed in git, do not edit on the server =====
 SHELL=/bin/bash
 PATH=/usr/local/bin:/usr/bin:/bin
 MAILTO=""                                   # no mail; we log to files instead

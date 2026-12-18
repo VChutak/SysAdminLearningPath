@@ -227,6 +227,21 @@ sudo mdadm --monitor --scan --oneshot --test   # send a test alert for every arr
 > [!question]- 6. Why is RAID 5 risky on large disks?
 > A rebuild reads every block of every remaining disk for a long time, and a second failure or unreadable sector during that window loses the array.
 
+> [!question]- 7. What do RAID 0, 1, 5, 6 and 10 trade off?
+> RAID 0 stripes for speed with no redundancy. RAID 1 mirrors (half the capacity). RAID 5 stripes with one disk of parity, RAID 6 with two. RAID 10 stripes across mirrors: fast and resilient, at half the capacity.
+
+> [!question]- 8. How do you watch a rebuild and estimate when it finishes?
+> `cat /proc/mdstat` (or `watch -n 5 cat /proc/mdstat`) shows the recovery percentage, speed and an estimated finish time; `mdadm --detail /dev/md0` shows the state and the rebuild status.
+
+> [!question]- 9. What does a hot spare do?
+> It is an extra disk added to a healthy array. When a member fails, mdadm starts rebuilding onto the spare at once, without waiting for someone to replace the disk.
+
+> [!question]- 10. How do you get told when a disk fails?
+> Set `MAILADDR` (or a `PROGRAM`) in `mdadm.conf` and run the monitor: `systemctl enable --now mdmonitor`. Also alert on the array state in your monitoring system.
+
+> [!question]- 11. Before reusing a disk that was in an array, what must you do, and why?
+> `mdadm --zero-superblock DEV` after stopping the array. Otherwise the old RAID metadata can make the disk assemble into a stray array at boot.
+
 ---
 
 ## Quick Cheat Sheet

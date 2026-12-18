@@ -292,7 +292,7 @@ hostname                           # legacy, shows only the CURRENT kernel hostn
 
 ```bash
 sudo hostnamectl set-hostname web01.example.com                # sets the STATIC name (persists)
-sudo hostnamectl set-hostname "Vali's Workstation" --pretty     # cosmetic only
+sudo hostnamectl set-hostname "Alice's Workstation" --pretty     # cosmetic only
 ```
 > [!failure] `hostname newname` vs `hostnamectl set-hostname newname`
 > Running the bare **`hostname`** command changes only the running kernel's name — **it does not touch `/etc/hostname`**. After a reboot (or if DHCP renews and resets it), the old name is back. Always use **`hostnamectl set-hostname`** for a change you want to keep — this is exactly the RHCSA trap.

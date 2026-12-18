@@ -568,6 +568,68 @@ A centralized logging system that answers the first two well and the third poorl
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Name the five stages of a log pipeline.
+> Produce (the app, journald or the kernel writes), collect (an agent reads files, the journal or container logs), process (parse, enrich, redact), buffer (memory, then disk), ship (batched and compressed to the backend).
+
+> [!question]- 2. Logs from one service are missing in the backend. Which stages do you check, and how?
+> Produce: does it log where the agent looks, at the expected level? Collect: is that file, unit or pod in the agent's config, and did a rotation or inotify limit lose it? Ship: the agent's own metrics and logs for errors, backend 429s or expired certificates.
+
+> [!question]- 3. Which lightweight shippers would you consider, and what replaced Promtail?
+> Vector, Fluent Bit, and Grafana Alloy, which replaces the deprecated Promtail for Loki.
+
+> [!question]- 4. How do Loki and Elasticsearch/OpenSearch differ in what they index?
+> Loki indexes only a small set of labels and scans the raw chunks at query time, so storage is cheap and label choice matters. Elasticsearch indexes the full text, so searches are fast and flexible but storage and indexing cost much more.
+
+> [!question]- 5. What is the Loki label rule, and why does it matter?
+> Labels must have few values, bounded by your infrastructure (env, cluster, host, service), not by your data. Each label combination is a separate stream, so a user ID or request ID as a label creates millions of streams and breaks performance.
+
+> [!question]- 6. Why is structured (JSON) logging the prerequisite for everything else?
+> Fields such as level, service and trace ID can be filtered and aggregated directly instead of guessed with fragile regexes, and a stack trace stays one event instead of one event per line.
+
+> [!question]- 7. What are the options for multi-line stack traces, from best to worst?
+> Log the whole event as one JSON line; join continuation lines with the agent's multiline parser; reassemble at query time (expensive and brittle).
+
+> [!question]- 8. What delivery guarantee do log pipelines really give, and what follows from it?
+> At least once: retries and replays can duplicate events. Don't count log lines for exact numbers; use metrics for counts and logs for content.
+
+> [!question]- 9. A bounded buffer is full. What is the difference between `drop_oldest` and `drop_newest`?
+> `drop_oldest` keeps the most recent logs (what is happening now). `drop_newest` keeps the earliest ones (useful if the incident started at the beginning of the gap). Choose deliberately.
+
+> [!question]- 10. Which secrets leak into logs most often, and where is the best place to stop them?
+> Authorization headers, connection strings with passwords, API keys in error messages, session cookies, passwords typed into the username field. Best: don't log them in the application; then redact in the shipper; then restrict who can read the backend.
+
+> [!question]- 11. Why are NTP and timestamps with time zones essential for central logging?
+> Correlating events across hosts depends on their clocks agreeing. A timestamp without an offset is read in the shipper's time zone, so hosts in different zones appear hours apart in the merged view.
+
+> [!question]- 12. What does a container log line on disk look like, and what does `P` mean?
+> The CRI format: `TIMESTAMP stream F|P message`, e.g. `2026-11-25T14:02:11Z stderr F ERROR payment failed`. `F` is a full line; `P` is a partial one, a long line the runtime split.
+
+> [!question]- 13. Describe a retention strategy that satisfies both incidents and audits.
+> Hot, searchable storage for 7 to 14 days, warm cheaper storage for 30 to 90 days, compressed archive in object storage for the compliance period, then deliberate deletion. Know which tier holds the logs you need.
+
+---
+
+## Quick Cheat Sheet
+
+| Item | Practice |
+| :--- | :--- |
+| Shippers | Vector · Fluent Bit · Grafana Alloy (replaces Promtail) |
+| Backends | Loki (labels + cheap chunks) · OpenSearch / Elasticsearch (full-text index) |
+| Good Loki labels | `env`, `cluster`, `host`, `service`/`unit`, maybe `level` |
+| Never a label | user ID, request or trace ID, IP address, URL path |
+| LogQL | `{service="api", env="prod"} \|= "timeout" \| json \| status >= 500` |
+| Multi-line | log one JSON event; else the agent's multiline parser |
+| Delivery | at least once: expect duplicates, count with metrics |
+| Buffers | disk buffer + an explicit `when_full` choice |
+| Secrets | don't log them; redact in the shipper; restrict read access |
+| Time | NTP everywhere; ISO 8601 timestamps with offset (`Z`) |
+| Retention | hot 7-14 d · warm 30-90 d · archive for compliance · delete |
+| Shipper health | watch its metrics: events in/out, errors, buffer use |
+
+---
+
 ## Connections
 - **Parent:** [[14 - Logs Management]]
 - **Sibling Sub-Nodes:** [[Logs Location]], [[Reading & Filtering Logs]], [[Log Rotation|Log Rotation (logrotate)]], [[System Logging|System Logging (rsyslog & journald)]]

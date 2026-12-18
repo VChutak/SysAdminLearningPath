@@ -128,6 +128,55 @@ Cockpit supports adding other remote machines to a single Cockpit session (Dashb
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What is Cockpit, and what does it run on?
+> A web console served by the machine it manages, at `https://SERVER:9090`. It drives the same interfaces you use from the shell (systemd, NetworkManager, storage, libvirt, the journal) as the user who logged in, so nothing it does is hidden from the command line.
+
+> [!question]- 2. How do you turn Cockpit on, and why is it a socket rather than a service you enable?
+> `systemctl enable --now cockpit.socket`. systemd listens on port 9090 and starts `cockpit.service` only when someone connects, so it costs nothing while unused.
+
+> [!question]- 3. How does a user sign in to Cockpit, and with what rights?
+> With their normal system account through PAM. They get exactly that account's rights; administrative actions need sudo rights, which Cockpit asks for ("administrative access").
+
+> [!question]- 4. Which package adds VM management, and can `virsh` see a VM created in Cockpit?
+> `cockpit-machines`. Yes: both are clients of the same libvirt daemon, so a VM made in either tool appears in the other.
+
+> [!question]- 5. Port 9090 is taken by Prometheus. How do you move Cockpit to 9091?
+> A drop-in for the socket, e.g. `systemctl edit cockpit.socket` with `[Socket]`, an empty `ListenStream=` (to clear 9090) and `ListenStream=9091`, then `daemon-reload` and restart the socket. On SELinux hosts also label the port, `semanage port -a -t websm_port_t -p tcp 9091`, and open it in the firewall.
+
+> [!question]- 6. How do you stop root from logging in to Cockpit?
+> List `root` in `/etc/cockpit/disallowed-users`. Admins then sign in as themselves and use sudo.
+
+> [!question]- 7. How do you make idle Cockpit sessions log out?
+> `IdleTimeout=` (minutes) in the `[Session]` section of `/etc/cockpit/cockpit.conf`.
+
+> [!question]- 8. In a hardened environment, what do you decide about Cockpit's port?
+> Whether it should be reachable at all: close it (`firewall-cmd --remove-service=cockpit`), limit it to an admin network, or put it behind a reverse proxy with a proper certificate.
+
+> [!question]- 9. Cockpit's page won't load, but SSH works. Is the server down?
+> No. Cockpit is its own service; check `systemctl status cockpit.socket cockpit.service`, the firewall, and `ss -tlnp | grep 9090`.
+
+> [!question]- 10. Why is Cockpit no substitute for command-line skill on the RHCSA?
+> The exam tests the commands themselves, and every Cockpit action maps to one (`systemctl`, `nmcli`, LVM tools, `journalctl`). Use Cockpit to see layouts, not to avoid learning the tools.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Install | `dnf install cockpit cockpit-machines` · `apt install cockpit cockpit-machines` |
+| Enable | `systemctl enable --now cockpit.socket` |
+| Open in the firewall | `firewall-cmd --add-service=cockpit --permanent && firewall-cmd --reload` |
+| Change the port | `systemctl edit cockpit.socket` → `[Socket]` `ListenStream=` then `ListenStream=9091` |
+| SELinux label for a new port | `semanage port -a -t websm_port_t -p tcp 9091` |
+| Block root | `echo root >> /etc/cockpit/disallowed-users` |
+| Idle logout | `/etc/cockpit/cockpit.conf`: `[Session]` `IdleTimeout=15` |
+| Is it listening | `ss -tlnp \| grep 9090` · `systemctl status cockpit.socket` |
+
+---
+
 ## Connections
 - **Parent Node:** [[22 - Cloud & Virtualization]]
 - **Related Notes:** [[Virtualization: KVM & libvirt]], [[System Logging|System Logging (rsyslog, journald)]], [[Sudoers & PAM]], [[Patch Management]], [[Incident Response & Runbooks]], [[Auditd|Auditing with auditd]], [[Web Servers & Reverse Proxy]]

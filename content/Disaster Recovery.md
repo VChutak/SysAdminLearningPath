@@ -171,6 +171,60 @@ Real organizations vary in how far they take this: some perform a full, genuine 
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What makes a situation disaster recovery rather than an ordinary incident?
+> The primary environment itself is gone or can't be trusted (a lost data centre or region, ransomware, a destroyed database), so you recover somewhere else from copies instead of repairing in place.
+
+> [!question]- 2. Define RPO and RTO.
+> RPO (recovery point objective): the most data you may lose, measured as time between the last good copy and the disaster. RTO (recovery time objective): the longest the service may be down, from the disaster until it is usable again.
+
+> [!question]- 3. Backups run nightly at 02:00 and the disaster hits at 09:30. What is the actual RPO, and what would lower it?
+> Seven and a half hours of data. More frequent backups, continuous log shipping, or replication to the DR site.
+
+> [!question]- 4. Who decides the RPO and RTO, and why not the infrastructure team alone?
+> The business owners of the service, with the infrastructure team's cost estimates. They are business decisions about acceptable loss, and lower numbers cost more.
+
+> [!question]- 5. Why tier systems instead of giving everything the same targets?
+> Making everything critical costs too much. A payment database might need minutes of RTO and seconds of RPO, an internal wiki can wait days. Tiers put the money where the loss would hurt.
+
+> [!question]- 6. Order the DR patterns from cheapest to most expensive and give their rough RTO.
+> Backup and restore (hours to a day or more), pilot light (tens of minutes to hours), warm standby (minutes), hot standby or active-active (near zero).
+
+> [!question]- 7. What is a pilot light?
+> A minimal always-on core at the DR site, usually the replicated database, with the rest of the environment built and scaled up only when disaster is declared.
+
+> [!question]- 8. List the sections of a real DR plan.
+> Scope and tiers, agreed RTO/RPO per tier, who may declare a disaster, step-by-step recovery per system, a communication plan, and contacts and access procedures that don't depend on the failed systems.
+
+> [!question]- 9. Why must the DR plan not live only on the internal wiki?
+> The wiki may be in the environment that just failed. Keep copies (and the credentials needed to use them) somewhere reachable during the disaster.
+
+> [!question]- 10. Why are DR drills necessary?
+> An unrehearsed plan is as untrustworthy as an untested backup. Drills reveal missing steps, stale credentials and the real RTO, and train the people who will have to do it.
+
+> [!question]- 11. Before restoring from a set of nightly archives, what do you check?
+> That each archive is intact and complete (`tar -tzf` or a checksum), and which is the newest good one. A corrupt or partial latest copy means restoring an older one and accepting a larger data loss.
+
+---
+
+## Quick Cheat Sheet
+
+| Item | What it means |
+| :--- | :--- |
+| RPO | Most data you may lose (time since the last good copy) |
+| RTO | Longest acceptable downtime |
+| Tier 1 / 2 / 3 | Minutes / hours / days of RTO |
+| Backup and restore | Cheapest, slowest (hours to days) |
+| Pilot light | Database replicated, rest built on demand |
+| Warm standby | Small running copy, scaled up on failover (minutes) |
+| Hot standby / active-active | Full copy serving now (near zero) |
+| Plan contents | Scope, targets, who declares, steps, communication, offline contacts |
+| Check a backup | `tar -tzf backup.tar.gz > /dev/null && echo ok` · `sha256sum -c SUMS` |
+| Prove the plan | Scheduled drills; time them against the RTO |
+
+---
+
 ## Connections
 - **Parent Node:** [[21 - Backup & Recovery]]
 - **Related Notes:** [[Snapshots & Restore Testing]], [[Incident Response & Runbooks]], [[Terraform Intro|Infrastructure as Code: Terraform Intro]], [[cloud-init & Images]], [[CIS Baselines & OpenSCAP]], [[22 - Cloud & Virtualization]]

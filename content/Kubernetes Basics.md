@@ -195,6 +195,61 @@ In day-to-day work, a Linux sysadmin is far more likely to be:
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. Which problems appear once containers run on more than one machine?
+> Restarting crashed containers, moving work off a dead host, load-balancing across replicas as they come and go, rolling out new versions without downtime, and finding services whose location keeps changing. Kubernetes answers all of them from a declared desired state.
+
+> [!question]- 2. What is the difference between `podman run -d nginx` and `kubectl apply -f deployment.yaml`?
+> The first is imperative: do this once, now. The second is declarative: this is what should exist. Controllers keep comparing the real state with it and correct any drift, for as long as the object exists.
+
+> [!question]- 3. What is a pod, and why isn't the smallest unit just a container?
+> One or more containers scheduled together on one node, sharing an IP address (they talk over `localhost`) and volumes. Some apps need a tightly coupled helper, such as a log shipper or a proxy sidecar.
+
+> [!question]- 4. What does a Deployment do that a bare pod doesn't?
+> It keeps N identical pods running (through a ReplicaSet), replaces any that die, and rolls out a new version gradually, with a rollback if needed.
+
+> [!question]- 5. How does a Service find the pods it sends traffic to?
+> Through its label selector. Every ready pod whose labels match (e.g. `app: web-app`) becomes an endpoint, and the list updates as pods come and go. The Service keeps one stable name and virtual IP.
+
+> [!question]- 6. In the Deployment manifest, which two places must carry the same label, and why?
+> `spec.selector.matchLabels` and `spec.template.metadata.labels`. The Deployment manages only the pods its selector matches; if they differ, the API rejects it.
+
+> [!question]- 7. What are a namespace and a node?
+> A namespace is a logical partition of one cluster (`dev`, `staging`, `kube-system`). A node is a machine, physical or virtual, that runs pods.
+
+> [!question]- 8. Name the main control-plane parts and what each does.
+> The API server (every change goes through it), etcd (stores the cluster state), the scheduler (picks a node for each new pod) and the controller manager (runs the loops that drive real state towards desired state).
+
+> [!question]- 9. What runs on every worker node?
+> The kubelet (starts and watches the node's pods through the container runtime), a container runtime such as containerd or CRI-O, and kube-proxy or an equivalent that programs Service routing.
+
+> [!question]- 10. A pod is stuck in `CrashLoopBackOff`. Which commands do you run first?
+> `kubectl describe pod NAME` (events, exit codes, OOMKilled) and `kubectl logs NAME --previous` (output of the crashed attempt).
+
+> [!question]- 11. What does a `ClusterIP` Service give you, and what does it not?
+> A virtual IP and DNS name reachable only inside the cluster. To reach it from outside you need a `NodePort`, a `LoadBalancer`, an Ingress or Gateway, or `kubectl port-forward` for testing.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Apply desired state | `kubectl apply -f deployment.yaml` |
+| What is running | `kubectl get pods,deploy,svc -o wide` · `kubectl get all -n NS` |
+| Why is it unhappy | `kubectl describe pod NAME` · `kubectl get events --sort-by=.lastTimestamp` |
+| Logs | `kubectl logs NAME` · `kubectl logs NAME --previous` · `kubectl logs deploy/NAME` |
+| Shell inside | `kubectl exec -it NAME -- sh` |
+| Scale | `kubectl scale deploy/NAME --replicas=5` |
+| Roll out / undo | `kubectl set image deploy/NAME nginx=nginx:1.28` · `kubectl rollout status deploy/NAME` · `kubectl rollout undo deploy/NAME` |
+| Which pods a Service uses | `kubectl get endpointslices -l kubernetes.io/service-name=SVC` |
+| Test a Service locally | `kubectl port-forward svc/NAME 8080:80` |
+| Explain a field | `kubectl explain deployment.spec.selector` |
+| Remove | `kubectl delete -f deployment.yaml` |
+
+---
+
 ## Connections
 - **Parent Node:** [[16 - Containerization]]
 - **Related Notes:** [[cgroups]], [[ulimits]], [[Web Servers & Reverse Proxy]], [[Centralized Logging]], [[22 - Cloud & Virtualization]], [[System Logging|System Logging (rsyslog, journald)]]
