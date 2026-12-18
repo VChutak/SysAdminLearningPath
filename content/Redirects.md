@@ -183,6 +183,11 @@ cat wrong.txt                  # only the normal line
 - [ ] Use `>` vs. `>>` three times on the same file and check with `cat`
 - [ ] **Ubuntu:** add a crontab line using `&> /tmp/cron-amp.log` and see that the log stays empty; remove it afterwards. (On RHEL, the same line works.)
 
+Try it: type a command with redirections and see where each file descriptor points after every step, left to right.
+
+```explore redirect
+```
+
 ## 4. Pipes: Connecting Commands (`|`)
 
 A **pipe** sends the **stdout** of one command into the **stdin** of the next. This is the heart of the Linux "small tools combined" approach.

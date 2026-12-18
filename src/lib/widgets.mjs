@@ -8,6 +8,16 @@ const LABELS = {
   cron: 'Cron schedule explorer',
   cidr: 'Subnet calculator',
   find: 'find tester',
+  regex: 'Regex tester',
+  script: 'sed and awk playground',
+  expand: 'Shell expansion stepper',
+  redirect: 'Redirection visualizer',
+  systemd: 'systemd dependency explorer',
+  route: 'Routing decision explorer',
+  lvm: 'LVM lab',
+  promql: 'PromQL rate() explorer',
+  k8sres: 'Requests, limits and QoS',
+  slo: 'Error budget calculator',
 };
 
 /** Heading text as Astro renders it (inline markdown stripped), for the anchor id. */
@@ -26,6 +36,16 @@ const DESC = {
   cron: 'Type a five-field schedule and read it in plain English, with the next times it will run.',
   cidr: 'Type an address with a prefix and get the network, broadcast, host range and mask.',
   find: 'Fill in -name, -size, -mtime, -perm and other tests, and watch which files in a sample tree match.',
+  regex: 'Type a pattern and watch matches light up in a log, switch between grep, grep -E and grep -P, and read what each token means.',
+  script: 'Edit sed and awk programs against a sample access log; the output updates as you type. Checked against GNU sed and gawk.',
+  expand: 'Type a command line and see each expansion step bash takes: braces, ~, variables, word splitting, globbing, quote removal.',
+  redirect: 'Type a command with > 2>&1 | and see where stdout and stderr end up, step by step, with the ordering traps flagged.',
+  systemd: 'Tick Wants=, Requires=, After= and enable, then boot or start the unit and see what starts, in which order, and what fails.',
+  route: 'Pick a destination and see which route the kernel chooses: longest prefix first, then the lowest metric, as ip route get shows it.',
+  lvm: 'Run pvcreate, vgcreate, lvcreate, lvextend and friends on three virtual disks and watch extents and filesystems change.',
+  promql: 'Slide through a counter and see exactly how rate(), increase() and irate() are computed, resets and extrapolation included.',
+  k8sres: 'Set CPU and memory requests and limits and see the QoS class, scheduling, throttling, OOMKilled and what the HPA decides.',
+  slo: 'Pick an SLO and an error rate and see the error budget, allowed downtime, burn rate and which burn-rate alerts would fire.',
   text: 'Run the command on sample data, toggle its options and see the output change as you type.',
 };
 const TEXT_DESC = {
@@ -34,7 +54,7 @@ const TEXT_DESC = {
   grep: 'Type a pattern, toggle -i, -v, -c and other flags, and see which sample lines match.',
   uniq: 'See why uniq only removes neighbouring duplicates, and how -c, -d and sort change that.',
 };
-const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal' };
+const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress' };
 
 let cache = null;
 export function widgetList(site) {
@@ -50,8 +70,8 @@ export function widgetList(site) {
       const ex = t.match(/^```explore\s+(\w+)(.*)$/);
       if (ex) {
         const [name, args] = [ex[1], ex[2].trim().split(/\s+/).filter(Boolean)];
-        const label = name === 'text' ? `${args[0] || 'text'} playground` : LABELS[name] || `${name} explorer`;
-        list.push({ name, label, desc: (name === 'text' && TEXT_DESC[args[0]]) || DESC[name] || '', icon: ICON[name] || 'focus', note: n.title, spine: site.spineOf ? site.spineOf(n.title) : '', url: n.url + (anchor ? '#' + anchor : '') });
+        const label = name === 'text' ? `${args[0] || 'text'} playground` : name === 'promql' && args[0] === 'histogram' ? 'histogram_quantile() explorer' : LABELS[name] || `${name} explorer`;
+        list.push({ name, label, desc: (name === 'text' && TEXT_DESC[args[0]]) || (name === 'promql' && args[0] === 'histogram' ? 'Change the bucket counts and the quantile and see how histogram_quantile() interpolates, and why its answer is only an estimate.' : '') || DESC[name] || '', icon: ICON[name] || 'focus', note: n.title, spine: site.spineOf ? site.spineOf(n.title) : '', url: n.url + (anchor ? '#' + anchor : '') });
         fence = true;
         continue;
       }

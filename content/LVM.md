@@ -217,6 +217,11 @@ sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
 >
 > - [ ] Lab `lvm-extend` passed
 
+Try it: run the commands from this section on three virtual disks and watch the extents get allocated. Try growing a volume without `-r` and see the filesystem stay behind.
+
+```explore lvm
+```
+
 ## 4. Shrinking a Logical Volume (ext4 Only — Never XFS)
 
 > [!danger] Shrinking can destroy data

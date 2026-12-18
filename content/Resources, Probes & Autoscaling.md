@@ -170,6 +170,11 @@ The pod requested 64 CPUs. Of three nodes, the control plane has a taint the pod
 - [ ] Push a container past its memory limit and read `OOMKilled` and exit code 137
 - [ ] Request more than any node has and read the `FailedScheduling` event
 
+Try it: set requests and limits, drag the usage sliders, and see the QoS class, scheduling, throttling and OOM kills change.
+
+```explore k8sres
+```
+
 ---
 
 ## 3. Probes

@@ -1646,7 +1646,9 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .ex-explain { margin: 8px 0 0 !important; font-size: 0.9rem; }
 .ex-warn { color: var(--md-error); }
 .ex-note { margin: 8px 0 0 !important; font-size: 0.85rem; }
-.ex-presets { flex-wrap: wrap; border-radius: 12px; margin-bottom: 8px; }
+.ex-presets { flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; margin-bottom: 8px; }
+.ex-seg.ex-presets button { border: 1px solid var(--md-outline); border-radius: 16px; padding: 3px 12px; }
+.ex-seg.ex-presets button + button { border-left: 1px solid var(--md-outline); }
 .ex-presets button { font-family: var(--mono); }
 .note-body .explore .ex-field input.ex-cron { width: 14em; }
 .note-body .explore .ex-field input.ex-cidr { width: 13em; }
@@ -1676,3 +1678,128 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .tool-card .tool-where { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--md-primary); }
 .tool-card .tool-where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tool-card .tool-spine { font-size: 0.75rem; color: var(--md-on-surface-variant); }
+
+/* ---------- Text and shell widgets ---------- */
+.ex-wide { display: flex; flex: 1; min-width: 0; }
+.note-body .explore .ex-wide input { flex: 1; width: auto; min-width: 0; }
+.ex-flags { margin: 0; }
+.ex-hl { margin: 8px 0; padding: 6px 0; border-radius: var(--shape-s, 8px); background: var(--md-surface-low); font-family: var(--mono); font-size: 0.82rem; max-height: 300px; overflow: auto; }
+.ex-hl div { padding: 1px 12px; white-space: pre; opacity: 0.55; }
+.ex-hl div.hit { opacity: 1; box-shadow: inset 3px 0 0 var(--md-primary); }
+.ex-hl mark { background: color-mix(in srgb, var(--md-primary) 32%, transparent); color: var(--md-on-surface); border-radius: 3px; padding: 0 1px; }
+.ex-toks, .ex-rsteps { margin: 4px 0 8px; padding-left: 1.4em; font-size: 0.88rem; }
+.ex-toks li, .ex-rsteps li { margin: 2px 0; }
+.ex-more { margin-top: 10px; }
+.ex-more summary { cursor: pointer; font-size: 0.85rem; color: var(--md-primary); }
+.note-body .explore textarea.ex-data { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font-family: var(--mono); font-size: 0.8rem; padding: 8px; border-radius: 8px; border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); resize: vertical; }
+.ex-steps { list-style: none; counter-reset: st -1; margin: 10px 0; padding: 0; }
+.ex-steps li { counter-increment: st; position: relative; padding: 8px 10px 8px 40px; border-left: 2px solid var(--md-primary); margin: 0 0 6px 10px; }
+.ex-steps li::before { content: counter(st); position: absolute; left: -12px; top: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; background: var(--md-primary); color: var(--md-on-primary); }
+.ex-steps li:first-child::before { content: '$'; }
+.ex-steps li.same { opacity: 0.5; border-left-color: var(--md-outline-variant); }
+.ex-steps li.same::before { background: var(--md-outline-variant); color: var(--md-on-surface); }
+.ex-step-h { font-size: 0.9rem; }
+.ex-step-w { font-size: 0.82rem; color: var(--md-on-surface-variant); margin: 2px 0 6px; }
+.ex-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-word { font-family: var(--mono); font-size: 0.82rem; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--md-outline); background: var(--md-surface-highest); white-space: pre; }
+.ex-word b { color: var(--md-primary); font-weight: 600; }
+.ex-word i { color: var(--md-on-surface-variant); opacity: 0.75; }
+.ex-word.op { border-style: dashed; background: none; color: var(--md-on-surface-variant); }
+.note-body .explore pre.ex-env { margin: 6px 0 0; font-size: 0.78rem; white-space: pre-wrap; }
+.ex-stages { display: flex; flex-direction: column; margin: 10px 0; }
+.ex-stage { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-low); }
+.ex-stage-h code { font-size: 0.88rem; }
+.note-body .ex-fds { margin: 6px 0; width: fit-content; }
+.note-body .ex-fds td { text-align: left; }
+.ex-dest { font-family: var(--mono); font-size: 0.82rem; padding: 1px 8px; border-radius: 10px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.ex-dest.k-file { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.ex-dest.k-null, .ex-dest.k-closed { background: none; border: 1px dashed var(--md-outline); color: var(--md-on-surface-variant); }
+.ex-dest.k-pipe-in, .ex-dest.k-pipe-out { background: color-mix(in srgb, var(--md-primary) 22%, transparent); color: var(--md-on-surface); }
+.ex-pipe { align-self: flex-start; margin: 2px 0 2px 24px; padding: 0 10px; font-family: var(--mono); font-weight: 700; color: var(--md-primary); border-left: 2px solid var(--md-primary); }
+
+/* ---------- System widgets ---------- */
+.ex-sd { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
+.ex-col { flex-direction: column; gap: 4px; margin: 4px 0 0; }
+.note-body .ex-sdres td, .note-body .ex-sdres th { text-align: left; vertical-align: top; }
+.ex-why { font-size: 0.85rem; }
+.ex-state { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; white-space: nowrap; border: 1px solid var(--md-outline); }
+.ex-state.s-active { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; }
+.ex-state.s-failed { background: var(--md-error); color: var(--md-surface); border-color: transparent; }
+.ex-state.s-race { border-color: var(--md-error); color: var(--md-error); }
+.ex-state.s-inactive, .ex-state.s-skipped { color: var(--md-on-surface-variant); border-style: dashed; }
+.note-body .ex-routes tr.maybe td { opacity: 0.85; }
+.note-body .ex-routes tr.maybe td:first-child { box-shadow: inset 3px 0 0 var(--md-outline); }
+.ex-get.ex-bad { color: var(--md-error); }
+.ex-lvm { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 12px; }
+.ex-disk-h { font-size: 0.85rem; margin-bottom: 4px; }
+.ex-bar { display: flex; gap: 2px; height: 26px; }
+.ex-ext { min-width: 3px; border-radius: 4px; display: grid; place-items: center; font-family: var(--mono); font-size: 0.72rem; color: #10131a; overflow: hidden; white-space: nowrap; }
+.ex-ext.free { background: none; border: 1px dashed var(--md-outline); color: var(--md-on-surface-variant); }
+.ex-seg-raw { flex: 1; border-radius: 4px; border: 1px dashed var(--md-outline-variant); display: grid; place-items: center; font-size: 0.75rem; color: var(--md-on-surface-variant); }
+.ex-seg-raw.pv { border-color: var(--md-outline); background: var(--md-surface-high); }
+.ex-ext.c0, .ex-dot.c0 { background: #338ced; }
+.ex-ext.c1, .ex-dot.c1 { background: #e76624; }
+.ex-ext.c2, .ex-dot.c2 { background: #00a888; }
+.ex-ext.c3, .ex-dot.c3 { background: #d28e05; }
+.ex-ext.c4, .ex-dot.c4 { background: #e24d8b; }
+[data-theme='light'] .ex-ext.c0, [data-theme='light'] .ex-dot.c0 { background: #257de0; }
+[data-theme='light'] .ex-ext.c1, [data-theme='light'] .ex-dot.c1 { background: #f47230; }
+[data-theme='light'] .ex-ext.c2, [data-theme='light'] .ex-dot.c2 { background: #00b894; }
+[data-theme='light'] .ex-ext.c3, [data-theme='light'] .ex-dot.c3 { background: #f2a600; }
+[data-theme='light'] .ex-ext.c4, [data-theme='light'] .ex-dot.c4 { background: #ee7fac; }
+.ex-lvs { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.ex-lv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ex-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ex-fsbar { display: inline-block; width: 60px; height: 8px; border-radius: 4px; background: var(--md-surface-highest); border: 1px solid var(--md-outline-variant); overflow: hidden; }
+.ex-fsbar span { display: block; height: 100%; background: var(--md-primary); }
+.note-body .explore pre.ex-term { max-height: 260px; min-height: 80px; white-space: pre-wrap; }
+
+/* ---------- Ops widgets ---------- */
+.ex-pane[hidden] { display: none; }
+.ex-chartbox { position: relative; margin: 10px 0 4px; }
+.ex-chart-t { font-size: 0.82rem; color: var(--md-on-surface-variant); margin-bottom: 2px; }
+svg.ex-chart { display: block; width: 100%; height: auto; overflow: visible; }
+svg.ex-chart .gr { stroke: var(--md-outline-variant); stroke-width: 1; }
+svg.ex-chart .ax { fill: var(--md-on-surface-variant); font-size: 11px; font-family: var(--mono); }
+svg.ex-chart .band { fill: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+svg.ex-chart .ln { stroke: var(--md-primary); stroke-width: 2; fill: none; stroke-linejoin: round; }
+svg.ex-chart .dot { fill: var(--md-primary); stroke: var(--md-surface-container); stroke-width: 2; }
+svg.ex-chart .mk, svg.ex-chart .xh { stroke: var(--md-on-surface-variant); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.ex-chart .bar { fill: var(--md-secondary-container); cursor: default; }
+svg.ex-chart .bar.on { fill: var(--md-primary); }
+svg.ex-chart .bar:hover { opacity: 0.85; }
+.ex-tip { position: absolute; z-index: 2; pointer-events: none; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-family: var(--mono); white-space: nowrap; background: var(--md-surface-highest); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant); box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
+.ex-tip[hidden] { display: none; }
+.note-body .explore .ex-hist input { width: 6em; height: 26px; margin: 0; padding: 2px 6px; font: inherit; font-family: var(--mono); border-radius: 6px; border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); box-shadow: none; }
+.note-body .ex-hist tr.hit td { background: color-mix(in srgb, var(--md-primary) 16%, transparent); }
+.ex-k8s { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+.ex-track { position: relative; height: 16px; border-radius: 8px; background: var(--md-surface-highest); margin: 4px 0; }
+.ex-use { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--md-primary); }
+.ex-use.bad { background: var(--md-error); }
+.ex-tick { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--md-on-surface); }
+.ex-tick.lim { border-left-style: dashed; border-left-color: var(--md-error); }
+.ex-klegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.78rem; color: var(--md-on-surface-variant); }
+.ex-klegend .req::before { content: ''; display: inline-block; width: 0; height: 10px; border-left: 2px solid var(--md-on-surface); margin-right: 5px; vertical-align: -1px; }
+.ex-klegend .lim::before { content: ''; display: inline-block; width: 0; height: 10px; border-left: 2px dashed var(--md-error); margin-right: 5px; vertical-align: -1px; }
+.ex-kres { margin: 4px 0; font-size: 0.88rem; }
+.ex-kres dt { font-weight: 500; margin-top: 6px; }
+.ex-kres dd { margin: 0; }
+.ex-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.ex-tiles > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--md-surface-low); border: 1px solid var(--md-outline-variant); }
+.ex-tiles b { font-size: 1.25rem; font-weight: 500; }
+.ex-tiles .muted { font-size: 0.78rem; }
+.ex-meter { height: 12px; border-radius: 6px; background: var(--md-surface-highest); overflow: hidden; margin: 8px 0 4px; }
+.ex-meter span { display: block; height: 100%; max-width: 100%; border-radius: 6px; background: var(--md-primary); }
+.ex-meter span.bad { background: var(--md-error); }
+/* two columns once the widget itself is wide enough */
+.explore { container-type: inline-size; }
+@container (min-width: 640px) { .ex-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.note-body .ex-sdres { width: 100%; }
+.note-body .ex-sdres tbody { display: block; }
+.note-body .ex-sdres tr { display: grid; grid-template-columns: auto 1fr; align-items: center; border-bottom: 1px solid var(--md-outline-variant); }
+.note-body .ex-sdres tr:last-child { border-bottom: 0; }
+.note-body .ex-sdres th, .note-body .ex-sdres td { border-bottom: 0; background: none; }
+.note-body .ex-sdres td.ex-why { grid-column: 1 / -1; padding-top: 0; color: var(--md-on-surface-variant); }
+.ex-cmd, .ex-hcmd { overflow-wrap: anywhere; }
+.note-body .explore pre.ex-calc, .note-body .explore pre.ex-hcalc { white-space: pre-wrap; }
+.note-body .ex-hist td { white-space: nowrap; }

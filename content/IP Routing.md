@@ -90,6 +90,11 @@ Tested — three different destinations, three different outcomes, all explainab
 - [ ] Use `ip route get` against three different real destinations and predict the outcome before running it
 - [ ] Add a temporary static route to a documentation test-net range, confirm it with `ip route get`, then remove it and confirm it's gone
 
+Try it: pick a destination and see which route wins. Edit the table to add a more specific route or a second default with a different metric.
+
+```explore route
+```
+
 ## 3. Adding and Removing Static Routes
 
 ```bash

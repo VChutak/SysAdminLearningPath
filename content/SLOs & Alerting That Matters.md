@@ -95,6 +95,11 @@ A single threshold does not work: `error_ratio > 0.5%` over 5 minutes pages on e
 
 The **long window** makes sure enough budget is really burning; the **short window** makes the alert resolve quickly once the problem is fixed (otherwise the 1-hour ratio keeps it firing for an hour after recovery).
 
+Try it: pick an SLO and an error rate and see how fast the budget burns and which alert would fire.
+
+```explore slo
+```
+
 ---
 
 ## 3. The Rules

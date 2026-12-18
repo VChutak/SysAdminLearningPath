@@ -86,6 +86,11 @@ rm $name               # dangerous: tries to delete files "Alice" and "Smith"
 
 - [ ] In `~/lab-shell`: `name="Alice Smith"`, then `touch $name` and `touch "$name"`; compare with `ls`; clean up
 
+Try it: type a command line and follow it through every expansion step until the command receives its final arguments.
+
+```explore expand
+```
+
 ---
 
 ## 2. The Four Ways to Quote

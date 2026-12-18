@@ -103,6 +103,11 @@ awk 'END{print NR}' access.log              # number of lines (8)
 - [ ] Print fields 1 and 9 of `access.log`, the last field, and the number of fields per line
 - [ ] Select lines by number, range, regex, and numeric condition (`$9 >= 400`)
 
+Try it: pick a one-liner or write your own, and switch to the sed tab to compare the two tools on the same log.
+
+```explore script awk sed
+```
+
 ---
 
 ## 2. Field Separators: `-F`

@@ -103,6 +103,11 @@ rate(shop_orders_total[5m]) * on (job, instance) group_left (service_version) ta
 
 - [ ] Join `target_info` to add `service_version` to a query
 
+Try it: move the evaluation time across the spike and the counter reset, and compare `rate`, `increase` and `irate` over different ranges.
+
+```explore promql
+```
+
 ---
 
 ## 3. Histograms
@@ -150,6 +155,11 @@ Rules:
 - [ ] Write RED queries per route: rate, error ratio, p50/p95/p99
 - [ ] Read a histogram's buckets and say between which values the p99 lies
 - [ ] Compute the exact share of requests under 250 ms from buckets
+
+Try it: change the bucket counts and the quantile, and see how `histogram_quantile()` interpolates inside one bucket.
+
+```explore promql histogram
+```
 
 ---
 

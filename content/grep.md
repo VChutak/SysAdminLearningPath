@@ -177,6 +177,11 @@ grep -F 'a.b*c' file                              # or use -F: everything is lit
 - [ ] Find every 4xx/5xx request with `grep -E ' (4|5)[0-9]{2} '` and count them
 - [ ] Demonstrate BRE vs ERE: `grep 'cat|dog'` vs `grep -E 'cat|dog'` vs `grep 'cat\|dog'`
 
+Try it: type a pattern, switch between `grep`, `grep -E` and `grep -P`, and watch which characters each flavour treats as special.
+
+```explore regex
+```
+
 ---
 
 ## 4. Exit Status: How Scripts Use `grep`

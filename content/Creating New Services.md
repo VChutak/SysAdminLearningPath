@@ -331,6 +331,11 @@ Two **separate** concepts that beginners mix up:
 - `network.target`: the network management stack has **started**. Interfaces may not have IP addresses yet. Fine for servers that listen on all addresses (`0.0.0.0`).
 - `network-online.target`: the network is **configured and up**. Use `After=network-online.target` **+** `Wants=network-online.target` for services that must reach remote hosts at start or bind a specific IP. It can slow down boot, so only use it when needed.
 
+Try it: tick the directives and see what systemd does at boot, or when you start the app by hand.
+
+```explore systemd
+```
+
 ### 5.6 Resource limits
 
 ```ini

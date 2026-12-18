@@ -457,6 +457,10 @@ function findExplorer(el: HTMLElement) {
 }
 
 /* ---------- wire up ---------- */
+import { SHELL_WIDGETS } from './ex-ui-shell.ts';
+import { SYS_WIDGETS } from './ex-ui-sys.ts';
+import { OPS_WIDGETS } from './ex-ui-ops.ts';
+const MORE: Record<string, (el: HTMLElement, args: string[], data: string) => void> = { ...SHELL_WIDGETS, ...SYS_WIDGETS, ...OPS_WIDGETS };
 for (const el of document.querySelectorAll<HTMLElement>('.explore[data-explore]')) {
   const [name, ...args] = (el.dataset.explore || '').split(/\s+/);
   const data = el.querySelector('.explore-data')?.textContent || '';
@@ -467,6 +471,7 @@ for (const el of document.querySelectorAll<HTMLElement>('.explore[data-explore]'
     else if (name === 'cidr') cidrExplorer(el);
     else if (name === 'find') findExplorer(el);
     else if (name === 'text') textExplorer(el, data, (args.length ? args : ['sort', 'cut', 'uniq', 'grep']).filter((t) => TOOLS[t]));
+    else if (MORE[name]) MORE[name](el, args, data);
     else el.innerHTML = '';
   } catch {
     el.innerHTML = '<p class="muted">This interactive example could not start.</p>';
