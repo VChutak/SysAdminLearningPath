@@ -55,6 +55,9 @@ Clean up afterwards: `sudo umount /mnt/tiny && rm /var/tmp/tiny-ext4.img`.
 
 ## 1. Anatomy of a Linux Inode vs. Directory Entry
 
+> [!model] Mental model: the name lives in the directory, everything else lives in the inode
+> An inode holds everything about a file **except its name**: owner, mode, size, timestamps, link count, and where the data is. The name is an entry in a directory that points at the inode number. That split explains hard links (two names, one inode), and why `ls -i` and `find -inum` can find a file whose name you cannot type.
+
 In Linux, a **directory** is a special file containing a table of **name → inode number** entries (directory entries, "dentries"):
 
 ```

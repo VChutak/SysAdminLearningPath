@@ -54,6 +54,9 @@ The nginx master process runs as root and reads the key before dropping privileg
 
 ## 1. Where Does TLS End?
 
+> [!model] Mental model: TLS protects the hop where it ends, and no further
+> Encryption covers the connection up to the point where TLS is **terminated**. If the proxy terminates it, the hop from proxy to backend is plain unless you re-encrypt. Decide deliberately where each hop ends, then let the edge add the security headers browsers act on (HSTS, CSP, frame and content-type protection), remembering that a header added at one level can silently remove those inherited from above.
+
 | Pattern | How | Use when |
 | :--- | :--- | :--- |
 | **Terminate at the proxy** | Proxy decrypts, talks plain HTTP to backends on a private network | Most setups; backends simple; proxy can route by path and header |

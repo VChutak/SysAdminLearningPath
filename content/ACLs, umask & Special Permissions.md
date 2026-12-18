@@ -63,6 +63,9 @@ touch f1 && mkdir d1
 
 ## 1. POSIX ACLs: Permissions Beyond Owner/Group/Other
 
+> [!model] Mental model: ACLs add names to the guest list, and the mask is the ceiling
+> Classic permissions have room for one owner, one group and everyone else. An ACL adds **more named users and groups**, each with their own `rwx`. Every entry except the owner and "other" is capped by the **mask**: the effective permission is the entry **AND** the mask, which is why changing the group bits with `chmod` can silently reduce what a named user gets. A default ACL on a directory is a template that new files copy.
+
 Standard Unix permissions give you exactly **one** owner and **one** group per file. ACLs (**Access Control Lists**) let you grant (or deny) permissions to **additional, specific users or groups** on top of that.
 
 | Need | Classic permissions | ACL |

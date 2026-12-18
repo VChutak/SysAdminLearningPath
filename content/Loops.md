@@ -50,6 +50,9 @@ printf 'dave,Dave Jones,sales\nerin,Erin Park,ops\n' > people.csv
 
 ## 1. The `for` Loop
 
+> [!model] Mental model: for walks a list; while repeats as long as a command succeeds
+> `for x in …` runs once per **word** of a list that the shell builds first (after expansion), so unquoted command output gets split on spaces. `while cmd; do …` keeps going as long as `cmd` exits 0, which makes it the right loop for reading lines (`while IFS= read -r line`), retrying, and waiting until something is ready. Many loops are better written as one command (`find -exec`, `xargs`) that does the iteration for you.
+
 ### Over a list of words
 ```bash
 for fruit in apple banana cherry; do

@@ -38,6 +38,9 @@ verified: 2026-12-15
 
 ## 1. What AI Assistants Are Good and Bad At
 
+> [!model] Mental model: a fast, confident colleague who never checks their work
+> Treat an AI assistant like a quick, well-read junior colleague: great for drafts, explanations and first guesses, but sometimes inventing options, packages or outdated syntax with the same confidence as correct answers. You stay responsible for everything that runs: give it the exact context (distribution, version, constraints), keep secrets out of prompts, and verify output the way you would review a colleague's change, in a lab before production.
+
 A large language model (LLM) predicts plausible text from patterns in its training data. It does not run your command, does not see your system, and has a training cut-off date.
 
 | Usually helpful | Often wrong |

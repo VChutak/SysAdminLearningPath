@@ -58,6 +58,20 @@ The project from the earlier notes with three production hosts. The web play tak
 
 ## 1. Batches and Stopping on Failure
 
+> [!model] Mental model: change a few, check, then the next few
+> With `serial`, a play runs on one batch of hosts at a time instead of all at once. Each batch is taken out of the load balancer, updated, checked, and put back before the next batch starts; if too many hosts fail (`max_fail_percentage`), the play stops and most of the fleet is untouched. Users never lose more capacity than one batch.
+
+```flow
+title: serial: 2 on a fleet of six web servers
+batch 1: web1, web2 | out of the LB, update, test, back in
+-> healthy
+batch 2: web3, web4 | the same steps
+-> healthy
+batch 3: web5, web6 | done
+```
+
+If any batch fails more than `max_fail_percentage` allows, the play stops there and the remaining hosts are never touched.
+
 | Setting | Effect |
 | :--- | :--- |
 | `serial: 1` | One host at a time: the whole play runs on it, then the next |

@@ -51,6 +51,9 @@ The examples use `https://api.github.com`, which answers without a token for pub
 
 ## 1. A REST Call, Piece by Piece
 
+> [!model] Mental model: a REST call is a letter with a reply
+> Every REST call has the same parts: a **method** (what to do), a **URL** (to what), **headers** (who you are, what format), an optional **body**, and a reply with a **status code** and body. Robust tools add three habits around that: a timeout on every call, retries only for failures that can succeed later (429, 503, timeouts), and following pagination until the last page.
+
 ```bash
 curl -sS -i -H "Accept: application/vnd.github+json" https://api.github.com/repos/python/cpython | head -20
 ```

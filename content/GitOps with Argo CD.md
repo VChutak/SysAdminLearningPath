@@ -71,6 +71,21 @@ argocd login localhost:8443 --username admin --insecure \
 
 ## 1. The Parts
 
+> [!model] Mental model: Git holds the desired state, Argo CD keeps the cluster equal to it
+> Argo CD compares what Git says (the desired state) with what is running (the live state). If they differ, the Application is **OutOfSync**; a sync applies Git to the cluster. With automated sync, every commit is deployed; with self-heal, manual changes in the cluster are reverted; with prune, resources deleted from Git are deleted from the cluster too. Health is a separate question: in sync is not the same as working.
+
+```flow
+dir: right
+title: The Argo CD loop
+Git repository | desired state
+-> compare
+live cluster | actual state
+-> differs
+OutOfSync | sync applies Git
+->
+Synced | then: Healthy or Degraded?
+```
+
 | Component | Job |
 | :--- | :--- |
 | **repo-server** | Clones repositories and renders manifests (plain YAML, Kustomize, Helm, plugins) |

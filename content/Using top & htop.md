@@ -57,6 +57,9 @@ Watch it in a second terminal with `top` or `htop`, and stop everything when fin
 
 ## 1. Decoding the `top` Header Line-by-Line
 
+> [!model] Mental model: read the header first, the process list second
+> `top`'s header is a one-screen diagnosis: load average against CPU count, the CPU split (`us`/`sy` busy, `wa` waiting for disk, `st` stolen by the hypervisor), memory **available** and swap activity. Decide from it whether the machine is CPU-, I/O- or memory-bound, or throttled, and only then sort the process list by the matching column to find the culprit.
+
 ```text
 top - 22:35:10 up 42 days,  6:14,  1 user,  load average: 4.12, 3.85, 2.90
 Tasks: 214 total,   2 running, 211 sleeping,   0 stopped,   1 zombie

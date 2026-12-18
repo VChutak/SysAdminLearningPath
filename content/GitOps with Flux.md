@@ -51,6 +51,18 @@ flux check --pre
 
 ## 1. The Controllers
 
+> [!model] Mental model: small controllers, each with one job
+> Flux is not one program but a set of controllers that pass work along. The **source controller** fetches a Git repository or Helm chart and offers it as an artifact; the **kustomize controller** builds and applies it; the **helm controller** installs releases. Each resource reports Ready or not, and `dependsOn` makes one wait for another, so a release that fails in staging never reaches production.
+
+```flow
+title: How Flux deploys a commit
+GitRepository | source controller fetches the repo
+-> artifact
+Kustomization: staging | applies, waits for health checks
+-> Ready, dependsOn satisfied
+Kustomization: production | applies the same commit, only after staging is Ready
+```
+
 | Controller | Custom resources | Job |
 | :--- | :--- | :--- |
 | **source-controller** | `GitRepository`, `OCIRepository`, `HelmRepository`, `HelmChart`, `Bucket` | Fetches sources and stores each revision as an artifact |

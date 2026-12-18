@@ -49,6 +49,21 @@ git commit -q --allow-empty -m "feat: add health endpoint"
 
 ## 1. A Good Commit Message
 
+> [!model] Mental model: commit messages are the raw material of releases
+> When commits follow a convention (`feat:`, `fix:`, `feat!:`), tools can read history to decide the next **semantic version** (a breaking change bumps MAJOR, a feature MINOR, a fix PATCH), create an **annotated tag** for it, and generate the changelog. Good messages explain **why** a change was made, because the diff already shows what.
+
+```flow
+dir: right
+title: From commits to a release
+commits | feat:, fix:, feat!:
+-> read since the last tag
+next version | 1.4.2 to 1.5.0
+->
+annotated tag | v1.5.0
+->
+changelog and release |
+```
+
 ```text
 fix(nginx): raise worker_connections to 4096               <- subject: what, imperative, about 50 characters
 

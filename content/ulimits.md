@@ -20,6 +20,9 @@ verified: 2026-12-17
 
 ## 1. Soft vs. Hard: the Two Numbers That Actually Matter
 
+> [!model] Mental model: a soft limit you may raise, under a hard ceiling
+> Each process has per-resource limits (open files, processes, core size, …) as two numbers: the **soft** limit that is enforced, and the **hard** ceiling up to which a normal user may raise the soft one. Limits are inherited by child processes and set at the start of a session: PAM reads `limits.conf` for logins, but services ignore that file and take theirs from the unit (`LimitNOFILE=`).
+
 Every limit has two values:
 
 | Limit | Who can raise it | Who can lower it |

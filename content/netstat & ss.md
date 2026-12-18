@@ -39,6 +39,9 @@ verified: 2026-12-15
 
 ## 1. Listening Sockets: "What's Listening on This Box?"
 
+> [!model] Mental model: a socket is two endpoints and a state
+> Every connection is identified by its protocol, local address and port, and remote address and port; a listening socket has only the local half. `ss` lists them with their **state**, and the states tell a story: many `TIME_WAIT` is normal after short connections, a pile of `CLOSE_WAIT` means a program is not closing its sockets, and `SYN-SENT` that never changes means the other side never answered.
+
 ```bash
 netstat -tlnp    # -t tcp, -l listening only, -n numeric (no DNS lookups), -p show PID/process
 ss -tlnp         # identical flags, same meaning, in ss

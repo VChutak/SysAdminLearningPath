@@ -65,6 +65,9 @@ nano app.yaml                                   # edit, then ^O Enter, ^X
 
 ## 1. Reading Nano's Shortcut Bar (`^` and `M-`)
 
+> [!model] Mental model: what you see is the file, and the bottom two lines are the menu
+> Nano has no modes: typing always types. Every command is a chord shown in the shortcut bar, where `^` means **Ctrl** and `M-` means **Alt** (or Esc then the key). Nothing touches the disk until you save with `^O`; `^X` asks before throwing changes away.
+
 Nano displays its most useful shortcuts across the **bottom two rows** of the terminal:
 - **`^` (caret) = `Ctrl`**. `^O` means `Ctrl+O`, `^X` means `Ctrl+X`.
 - **`M-` (Meta) = `Alt`**. `M-U` means `Alt+U`. If `Alt` doesn't work (common in **macOS Terminal**, some web consoles, and some SSH clients), press **`Esc`**, release it, then press the letter. In macOS Terminal you can also enable "Use Option as Meta key".

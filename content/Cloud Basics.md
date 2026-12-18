@@ -20,6 +20,9 @@ verified: 2026-12-14
 
 ## 1. The Core Reframe: Renting Infrastructure Instead of Owning It
 
+> [!model] Mental model: renting infrastructure through an API
+> The cloud does not change what servers, disks and networks are; it changes **how you get them**: by API call, in minutes, billed by use. That brings new jobs: identity and access (IAM) decides who may call which API, networks are software you define, and managed services move routine work (patching a database, running a load balancer) to the provider, in exchange for less control and a bill to watch.
+
 Everything covered so far in [[22 - Cloud & Virtualization]] assumes physical hardware a sysadmin can touch, or at minimum, a single host running KVM that they fully control. Public cloud inverts this: the actual physical servers belong to the provider (AWS, Azure, GCP), and what's rented is a slice of that capacity — a VM, some storage, a network — build on **hypervisors functionally very similar to KVM, run by the provider, that the customer never sees or administers directly**. The sysadmin's job shifts from "manage physical machines" to "correctly configure what the provider's platform offers," which is a different, though related, skill set.
 
 | Traditional on-prem | Public cloud |

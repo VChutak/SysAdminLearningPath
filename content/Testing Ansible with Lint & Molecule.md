@@ -42,6 +42,9 @@ The project from [[Ansible Roles & Project Layout]], with `ansible-lint` and `mo
 
 ## 1. The Layers
 
+> [!model] Mental model: a good role runs twice and changes nothing the second time
+> Each check catches a different class of mistake: `--syntax-check` and `ansible-lint` read the code, `--check --diff` predicts changes without making them, and Molecule actually runs the role in a throwaway container. Its key test is **idempotence**: a second run must report zero changes, because a role that always "changes" something cannot tell you when a real change happened.
+
 | Check | Catches | Misses |
 | :--- | :--- | :--- |
 | `ansible-playbook --syntax-check` | YAML and play structure errors | Everything at run time |

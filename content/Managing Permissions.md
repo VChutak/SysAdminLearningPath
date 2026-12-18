@@ -82,6 +82,16 @@ Use the lab scenario from section 0 on **both** VMs.
 
 ## 1. Access Design: Roles First, Tools Second
 
+> [!model] Mental model: design roles first, then pick the tool for each kind of access
+> Start from who needs to do what, turn each job role into a **group**, and only then choose a mechanism per kind of access: file permissions and ACLs for data, `sudoers` for commands as root, polkit for actions like managing one service, limits for resources, PAM for who may log in. Granting to groups, not people, means onboarding and offboarding is one `usermod` away.
+
+```layers
+title: From people to permissions
+people | alice, bob, the backup service account
+roles as groups | webadmins, dbreaders, backup
+file modes and ACLs | data ;; sudoers.d | commands as root ;; polkit | one service ;; limits, PAM | resources, logins
+```
+
 The process experienced admins follow:
 
 1. **List the roles** (not the people): SRE, developer, auditor, backup, CI/CD, monitoring.

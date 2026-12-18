@@ -45,6 +45,9 @@ printf 'name:\n\t- web\n\t- db\n' > bad.yaml                     # YAML with TAB
 
 ## 1. The Basics
 
+> [!model] Mental model: a tab is a jump to the next stop, not a number of spaces
+> A tab character means "move to the next tab stop", like the stops on a typewriter, so one tab can be worth 1 to 8 columns depending on where it starts. `expand` replaces each tab with exactly the spaces needed to reach the same column, so the text looks identical but no longer depends on anyone's tab setting.
+
 ```bash
 expand tabs.txt                          # a       b       c      each TAB → spaces up to the next multiple of 8
 expand -t 4 tabs.txt                     # a   b   c              tab stops every 4 columns

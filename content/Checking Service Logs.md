@@ -59,6 +59,9 @@ Then explore with the commands below while `logdemo` runs (about a minute).
 
 ## 1. The Basics
 
+> [!model] Mental model: the journal is a database, and journalctl is the query tool
+> Every journal entry is a message plus **fields**: the unit, PID, user, priority, boot ID and time. `journalctl` options are filters on those fields, and they combine: `-u nginx -p err -b -1 --since "10 min ago"` asks for one unit's errors in the previous boot. On RHEL the journal lives in RAM unless `/var/log/journal` exists, so it vanishes at reboot by default.
+
 ```bash
 journalctl                              # EVERYTHING, oldest first, in a pager (q to quit)
 journalctl -e                           # jump to the END (newest)

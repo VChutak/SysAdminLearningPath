@@ -48,6 +48,20 @@ sudo apt install jq
 
 ## 1. A JSON Log Format
 
+> [!model] Mental model: a reload swaps the workers, not the front door
+> On `nginx -s reload`, the master process checks the new configuration, starts **new workers** with it, and tells the old workers to stop accepting connections and exit when their current requests finish. The listening sockets never close, so clients see no gap. If the new configuration is invalid, the master keeps the old workers and logs an error, which is why `nginx -t` comes first.
+
+```flow
+title: What nginx -s reload does
+master reads the new config | invalid: keeps running the old one
+-> valid
+new workers start | with the new config
+->
+old workers stop accepting | finish their in-flight requests
+->
+old workers exit | sockets never closed
+```
+
 `/etc/nginx/conf.d/00-logjson.conf` (the `00-` prefix makes it load before the server blocks that use it):
 
 ```nginx

@@ -55,6 +55,16 @@ Each proxy below listens on its own port, so all can run next to nginx.
 
 ## 1. Caddy
 
+> [!model] Mental model: the same three parts under different names
+> Every reverse proxy has the same three parts: something that **accepts** connections, **rules** that choose where a request goes, and **pools** of backends with health checks. Caddy calls them site blocks, matchers and upstreams; HAProxy frontends, ACLs and backends; Envoy listeners, routes and clusters. Learn the parts once, and each new proxy is mostly vocabulary.
+
+```layers
+title: One concept, three vocabularies
+accept connections | the concept ;; site block | Caddy ;; frontend | HAProxy ;; listener | Envoy
+choose a destination | the concept ;; matcher | Caddy ;; ACL, use_backend | HAProxy ;; route | Envoy
+pool of backends | the concept ;; upstreams | Caddy ;; backend | HAProxy ;; cluster | Envoy
+```
+
 ```caddy
 {
 	http_port 9080

@@ -58,6 +58,9 @@ When you finish: `sudo umount sm`. If `mount -o loop` is not allowed on your sys
 
 ## 1. What Is an Inode?
 
+> [!model] Mental model: a filesystem has two budgets: space and inodes
+> Every file needs one inode as well as data blocks. ext4 creates a **fixed** number of inodes at `mkfs` time, so millions of tiny files (sessions, cache, mail) can use them all up while gigabytes are still free: `df -h` looks fine, `df -i` shows 100%, and writes fail with "No space left on device". XFS allocates inodes as needed, so it rarely runs out.
+
 Every file and directory is two things on disk:
 
 1. **Data blocks** (the content).

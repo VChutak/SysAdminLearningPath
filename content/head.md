@@ -45,6 +45,9 @@ seq 1 20 > numbers.txt
 
 ## 1. Basic Use
 
+> [!model] Mental model: read from the top and stop early
+> `head` reads only as much as it needs and then exits. In a pipeline, that means the command feeding it may still be writing: when `head` closes the pipe, the writer gets **SIGPIPE** and stops (exit status 141). That is normal, and it is why `head` on a huge stream returns instantly.
+
 ```bash
 head access.log                     # first 10 lines (the whole 8-line file here)
 head -n 3 access.log                # first 3 lines     (short form: head -3 access.log)

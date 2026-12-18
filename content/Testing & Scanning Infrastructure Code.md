@@ -49,6 +49,24 @@ pip install checkov                                          # the lab used 3.4
 
 ## 1. The Layers
 
+> [!model] Mental model: run the cheapest checks first
+> Each check catches a different kind of mistake at a different cost, so order them from cheapest to most expensive and stop at the first failure. Formatting and validation take a second; linting catches provider-specific mistakes; tests prove modules behave; scanners catch insecure settings; the plan shows the real effect, and a human reviews it before anything is applied.
+
+```flow
+title: The checks in order of cost
+terraform fmt -check, validate | seconds: syntax and types
+->
+tflint | provider rules: wrong instance types, unused variables
+->
+terraform test | module behaviour
+->
+checkov | insecure settings
+->
+plan on the pull request | the real effect, reviewed by a person
+-> merge
+apply | only after review
+```
+
 | Layer | Catches | Speed | Needs credentials? |
 | :--- | :--- | :--- | :--- |
 | `terraform fmt -check` | Formatting | Instant | No |

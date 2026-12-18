@@ -38,6 +38,9 @@ verified: 2026-12-15
 
 ## 1. The 60-Second First-Responder Triage Sequence
 
+> [!model] Mental model: for every resource: how busy, how queued, how broken
+> The USE method turns "the server is slow" into a checklist. For each resource (CPU, memory, disk, network) ask three questions: **Utilisation** (how busy is it?), **Saturation** (is work queuing for it?), **Errors** (is it failing?). Saturation and errors usually explain more than utilisation does: a disk at 60% busy with a long queue hurts more than a CPU at 95% with nothing waiting.
+
 Run these **10 commands in order** during the first minute of any incident—they cover 95% of root causes without altering system state:
 
 ```bash

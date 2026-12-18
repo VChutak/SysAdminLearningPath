@@ -35,6 +35,17 @@ verified: 2026-12-15
 
 ## 1. The Four (or Seven) Layers, and Why Two Models Exist
 
+> [!model] Mental model: envelopes inside envelopes
+> Data going out is wrapped once per layer, each wrapper adding the addresses that layer needs: TCP adds **ports** (which program), IP adds **IP addresses** (which host), Ethernet adds **MAC addresses** (which card on this wire). Each router unwraps only the outer Ethernet envelope, reads the IP header, and re-wraps it for the next link. Knowing which envelope a problem lives in tells you which tool to use.
+
+```layers
+title: One HTTP request on the wire (outermost envelope at the bottom)
+HTTP data | GET /index.html
+TCP segment | source and destination ports: 51514 to 443
+IP packet | source and destination IP addresses
+Ethernet frame | source and destination MACs: only valid on this link
+```
+
 Two models get taught, and they describe the same reality at different resolutions:
 
 | OSI (7 layers, theoretical/teaching model) | TCP/IP (4 layers, what's actually implemented) | What lives here | Covered in this vault |

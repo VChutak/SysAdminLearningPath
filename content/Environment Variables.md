@@ -47,6 +47,18 @@ chmod +x showvar.sh
 
 ## 1. Variables Basics
 
+> [!model] Mental model: children get a copy, and copies never flow back
+> A shell variable lives only in that shell. `export` marks it to be **copied** into every program the shell starts. The child can change its copy, but nothing it does reaches the parent: that is why a script cannot change your prompt's directory or variables unless you `source` it. Services, cron and `sudo` start from their own, much smaller environment, which is why a command that works in your terminal can fail there.
+
+```flow
+title: How an exported variable travels
+your shell | export APP_ENV=prod
+-> starts a program
+child process | gets a copy: APP_ENV=prod
+-> child sets APP_ENV=test and exits
+your shell | still APP_ENV=prod
+```
+
 ### 1.1 Create, read, change, remove
 
 ```bash

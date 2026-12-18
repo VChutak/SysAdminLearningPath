@@ -55,6 +55,21 @@ Lab versions: Syft 1.57, Trivy 0.77, cosign 2.5. Images `lab/good` (Python on `p
 
 ## 1. SBOMs: What Is Inside
 
+> [!model] Mental model: an ingredients list, a recall check and a seal
+> An **SBOM** lists every package and version inside an image, like an ingredients label. A scanner compares that list with vulnerability databases, like checking ingredients against recalls, so you can rescan old images when new vulnerabilities appear. A **signature** is the seal: it proves which identity built the image and that it has not changed since.
+
+```flow
+dir: right
+title: Supply-chain checks on one image
+image | built in CI
+-> syft or trivy
+SBOM | packages and versions
+-> scan
+findings | by severity, fixable or not
+-> cosign sign
+signed image | verified before deploy
+```
+
 ```bash
 syft docker-archive:good.tar -o table
 # NAME          VERSION                 TYPE

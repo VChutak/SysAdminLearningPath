@@ -54,6 +54,21 @@ Reuse `backend.py` from [[Load Balancing, Health Checks & CDNs]]: it takes the l
 
 ## 1. Build Two Pods and a Service
 
+> [!model] Mental model: a container is a namespace with a virtual cable to a bridge
+> A container gets its own network namespace: its own interfaces, routes and ports. A **veth pair** is a virtual cable with one end inside the namespace (`eth0`) and the other on the host, plugged into a **bridge**. The bridge is the container's default gateway, and the host masquerades (NATs) traffic going out. Kubernetes Services and CNI plugins build on the same pieces, adding DNAT and routes between nodes.
+
+```flow
+dir: right
+title: A packet from a container to the internet
+container eth0 | 10.88.0.5
+-> veth pair
+bridge | cni0 or docker0
+-> host routing
+masquerade | source becomes the host IP
+->
+outside network |
+```
+
 `pods.sh`:
 
 ```bash

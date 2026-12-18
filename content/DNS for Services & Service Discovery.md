@@ -107,6 +107,9 @@ dig @127.0.0.1 -p 5353 +short app.lab.test
 
 ## 1. Who Answers: Authoritative, Recursive, Cache
 
+> [!model] Mental model: answers are cached, and the TTL says for how long
+> The authoritative server holds the truth; recursive resolvers fetch it for clients and **cache** each answer for its TTL. A change therefore reaches a client only when the cached copy it sees expires, which can be up to one full TTL later (and "this name does not exist" is cached too). That is why a cutover starts days early with lowering the TTL, not on the day with changing the record.
+
 | Role | Job | Examples |
 | :--- | :--- | :--- |
 | **Authoritative server** | Holds the zone; the source of truth for its names | Route 53, Cloudflare DNS, BIND, the lab's `auth.conf` |

@@ -49,6 +49,9 @@ Open **two** SSH sessions to your VM: one to run things in, one to watch from (`
 
 ## 1. Interactive Shell Job Control (`&`, `Ctrl+Z`, `jobs`, `fg`, `bg`)
 
+> [!model] Mental model: your jobs belong to the terminal, and they die with it
+> Every command you start from a shell joins that terminal's **session**. When the terminal goes away (SSH drops, window closes), the kernel sends the session **SIGHUP**, and most programs exit. The ways to survive are about leaving that session: `nohup` ignores the hangup, `setsid` and `disown` detach, `tmux` keeps a terminal alive on the server, and `systemd-run` hands the job to systemd so it no longer depends on you at all.
+
 ```
   [ Foreground Process ]  ──(Ctrl + Z: sends SIGTSTP)──►  [ Stopped / Suspended Job ]
           ▲                                                          │

@@ -20,6 +20,20 @@ verified: 2026-12-17
 
 ## 1. The Problem: One Image, Many Different Servers
 
+> [!model] Mental model: one generic image, made unique at first boot
+> Cloud images are deliberately generic: no hostname, no users, no keys. At first boot, cloud-init finds a **datasource** (the cloud's metadata service, or a small NoCloud disk on a local VM), reads the **user-data** you supplied, and runs its modules once: create users and SSH keys, install packages, write files, run commands. The same image then becomes a web server, a database or a lab machine depending only on that data.
+
+```flow
+title: First boot of a cloud image
+generic image | no users, no keys
+-> boots
+cloud-init | finds a datasource
+-> reads user-data
+modules run once | users, keys, packages, files
+->
+unique server | logs in /var/log/cloud-init.log
+```
+
 A cloud provider (or a local KVM host) doesn't maintain a separate, hand-built disk image for every possible server someone might want — it maintains a small number of generic, minimal **base images** per distro/version (an "Ubuntu 24.04 cloud image," a "RHEL 9 cloud image"), and the same single image file is used to launch thousands of VMs that all need to end up *differently* configured: different hostnames, different SSH keys, different networking, often entirely different installed packages or first-boot scripts.
 
 **cloud-init** is the standard tool that solves this — a program that runs automatically on a VM's very first boot, reads configuration data handed to it by the platform it's running on, and applies that configuration (hostname, users, SSH keys, package installs, arbitrary commands) before the system is considered "ready." It's already installed inside essentially every official cloud image you'd download or launch today — a sysadmin doesn't usually install cloud-init itself; it's already there, waiting for first boot.

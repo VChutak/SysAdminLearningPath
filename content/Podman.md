@@ -57,6 +57,21 @@ Practice **as a normal user** (not `sudo`) unless a step says otherwise. A test 
 
 ## 1. Containers in One Minute
 
+> [!model] Mental model: no daemon: the container is a child of whoever started it
+> Docker sends your request to a root daemon that owns every container. Podman has no daemon: `podman run` sets up the container itself, hands it to a small monitor (`conmon`) and the OCI runtime (`crun`), and exits. The container is an ordinary process owned by **you** or by a systemd unit. Rootless, your UID is mapped to root inside the container through `/etc/subuid`, so "root" in the container is just you on the host.
+
+```flow
+dir: right
+title: podman run, with no daemon in between
+podman run | your user
+->
+conmon | watches the container, keeps logs
+->
+crun | creates namespaces and cgroups
+->
+container process | owned by you on the host
+```
+
 A container is **an ordinary Linux process (or a few) isolated by kernel features**: **namespaces** (own view of processes, network, mounts, hostname, users), **cgroups** (resource limits), and security layers (**SELinux/AppArmor, seccomp, capabilities**). It is not a small VM: it shares the host kernel. An **image** is a read-only stack of layers (the template); a **container** is a running (or stopped) instance with a thin writable layer on top, which **disappears with the container**. Anything that must persist belongs in a **volume or bind mount**.
 
 | Term | Meaning |

@@ -66,6 +66,18 @@ verified: 2026-12-14
 
 ## 1. RHEL / Alma / Rocky Repositories
 
+> [!model] Mental model: a repository is a signed catalogue plus a shelf of packages
+> A repository is a web directory with packages and **metadata**: the catalogue of what is available and what each package depends on. The metadata and packages are signed with the publisher's GPG key. `dnf` and `apt` download the catalogue, check the signature against keys you imported on purpose, and only then trust it. Adding a repository therefore means trusting its owner with root on your machine.
+
+```flow
+title: How dnf or apt trusts a repository
+repo config | .repo file or .sources entry
+-> download metadata
+signed catalogue | packages and dependencies
+-> check with the imported GPG key
+trusted | install resolves against it
+```
+
 ### 1.1 The standard repos
 
 Since RHEL 8, the OS is split into:

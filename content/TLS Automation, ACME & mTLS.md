@@ -67,6 +67,20 @@ You also need:
 
 ## 1. What ACME Does
 
+> [!model] Mental model: prove you control the name, get a certificate, repeat before it expires
+> ACME automates what used to be a manual purchase. Your client asks the CA for a certificate, the CA sets a **challenge**, your client proves control of the name (a file over HTTP, or a DNS TXT record), and the CA signs your key. Because lifetimes keep getting shorter, the whole loop must run unattended, with monitoring that alerts long before expiry.
+
+```flow
+title: Issuing a certificate with ACME
+client orders a certificate | for shop.example.com
+-> CA returns a challenge
+prove control | HTTP-01 file, or DNS-01 TXT record
+-> CA checks it
+client sends a CSR | its own key, never shared
+->
+certificate issued | renew well before it expires
+```
+
 ACME (RFC 8555) is the protocol between your server and a certificate authority. Let's Encrypt made it standard; ZeroSSL, Google Trust Services, Sectigo, DigiCert and internal CAs (step-ca, Vault) speak it too.
 
 1. The client creates an **account** (a key pair) with the CA.

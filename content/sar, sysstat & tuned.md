@@ -33,6 +33,9 @@ verified: 2026-12-14
 
 ## 1. The Problem `sar` Solves That `top`/`iostat` Don't
 
+> [!model] Mental model: a flight recorder for performance, and a set of preset tunings
+> `top` and `iostat` show now; `sar` shows **last Tuesday at 03:00**. sysstat's collector samples CPU, memory, disk and network on a timer and keeps daily files, so you can look back at a problem that already ended. `tuned` works the other way round: it applies a **profile** of kernel and power settings (throughput, latency, virtual guest) to change how the system behaves, not just observe it.
+
 `top`, `iostat`, `vmstat` — all the live-monitoring tools covered elsewhere in this roadmap — share one fundamental limitation: they only show **what's happening right now**. If a server had a CPU spike or memory exhaustion event at 3am and a ticket arrives the next morning, none of those tools can answer "what was happening at 3am," because that moment has already passed and nothing was watching.
 
 **`sar` (System Activity Reporter)**, part of the **`sysstat`** package, solves exactly this by running continuously in the background, recording system activity at regular intervals (every 10 minutes, by default), and retaining that history — so a question about *any point in the recent past* can actually be answered after the fact, not just observed live.

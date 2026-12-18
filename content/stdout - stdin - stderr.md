@@ -59,6 +59,9 @@ Fields in `access.log`: client IP, `-`, user, `[time]`, `"request"`, status code
 
 ## 1. The Three Streams
 
+> [!model] Mental model: output is buffered, and the buffer size depends on where it goes
+> Programs do not write every character straight away; the C library collects output in a buffer. To a terminal it flushes **every line**; to a file or pipe it flushes in **blocks** of several KB; stderr is not buffered at all. That is why a script's output looks fine on screen but arrives late, or out of order with its errors, in a log file.
+
 | Name | Number (file descriptor) | Default source / destination | Used for |
 | :--- | :--- | :--- | :--- |
 | **stdin** | **0** | Your keyboard (terminal) | Input data |

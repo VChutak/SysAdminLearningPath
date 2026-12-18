@@ -53,6 +53,9 @@ Images from [[Dockerfiles, Layers & BuildKit]]: `lab/good` (Python, `USER 10001`
 
 ## 1. Base Images: Less Is Less to Patch
 
+> [!model] Mental model: less inside, less allowed, less to lose
+> Every package in an image is something to patch and something an attacker can use, so start from the smallest base that works. Then take away privilege in layers: run as a non-root user, drop capabilities, block privilege escalation, and make the root filesystem read-only. In a normal container root is still root on the host kernel; rootless containers map it to an unprivileged user, so even an escape lands with no power.
+
 | Base | Size (approx.) | Has shell and package manager | Notes |
 | :--- | :--- | :--- | :--- |
 | `debian:12`, `ubuntu:24.04`, `python:3.13` | 120 MB to 1 GB | Yes | Easy to debug; most CVEs to patch |

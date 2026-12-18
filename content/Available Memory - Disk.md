@@ -48,6 +48,16 @@ sudo apt install -y stress-ng ncdu sysstat lsof                                 
 
 ## 1. Reading Linux Memory Accurately (`free -h` & `/proc/meminfo`)
 
+> [!model] Mental model: free memory is wasted memory, so Linux fills it with cache
+> Linux uses RAM that programs are not using to cache file data, so "free" is usually small on a healthy server. The number to watch is **available**: free memory plus the cache the kernel can drop instantly when a program needs it. Real pressure shows up as falling available memory, swapping and OOM kills, not as a small "free" column.
+
+```layers
+title: What free -h is describing
+total RAM
+used by programs | not reclaimable without swap ;; buff/cache | file data, mostly reclaimable ;; free | unused right now
+available | roughly free + reclaimable cache: what new programs can get
+```
+
 ```bash
 free -h
 #                total        used        free      shared  buff/cache   available

@@ -62,6 +62,9 @@ curl -sv --connect-timeout 2 http://127.0.0.1:18081/ 2>&1 | grep -i refused    #
 
 ## 1. Bottom-Up OSI Network Triage Ladder
 
+> [!model] Mental model: each tool answers one question at one layer
+> Network tools are not interchangeable: `ip link` and `ethtool` answer "is the link up?", `ping` and `mtr` "can packets reach the host?", `ss` "is anything listening, owned by which process?", `nc` and `curl` "does the port answer?", and `tcpdump` is the final word on "did the packet actually arrive or leave?". Pick the tool by the question, and work upward from the lowest layer that might be broken.
+
 | OSI Layer | Question to answer | Modern Linux tool | Failure signature & root cause |
 | :--- | :--- | :--- | :--- |
 | **Layer 1 / 2** (Physical & Link) | Is the NIC carrier up, free of RX/TX errors, and resolving the gateway's MAC? | `ip -s -c link show eth0`<br>`sudo ethtool eth0`<br>`ip -c neigh show` | `NO-CARRIER` / `Link detected: no` (cable, switch port, VLAN); rising `errors`/`dropped` (duplex mismatch, bad cable, ring buffer overflow); gateway `FAILED` |

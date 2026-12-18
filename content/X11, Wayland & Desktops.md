@@ -40,6 +40,9 @@ verified: 2026-12-15
 
 ## 1. The Pieces of a Linux Desktop
 
+> [!model] Mental model: the display server sits with the screen, and apps are its clients
+> In X11, the **server** is the program that owns the screen, keyboard and mouse, on the machine you sit at; applications are **clients** that connect to it, locally or over the network, using `DISPLAY` to find it. That is why "X server" feels backwards. In Wayland, the compositor itself is the display server and apps draw their own windows; Xwayland runs old X11 apps inside it.
+
 ```text
   applications (Firefox, terminal, file manager)
         │   X11 protocol or Wayland protocol

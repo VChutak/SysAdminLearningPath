@@ -54,6 +54,17 @@ Ansible reaches them with the `community.docker.docker` connection instead of SS
 
 ## 1. The Project Layout
 
+> [!model] Mental model: a role is a self-contained package for one job
+> A role bundles everything for one job (say, "nginx"): tasks, handlers, templates, files, and two kinds of variables: `defaults` that users are expected to override, and `vars` that should not change. Playbooks then just map groups of hosts to roles. A shared project layout (`ansible.cfg`, inventories per environment, `roles/`, `requirements.yml`) means anyone on the team can find anything.
+
+```layers
+title: Inside one role: roles/nginx/
+tasks/main.yml | what to do ;; handlers/main.yml | restart or reload on change
+templates/ | nginx.conf.j2 ;; files/ | static files
+defaults/main.yml | values meant to be overridden ;; vars/main.yml | values that should stay fixed
+meta/main.yml | platforms, dependencies
+```
+
 ```text
 site/
 ├── ansible.cfg

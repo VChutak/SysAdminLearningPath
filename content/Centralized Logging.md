@@ -20,6 +20,21 @@ verified: 2026-12-14
 
 ## 1. Modern Centralized Logging Pipeline Architecture
 
+> [!model] Mental model: ship, buffer, store, then query
+> Centralised logging is a pipeline: an agent on each host collects logs, adds labels, buffers them when the network or backend is slow, and ships them to central storage, where they are indexed and queried. Most problems belong to one stage: logs missing at the source, dropped when buffers overflow, or too expensive to store and query because of too many unique labels.
+
+```flow
+dir: right
+title: The logging pipeline
+sources | journald, files, containers
+->
+agent | Vector, Fluent Bit, Alloy
+-> buffer and ship
+storage | Loki, Elasticsearch
+->
+query and alerts | Grafana, LogQL
+```
+
 ```
   [ Linux Host / Kubernetes Node ]                   [ Central Log Backend ]
   ┌──────────────────────────────┐

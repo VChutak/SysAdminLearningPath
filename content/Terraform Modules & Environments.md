@@ -46,6 +46,19 @@ Same tools as [[Terraform Fundamentals]]: Terraform 1.17 and the `kreuzwerker/do
 
 ## 1. A Module Is Just a Folder
 
+> [!model] Mental model: a module is a function: inputs in, resources made, outputs out
+> A module is a folder of Terraform code with **variables** (its inputs, with types and validation), the resources it creates, and **outputs** it hands back. Calling it once per environment with different inputs gives you identical structure with different sizes and names. Keep modules small and focused, like good functions, and pin their versions so a change upstream does not surprise every environment at once.
+
+```flow
+dir: right
+title: Calling a module
+inputs | name = "web", size = "small"
+-> module "web"
+resources | network, VM, DNS record
+->
+outputs | ip_address, url
+```
+
 Any folder of `.tf` files is a module. The folder you run Terraform in is the **root module**; folders it calls are **child modules**. A clean module has three files:
 
 `modules/web/variables.tf`:

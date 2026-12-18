@@ -47,6 +47,9 @@ printf 'alice,/bin/bash\nbob,/bin/zsh\n' > shells.csv
 
 ## 1. The Basics
 
+> [!model] Mental model: a database join for two sorted text files
+> `join` matches lines from two files on a common **key**, like a SQL join, and prints the combined row. It walks both files once, top to bottom, like closing a zipper, so both must be **sorted on the key in the same order** (`LC_ALL=C sort -k`). Unsorted input does not error loudly; it silently misses matches.
+
 ```bash
 join A B                  # a 1 x / c 3 z        INNER join: only keys present in BOTH files
 join -a1 A B              # a 1 x / b 2 / c 3 z   keep unmatched lines of file 1  (LEFT outer join)

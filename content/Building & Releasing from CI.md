@@ -49,6 +49,21 @@ docker run -d --name reg -p 127.0.0.1:5000:5000 registry:2
 
 ## 1. Versions: Semantic Versioning and Tags
 
+> [!model] Mental model: build once, name it exactly, promote the same thing
+> A release pipeline builds an artifact **once**, from a tagged commit, and identifies it by its **digest**, not a movable tag. That exact artifact is then promoted through environments: what you tested in staging is bit for bit what runs in production. Rolling back is simply deploying the previous digest again.
+
+```flow
+dir: right
+title: One artifact through every environment
+git tag v1.5.0 | triggers the release
+-> build once
+image sha256:ab12 | labels link it to the commit
+->
+staging | deploy by digest
+-> promote
+production | the same digest
+```
+
 **Semantic versioning** (`MAJOR.MINOR.PATCH`) tells users what a release means:
 
 | Change | Bump | Example |

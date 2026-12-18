@@ -37,6 +37,9 @@ verified: 2026-12-15
 
 ## 1. Why Sign Commits
 
+> [!model] Mental model: names are claims, signatures are proof; a pushed secret is a leaked secret
+> Anyone can set `user.name` to your name; only a **signature** made with your key proves a commit is yours, and `allowed_signers` (or the hosting platform) says which keys belong to whom. Secret scanning works in layers: a pre-commit hook catches most mistakes on your machine, CI catches what slipped past, and a full-history scan finds old ones. Once a secret is pushed, assume it is compromised: rotate it first, clean history second.
+
 ```bash
 git -c user.name="Head of Security" -c user.email="security-lead@example.com" commit -m "Approved, ship it"
 ```

@@ -35,6 +35,9 @@ verified: 2026-12-15
 
 ## 1. Why IPv6 Exists, in One Sentence
 
+> [!model] Mental model: the same ideas, with room to spare
+> IPv6 keeps the IPv4 ideas (addresses, prefixes, routes) and removes the scarcity. Every LAN is a `/64`, so you never squeeze subnets; hosts usually **build their own address** from the router's advertised prefix (SLAAC); every interface always has a `fe80::` link-local address; and ARP is replaced by Neighbour Discovery over ICMPv6, which is why blocking ICMPv6 breaks the network.
+
 IPv4 has roughly 4.3 billion addresses total — a number that sounded enormous in the 1980s and has been effectively exhausted for years, worked around only through NAT (covered in [[IP Routing]]/[[Firewall]] context) and careful conservation. IPv6 uses 128-bit addresses instead of IPv4's 32-bit ones, providing a number of possible addresses so large that address scarcity, the single biggest practical constraint shaping IPv4 network design, simply stops being a real concern.
 
 ---

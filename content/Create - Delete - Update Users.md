@@ -58,6 +58,18 @@ Do these on **both** VMs and note the differences.
 
 ## 1. Where Accounts Live
 
+> [!model] Mental model: an account is a few lines in text files plus a home directory
+> A local account is nothing more than a line in `/etc/passwd`, a line in `/etc/shadow` (the password hash and aging), entries in `/etc/group`, and a home directory copied from `/etc/skel`. `useradd`, `usermod` and `userdel` edit those files consistently and fill gaps from `/etc/login.defs` and `/etc/default/useradd`. Locking the password only changes `/etc/shadow`, which is why it does not stop SSH keys.
+
+```flow
+title: What useradd -m alice does
+defaults | /etc/login.defs, /etc/default/useradd
+-> useradd -m alice
+/etc/passwd, /etc/shadow, /etc/group | new lines for alice and her group
+-> copies /etc/skel
+/home/alice | owned by alice, with the skeleton dotfiles
+```
+
 | File | Contains | Permissions |
 | :--- | :--- | :--- |
 | `/etc/passwd` | One line per account: `name:x:UID:GID:comment:home:shell` | `644` (world-readable) |

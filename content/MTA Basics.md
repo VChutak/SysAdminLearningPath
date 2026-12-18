@@ -42,6 +42,21 @@ verified: 2026-12-15
 
 ## 1. How Email Moves
 
+> [!model] Mental model: mail moves like a parcel between post offices
+> A mail program (MUA) hands the message to a submission server; MTAs pass it from server to server over SMTP, each looking up the next hop in DNS (MX records); the last one hands it to a delivery agent (MDA) that drops it into a mailbox. On most servers you only need the first hop to work: a **send-only** MTA that relays everything through your organisation's smarthost.
+
+```flow
+dir: right
+title: The path of one email
+MUA | mail, a mail client
+-> submit
+MTA | Postfix: queues, retries
+-> SMTP to the MX
+receiving MTA |
+->
+MDA | writes the mailbox
+```
+
 ```
  You (MUA: mail, mutt, Thunderbird)
    │  SMTP submission, port 587 (or 465 with TLS)

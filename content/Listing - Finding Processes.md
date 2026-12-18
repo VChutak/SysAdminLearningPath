@@ -55,6 +55,9 @@ Clean up afterwards with `kill %1 %2 %3` (see [[Background / Foreground Processe
 
 ## 1. Mastering `ps` (Process Snapshots)
 
+> [!model] Mental model: every process is a directory in /proc, and the tools are views of it
+> The kernel publishes each running process as `/proc/<PID>/`: its command line, environment, open files, limits and memory. `ps`, `top`, `pgrep` and `lsof` all read those directories and show them in different shapes. A snapshot (`ps`) is good for scripts and reports, a live view (`top`) for "what is busy right now", and `/proc` itself when you need one detail no tool shows.
+
 `ps` shows a **snapshot**: what was running at the moment you ran it. It accepts two option styles:
 - **BSD style** (no dash): `ps aux`
 - **UNIX/POSIX style** (with dash): `ps -ef`, `ps -eo …`

@@ -52,6 +52,19 @@ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn
 
 ## 1. How a Pipe Works
 
+> [!model] Mental model: an assembly line where every station works at once
+> All commands in a pipeline start at the same time. The kernel connects one command's stdout to the next one's stdin through a small buffer: a fast writer waits when the buffer is full, a reader waits when it is empty. Most stations stream line by line, but some (`sort`, `tac`) must read everything before writing anything, and only stdout travels down the pipe: stderr still goes to the terminal.
+
+```flow
+dir: right
+title: journalctl -u nginx | grep error | wc -l
+journalctl | writes to stdout
+-> pipe buffer
+grep error | streams matches
+-> pipe buffer
+wc -l | waits for the end, prints a count
+```
+
 ```bash
 who | wc -l                      # stdout of 'who' becomes stdin of 'wc': counts logged-in sessions
 ```

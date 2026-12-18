@@ -51,6 +51,9 @@ If you make a mess: `cd ~ && rm -rf ~/lab/create && mkdir -p ~/lab/create`.
 
 ## 1. Creating Files
 
+> [!model] Mental model: a file name is a label; the data goes when the last label and the last user are gone
+> A directory is a list of names, each pointing at an inode (the file's data and metadata). `rm` removes a **name**, not the data. The kernel frees the space only when no names point at the inode **and** no process still has the file open. That one rule explains both why hard links survive `rm` and the classic "I deleted the huge log but the disk is still full".
+
 ### 1.1 `touch`: empty files and timestamps
 
 ```bash

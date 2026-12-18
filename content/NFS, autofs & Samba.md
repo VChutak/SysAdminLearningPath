@@ -65,6 +65,19 @@ Lab IPs in this note use documentation ranges: server **192.0.2.10**, client net
 
 ## 1. NFS vs SMB: Which Protocol?
 
+> [!model] Mental model: a share is a directory on one machine, mounted on another
+> The server **exports** (NFS) or **shares** (Samba) a directory; the client **mounts** it, and from then on it looks local. Permissions are checked twice: by the share's own rules and by normal file permissions, using UIDs for NFS (so UIDs must match across machines) and authenticated users for SMB. autofs mounts a share only when someone first touches the path and unmounts it after it sits idle.
+
+```flow
+dir: right
+title: An NFS home directory with autofs
+server | /etc/exports: /home/users
+-> NFS
+client: autofs | mounts on first access
+-> cd /home/users/alice
+looks local | unmounted again when idle
+```
+
 | | **NFS** (Network File System) | **SMB / CIFS** (Samba on Linux) |
 | :--- | :--- | :--- |
 | Native to | Unix / Linux | Windows (also macOS, Linux) |

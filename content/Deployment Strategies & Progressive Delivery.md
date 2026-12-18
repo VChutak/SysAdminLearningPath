@@ -60,6 +60,18 @@ The test app has a new setting: `ERROR_RATE`. Version `1.3.0` sets it to `0.4`, 
 
 ## 1. The Strategies
 
+> [!model] Mental model: expose a little, measure, then expose more
+> Every strategy answers one question: how many users see the new version before you know it works? Recreate shows it to everyone at once, with downtime; rolling replaces pods gradually; blue/green keeps the old version ready to switch back to instantly; canary sends a small share of traffic, **measures** it, and only then increases the share, aborting automatically when the metrics say the release is bad.
+
+```flow
+title: A canary with analysis
+deploy canary | 10% of traffic; any failed analysis aborts to stable
+-> analysis passes
+increase | 30%, then 60%
+-> analysis passes
+promote | 100% on the new version
+```
+
 | Strategy | How | Two versions at once? | Extra capacity | Rollback |
 | :--- | :--- | :--- | :--- | :--- |
 | **Recreate** | Stop all old pods, then start new ones | No | None | Redeploy old version; downtime both ways |

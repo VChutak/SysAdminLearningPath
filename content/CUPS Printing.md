@@ -42,6 +42,23 @@ verified: 2026-12-15
 
 ## 1. How CUPS Works
 
+> [!model] Mental model: a print job is a file passed down a conveyor belt
+> `lp` hands a file to `cupsd`, which puts it in a **queue** for one printer. Filters convert the file into something that printer understands, and a **backend** sends the result over the network (usually IPP) or USB. Each step can stop the job: a disabled queue holds jobs, a rejecting queue refuses new ones, and the error log says which step failed.
+
+```flow
+dir: right
+title: lp report.pdf
+lp or lpr | submits the file
+->
+cupsd queue | one per printer
+->
+filters | convert for the printer
+->
+backend | IPP, USB
+->
+printer |
+```
+
 ```
  lp / lpr / application ──IPP──▶ cupsd (port 631, /run/cups/cups.sock)
                                    │  queue: /var/spool/cups

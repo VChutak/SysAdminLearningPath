@@ -44,6 +44,9 @@ cd ~/lab-text 2>/dev/null || { mkdir -p ~/lab-text && cd ~/lab-text; }   # acces
 
 ## 1. Basic Use
 
+> [!model] Mental model: a T-junction in the pipe
+> `tee` copies its input to a file **and** passes it on unchanged, like a T-shaped pipe fitting. Because `tee` is the program that opens the file, `sudo tee file` writes with root's rights, which `sudo echo ... > file` cannot do (the shell, not sudo, opens that file). By default it **truncates** the file; `-a` appends.
+
 ```bash
 echo "hello" | tee out.txt                      # prints hello AND writes it to out.txt
 ls -l /etc | tee listing.txt | head -n 3        # save the whole listing, show only the first 3 lines

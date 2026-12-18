@@ -52,6 +52,9 @@ The app is the Python server from [[Dockerfiles, Layers & BuildKit]], changed to
 
 ## 1. A Two-Service Stack
 
+> [!model] Mental model: one file describes the whole stack, and started is not ready
+> `compose.yaml` describes services, networks and volumes; `docker compose up` creates whatever is missing and starts it, and services find each other by name on the project's network. A container being **started** only means its process is running. To wait until a database actually accepts connections, give it a health check and make dependants wait for `condition: service_healthy`.
+
 `compose.yaml` (the preferred file name; `docker-compose.yml` still works):
 
 ```yaml

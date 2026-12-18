@@ -20,6 +20,9 @@ verified: 2026-12-17
 
 ## 1. What Cockpit Actually Is — And Isn't
 
+> [!model] Mental model: a web page over the same system tools
+> Cockpit is not a separate management system: it talks to the same services you use from the shell (systemd, NetworkManager, storage, libvirt, the journal) through their normal interfaces, as the user who logged in. A change made in Cockpit is the real change, visible to `systemctl` or `nmcli` straight away, and the other way round. It runs on demand behind a socket on port 9090, so it costs nothing when nobody uses it.
+
 Cockpit is a lightweight web server (`cockpit.socket`/`cockpit.service`) that runs *on* the Linux machine being managed, serving a web UI reachable at `https://<server-ip>:9090` from any browser, with no agent to separately install and no central management server required — each machine runs its own Cockpit independently. This is a meaningfully different architecture from a centralized fleet-management tool: Cockpit manages the one machine it's running on, not a fleet of many servers from one dashboard (that's squarely [[19 - Automation & Config Management]]'s territory instead).
 
 ```bash

@@ -59,6 +59,9 @@ chmod +x buggy.sh
 
 ## 1. A Debugging Method That Works
 
+> [!model] Mental model: make the script tell you what it is doing
+> Most script bugs come from a gap between what you think a line does and what the shell actually runs. Close the gap before guessing: check the syntax (`bash -n`), let ShellCheck read it, then **trace** it (`bash -x`) to see every command after expansion, with values filled in. Reproduce the failure in the same environment it fails in (cron, systemd, another user), because that environment is usually the bug.
+
 1. **Read the error message**: shell errors include the **script name and line number** (`script.sh: line 12: …`). Go to that line and the line *before* it.
 2. **Get the exit code**: `echo $?` (127 = not found, 126 = not executable, 130 = Ctrl+C, 137 = killed).
 3. **Check syntax without running**: `bash -n script.sh`.

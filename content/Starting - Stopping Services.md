@@ -65,6 +65,15 @@ sudo systemctl daemon-reload
 
 ## 1. Runtime State vs. Boot Configuration
 
+> [!model] Mental model: two independent switches: now, and at boot
+> Every service has two switches that do not affect each other. `start`/`stop` change what runs **now**; `enable`/`disable` change what happens **at the next boot**. That is why a freshly installed service can be enabled but stopped, or running but disabled. `mask` is a third, stronger state: the unit is pointed at `/dev/null`, so nothing (not you, not a dependency) can start it.
+
+```layers
+title: The two switches of one service
+now: start, stop, restart, reload | changes take effect immediately, lost at reboot ;; at boot: enable, disable | a symlink, read at the next boot
+mask | blocks both: nothing can start the unit until unmask
+```
+
 The single most important idea in this note: these are **two independent things**.
 
 | | Controls | Commands |

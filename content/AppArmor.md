@@ -57,6 +57,9 @@ sudo aa-status
 
 ## 1. What AppArmor Actually Does
 
+> [!model] Mental model: a per-program list of allowed paths
+> AppArmor confines individual programs with a **profile**: a list of the files (by path), capabilities and network access that program may use. Anything not listed is denied, even for root, while unconfined programs are untouched. SELinux labels every object instead; AppArmor's path-based rules are easier to read but follow names, so a hard link or bind mount can present the same file under a path the profile does not mention.
+
 Classic Unix permissions ([[File Permissions]], [[Managing Permissions]]) answer "can **this user** read/write/execute this file?" MAC systems add a second, independent layer: "**regardless of Unix permissions**, is **this specific program** allowed to do this action at all?" A root-owned web server process with every Unix permission in the world can **still** be blocked from reading `/etc/shadow`, because its **profile** simply never grants that — even root running that confined program doesn't get to override the profile from inside it.
 
 | | Classic Unix permissions | AppArmor |

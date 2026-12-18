@@ -68,6 +68,21 @@ If `crontab -l` says `no crontab for <user>`, you simply have none yet. That is 
 
 ## 1. The Three Schedulers (Choose the Right One)
 
+> [!model] Mental model: cron wakes up every minute and asks: does any line match now?
+> The cron daemon wakes once a minute, compares the current time with the five time fields of every crontab line, and runs each line that matches. It runs the command with a **tiny environment** (short `PATH`, no profile, no terminal) and sends any output to mail, or nowhere. That is why a job that works in your shell fails under cron: give it full paths and redirect its output to a log.
+
+```flow
+dir: right
+title: What cron does every minute
+wake up | at :00 seconds
+->
+compare each line | minute hour dom month dow
+-> match
+run with /bin/sh | tiny PATH, no terminal
+->
+output | mailed, or lost unless redirected
+```
+
 | Tool | Use it for | Strength | Weakness |
 | :--- | :--- | :--- | :--- |
 | **cron** | Recurring jobs at fixed clock times | Everywhere, simple, one line per job | Tiny environment, output mailed or lost, skips jobs when the machine is off |

@@ -60,6 +60,24 @@ Partitions on a loop device are named `/dev/loop0p1`, `/dev/loop0p2` (a **`p`** 
 
 ## 1. Discovering Newly Attached Disks Without Rebooting (`lsblk`)
 
+> [!model] Mental model: six steps from a new disk to a mounted filesystem
+> Adding storage is always the same pipeline, and skipping a step causes the classic failures: formatting the wrong disk (step 1), the kernel not seeing a new partition (step 4), or a mount that disappears at reboot or breaks the boot (step 6). Identify first, mount by UUID last.
+
+```flow
+title: From a blank disk to a persistent mount
+1. identify | lsblk: the right disk, by size and serial
+->
+2. partition table | GPT (or MBR for old BIOS)
+->
+3. partition | fdisk, parted, or the whole disk for LVM
+->
+4. tell the kernel | partprobe, udevadm settle
+->
+5. filesystem or LVM | mkfs.xfs, pvcreate
+->
+6. mount by UUID in fstab | then test with mount -a
+```
+
 Modern Linux kernels (`udev`) detect hot-plugged NVMe and VirtIO (`/dev/nvme1n1`, `/dev/vdb`) drives automatically. On older VMware/SAN SCSI controllers (`/dev/sdb`), if a newly attached disk doesn't appear immediately, rescan the SCSI host bus without rebooting:
 
 ```bash

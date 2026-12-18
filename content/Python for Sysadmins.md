@@ -38,6 +38,9 @@ verified: 2026-12-15
 
 ## 1. Running Python on Linux
 
+> [!model] Mental model: Bash glues programs together; Python works with data
+> Bash is excellent at running programs and connecting them with pipes, and clumsy with data structures, error handling and anything over a hundred lines. Python is the opposite: real lists and dictionaries, exceptions, libraries for JSON, HTTP and YAML, and tests. A good rule: when a script starts parsing output, keeping state or needing error handling, it has become a Python program.
+
 Python 3 is the only Python that matters; Python 2 reached end of life in 2020.
 
 | Distribution | Default `python3` | Notes |

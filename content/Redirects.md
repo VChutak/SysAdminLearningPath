@@ -57,6 +57,9 @@ You'll see **both** lines on screen. They look identical, but they arrive throug
 
 ## 1. The Three Standard Streams
 
+> [!model] Mental model: three numbered sockets, rewired before the command starts
+> Every process starts with three open file descriptors: 0 (stdin), 1 (stdout) and 2 (stderr), all connected to your terminal by default. Redirections **rewire** those sockets before the program runs, strictly **left to right**. That order is why `> file 2>&1` captures both streams but `2>&1 > file` does not: in the second case, stderr was pointed at the terminal before stdout moved.
+
 ```text
                          ┌─────────────────────────┐
    stdin  (FD 0) ───────►│                         │───────► stdout (FD 1)  normal output

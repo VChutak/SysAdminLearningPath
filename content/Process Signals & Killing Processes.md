@@ -61,6 +61,18 @@ Run `./catcher.sh &` and send signals from the same shell, or from a second SSH 
 
 ## 1. Essential Linux Signals Every Sysadmin Must Know
 
+> [!model] Mental model: a signal is a knock on the door; only KILL breaks it down
+> Most signals are **requests**: a process can catch `SIGTERM` or `SIGHUP`, clean up, reload, or even ignore them. `SIGKILL` and `SIGSTOP` cannot be caught: the kernel acts directly. Even KILL has to wait for a process stuck in uninterruptible sleep (`D`) to come back from the kernel, and a zombie cannot be killed at all because it already died: its parent has to collect it.
+
+```flow
+title: Stopping a process the polite way
+kill PID (SIGTERM) | please exit: the program can clean up
+-> still running after a few seconds?
+kill -KILL PID (SIGKILL) | the kernel ends it, no cleanup
+-> still there?
+D state or zombie | waiting on I/O, or dead and waiting for its parent
+```
+
 `kill -l` lists all signals; `man 7 signal` documents them. These cover almost everything you'll do:
 
 | Signal | Number | Default action | Catchable? | Typical use |

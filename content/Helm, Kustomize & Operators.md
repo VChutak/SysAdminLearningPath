@@ -45,6 +45,9 @@ The lab cluster. Helm 4.3 (built from source in the lab; normally from the offic
 
 ## 1. A Helm Chart
 
+> [!model] Mental model: fill in a template, or patch a copy
+> Helm and Kustomize both turn source files into plain Kubernetes YAML, in opposite ways. Helm **fills in templates** with values, and tracks each install as a numbered release you can upgrade or roll back. Kustomize **patches plain YAML**: a base, plus an overlay per environment that changes only what differs. An operator goes one step further: a controller that keeps watching a custom resource and does the work a person would.
+
 ```text
 shop-api/
 ├── Chart.yaml            # name, chart version, app version

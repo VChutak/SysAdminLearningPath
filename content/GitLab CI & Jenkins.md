@@ -51,6 +51,9 @@ It runs jobs in Docker when a job has an `image:`, or directly in your shell wit
 
 ## 1. The Same Pipeline in GitLab
 
+> [!model] Mental model: the same pipeline, different words
+> Every CI system has the same concepts: a trigger, jobs that run on a runner or agent, an order between them, files passed between jobs, and secrets. GitLab expresses them with `stages`, `needs`, `rules`, `artifacts` and `cache` in `.gitlab-ci.yml`; Jenkins with `stages` and `steps` in a Jenkinsfile. Translate the concept first, then look up the syntax.
+
 `.gitlab-ci.yml` at the repository root:
 
 ```yaml

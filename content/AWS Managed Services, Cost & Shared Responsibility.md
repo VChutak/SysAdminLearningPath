@@ -49,6 +49,18 @@ moto, the AWS CLI and the Terraform project from the earlier notes, with `cost.t
 
 ## 1. Managed Compute
 
+> [!model] Mental model: the more AWS manages, the less you patch
+> The responsibility line moves with the service. On EC2 you own the operating system and everything above it; on Fargate AWS runs the hosts and you own the container; on Lambda you own just your code and its permissions. In every service you still own your data, who has access to it, and how it is configured: that part never moves to AWS.
+
+```layers
+title: Who looks after what
+your data, access and configuration | always yours
+your code | yours in every service
+container and runtime | EC2, Fargate: yours ;; Lambda runtime | AWS
+operating system | EC2: yours ;; Fargate and Lambda hosts | AWS
+hardware, hypervisor, facilities | always AWS
+```
+
 | Service | You run | AWS runs | Choose it when |
 | :--- | :--- | :--- | :--- |
 | **EC2** | OS, runtime, app | Hardware, hypervisor | You need full control or the software is not containerised |

@@ -42,6 +42,9 @@ Continue with the project from [[Ansible Roles & Project Layout]]. The lab had f
 
 ## 1. One Inventory per Environment
 
+> [!model] Mental model: the more specific setting wins
+> A variable can be set in many places, and Ansible picks one by precedence. The rule of thumb is that **more specific beats more general**: a host's own variables beat its group's, a child group beats its parent, `all` is weakest, and `-e` extra variables beat everything. Keep each variable in one obvious place, and keep secrets in Vault-encrypted files next to the plain ones.
+
 ```yaml
 # inventories/production/hosts.yml
 all:

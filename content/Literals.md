@@ -51,6 +51,9 @@ Run each example in an interactive shell, then again inside a script file (`nano
 
 ## 1. How the Shell Reads a Line (Why Quoting Exists)
 
+> [!model] Mental model: the shell rewrites your line before running it; quotes control the rewriting
+> Before running anything, the shell rewrites the line: it expands `$variables`, `$(commands)`, `*` globs, `{a,b}` braces and `~`, and splits the result into words. Quoting is how you switch those steps off: **single quotes** switch off everything, **double quotes** keep `$` and `` ` `` but stop word splitting and globbing, and a backslash protects one character. Choose the quote by asking which rewrites you still want.
+
 Before running a command, Bash processes the line in a fixed order. Quoting decides which steps happen.
 
 ```text

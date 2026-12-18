@@ -51,6 +51,9 @@ Load test from a different machine than the system under test in real work, or t
 
 ## 1. Open and Closed Models
 
+> [!model] Mental model: requests in the system = arrival rate x time each one takes
+> Little's law links three numbers: the average number of requests in progress equals the arrival rate times the average time each spends in the system. With 50 workers and 100 ms per request, a service tops out near 500 requests a second; beyond that, requests queue and latency climbs steeply. A load test finds that point and the resource that hits it first; capacity planning keeps peak traffic well below it.
+
 | Model | How load is generated | k6 executor | Hides problems? |
 | :--- | :--- | :--- | :--- |
 | **Closed** | N virtual users, each waits for a response before the next request | `constant-vus`, `ramping-vus` | Yes: when the service slows, users send less, so load drops just when it matters |

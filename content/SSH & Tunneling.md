@@ -59,6 +59,19 @@ ssh deploy@SERVER_IP                               # first connection: you will 
 
 ## 1. Key-Based Authentication (`ed25519`, `ssh-copy-id` & `ssh-agent`)
 
+> [!model] Mental model: the private key never leaves; the server only checks a signature
+> With key login, the server stores your **public** key in `~/.ssh/authorized_keys`. At login it sends a challenge, your client signs it with the **private** key, and the server checks the signature. The private key never crosses the network, so a compromised server cannot steal it. Tunnels reuse that encrypted connection to carry other traffic: `-L` brings a remote port to your machine, `-R` exposes a local port on the remote side.
+
+```flow
+dir: right
+title: ssh -L 5432:db.internal:5432 bastion
+your laptop | localhost:5432
+-> encrypted SSH
+bastion | forwards the connection
+-> plain TCP inside the network
+db.internal:5432 | sees the bastion as the client
+```
+
 **How it works:** you keep a **private key** (never leaves your machine) and put the matching **public key** in `~/.ssh/authorized_keys` on the server. The server challenges you; only the holder of the private key can answer.
 
 ```bash

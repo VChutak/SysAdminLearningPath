@@ -40,6 +40,21 @@ verified: 2026-12-14
 
 ## 1. Who Is Root, and Why Not Just Use It?
 
+> [!model] Mental model: root skips the checks; sudo is a guarded door to root
+> The kernel gives UID 0 a pass on almost every permission check, so a typo as root can destroy the system. `sudo` is a door with a guard: it checks a **policy** (`/etc/sudoers`) for who may run what, asks for **your own** password, runs that one command as root, and logs it. `su` instead asks for the **target** user's password and gives you their whole shell.
+
+```flow
+dir: right
+title: sudo systemctl restart nginx
+you | your own account
+-> sudo
+policy check | /etc/sudoers, sudoers.d
+-> your password
+command runs as root | one command only
+->
+logged | journal, secure or auth.log
+```
+
 ```bash
 id root           # uid=0(root) gid=0(root) groups=0(root)
 id                # you: e.g. uid=1000(vali) ... groups=...,10(wheel)  or  ...,27(sudo)

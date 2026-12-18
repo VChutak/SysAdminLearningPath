@@ -73,6 +73,22 @@ sudo dnf install -y jq || sudo apt install -y jq                                
 
 ## 1. Live Streaming & Navigating Massive Log Files (`tail -F`, `less +F`)
 
+> [!model] Mental model: narrow first, then count, then pivot
+> Logs answer questions only when you shrink them first. Fix the **time window**, filter to the relevant service or status, **count** to see what is unusual, then **pivot** on what stands out (one client, one endpoint, one error) and follow it into other logs. Reading raw lines from the top is how incidents take hours.
+
+```flow
+title: An incident log workflow
+scope | which service, which symptom
+->
+time window | --since, awk on the timestamp
+->
+count | sort, uniq -c
+->
+pivot | the top IP, path, error
+->
+correlate | other logs, same time
+```
+
 ### `tail -F` vs. `tail -f` (Critical Log Rotation Distinction!)
 - **`tail -f /var/log/nginx/access.log`:** Follows the **open file (descriptor/inode)**. The moment `logrotate` renames `access.log` → `access.log.1` and creates a new `access.log` at midnight, **`tail -f` goes completely silent** because it is still watching the rotated file!
 - **`tail -F /var/log/nginx/access.log`:** Follows **by filename (`--follow=name --retry`)**—automatically detecting when `logrotate` rotates the file and seamlessly reopening the new file! **Always use uppercase `-F` in production.**

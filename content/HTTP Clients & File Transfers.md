@@ -44,6 +44,9 @@ verified: 2026-12-15
 
 ## 1. Mastering `curl` for HTTP/TLS Debugging & REST API Automation
 
+> [!model] Mental model: curl -v narrates every layer of a request
+> A download or API call passes through DNS, a TCP connection, a TLS handshake and finally HTTP. `curl -v` prints each stage as it happens (`Trying`, `Connected`, `SSL connection`, `> GET`, `< HTTP/2 200`), so the last line before an error tells you which layer failed. In scripts, the same stages map to `curl`'s exit codes, and `-f` turns HTTP errors into failures instead of silently saving an error page.
+
 **`curl`** is a protocol swiss-army knife (`HTTP/1.1`, `HTTP/2`, `HTTP/3`, `HTTPS`, `SFTP`, `LDAP`, `Unix Domain Sockets`) that writes response bodies to `stdout` by default:
 
 ```bash

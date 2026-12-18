@@ -54,6 +54,9 @@ alerting:
 
 ## 1. SLI, SLO, Error Budget
 
+> [!model] Mental model: alert on how fast the budget is burning
+> An SLO of 99.9% leaves an **error budget** of 0.1% of requests over the window. Burn rate is how fast you spend it: at a burn rate of 1 the budget lasts exactly the window, at 14.4 a 30-day budget lasts about two days. Page a person only for fast burns that threaten the SLO, open a ticket for slow ones, and require a short and a long window to agree so a brief spike does not wake anyone.
+
 | Term | Meaning | Checkout example |
 | :--- | :--- | :--- |
 | **SLI** (indicator) | A ratio of good events to all events, measured where users feel it | Checkout requests that did not return 5xx / all checkout requests |

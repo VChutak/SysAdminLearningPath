@@ -30,6 +30,18 @@ verified: 2026-12-14
 
 ## 1. The Problem TLS Solves, in Plain Terms
 
+> [!model] Mental model: trust is borrowed along a chain
+> A certificate binds a name to a public key, signed by someone else. Your system trusts a small set of **root** certificates (the trust store); roots sign **intermediates**, intermediates sign server certificates. A client trusts a server when it can follow signatures from the server's certificate up to a root it already trusts, and the name matches. Most TLS errors are a broken link in that chain: expired, wrong name, or a missing intermediate.
+
+```flow
+title: How a client verifies shop.example.com
+server certificate | CN/SAN shop.example.com, signed by the intermediate
+-> signature checked
+intermediate CA | sent by the server, signed by the root
+-> signature checked
+root CA | already in the client's trust store
+```
+
 Without TLS, a connection to a website is plaintext — anyone positioned between the client and server (a malicious Wi-Fi hotspot, a compromised router, an ISP) can read or silently alter every byte. TLS (Transport Layer Security, the modern successor to SSL — the two names are still used interchangeably in casual conversation and in tool names like OpenSSL, even though plain SSL itself is obsolete and insecure) solves two separate problems at once:
 
 - **Encryption**: the data in transit is unreadable to anyone intercepting it.

@@ -21,6 +21,23 @@ verified: 2026-12-17
 
 ## 1. `sort` & `uniq`: Frequency Counting & Multi-Key Ordering
 
+> [!model] Mental model: uniq only sees neighbours, so sort first
+> `uniq` compares each line only with the one right before it, so duplicates that are not adjacent survive. Sorting puts equal lines next to each other, which is why almost every frequency count is the same four-step pipeline.
+
+```flow
+dir: right
+title: The top-N pipeline: most frequent client IPs
+awk '{print $1}' | one IP per line
+->
+sort | equal IPs side by side
+->
+uniq -c | count each run
+->
+sort -rn | biggest count first
+->
+head | top 10
+```
+
 ### The Golden Rule of `uniq`: Input MUST Be Sorted First!
 `uniq` **only compares adjacent lines**. Running `uniq` on an unsorted file fails to deduplicate non-adjacent identical lines! Always pair **`sort | uniq -c | sort -nr`**.
 

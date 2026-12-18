@@ -46,6 +46,9 @@ printf 'a   b    c\n' > spaces.txt
 
 ## 1. Translate: `tr SET1 SET2`
 
+> [!model] Mental model: character for character, by position
+> `tr` maps each character in set 1 to the character in the **same position** in set 2, one character at a time. It knows nothing about words, patterns or lines, which makes it fast and simple: `tr 'a-z' 'A-Z'` uppercases, `-d` deletes, `-s` squeezes repeats. For anything longer than one character, use `sed`.
+
 ```bash
 echo 'Hello World' | tr 'a-z' 'A-Z'               # HELLO WORLD
 echo 'Hello World' | tr '[:lower:]' '[:upper:]'   # same, with classes (preferred: also right for other locales)

@@ -18,6 +18,19 @@ verified: 2026-12-17
 
 ## 1. What Makes This "Disaster Recovery" Rather Than Just "An Incident"
 
+> [!model] Mental model: two numbers decide everything: how much data, how much time
+> A DR plan starts from two agreed numbers. **RPO** is how much data you may lose: the gap between the last good copy and the disaster. **RTO** is how long the service may be down: the gap between the disaster and recovery. Every design choice (backup frequency, replicas, standby sites) buys a smaller RPO or RTO at a price, and only a drill proves the numbers are real.
+
+```flow
+dir: right
+title: RPO and RTO on a timeline
+last good copy | 02:00 backup
+-> RPO: data lost
+disaster | 09:30
+-> RTO: downtime
+service restored | 11:00
+```
+
 [[Incident Response & Runbooks]] already covers the process for a production incident — a crashed service, a slow database, a bad deploy. **Disaster recovery** specifically addresses scenarios where the normal remediation playbook (restart the service, roll back the deploy, fail over within the same datacenter) isn't available, because the thing that would normally be relied on to fix it is itself what's gone: an entire datacenter losing power, a cloud region having a multi-hour outage, a ransomware attack encrypting primary storage and its on-site backups simultaneously, or a natural disaster taking out physical infrastructure entirely. The defining characteristic of a DR scenario is that recovery requires standing up service **somewhere else**, from backups, rather than fixing the existing, still-reachable infrastructure in place.
 
 ---

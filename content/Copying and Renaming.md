@@ -62,6 +62,9 @@ sudo apt install rsync      # Ubuntu
 
 ## 1. `cp` Basics
 
+> [!model] Mental model: a copy is a new file, and it only keeps what you ask for
+> `cp` creates a **new** file: new inode, owned by you, with the current time, unless you ask it to keep metadata (`-p` keeps modes and times, `-a` keeps everything including links and ownership). `rsync` adds a second idea: compare source and target and transfer **only what differs**, which is what makes large, repeated or remote copies fast and resumable.
+
 ```bash
 cp file.txt copy.txt                 # copy a file under a new name
 cp file.txt /tmp/                    # copy INTO a directory (keeps the name)

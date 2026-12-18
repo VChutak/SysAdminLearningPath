@@ -48,6 +48,9 @@ The Compose stack from [[Instrumenting Services with OpenTelemetry]] with Grafan
 
 ## 1. Dashboards as Code
 
+> [!model] Mental model: a dashboard answers questions in a fixed order
+> A good service dashboard is read from top to bottom like a checklist: are users affected (request rate, errors, duration and the error budget), then where (by route, version or instance), then why (logs, traces, saturation). Profiling goes one level deeper, showing which functions use the CPU time; for an LLM service, token counts and cost join latency and errors as signals that matter.
+
 A dashboard edited by hand in the UI drifts, breaks silently when a metric is renamed, and is lost with the Grafana database. Provision it from files instead, like every other config in [[D10 - GitOps and Deployment Strategies]]:
 
 ```yaml

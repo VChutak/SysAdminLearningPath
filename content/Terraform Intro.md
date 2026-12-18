@@ -20,6 +20,17 @@ verified: 2026-12-14
 
 ## 1. The Problem: Clicking Through a Console Doesn't Scale or Survive
 
+> [!model] Mental model: you describe the result; providers turn it into API calls
+> You write what infrastructure should exist; Terraform compares that with its **state** (what it created before) and the real world, and plans the difference. It does not know any cloud itself: **providers** (AWS, libvirt, DNS, GitHub …) translate resources into the right API calls. That split is why the same workflow (`init`, `plan`, `apply`) works for almost anything that has an API.
+
+```layers
+title: How Terraform reaches real infrastructure
+.tf files | what should exist
+Terraform core | reads config and state, plans the difference
+providers | aws, libvirt, dns: translate to API calls
+real APIs | the cloud, the hypervisor, the DNS service
+```
+
 Creating a single VM, a firewall rule, and a storage bucket by hand through a cloud provider's web console works fine once. It breaks down immediately at any real scale or over any real amount of time:
 
 - **No record of what was actually done.** Six months later, nobody remembers which exact settings were clicked, in what order, or why.

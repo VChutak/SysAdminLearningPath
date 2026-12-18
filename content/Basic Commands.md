@@ -20,6 +20,20 @@ verified: 2026-12-17
 
 ## 1. Shell Invocation, Prompt Context & Path Resolution
 
+> [!model] Mental model: the shell is a loop that reads, expands, finds and runs
+> Every line you type goes through the same steps. The shell reads it, **expands** it (variables, `~`, `*` globs, quotes removed), splits it into words, **finds** what the first word means, **runs** it, and stores the result in `$?`. Most surprises at the prompt come from the expansion step: by the time `ls` runs, `*.log` has already been replaced by a list of names.
+
+```flow
+title: What happens to one command line
+you type: ls -l ~/*.log |
+-> 1. expand
+ls -l /home/alice/a.log /home/alice/b.log | variables, ~ and globs replaced
+-> 2. find the command
+/usr/bin/ls | alias, function, builtin, then PATH
+-> 3. run it
+output on screen | exit status saved in $?
+```
+
 Before executing any command on a production host, always verify three pieces of context: **Who am I?**, **Where am I?**, and **Which host am I on?**
 
 ```bash

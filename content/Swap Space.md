@@ -52,6 +52,9 @@ For partition/LV exercises, use the extra virtual disk from [[Adding Disks]] (e.
 
 ## 1. What Swap Is (and Isn't)
 
+> [!model] Mental model: an overflow shelf on disk for memory nobody is touching
+> When RAM runs short, the kernel can move **anonymous** memory (program data with no file behind it) that has not been used for a while to swap, freeing RAM for active work. Cached file data is not swapped: it is simply dropped and re-read later. A little swap use is healthy; constant swapping in and out (watch `si`/`so` in `vmstat`) means the machine needs more RAM.
+
 The kernel manages memory in **pages** (usually 4 KiB). Two big kinds:
 - **File-backed pages** (the **page cache**): cached file contents. They can simply be dropped and re-read from disk later.
 - **Anonymous pages**: program memory (heap, stack) with **no file behind it**. To free one, the kernel must **write it somewhere first**, and swap is that somewhere.

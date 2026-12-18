@@ -37,6 +37,22 @@ verified: 2026-12-17
 
 ## 1. The Help Ladder: Fastest to Deepest
 
+> [!model] Mental model: climb the help ladder only as far as you need
+> Help comes in layers, from quick to deep. First find out **what** the command is (`type`): a builtin's help is `help`, a program's quick summary is `--help`, the full reference is `man` (or `info` for GNU tools), and examples live in `/usr/share/doc` and the project's website. Most questions are answered on the first or second rung.
+
+```flow
+title: The help ladder, fastest first
+type cmd | builtin, alias, or a file?
+-> builtin
+help cmd | bash's own commands
+-> a program
+cmd --help | a one-screen summary
+-> need detail
+man cmd | the full reference; man -k when you do not know the name
+-> still stuck
+/usr/share/doc, project docs | examples and background
+```
+
 When you need to know how a command or config file works, climb from the top:
 
 ```text

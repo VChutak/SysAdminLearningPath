@@ -86,6 +86,9 @@ The rest of the note explains each finding. The fixed workflows from [[GitHub Ac
 
 ## 1. Least Privilege for the `GITHUB_TOKEN`
 
+> [!model] Mental model: a pipeline is a privileged machine that reads untrusted input
+> A CI runner holds credentials (tokens, cloud access, signing keys) and runs code triggered by anyone who can open a pull request. Securing it means limiting both sides: give each job only the permissions it needs, pin third-party code to exact commits, never paste untrusted event data into a shell, and replace stored keys with short-lived OIDC credentials that only certain branches can obtain.
+
 Every job gets a short-lived `GITHUB_TOKEN`. Depending on repository and organisation settings, its default can be read-only or read-write to most of the repository. Never rely on the default: declare it.
 
 ```yaml

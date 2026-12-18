@@ -35,6 +35,9 @@ verified: 2026-12-15
 
 ## 1. `ping`: Echo Request / Echo Reply, Nothing More
 
+> [!model] Mental model: the network's error reports
+> ICMP carries no application data; it is how routers and hosts report on IP itself: "echo reply" (I am here), "destination unreachable" (no route, port closed, needs fragmentation), "time exceeded" (TTL ran out). `ping` and `traceroute` are built on these messages, and Path MTU Discovery depends on them, which is why blocking all ICMP breaks things in subtle ways.
+
 ```bash
 ping -c 3 127.0.0.1
 ```

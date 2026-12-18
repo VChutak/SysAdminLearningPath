@@ -53,6 +53,20 @@ kubectl label ns shop pod-security.kubernetes.io/enforce=restricted pod-security
 
 ## 1. RBAC for a Deploy Pipeline
 
+> [!model] Mental model: three gates: who are you, may you, should this run
+> Every request to the API server passes three gates in order. **Authentication** decides who is asking (a user or a service account token). **Authorization** (RBAC) decides whether that identity may do this verb on this resource. **Admission** checks the object itself: Pod Security, ValidatingAdmissionPolicies or Kyverno can reject a pod that RBAC allowed, because it runs as root or uses an untrusted image.
+
+```flow
+title: A request to the API server
+authentication | who: user, or service account token
+-> known identity
+authorization: RBAC | may this identity create pods here?
+-> allowed
+admission | Pod Security, CEL policies, Kyverno
+-> passes
+stored in etcd | any gate can reject the request
+```
+
 The pipeline that deploys the shop needs to update Deployments in one namespace. It does not need Secrets, `exec`, deletes, or other namespaces.
 
 ```yaml

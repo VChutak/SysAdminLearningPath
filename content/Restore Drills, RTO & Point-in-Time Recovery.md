@@ -59,6 +59,20 @@ docker exec pg1 chown postgres /archive /backup
 
 ## 1. RPO and RTO
 
+> [!model] Mental model: RPO is how much you lose, RTO is how long you are down
+> The **recovery point objective** is how much data you can afford to lose, measured backwards from the failure: it decides how often you back up. The **recovery time objective** is how long you can be down, measured forwards: it decides how fast your restore must be. PostgreSQL point-in-time recovery restores a base backup and then replays archived WAL up to just before the mistake.
+
+```flow
+title: Restoring to just before a bad DELETE
+base backup | Sunday 02:00
+-> replay archived WAL
+recovery_target_time | 14:31:59, just before the DELETE
+-> stop there
+database restored | data loss: the RPO
+->
+service back | elapsed time: the RTO
+```
+
 | Term | Question | Set by | Lab example |
 | :--- | :--- | :--- | :--- |
 | **RPO** (recovery point objective) | How much data may we lose? | How often data leaves the system: backup interval, WAL archive frequency, replication lag | At most 60 seconds (`archive_timeout=60` forces a segment out at least every minute) |

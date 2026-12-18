@@ -60,6 +60,9 @@ Clean up: `rm -f ~/iolab/big.bin`. Always **delete test files** and run load tes
 
 ## 1. First Question: Is Storage Even the Problem?
 
+> [!model] Mental model: prove it is the disk, then name the pattern, then find the process
+> Slow systems are often blamed on storage without proof. Work in three steps: first confirm storage is the bottleneck (iowait, tasks in `D` state, I/O pressure in PSI); then classify the workload, because a disk can be limited by **IOPS** (many small requests), **throughput** (MB/s) or **latency** (each request is slow); and only then find which process is responsible.
+
 Don't start with `iostat`. Confirm the symptoms:
 ```bash
 uptime                                   # load average vs. number of CPUs (nproc)

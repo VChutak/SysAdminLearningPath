@@ -43,6 +43,22 @@ A namespace `debug` on the lab cluster. The demo app exits at start-up with `con
 
 ## 1. The Order That Finds Most Problems
 
+> [!model] Mental model: follow the same order every time
+> Kubernetes debugging is fast when you always take the same path: see the state (`get`), read the **events** (`describe`), read the container's logs (including `--previous` for a crash), then look inside (`exec` or `debug`), and only then suspect the node. Most problems reveal themselves at the second step.
+
+```flow
+title: The order that finds most problems
+kubectl get pods | status: Pending, CrashLoopBackOff, ImagePullBackOff
+->
+kubectl describe pod | events: scheduling, pulls, probes, OOM
+->
+kubectl logs (--previous) | what the app said before it died
+->
+kubectl exec or debug | look inside
+->
+the node | kubelet and container runtime logs
+```
+
 ```bash
 kubectl get pods -n NS -o wide                         # status, restarts, node
 kubectl describe pod POD -n NS                         # state, last state, events at the bottom

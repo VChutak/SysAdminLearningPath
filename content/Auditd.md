@@ -30,6 +30,21 @@ verified: 2026-12-14
 
 ## 1. What Problem auditd Solves That Logging Alone Doesn't
 
+> [!model] Mental model: a kernel flight recorder you program with rules
+> Normal logs record what programs choose to say. The kernel's audit subsystem records **what actually happened** (a file opened, a syscall made, a user changed) according to rules you load, and `auditd` writes each event to `/var/log/audit/audit.log` with who did it, even through `sudo` (the login UID). `ausearch` and `aureport` turn those raw records into answers.
+
+```flow
+dir: right
+title: From an action to an audit report
+rule | auditctl -w /etc/shadow -p wa -k shadow
+->
+kernel audit | records the event
+->
+auditd | writes audit.log
+->
+ausearch -k shadow | who, when, which program
+```
+
 [[System Logging|System Logging (rsyslog, journald)]] already covers application and system-level logging — but that logging only records what the *application itself* chose to log. A process reading a sensitive file, a user running a specific binary, or a file's permissions being changed doesn't automatically produce a log line anywhere unless something was specifically written to log it. `auditd` closes this gap by hooking directly into the **Linux kernel's own audit subsystem**, which can observe and record system calls themselves — file access, process execution, permission changes — regardless of whether the application involved does any logging of its own at all.
 
 This distinction matters in a very concrete way: a compliance requirement ("prove nobody read this file without authorization") or a forensic investigation ("what did this compromised account actually do") often can't be answered by application logs alone, because the activity in question may have left no application-level trace whatsoever. Kernel-level auditing is what makes these questions answerable.

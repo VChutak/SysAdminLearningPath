@@ -46,6 +46,9 @@ seq 1 20 > numbers.txt
 
 ## 1. Basic Use
 
+> [!model] Mental model: -f follows the file you opened, -F follows the name
+> `tail -f` keeps reading the file it opened, even after log rotation renames it away, so it goes quiet while the application writes to a brand-new file with the old name. `tail -F` follows the **name**: when the file is replaced, it reopens it. For rotating logs, `-F` is almost always what you want.
+
 ```bash
 tail access.log                    # last 10 lines
 tail -n 3 access.log               # last 3 lines   (short form: tail -3 access.log)

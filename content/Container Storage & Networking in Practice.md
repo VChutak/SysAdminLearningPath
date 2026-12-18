@@ -55,6 +55,16 @@ docker build -t lab/seed .
 
 ## 1. Three Kinds of Mounts
 
+> [!model] Mental model: the container is disposable, the data must not be
+> A container's own filesystem is a thin writable layer that disappears with the container. Anything worth keeping goes into a **named volume** (managed by the engine, seeded from the image on first use) or a **bind mount** (a host directory placed over the path, hiding what the image had there). Networking follows the same split: containers come and go, user-defined networks give them stable names.
+
+```layers
+title: Where a container's files live
+container layer | writable, deleted with the container
+named volume | survives, seeded from the image ;; bind mount | host directory, hides the image's files ;; tmpfs | RAM only
+image layers | read-only, shared by every container from this image
+```
+
 | Type | Syntax | Lives in | Use for |
 | :--- | :--- | :--- | :--- |
 | **Named volume** | `-v vol1:/data` | `/var/lib/docker/volumes/vol1/_data`, managed by Docker | Databases and any data the container owns |

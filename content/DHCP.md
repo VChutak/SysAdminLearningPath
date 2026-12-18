@@ -38,6 +38,21 @@ verified: 2026-12-15
 
 ## 1. The DORA Process: Discover, Offer, Request, Acknowledge
 
+> [!model] Mental model: a client with no address asks the whole room
+> A new client has no IP address and does not know the server, so it **broadcasts** from `0.0.0.0` to everyone on the segment. A server offers an address, the client broadcasts which offer it accepts, and the server confirms. The result is a **lease**: an address plus gateway and DNS, valid for a limited time and renewed long before it runs out. Broadcasts stop at routers, which is why other subnets need a relay agent.
+
+```flow
+dir: right
+title: DORA: how a client gets a lease
+Discover | client broadcast
+->
+Offer | server proposes an IP
+->
+Request | client broadcast: I take it
+->
+Ack | server confirms the lease
+```
+
 ```bash
 apt install isc-dhcp-client   # the dhclient tool, not installed by default on this image
 dhclient -v eth0               # request a lease on eth0, verbosely

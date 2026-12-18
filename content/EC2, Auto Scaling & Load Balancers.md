@@ -47,6 +47,20 @@ The Terraform project from [[VPC Networking on AWS]], with `compute.tf` added, a
 
 ## 1. Choosing an Instance
 
+> [!model] Mental model: the template says how, the group says how many, the load balancer says which
+> A **launch template** describes one instance: image, type, role, user data. An **Auto Scaling group** keeps the right number of them running across Availability Zones, replacing any that fail health checks. A **load balancer** sends traffic only to the healthy ones in its target group. Together they mean no single instance matters: any one can be replaced without anyone noticing.
+
+```flow
+title: The three pieces of a scalable service
+launch template | AMI, type, role, user data, IMDSv2
+-> used by
+Auto Scaling group | desired count across AZs
+-> registers instances in
+target group | health checks
+->
+Application Load Balancer | traffic to healthy targets only
+```
+
 Instance types are named `family` + `generation` + `attributes` + `.size`:
 
 ```text

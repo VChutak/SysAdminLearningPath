@@ -46,6 +46,9 @@ printf 'all:\n    echo hi\n' > Makefile.bad                 # recipe line indent
 
 ## 1. The Basics
 
+> [!model] Mental model: the reverse of expand, with the same tab stops
+> `unexpand` replaces runs of spaces with tabs wherever the run reaches a tab stop, so the text still lines up. By default it only converts **leading** spaces (indentation); `-a`, or any `-t`, converts runs anywhere in the line.
+
 ```bash
 unexpand lead.txt | cat -A               # ^Iindented$      8 leading spaces → 1 TAB
 unexpand inner.txt | cat -A              # a       b$       unchanged: inner spaces are NOT touched by default

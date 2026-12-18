@@ -71,6 +71,20 @@ ls -l logs/                                       # app.log (new, empty) + app.l
 
 ## 1. How `logrotate` Is Structured (`/etc/logrotate.conf` & `/etc/logrotate.d/`)
 
+> [!model] Mental model: rename, start fresh, tell the program, clean up
+> A program writes to an open **file descriptor**, not to a name. Rotation renames the file, creates a new empty one, and then has to make the program **reopen** its log (a signal or a reload); otherwise it keeps writing into the renamed file. `copytruncate` avoids the reopen by copying and emptying the file in place, at the cost of possibly losing lines written in between.
+
+```flow
+title: One rotation with create and postrotate
+app.log | the program holds it open
+-> rename
+app.log.1 | the program still writes here
+-> create a new app.log, then postrotate
+signal or reload | the program reopens app.log
+-> later runs
+compress, delete beyond rotate N | app.log.2.gz ... removed
+```
+
 - **`/etc/logrotate.conf`:** Global defaults (`weekly`, `rotate 4`, `create`, `dateext`, `include /etc/logrotate.d`).
 - **`/etc/logrotate.d/<app>`:** Per-service drop-in policies (`nginx`, `rsyslog`, `dnf`, `apt`, and your custom microservices).
 - **State file:** database recording the exact date each log file was last rotated. **RHEL:** `/var/lib/logrotate/logrotate.status`; **Ubuntu:** `/var/lib/logrotate/status`. (Older systems: `/var/lib/logrotate.status`.)

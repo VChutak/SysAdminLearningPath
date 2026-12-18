@@ -51,6 +51,17 @@ Verified on a systemd 255 system: `runlevel0.target → poweroff.target`, `runle
 
 ## 1. `systemd` Targets vs. Legacy SysVinit Runlevels
 
+> [!model] Mental model: targets are milestones on the way up
+> A target is a named milestone that groups units: reaching `multi-user.target` means networking, logins and normal services are up. Targets build on each other, so the default target pulls in everything below it. `rescue.target` stops at a minimal system with local filesystems and a root shell; `emergency.target` gives you a shell with almost nothing started, for when even mounting fails.
+
+```layers
+title: How the normal targets stack (each pulls in the ones below)
+graphical.target | display manager, desktop
+multi-user.target | network, sshd, your services: the server default
+basic.target | sockets, timers, paths
+sysinit.target | mounts from fstab, swap, udev
+```
+
 A **target** is a unit that does nothing by itself: it **groups other units** and marks a **stage of the boot**. Units attach to targets with `WantedBy=multi-user.target` (set when you `systemctl enable` a service). Targets can be **reached in parallel** and combined, whereas runlevels were exclusive numbered states run by shell scripts.
 
 | Legacy SysV runlevel | Modern `systemd` target unit | Operational state & purpose |

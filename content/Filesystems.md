@@ -54,6 +54,17 @@ Clean up: `sudo losetup -d /dev/loop0 /dev/loop1 && rm /var/tmp/fs*.img`. Snapsh
 
 ## 1. What a Filesystem Is (and What a Journal Does)
 
+> [!model] Mental model: an index on top of raw blocks, with a diary for crashes
+> A disk is only numbered blocks. A filesystem adds an **index**: inodes for each file's metadata, directories that map names to inodes, and maps of free space. The **journal** is a diary of metadata changes written before they are applied, so after a crash the filesystem replays or discards half-finished changes in seconds instead of scanning the whole disk.
+
+```layers
+title: What a filesystem adds to a block device
+directories | names mapped to inode numbers
+inodes | owner, mode, size, timestamps, where the blocks are ;; journal | pending metadata changes, replayed after a crash
+data blocks | file contents
+block device | /dev/sdb1 or an LV: just numbered blocks
+```
+
 | Concept | Meaning |
 | :--- | :--- |
 | **Block** | The unit of allocation, usually **4 KiB** |

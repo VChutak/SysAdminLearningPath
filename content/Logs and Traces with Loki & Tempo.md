@@ -65,6 +65,21 @@ Loki needs `allow_structured_metadata: true` in `limits_config` (the default in 
 
 ## 1. How OTLP Logs Land in Loki
 
+> [!model] Mental model: pick the streams by label, then search inside them
+> Loki indexes only the **labels** of a log stream, not the text of each line. A LogQL query therefore first selects streams with labels, which is cheap, then filters and parses lines inside them, which is work. Keep labels few and low-cardinality, and put per-request details like a trace ID in structured metadata. A trace ID in a log line is the bridge from "this failed" to the exact trace in Tempo.
+
+```flow
+dir: right
+title: How a LogQL query runs
+{service="api"} | label index: picks streams
+->
+line filter: "error" | scans lines in those streams
+->
+parser: json | extracts fields
+->
+results | trace_id links to Tempo
+```
+
 Loki indexes only **labels**; everything else is stored compressed and scanned at query time. For OTLP, Loki turns a few **resource attributes** into labels by default (`service_name`, `service_namespace`, `deployment_environment_name`, `k8s_*` names and some others) and stores the remaining attributes as **structured metadata**: key-value pairs next to each line, filterable but not indexed.
 
 ```bash

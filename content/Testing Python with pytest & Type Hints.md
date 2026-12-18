@@ -52,6 +52,9 @@ mkdir -p tests
 
 ## 1. The First Test
 
+> [!model] Mental model: a test is a small program that checks one promise
+> A pytest test is a function whose name starts with `test_` and that uses plain `assert`. Good tests check one behaviour each and never depend on the outside world: disks, commands, the clock and the network are replaced with fakes (`tmp_path`, `monkeypatch`, mock transports), so the suite runs in milliseconds anywhere. Type hints plus `mypy` catch a different class of bug before any test runs.
+
 `pytest` finds files named `test_*.py`, runs every function named `test_*`, and treats a plain `assert` as the check. Create `tests/test_diskcheck.py`:
 
 ```python

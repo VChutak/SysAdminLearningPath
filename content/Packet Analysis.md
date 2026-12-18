@@ -39,6 +39,21 @@ verified: 2026-12-15
 
 ## 1. A Complete, Real Capture: Watching an HTTP Request Happen
 
+> [!model] Mental model: a capture shows the truth on the wire
+> `tcpdump` records packets as the interface sees them, so it settles arguments: did the SYN arrive, did anyone answer, was it refused or silently dropped? Three patterns cover most cases: a healthy handshake (SYN, SYN-ACK, ACK), a refusal (SYN answered by RST), and a drop (SYN repeated with nothing back).
+
+```flow
+dir: right
+title: The healthy TCP handshake in tcpdump flags
+client: [S] | SYN: I want to connect
+->
+server: [S.] | SYN-ACK: so do I
+->
+client: [.] | ACK: connected
+->
+data: [P.] | the request
+```
+
 ```bash
 tcpdump -i lo -n -c 10 'port 8777'
 ```

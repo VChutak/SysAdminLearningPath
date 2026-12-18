@@ -55,6 +55,9 @@ Use a lab VM. **Don't** test brute-force tools or lockouts against servers you d
 
 ## 1. Where Authentication Logs Live Across Distributions
 
+> [!model] Mental model: every login leaves a trail in more than one place
+> Authentication events (SSH, `sudo`, `su`, console logins) are produced by sshd and PAM and collected by **journald** first. rsyslog, if present, copies them into a text file: `/var/log/secure` on RHEL, `/var/log/auth.log` on Ubuntu. `last` and `lastb` read separate login records, and auditd keeps its own tamper-resistant trail. When one source is empty, the event is usually in another.
+
 | Distribution family | Traditional text log file (rsyslog) | Journal query |
 | :--- | :--- | :--- |
 | **Ubuntu** | **`/var/log/auth.log`** (rotated `.1`, `.2.gz` …) | `sudo journalctl -u ssh` · `sudo journalctl SYSLOG_FACILITY=4 + SYSLOG_FACILITY=10` |

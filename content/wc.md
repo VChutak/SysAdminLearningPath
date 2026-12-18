@@ -45,6 +45,9 @@ printf 'no newline at end' > no-eol.txt
 
 ## 1. What It Counts
 
+> [!model] Mental model: wc -l counts newline characters, not lines
+> `wc` counts what is actually in the bytes: `-l` counts newline characters, `-c` bytes, `-m` characters. A file whose last line has no trailing newline therefore reports one line fewer than you see, and `-c` and `-m` differ as soon as the text contains multibyte characters such as é.
+
 ```bash
 wc access.log            #   8  80 636 access.log      lines, words, bytes, name
 wc -l access.log         # lines (number of newline characters)

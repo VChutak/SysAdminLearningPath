@@ -52,6 +52,9 @@ python3 -m venv ~/of && ~/of/bin/pip install openfeature-sdk
 
 ## 1. Deploy Is Not Release
 
+> [!model] Mental model: deploying puts code on servers, a flag decides who runs it
+> A feature flag separates two moments that used to be one: **deploy** (the code is on the servers, switched off) and **release** (the flag turns it on, for some users or all). Turning a feature off becomes a configuration change instead of a rollback. Because a flag lookup that fails returns the **default** value, the default must always be the safe choice, usually "off".
+
 | | Deployment | Release |
 | :--- | :--- | :--- |
 | What | New code runs in production | Users see the new behaviour |

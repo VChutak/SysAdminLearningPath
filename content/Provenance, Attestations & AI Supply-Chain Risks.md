@@ -69,6 +69,17 @@ cat offline.json
 
 ## 1. Signature, Attestation, Provenance
 
+> [!model] Mental model: a signature says who, an attestation says what, provenance says how
+> A **signature** proves who published an artifact and that it has not changed. An **attestation** is a signed statement about an artifact, identified by its digest: "this is its SBOM", "these tests passed". **Provenance** is the attestation about how it was built: from which source commit, by which builder, with which steps. Verifying them before deploy turns "we trust our pipeline" into something you can check.
+
+```layers
+title: What each one proves about image sha256:ab12
+provenance | how: source commit, builder, build steps
+attestation | what: a signed statement such as the SBOM or test results
+signature | who: the identity that signed, and that nothing changed
+digest sha256:ab12 | the exact artifact all of them refer to
+```
+
 | | Answers | Example |
 | :--- | :--- | :--- |
 | **Signature** | Did this identity publish exactly these bytes? | `cosign sign` |

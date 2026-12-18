@@ -21,6 +21,9 @@ verified: 2026-12-14
 
 ## 1. `grep`: Pattern Searching & Regex Filtering
 
+> [!model] Mental model: pick rows, then count them
+> These tools work on whole lines. `grep` keeps lines that **match** a pattern, `head` and `tail` keep lines by **position**, and `wc` and `nl` **count** or number what is left. Chain them in that order: narrow the lines down first, then measure.
+
 GNU `grep` supports three regex engines:
 - **Basic Regular Expressions (BRE — default):** Requires escaping `+`, `?`, `|`, `(`, `)`.
 - **Extended Regular Expressions (`grep -E` — modern standard, replaces legacy `egrep`):** Clean regex syntax (`error|fatal|panic`, `50[0-4]`).

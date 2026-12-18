@@ -33,6 +33,21 @@ verified: 2026-12-15
 
 ## 1. The Core Idea (One Paragraph, Since ICMP Already Did the Work)
 
+> [!model] Mental model: TTL makes each router reveal itself
+> Every IP packet has a TTL that each router lowers by one; a router that brings it to zero drops the packet and sends back "time exceeded" from its own address. `traceroute` sends probes with TTL 1, 2, 3 … so each hop in turn announces itself. A `* * *` line only means that hop did not answer probes; if later hops answer, nothing is lost there.
+
+```flow
+dir: right
+title: How traceroute finds the hops
+TTL=1 | first router replies: time exceeded
+->
+TTL=2 | second router replies
+->
+TTL=3 | third router replies
+->
+TTL=n | the target answers itself
+```
+
 Traceroute sends a sequence of probes with a deliberately increasing TTL — 1, then 2, then 3, and so on. The probe with TTL=1 dies at the very first router, which replies "Time to live exceeded" (ICMP Type 11) and reveals its own address. The probe with TTL=2 dies at the second router, revealing *its* address. This repeats, one hop further each round, until a probe finally reaches the real destination — which responds differently (a real answer, or "port unreachable") because it didn't need to decrement TTL to zero; it just processed the packet. Every single line of traceroute output is a side effect of a packet deliberately being killed one hop earlier than the last one.
 
 ---

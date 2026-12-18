@@ -52,6 +52,9 @@ Everything below can be run inside `~/lab/move`. If you break something, `rm -rf
 
 ## 1. `mv` Basics: Move and Rename Are the Same Thing
 
+> [!model] Mental model: on one filesystem, mv only rewrites a label
+> Inside one filesystem, `mv` does not touch the data: it removes the name from one directory and adds it to another, which is why moving a 50 GB file is instant and keeps its inode. Across filesystems that is impossible, so `mv` quietly **copies, then deletes** the original: slow, and interrupted halfway it can leave two partial copies. Check with `df` whether source and target are on the same filesystem before moving anything large.
+
 Linux has **no separate "rename" command for a single file**. Renaming is just moving a file to a new name in the same directory.
 
 ```bash

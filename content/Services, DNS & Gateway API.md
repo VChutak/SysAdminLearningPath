@@ -45,6 +45,20 @@ The cluster and the `api` Deployment (three pods, `app=api`, port 8080) from [[K
 
 ## 1. Services
 
+> [!model] Mental model: a stable name in front of pods that come and go
+> Pods are replaced all the time and get new IPs. A **Service** gives a set of pods one stable name and virtual IP: cluster DNS answers the name with that IP, and the node's proxy rules translate it to the address of a ready pod, taken from EndpointSlices that follow the label selector. A Gateway does the same for traffic from outside, routing by host, path or header to Services.
+
+```flow
+title: From a name to a pod
+web.shop.svc.cluster.local | the app connects by name
+-> CoreDNS
+ClusterIP 10.96.40.12 | virtual: no interface has it
+-> kube-proxy rules
+EndpointSlice | ready pods that match the selector
+-> DNAT
+pod 10.244.1.7:8080 | one of the ready pods
+```
+
 ```yaml
 apiVersion: v1
 kind: Service

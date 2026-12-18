@@ -55,6 +55,17 @@ To practise without the internet, build the tiny local repository from **Section
 
 ## 1. The Vocabulary (Mapped to What You Know)
 
+> [!model] Mental model: an app plus a shared runtime, both pulled from a remote
+> A Flatpak **app** carries only its own code; the libraries it needs come from a **runtime** that many apps share (for example, a GNOME or freedesktop runtime). Both are fetched from a **remote** (a repository like Flathub) and run in a sandbox, separate from the system's RPM or deb packages. Updating the host does not update them, and removing an app can leave its runtime behind until you clean up.
+
+```layers
+title: What a Flatpak app runs on
+app | org.example.Editor: the program only
+runtime | shared libraries, used by many apps
+sandbox (bubblewrap) | limited view of files and devices
+host kernel | the same kernel as everything else
+```
+
 | Flatpak term | Closest `dnf` idea | What it is |
 | :--- | :--- | :--- |
 | **Remote** | A repository in `/etc/yum.repos.d/` | A server or directory (an OSTree repository) that offers apps and runtimes |

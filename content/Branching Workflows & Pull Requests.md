@@ -54,6 +54,21 @@ cd ../bob && git pull -q origin main
 
 ## 1. Trunk-Based Development
 
+> [!model] Mental model: short-lived branches that come home every day or two
+> Trunk-based development keeps `main` always releasable and makes every branch small and short-lived: branch, make one focused change, open a pull request, let CI and a reviewer check it, merge, delete the branch. Long-lived branches drift away from `main` and turn merging into a project of its own. The merge method (merge commit, squash, rebase) only decides how that history looks afterwards.
+
+```flow
+dir: right
+title: The life of a short-lived branch
+branch from main | one focused change
+->
+small commits | push often
+-> open PR
+CI and review | required checks
+-> merge
+main | branch deleted
+```
+
 One long-lived branch, `main` (the trunk), is always releasable. Every change is a **short-lived branch** off `main`, merged back within a day or two through a pull request. Releases are tags on `main` (see [[Commit Conventions, Tags & Releases]]); unfinished work hides behind a **feature flag** instead of living on a branch for weeks.
 
 ```text

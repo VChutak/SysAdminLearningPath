@@ -21,6 +21,9 @@ verified: 2026-12-17
 
 ## 1. Why This Is a Distinct Skill From Knowing the Tools
 
+> [!model] Mental model: stabilise first, explain later, and write it down
+> During an incident, knowing the tools is not enough: you need an order of work. Stabilise (stop the damage), triage (how big, who is affected), ask **what changed** (most incidents follow a change), fix or roll back, and verify. A runbook captures that order for one known failure so the next person, at 3 a.m., does not have to rediscover it.
+
 Knowing `tcpdump`, `sar`, and `journalctl` individually doesn't automatically make someone good at incident response — the actual hard part is **triage under uncertainty and time pressure**: deciding, within the first two minutes of an alert firing, whether this is a disk-full problem, a network partition, a bad deploy, or a dependency outage, *before* spending twenty minutes running the wrong diagnostic commands down an unrelated path. Experienced sysadmins aren't faster at typing commands — they're faster at correctly guessing which command to run *first*, based on pattern recognition built from having seen the same handful of failure shapes recur many times before.
 
 ---

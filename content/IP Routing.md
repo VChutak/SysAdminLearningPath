@@ -33,6 +33,9 @@ verified: 2026-12-15
 
 ## 1. The Routing Table: What It Actually Is
 
+> [!model] Mental model: the most specific route wins
+> For every packet the kernel looks at its routing table and picks the route whose network **most specifically** matches the destination (the longest prefix). A `/32` beats a `/24`, which beats the default route `0.0.0.0/0`, which matches everything and is used only when nothing else does. Only between equally specific routes does the **metric** decide. `ip route get <address>` shows the result of that choice for one destination.
+
 ```bash
 ip route show
 ```

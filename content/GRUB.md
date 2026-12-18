@@ -45,6 +45,18 @@ verified: 2026-12-14
 
 ## 1. Where GRUB Fits in the Boot Process
 
+> [!model] Mental model: edit the source, then regenerate
+> GRUB reads a generated configuration, so the files you edit are not the ones it reads. On Ubuntu you change `/etc/default/grub` and run `update-grub` to rebuild `grub.cfg`. On RHEL each kernel has its own Boot Loader Specification entry in `/boot/loader/entries/`, and `grubby` edits them. Pressing `e` at the menu changes one boot only, which is exactly what you want for rescue work.
+
+```flow
+title: Making a kernel option permanent
+/etc/default/grub or grubby | Ubuntu edits the file, RHEL runs grubby
+-> update-grub on Ubuntu; grubby writes directly
+grub.cfg and /boot/loader/entries/ | what GRUB reads
+-> next boot
+kernel command line | check with cat /proc/cmdline
+```
+
 ```text
  Power on
    │

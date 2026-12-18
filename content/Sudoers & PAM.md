@@ -37,6 +37,17 @@ verified: 2026-12-14
 
 ## 1. Sudo in One Sentence
 
+> [!model] Mental model: PAM is a stack of checks every login passes through
+> Programs that authenticate (login, sshd, sudo, su) do not check passwords themselves; they ask **PAM**, which runs the stack of modules configured for that service in `/etc/pam.d/`. Each stack has four kinds of steps: **auth** (who are you?), **account** (are you allowed now?), **password** (changing it), **session** (set up and tear down). Control flags decide whether one failing module ends the whole check.
+
+```layers
+title: What PAM runs for one service, such as sshd
+auth | prove identity: pam_unix (password), pam_faillock
+account | allowed now? expired, locked, access rules
+password | rules for changing it: pam_pwquality
+session | set up: limits, home directory, logging
+```
+
 `sudo` ("substitute user, do") lets an authorized user run a command as another user — almost always root — without sharing the root password itself, while logging exactly who ran what and when. This is the entire reason production systems disable direct root login (see [[SSH & Tunneling|SSH Hardening]]/[[18 - Security Hardening]]) and instead grant specific admins sudo access: accountability and least-privilege, rather than a shared, anonymous root credential.
 
 ```bash

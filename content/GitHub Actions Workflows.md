@@ -52,6 +52,16 @@ mkdir -p .github/workflows
 
 ## 1. Anatomy of a Workflow
 
+> [!model] Mental model: workflows contain jobs, jobs contain steps
+> A workflow file says **when** to run (triggers) and **what**: jobs. Each job gets a fresh runner and runs its steps in order; jobs run in parallel unless `needs:` orders them, and they share nothing unless you pass outputs or artifacts. A step either runs a shell command (`run:`) or calls a reusable action (`uses:`).
+
+```layers
+title: The structure of a GitHub Actions workflow
+workflow | on: push, pull_request: the triggers
+job: lint, job: test | each on a fresh runner, parallel unless needs: says otherwise
+steps | uses: actions/checkout, run: make test: in order inside one job
+```
+
 `.github/workflows/ci.yml`:
 
 ```yaml

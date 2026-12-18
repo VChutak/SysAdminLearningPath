@@ -57,6 +57,16 @@ Public key: age16svm5n0gpxyca8zn4fxmaynungpudh2gqtf70xvhkdlvwjm9jvkqalaa9q
 
 ## 1. Encrypt a Secret with SOPS
 
+> [!model] Mental model: encrypt the values, leave the shape readable
+> SOPS encrypts only the **values** in a YAML or JSON file, so keys and structure stay readable and diffs stay useful. Each file has a random data key that encrypts the values; that data key is itself encrypted once for every recipient (an age key, a cloud KMS key). A MAC over the whole file means any edit outside SOPS, even to a plain-text part, makes it refuse to decrypt.
+
+```layers
+title: Inside a SOPS-encrypted file
+data: password: ENC[AES256_GCM,...] | values encrypted, keys readable
+sops: age recipients | the data key, encrypted once per recipient
+sops: mac | covers the whole file: edits outside sops break decryption
+```
+
 SOPS encrypts the **values** of a YAML, JSON, ENV or INI file and leaves the keys readable, so diffs and reviews still make sense.
 
 ```yaml

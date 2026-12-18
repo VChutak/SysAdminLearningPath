@@ -36,6 +36,19 @@ verified: 2026-12-15
 
 ## 1. Web Server vs. Reverse Proxy: Two Different Jobs
 
+> [!model] Mental model: one front door for many back rooms
+> A web server answers requests itself, typically with files. A **reverse proxy** stands in front of applications: it accepts the client's connection, terminates TLS, picks a backend, forwards the request, and passes the answer back. Clients only ever see the proxy, which is why the backend needs headers like `X-Forwarded-For` to know the real client, and why a 502 or 504 means "the proxy could not get a good answer from the backend".
+
+```flow
+dir: right
+title: A request through a reverse proxy
+client | HTTPS to shop.example.com
+-> TLS ends here
+nginx or HAProxy | adds X-Forwarded-For
+-> plain HTTP
+app backends | 127.0.0.1:9001, :9002
+```
+
 | | Web server (serving directly) | Reverse proxy |
 | :--- | :--- | :--- |
 | What it does | Reads files from disk, or runs/talks to an app, and responds itself | Receives the request, forwards it to a backend, relays the backend's response back |

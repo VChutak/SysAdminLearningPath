@@ -50,6 +50,15 @@ git add . && git commit -qm "Initial layout"
 
 ## 1. Worktrees: Several Branches Checked Out at Once
 
+> [!model] Mental model: one repository, several checked-out folders
+> All of a repository's history lives in one `.git` object store. A **worktree** is an extra folder that checks out a different branch from that same store, so you can work on a fix while a long build or an AI agent runs in another folder, without a second clone or constant stashing. Each branch can be checked out in only one worktree at a time.
+
+```layers
+title: Worktrees share one object store
+~/repo | main ;; ~/repo-hotfix | fix/login ;; ~/repo-agent | feat/report
+.git object store | all commits and branches, shared by every worktree
+```
+
 Without worktrees, an urgent fix in the middle of a feature means `git stash`, `git switch`, fix, switch back, `git stash pop`, and rebuilding everything twice. A **worktree** is a second working directory attached to the same repository: same history and objects, a different branch checked out. Tested:
 
 ```bash

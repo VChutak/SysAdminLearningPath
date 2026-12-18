@@ -35,6 +35,9 @@ verified: 2026-12-15
 
 ## 1. Reading the Output Correctly
 
+> [!model] Mental model: one round trip of a tiny question
+> `ping` sends an ICMP echo request and times the reply. It proves the host's IP stack answers and measures round-trip latency and loss along the path, nothing more: a server can answer ping while its web service is down, and a healthy server can ignore ping because a firewall drops ICMP. Read it as evidence about the path, not about the application.
+
 ```bash
 ping -c 5 127.0.0.1
 ```

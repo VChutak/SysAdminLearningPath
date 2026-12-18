@@ -54,6 +54,22 @@ Why Toxiproxy and not `tc netem`? Kernel-level latency needs the `sch_netem` mod
 
 ## 1. An Experiment, Not Random Breakage
 
+> [!model] Mental model: a hypothesis, tested on purpose, with a way to stop
+> A chaos experiment is a science experiment, not random breakage. Define the **steady state** you can measure, predict what will happen when a failure is injected, limit the **blast radius**, and agree in advance on the condition that stops it. The surprises it finds (a frozen dependency hanging every request, a retry storm) are then fixed with timeouts, retries with backoff and jitter, and circuit breakers.
+
+```flow
+title: One chaos experiment
+steady state | e.g. 99% of checkouts under 300 ms
+->
+hypothesis | "if the cache dies, checkouts slow but succeed"
+->
+inject the failure | small blast radius, abort condition set
+->
+observe | did the steady state hold?
+-> no
+fix and repeat | timeouts, retries, circuit breakers
+```
+
 1. **Steady state**: what "working" looks like in numbers. Here: 50 checkouts per second, under 1% errors, p95 under 50 ms.
 2. **Hypothesis**: what you expect to happen. Written *before*, so the result can surprise you.
 3. **Blast radius**: what can be affected. Start in a test environment, then a small share of production traffic, never everything at once.

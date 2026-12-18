@@ -50,6 +50,9 @@ You need credentials to make real calls. The simplest is a browser sign-in with 
 
 ## 1. Tokens, Context and Price
 
+> [!model] Mental model: a stateless request, paid per token both ways
+> Each API call is independent: you send the model name, a limit on output, and the **whole conversation** you want it to consider; nothing is remembered between calls unless you send it again. You pay for input and output **tokens** (pieces of words), so long prompts and long answers cost more, and the response tells you how many were used and why it stopped. Treat the reply as untrusted input: validate structured output before your script acts on it.
+
 Models read and write **tokens**: pieces of words, about 4 characters of English each (code and non-English text use more). Everything is measured in them:
 
 | Term | Meaning |

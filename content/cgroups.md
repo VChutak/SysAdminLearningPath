@@ -21,6 +21,16 @@ verified: 2026-12-17
 
 ## 1. Two Versions, and Which One You Have
 
+> [!model] Mental model: a tree of groups, each with a budget
+> Every process belongs to exactly one cgroup, and cgroups form a tree under `/sys/fs/cgroup`. Controllers attach limits and accounting to a group (memory, CPU, I/O, number of processes), and they apply to everything inside it, children included. systemd builds that tree for you: each service gets its own group inside a slice, so `MemoryMax=` on a unit is a cgroup limit.
+
+```layers
+title: The cgroup tree systemd builds
+/sys/fs/cgroup | the root
+system.slice | services ;; user.slice | login sessions
+nginx.service | memory.max, cpu.max, pids.max apply to all its processes ;; user-1000.slice | your session
+```
+
 | | cgroup v1 (legacy) | cgroup v2 (current) |
 | :--- | :--- | :--- |
 | Layout | **One hierarchy per controller** (`/sys/fs/cgroup/memory/`, `/sys/fs/cgroup/cpu/`, ...) | **One unified tree** at `/sys/fs/cgroup/`, all controllers together |

@@ -50,6 +50,9 @@ For the NFS and autofs labs (section 6), you'll use **two VMs**: e.g. the RHEL V
 
 ## 1. What's Mounted Where?
 
+> [!model] Mental model: mounting grafts a filesystem onto a directory
+> `mount` attaches a filesystem at a directory (the **mount point**), and from then on everything under that path comes from the new filesystem; whatever was in the directory before is hidden, not deleted. `/etc/fstab` is the list of grafts to make at every boot, so a wrong line there can stop the boot: test new lines with `findmnt --verify` and `mount -a` before rebooting.
+
 ```bash
 findmnt                                   # tree of all mounts: TARGET, SOURCE, FSTYPE, OPTIONS
 findmnt -t xfs,ext4,vfat,nfs4,cifs        # only "real" filesystems (hide proc/sys/cgroup/tmpfs)

@@ -58,6 +58,9 @@ Clean up afterwards with `sudo systemctl reset-failed`.
 
 ## 1. Anatomy of `systemctl status`
 
+> [!model] Mental model: three questions in one status line
+> `systemctl status` answers three separate questions. **Load**: did systemd find and parse the unit file (`loaded`, `not-found`, `masked`)? **Active**: is it up, down, or failed, in general terms? **Sub**: the detail for this unit type (`running`, `exited`, `dead`, `auto-restart`). Reading them separately avoids classic mistakes, such as treating `active (exited)` as broken or `active (running)` as healthy.
+
 ```text
 ● nginx.service - The nginx HTTP and reverse proxy server
      Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: disabled)

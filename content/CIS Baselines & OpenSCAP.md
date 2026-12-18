@@ -34,6 +34,21 @@ verified: 2026-12-14
 
 ## 1. The Problem: "Harden the Server" Is Not a Checklist
 
+> [!model] Mental model: a checklist a machine can run
+> "Harden the server" becomes testable once it is a checklist: the CIS Benchmarks (or STIGs) list hundreds of specific settings. SCAP content is that checklist in machine-readable form, and `oscap` evaluates a system against a chosen **profile**, producing a report of passes and failures and, if you want, remediation scripts. Run it before and after changes, and treat the report as evidence, not as the goal.
+
+```flow
+dir: right
+title: Scanning a system against a baseline
+profile | e.g. CIS Level 1 Server
+-> oscap xccdf eval
+system checked | hundreds of rules
+->
+report | pass and fail per rule
+-> optional
+remediation | Ansible or Bash fixes
+```
+
 A new sysadmin told to "harden this server" with no further specifics faces an impossible task — hardening touches dozens of unrelated areas (SSH config, firewall rules, PAM policy, file permissions, unused services, audit rules, and more), and without a defined standard, two different admins will reasonably disagree about what's "enough." **Security benchmarks** solve this by publishing a specific, numbered, testable list: exact settings, exact file permissions, exact configuration values — removing ambiguity about what "hardened" actually means for a given environment.
 
 ---

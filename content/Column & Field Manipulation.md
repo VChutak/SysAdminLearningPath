@@ -23,6 +23,9 @@ verified: 2026-12-14
 
 ## 1. `cut`: Fast Single-Delimiter & Byte/Character Slicing
 
+> [!model] Mental model: a line is a row, a delimiter makes columns
+> These tools treat text as a table: each line is a row, and a **delimiter** splits it into fields. Each tool assumes a different kind of delimiter: `cut` exactly one character, `awk` runs of whitespace by default, `tr` single characters only. Most "wrong column" bugs are a delimiter mismatch, such as `cut -d' '` on output aligned with several spaces. Real CSV (quoted commas) is not a delimiter problem at all; use a CSV-aware tool.
+
 **`cut`** extracts columns from each line using a **single-character delimiter (`-d`)** or fixed character offsets (`-c`):
 
 ```bash

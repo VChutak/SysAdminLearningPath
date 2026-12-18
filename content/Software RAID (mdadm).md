@@ -33,6 +33,9 @@ verified: 2026-12-14
 
 ## 1. The Core Tradeoff Every RAID Level Makes
 
+> [!model] Mental model: every RAID level trades capacity for safety or speed
+> RAID combines disks into one block device. Striping (RAID 0) adds speed and capacity but no safety; mirroring (RAID 1) and parity (RAID 5, 6) spend capacity so that the array survives one or two failed disks; RAID 10 combines both. It protects against a disk dying, not against deleting a file, corruption or ransomware: RAID is not a backup.
+
 Every RAID level is a different answer to the same three competing goals, and no level maximizes all three at once:
 
 | Goal | What it means |

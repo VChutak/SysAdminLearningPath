@@ -72,6 +72,9 @@ ip netns exec srv nft list ruleset
 
 ## 1. How Linux Filtering Works
 
+> [!model] Mental model: first match wins, and the policy catches the rest
+> A firewall chain is a list of rules read **top to bottom**; the first rule that matches a packet decides its fate, and the chain's **policy** applies when nothing matches. A default-deny setup allows what you need (established connections, SSH, web) and lets the policy drop the rest. What the client sees depends on how a packet is refused: a drop looks like a timeout, a reject like "connection refused".
+
 ### Netfilter and its hooks
 Packets pass through fixed **hook points** in the kernel. A rule set attaches **chains** to those hooks:
 

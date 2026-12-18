@@ -47,6 +47,16 @@ For `kubectl top` and the autoscaler you need metrics-server. The lab built it f
 
 ## 1. The Deployment
 
+> [!model] Mental model: requests are for the scheduler, limits are for the kernel
+> A **request** is what the scheduler reserves: a pod is placed only on a node with that much unreserved room. A **limit** is enforced by the kernel while it runs: above its CPU limit a container is slowed (throttled), above its memory limit it is killed (`OOMKilled`). Probes tell Kubernetes whether to send it traffic (readiness) or restart it (liveness), and autoscalers change how many pods there are, based on usage measured against the requests.
+
+```layers
+title: One container's resources
+memory limit | above it: OOMKilled ;; CPU limit | above it: throttled, not killed
+actual usage | can rise above the request, up to the limit
+request | reserved by the scheduler; the HPA measures against it
+```
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment

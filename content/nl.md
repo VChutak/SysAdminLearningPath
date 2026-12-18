@@ -44,6 +44,9 @@ printf 'alpha\n\nbeta\n\ngamma\n' > blanks.txt          # 5 lines, 2 of them emp
 
 ## 1. The Basics
 
+> [!model] Mental model: numbers are a view added on output
+> `nl` never changes the file; it prints each line with a number in front. Its default skips empty lines (`-b t`), so its numbers can differ from the real line numbers that `sed`, `vim` or an error message use. When you need a line number to act on, use `grep -n` or `cat -n`, which count every line.
+
 ```bash
 nl blanks.txt                 #      1	alpha
                               #       	             (blank line: NOT numbered)

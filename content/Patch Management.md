@@ -18,6 +18,9 @@ verified: 2026-12-14
 
 ## 1. The Core Tension: Security vs. Stability
 
+> [!model] Mental model: every update is a trade between two risks
+> Not patching leaves known holes open; patching risks breaking something that works. Good patch management makes both risks smaller: security updates applied automatically and quickly, everything else in planned batches, staging before production, and a tested way back (snapshots, previous kernel). Live patching narrows the gap further by fixing the kernel without a reboot, but it does not replace the reboot forever.
+
 Every patch management decision balances the same two risks:
 
 | Risk of patching too slowly | Risk of patching too automatically |

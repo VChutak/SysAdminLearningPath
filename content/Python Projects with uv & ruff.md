@@ -59,6 +59,19 @@ cd diskcheck
 
 ## 1. What `uv init --package` Makes
 
+> [!model] Mental model: declare, lock, realise
+> A project's `pyproject.toml` **declares** what it needs in loose terms ("httpx 0.28 or newer"). `uv.lock` **pins** the exact versions of everything, including dependencies of dependencies, so every machine gets the same set. The `.venv` folder is the lock **realised** on this machine, and can be thrown away and rebuilt at any time. `ruff` keeps the code itself consistent.
+
+```flow
+dir: right
+title: How uv turns intent into an environment
+pyproject.toml | what you need, loosely
+-> uv lock
+uv.lock | exact versions, committed
+-> uv sync
+.venv | installed here, disposable
+```
+
 ```text
 diskcheck/
 ├── .gitignore

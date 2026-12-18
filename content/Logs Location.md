@@ -57,6 +57,15 @@ Remove the test cron job afterwards: `crontab -l | grep -v labcron | crontab -`.
 
 ## 1. Who Writes Logs? The Four Writers
 
+> [!model] Mental model: find the writer, and you find the log
+> Every log has a writer, and there are only four kinds: **journald** (everything from systemd services and the kernel), **rsyslog** (text copies under `/var/log`), **auditd** (security events in `/var/log/audit/`), and **applications** that write their own files. To find an unfamiliar program's log, work out which writer it uses: its unit's journal, its config file's log path, or the files it has open (`lsof -p`).
+
+```layers
+title: The four writers of logs
+journald | journalctl: services, kernel, syslog() ;; rsyslog | /var/log/messages or syslog
+auditd | /var/log/audit/audit.log ;; applications | their own files, e.g. /var/log/nginx/
+```
+
 ```text
   Programs, services, kernel
         │

@@ -32,6 +32,19 @@ verified: 2026-12-14
 
 ## 1. The Threat: Automated Brute-Force and Credential Stuffing
 
+> [!model] Mental model: read the logs, count failures, ban the source
+> fail2ban watches log files (or the journal), matches failed logins with a regular expression, and counts them per IP. When one address fails too often within a time window, it runs an action, usually a firewall rule that bans that IP for a while. It reduces noise and slows guessing; it does not replace key-only SSH or strong passwords.
+
+```flow
+dir: right
+title: One fail2ban jail
+log lines | Failed password from 203.0.113.9
+-> filter regex
+count per IP | within findtime
+-> maxretry reached
+action | firewall ban for bantime
+```
+
 Any server with SSH exposed to the internet will, within minutes of going online, start receiving automated login attempts — not from a targeted human attacker, but from botnets continuously scanning the entire internet for any reachable SSH port and trying common usernames (`root`, `admin`, `ubuntu`) and password lists. This isn't a hypothetical; it's one of the most universally observed phenomena in real-world sysadmin work — checking `/var/log/auth.log` or `/var/log/secure` on literally any internet-facing server reveals this traffic almost immediately.
 
 ```bash

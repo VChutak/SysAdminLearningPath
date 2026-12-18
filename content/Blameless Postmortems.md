@@ -46,6 +46,9 @@ You need the evidence from the incident in [[Incident Command & On-Call]]: the c
 
 ## 1. What Blameless Means
 
+> [!model] Mental model: ask what made the mistake possible, not who made it
+> People act sensibly with what they knew at the time; an incident happens when the system lets an ordinary action cause harm. A blameless postmortem looks for those conditions (missing safeguards, confusing tools, alerts that did not fire), because they are what you can fix. Blaming a person teaches everyone to hide information, and the same conditions wait for the next person.
+
 Blameless does not mean nobody is accountable. It means the review assumes that **everyone acted reasonably given what they knew and the tools they had**, and asks why the system made the wrong action easy and the right one hard.
 
 | Blaming | Blameless |

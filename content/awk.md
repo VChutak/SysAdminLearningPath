@@ -49,6 +49,20 @@ readlink -f "$(command -v awk)"                                         # /usr/b
 
 ## 1. How `awk` Works
 
+> [!model] Mental model: a loop over lines you never have to write
+> `awk` already contains the loop: for every input line it splits the line into fields `$1 … $NF`, then tries each `pattern { action }` in order and runs the action when the pattern is true. `BEGIN` runs once before the first line and `END` once after the last, which is where totals and reports go.
+
+```flow
+title: How awk runs a program
+BEGIN { ... } | once, before any input
+->
+read the next line | split into $1, $2 ... $NF; NR counts lines
+->
+each pattern { action } | runs when the pattern is true; then the next line
+-> no more lines
+END { ... } | once: print totals
+```
+
 ```
 awk 'PATTERN { ACTION }'  file
         │         └── what to do with matching lines

@@ -55,6 +55,9 @@ chmod +x args.sh
 
 ## 1. Assigning and Reading Variables
 
+> [!model] Mental model: everything is a string, and expansion happens before the command runs
+> A shell variable holds text; "numbers" and "booleans" are just text that some commands interpret. When you write `$name`, the shell substitutes the text **before** the command runs, and then splits it on spaces and expands globs unless it is in double quotes. That one fact explains most variable bugs, and why the rule is: always write `"$var"`.
+
 ```bash
 name="Alice"                    # NO spaces around =
 count=5

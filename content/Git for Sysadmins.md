@@ -62,6 +62,21 @@ mkdir -p etc/nginx etc/ssh
 
 ## 1. Why Put `/etc` (or Anything) in Git?
 
+> [!model] Mental model: three places a change lives before others can see it
+> A change moves through three places: your **working directory** (files as you edit them), the **staging area** (what will go into the next commit, chosen with `git add`), and the **history** (commits, permanent snapshots). `push` copies commits to a shared remote. Almost every Git question is "where is my change right now?", and `git status` answers it.
+
+```flow
+dir: right
+title: Where a change lives
+working directory | edited files
+-> git add
+staging area | the next commit
+-> git commit
+local history | permanent snapshot
+-> git push
+remote | shared with others
+```
+
 | Without version control | With Git |
 | :--- | :--- |
 | "I think someone changed the firewall rules last week" | `git log --oneline -- etc/firewalld/` shows exactly when, by whom, and the full diff |

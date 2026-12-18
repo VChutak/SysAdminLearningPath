@@ -62,6 +62,9 @@ Keep a second shell open with `snap changes` so you can watch installs and refre
 
 ## 1. How Snap Works Under the Hood (`snapd`, SquashFS & Confinement)
 
+> [!model] Mental model: a sealed image that mounts itself and updates itself
+> A snap is a compressed, read-only SquashFS image that `snapd` **mounts** (one loop device per revision) and runs under confinement, with only the interfaces it was granted. Snaps refresh themselves in the background and keep the previous revision for rollback. That is the trade universal packages make: the same package on every distro and easy updates, in exchange for size, startup time and less control.
+
 1. **Compressed read-only SquashFS images:** every `.snap` package is a single compressed, immutable **SquashFS** filesystem file stored in `/var/lib/snapd/snaps/` and loop-mounted under **`/snap/<name>/<revision>/`** at boot (visible as `/dev/loop*` mounts in `lsblk` and `df -h`).
 2. **Transactional, atomic updates and fast rollbacks:** revisions are immutable mounts (`/snap/certbot/3834` alongside `/snap/certbot/4012`). `snap refresh` switches the `current` symlink to the new revision, and `snap revert` switches back to the previous one in seconds, **together with the data copy saved for that revision**. This is far safer than a broken `apt upgrade`, but it is not magic: a database schema migrated by the new version may not be readable by the old one.
 3. **Three confinement levels** (enforced with AppArmor, seccomp, cgroups and namespaces; on RHEL-family systems with SELinux support is more limited):

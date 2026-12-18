@@ -51,6 +51,9 @@ nosuchcmd 2>/dev/null; echo "nosuch -> $?"            # 127
 
 ## 1. Exit Status: The Truth Behind Every Condition
 
+> [!model] Mental model: if runs a command and branches on its exit status
+> In Bash, `if` does not evaluate an expression: it **runs a command** and takes the `then` branch when that command exits with 0. `[` and `[[` are just commands that exit 0 or 1, `grep -q` exits 0 when it finds something, and `&&`/`||` chain on the same rule. Once you see every condition as "did this command succeed?", the syntax stops being mysterious.
+
 Every command ends with a number from 0 to 255, available in **`$?`** (until the next command runs).
 
 | Code | Meaning | Where you see it |

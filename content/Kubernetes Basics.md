@@ -20,6 +20,17 @@ verified: 2026-12-17
 
 ## 1. The Problem Kubernetes Actually Solves
 
+> [!model] Mental model: small building blocks, each wrapping the one below
+> Kubernetes never runs a container on its own. A **pod** wraps one or more containers that share a network address; a **Deployment** keeps the right number of identical pods running and replaces them on updates; a **Service** gives that changing set of pods one stable name and address. You describe these objects; the cluster keeps them true.
+
+```layers
+title: The basic building blocks, outermost on top
+Service | one stable name and IP for a set of pods
+Deployment | keeps N identical pods running, rolls out new versions
+Pod | one or more containers sharing an IP and volumes
+container | your image, running as a process
+```
+
 A single `podman run` or `docker run` is fine for one container on one machine. The moment there's more than one machine, or more than a handful of containers, a predictable set of questions appears that neither Docker nor Podman alone answer:
 
 - If a container crashes at 3am, who restarts it?

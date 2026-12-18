@@ -57,6 +57,9 @@ Everything in this note is **read-only** except the small tamper test in the che
 
 ## 1. Master Side-by-Side Query Matrix
 
+> [!model] Mental model: the package database is the system's inventory
+> Every installed package is recorded in a database: its version, its files, their checksums and permissions, and its scripts. Almost every question here is a query against that database (`rpm -q`, `dpkg -L`, `dnf repoquery`), and verification (`rpm -V`, `debsums`) compares the files on disk with what the database says they should be. A file **no** package owns was put there by a person or a script.
+
 | Question | RHEL / Alma / Rocky (`rpm` & `dnf`) | Ubuntu (`dpkg` & `apt`) |
 | :--- | :--- | :--- |
 | **List all installed packages** | `rpm -qa` · `dnf list installed` | `dpkg -l` · `apt list --installed` |

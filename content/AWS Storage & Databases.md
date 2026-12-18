@@ -47,6 +47,9 @@ moto, the AWS CLI and the Terraform project (`storage.tf`) from the earlier note
 
 ## 1. Which Storage
 
+> [!model] Mental model: objects, blocks or files: pick by how the data is used
+> S3 stores **objects**: whole files read and written over an API, practically without limit, from anywhere. EBS is a **block** disk attached to one instance in one Availability Zone, like a local drive. EFS is a shared **file system** many instances mount at once. Instance storage is fast but disappears with the instance. Choose by how the data is accessed, then protect it: versioning, snapshots, and backups in another account or Region.
+
 | Service | What | Like on Linux | Use for |
 | :--- | :--- | :--- | :--- |
 | **S3** | Objects (files) by key in buckets, over HTTPS | A web server's document root, at any size | Artifacts, backups, logs, static sites, data lakes |

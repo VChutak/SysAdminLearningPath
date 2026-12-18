@@ -112,6 +112,9 @@ for i in 1 2 3 4; do curl -s 127.0.0.1:8000/; done
 
 ## 1. L4 or L7
 
+> [!model] Mental model: L4 sees connections, L7 sees requests
+> A layer 4 balancer forwards **connections**: it only knows addresses and ports, so it is fast and protocol-agnostic. A layer 7 balancer understands **requests**: it can route by host, path or header, retry, and add headers, because it terminates the connection. Either way it should only send traffic to backends that pass health checks, and drain a backend before it is taken away.
+
 | | Layer 4 (transport) | Layer 7 (application) |
 | :--- | :--- | :--- |
 | Sees | IP addresses and ports, TCP or UDP | Full HTTP: host, path, headers, cookies |

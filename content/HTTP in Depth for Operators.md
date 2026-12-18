@@ -86,6 +86,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ## 1. What Is on the Wire
 
+> [!model] Mental model: a request is a few lines of text, and Host picks the site
+> An HTTP/1.1 request is readable text: a line with the method and path, header lines, a blank line, and an optional body; the response is a status line, headers and a body. The `Host` header names the site, which is how one IP address serves hundreds of them, and why `curl --resolve` can test a site before DNS points at it. HTTP/2 and HTTP/3 change how those messages travel, not what they mean.
+
 HTTP/1.1 is plain text. You can type a request by hand:
 
 ```bash

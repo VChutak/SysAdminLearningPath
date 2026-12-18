@@ -53,6 +53,9 @@ In real projects the backend is usually object storage (S3, Azure Blob, Google C
 
 ## 1. What Is in the State
 
+> [!model] Mental model: state is the map from your code to real objects
+> Terraform cannot look at a cloud account and know which objects are "its own". The **state** records it: resource `aws_instance.web` is instance `i-0abc…`, with these attributes. Lose it and Terraform wants to create everything again; let two people write it at once and it gets corrupted. That is why state lives in a shared, locked, versioned backend, and why renames use `moved` blocks instead of destroy and create.
+
 `terraform.tfstate` is JSON. For every resource it stores the address, the provider, the real object's ID, **every attribute** (including generated passwords and private keys), and dependencies. Consequences:
 
 | Fact | What to do |

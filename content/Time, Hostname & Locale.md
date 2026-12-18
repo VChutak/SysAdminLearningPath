@@ -63,6 +63,9 @@ sudo apt install -y chrony            # Ubuntu
 
 ## 1. Time: Why It Matters More Than It Looks
 
+> [!model] Mental model: one clock in UTC, displayed through a time zone
+> The kernel counts time in UTC; the **time zone** is only how that time is displayed, so changing it never moves the clock. `chrony` (or systemd-timesyncd) keeps the clock honest by comparing it with NTP servers and correcting it gradually. The hardware clock on the motherboard only matters at boot. Hostname and locale follow the same idea: one stored value, many places that read it.
+
 | Breaks when clock is wrong | Because |
 | :--- | :--- |
 | TLS/HTTPS, package manager downloads | Certificate validity windows (not-before/not-after) |

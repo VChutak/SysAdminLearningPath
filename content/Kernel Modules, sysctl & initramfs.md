@@ -28,6 +28,9 @@ verified: 2026-12-14
 
 ## 1. Kernel Modules: Drivers and Features, Loaded On Demand
 
+> [!model] Mental model: a running kernel you can extend and tune, and a suitcase for early boot
+> The kernel is not fixed at boot: **modules** add drivers and features while it runs, and **sysctl** knobs under `/proc/sys` change its behaviour live. Both reset at reboot unless written to `/etc/modules-load.d/` or `/etc/sysctl.d/`. The **initramfs** is the suitcase the kernel unpacks before the real root exists; anything needed to reach the root disk (storage drivers, LVM, LUKS) must be packed in it, which is why some changes need `dracut` or `update-initramfs`.
+
 The Linux kernel doesn't need to contain every possible driver compiled directly into it — most functionality (filesystem drivers, network card drivers, USB support, etc.) exists as separate, **loadable kernel modules** (`.ko` files) that can be added or removed from a running kernel without a reboot.
 
 ```bash

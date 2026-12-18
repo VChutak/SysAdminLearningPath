@@ -50,6 +50,9 @@ curl -s localhost:9090/api/v1/query --data-urlencode 'query=up' | jq '.data.resu
 
 ## 1. What to Measure
 
+> [!model] Mental model: counters only go up, so ask how fast
+> Most metrics are **counters**: totals that only ever grow (and reset to zero on restart). A raw counter value means little; `rate()` turns it into a per-second speed, and `sum by` adds those speeds up across instances. Histograms are counters too, one per latency bucket, so a percentile is estimated from bucket rates, and is only as precise as the buckets around it.
+
 | Method | For | Signals |
 | :--- | :--- | :--- |
 | **Golden signals** (Google SRE book) | Any user-facing system | Latency, traffic, errors, saturation |

@@ -51,6 +51,19 @@ You'll also create a deliberately broken unit (Section 1.4) and a zombie process
 
 ## 1. Auditing systemd Service States (`systemctl`)
 
+> [!model] Mental model: a service, a process and a port are three views of one thing
+> systemd knows **units**, the kernel knows **processes**, and the network sees **ports**. Most audit questions are about linking them: which process holds port 8080, and which unit started it? `ss -tlnp` goes from port to PID, `systemctl status PID` goes from PID to unit, and the unit's cgroup lists every process it owns.
+
+```flow
+dir: right
+title: Who is listening on port 8080?
+ss -tlnp | port 8080, pid=1432
+-> PID to unit
+systemctl status 1432 | demo-api.service
+-> unit to processes
+cgroup | every process the unit owns
+```
+
 ### 1.1 The first five commands on any server
 ```bash
 systemctl --failed                                         # 1. anything failed? (ALWAYS first)

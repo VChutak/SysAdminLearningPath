@@ -47,6 +47,9 @@ printf '4\n8\n15\n16\n23\n42\n' > numbers.txt
 
 ## 1. Side by Side (default)
 
+> [!model] Mental model: glue lines side by side, line 1 with line 1
+> `paste` reads its inputs in parallel and joins the first line of each, then the second, and so on, with a tab (or `-d`) between them. With `-s` it turns the idea sideways: all lines of one input become a single line. It matches by **position only**; to match by a key, use `join`.
+
 ```bash
 paste hosts.txt ips.txt                  # web01<TAB>10.0.1.11 ... one line per pair
 paste -d' ' hosts.txt ips.txt            # a space as the delimiter instead of a tab

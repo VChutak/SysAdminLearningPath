@@ -61,6 +61,20 @@ On a real account, sign in with `aws configure sso` (IAM Identity Center) or `aw
 
 ## 1. Accounts and Identities
 
+> [!model] Mental model: allowed only if something allows it and nothing denies it
+> Every AWS request starts as **denied**. It is allowed only if some policy grants it, and no policy anywhere explicitly denies it, because an explicit deny always wins. Service control policies in AWS Organizations set the ceiling for a whole account: they never grant anything, they only limit what the account's own policies can.
+
+```flow
+title: How AWS decides one request
+explicit Deny in any policy? | identity, resource, SCP, boundary
+-> no
+allowed by every limit? | SCP, permissions boundary
+-> yes
+an Allow in a policy? | identity or resource policy
+-> yes
+ALLOWED | any "no" above means denied
+```
+
 | Identity | What it is | Use it for |
 | :--- | :--- | :--- |
 | **Root user** | The email address that created the account; can do everything, including closing it | Almost nothing. Turn on MFA, lock away the credentials, create no access keys |

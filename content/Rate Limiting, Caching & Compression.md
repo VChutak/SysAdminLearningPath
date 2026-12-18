@@ -49,6 +49,9 @@ sudo apt install libnginx-mod-http-brotli-filter   # Debian/Ubuntu package for b
 
 ## 1. Rate Limiting with `limit_req`
 
+> [!model] Mental model: a leaky bucket per client
+> nginx's `limit_req` imagines a bucket per client that drains at the allowed rate. Each request adds a drop; `burst` is how many extra drops the bucket can hold, and a request that would overflow it is rejected (with 503 unless you set `limit_req_status 429`). Without `nodelay`, burst requests are queued and released at the rate; with it, they pass at once while still using up the bucket.
+
 ```nginx
 # http context (conf.d files are included inside http)
 limit_req_zone  $binary_remote_addr zone=perip:10m rate=5r/s;

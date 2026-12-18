@@ -21,6 +21,9 @@ verified: 2026-12-17
 
 ## 1. What a Snapshot Actually Is — And Isn't
 
+> [!model] Mental model: a frozen view that shares storage with the original
+> A snapshot freezes how a volume looked at one moment, almost instantly, by **copy-on-write**: unchanged blocks are shared with the live volume, and only blocks that change afterwards are copied. That makes snapshots perfect for "undo" before an upgrade, and useless as a backup: they live on the same storage, so losing the disk or pool loses both.
+
 A snapshot captures the exact state of a volume or filesystem at one specific moment, allowing that moment to be read from (or reverted to) later, even while the live volume keeps changing normally afterward. The mechanism that makes this efficient — rather than requiring a full, instant duplicate copy of every byte — is **copy-on-write (CoW)**: when a block on the *live* volume is about to be modified, the *original, unmodified* version of that block is preserved (and referenced by the snapshot) before the change is written. Only blocks that actually change after the snapshot was taken consume any extra space at all — an untouched volume's snapshot costs almost nothing until data starts diverging from it.
 
 > [!danger] A snapshot on the same physical disk is NOT a backup

@@ -45,6 +45,9 @@ The `shop` namespace and `api` Deployment from the earlier notes. The demo app r
 
 ## 1. ConfigMaps and Secrets
 
+> [!model] Mental model: keep the image generic and attach everything else
+> The same image should run in every environment; what differs is **attached** at runtime: configuration from ConfigMaps, credentials from Secrets (only base64-encoded, so access control and encryption at rest are what protect them), and data from PersistentVolumeClaims. Security is attached the same way: a pod's `securityContext` and the namespace's Pod Security level decide what the container may do.
+
 ```bash
 kubectl -n shop create configmap api-config --from-literal=GREETING=hi --from-literal=LOG_LEVEL=info
 kubectl -n shop create secret generic api-secret --from-literal=api-key='sk-lab-123456'

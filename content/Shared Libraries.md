@@ -41,6 +41,22 @@ verified: 2026-12-15
 
 ## 1. Static vs Dynamic Linking
 
+> [!model] Mental model: a program carries a shopping list, the dynamic linker does the shopping
+> A dynamically linked program does not contain its libraries; it lists the **sonames** it needs (`libssl.so.3`). At every start, the dynamic linker `ld.so` searches for each name in a fixed order and loads the first match. "cannot open shared object file" means the search came up empty; the fix is to put the directory into the search order permanently (`/etc/ld.so.conf.d/` + `ldconfig`), not to export `LD_LIBRARY_PATH` everywhere.
+
+```flow
+title: Where ld.so looks for libssl.so.3
+RPATH in the binary | only if it has no RUNPATH
+-> not found
+LD_LIBRARY_PATH | environment variable, ignored for setuid programs
+-> not found
+RUNPATH in the binary | set at build time
+-> not found
+/etc/ld.so.cache | built by ldconfig from /etc/ld.so.conf.d/
+-> not found
+/lib64, /usr/lib64 (or the multiarch dirs) | the defaults
+```
+
 | | Static (`.a`) | Dynamic / shared (`.so`) |
 | :--- | :--- | :--- |
 | **Where the library code lives** | Copied **into** the binary at build time | In a separate `.so` file, loaded at run time |

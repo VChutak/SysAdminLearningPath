@@ -52,6 +52,17 @@ Docker treats `localhost:5000` as allowed over plain HTTP; any other plain-HTTP 
 
 ## 1. Names, Tags and Digests
 
+> [!model] Mental model: a tag is a sticky note, a digest is a fingerprint
+> A tag like `api:1.4` is a movable label: someone can push a different image under it tomorrow. A digest (`sha256:…`) is computed from the content itself, so it always means exactly one image. For multi-architecture images, the tag points at an **index**, which lists one manifest per platform; your engine picks the one for its CPU.
+
+```layers
+title: What a multi-arch tag points at
+tag api:1.4 | movable label
+index | sha256:... lists one manifest per platform
+manifest linux/amd64, manifest linux/arm64 | one per platform, each with its own digest
+config + layers for each platform | the actual image content
+```
+
 A full image reference is:
 
 ```text

@@ -31,6 +31,18 @@ verified: 2026-12-14
 
 ## 1. Why LUKS, Specifically (Not Just "Encryption")
 
+> [!model] Mental model: passphrases unlock a key, and the key unlocks the disk
+> The data is encrypted with one random **volume key**. That key is stored in the LUKS header, encrypted separately in each **key slot** by a different passphrase or key file. That is why you can add or change passphrases without re-encrypting the disk, and why losing the header destroys everything: back it up. Once opened, the disk appears as a plain device under `/dev/mapper/`.
+
+```flow
+title: Opening a LUKS volume
+passphrase or key file | one per key slot
+-> unlocks
+volume key | stored encrypted in the LUKS header
+-> cryptsetup open /dev/sdb1 secret
+/dev/mapper/secret | decrypted view: mkfs, mount, use normally
+```
+
 LUKS is a **specification and on-disk format** for encrypted block devices, implemented in Linux via the `cryptsetup` tool and the kernel's `dm-crypt` device-mapper target. It isn't a filesystem itself — it's a layer that sits *underneath* a filesystem:
 
 ```

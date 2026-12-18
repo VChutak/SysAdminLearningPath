@@ -59,6 +59,16 @@ Use documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) o
 
 ## 1. Modern Live Kernel Networking: `iproute2` (`ip`)
 
+> [!model] Mental model: ip changes the kernel now; a config tool makes it survive reboots
+> The kernel holds the live network state: addresses, routes, links. `ip` edits that state directly, and every change is gone at the next reboot or when the network service reapplies its config. Persistent settings live in a **configuration tool**: NetworkManager (`nmcli`) on RHEL, Netplan on Ubuntu, which renders to systemd-networkd on servers. Use one tool per interface; two tools fighting over the same NIC is a classic outage.
+
+```layers
+title: Who owns network settings
+what you edit | nmcli (RHEL) or /etc/netplan/*.yaml (Ubuntu)
+the daemon that applies it | NetworkManager, or systemd-networkd behind Netplan
+kernel state | addresses, routes, links: what ip shows and changes for now
+```
+
 Every modern Linux distribution talks to the kernel's Netlink networking stack through the **`ip`** suite (`ip link`, `ip addr`, `ip route`, `ip neigh`). **Everything here is runtime only: lost at reboot** (and sometimes lost when the network manager re-applies its profile).
 
 ### Layer 2: Network Interfaces & MAC Addresses (`ip link`)

@@ -57,6 +57,19 @@ sudo modprobe wireguard && lsmod | grep wireguard                  # is the kern
 
 ## 1. Modern Linux VPNs: `WireGuard` vs. `IPsec` vs. `OpenVPN`
 
+> [!model] Mental model: a tunnel is a packet inside another packet
+> A VPN or overlay takes a whole inner packet (with private addresses), wraps it, usually encrypted, inside an outer UDP packet addressed between the two real endpoints, and unwraps it on the other side. The networks in between only see the outer packet. The wrapper costs bytes, so the inner MTU must be smaller than the outer one, which is the source of the classic "small requests work, large ones hang" bug.
+
+```flow
+dir: right
+title: A packet through a WireGuard tunnel
+inner packet | 10.8.0.2 to 10.8.0.1
+-> wg0 encrypts
+outer UDP packet | 198.51.100.7 to 203.0.113.5:51820
+-> peer decrypts
+inner packet delivered | 10.8.0.1
+```
+
 | VPN technology | Architecture & kernel integration | Strengths and typical use |
 | :--- | :--- | :--- |
 | **`WireGuard`** *(modern, simple)* | **In-kernel module** (upstream since **Linux 5.6**), exposed as a normal interface (`wg0`); UDP; very small codebase (~4,000 lines of core code) | Modern fixed cryptography (`ChaCha20-Poly1305`, `Curve25519`, `BLAKE2s`); **roams across IP changes**; high throughput; simple configuration; used by **Tailscale**, **NetBird**, and **Cilium** pod-to-pod encryption |

@@ -60,6 +60,19 @@ sudo apt install tar gzip bzip2 xz-utils zstd zip unzip
 
 ## 1. Archiving vs. Compressing
 
+> [!model] Mental model: bundling and shrinking are two separate jobs
+> `tar` **bundles** many files (with names, owners, permissions) into one stream; it does not shrink anything. A compressor (`gzip`, `xz`, `zstd`) **shrinks** one stream; it knows nothing about files. `.tar.gz` is simply both, one after the other, and every option in this note belongs to one of the two jobs.
+
+```flow
+dir: right
+title: How app.tar.zst is made
+many files | names, modes, owners
+-> tar
+one stream | app.tar
+-> zstd
+smaller stream | app.tar.zst
+```
+
 | | **Archiving** (`tar`) | **Compressing** (`gzip`, `zstd`, …) |
 | :--- | :--- | :--- |
 | What it does | Bundles **many files** into **one** stream/file | Makes **one** stream/file **smaller** |

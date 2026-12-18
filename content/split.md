@@ -46,6 +46,9 @@ head -c 5000 /dev/urandom > blob.bin                   # a 5000-byte binary file
 
 ## 1. Split by Lines, Bytes, or Number of Parts
 
+> [!model] Mental model: cut into numbered pieces that cat puts back together
+> `split` cuts one file or stream into pieces named so that they sort in the right order (`part_aa`, `part_ab` …). Joining them back is just `cat part_* > whole`, because the shell sorts the glob. A checksum of the original and the rebuilt file proves nothing was lost.
+
 ```bash
 split -l 4 ten.txt                  # 4 lines per piece → xaa (1-4)  xab (5-8)  xac (9-10)
 split -l 4 ten.txt part_            # choose a PREFIX → part_aa part_ab part_ac

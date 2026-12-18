@@ -47,6 +47,20 @@ echo '<h1>baked by packer</h1>' > files/index.html
 
 ## 1. Bake or Configure?
 
+> [!model] Mental model: bake on a temporary machine, keep only the snapshot
+> Packer starts a temporary VM from a base image, runs your provisioners on it (scripts, Ansible), runs your tests, and if everything passes, snapshots it into a new image and deletes the VM. A failed step means no image at all, so nothing broken can ever be deployed. Terraform then starts servers from that image, and cloud-init adds the few per-server details.
+
+```flow
+title: packer build
+base image | e.g. AlmaLinux cloud image
+-> temporary VM
+provision and test | scripts, Ansible, checks
+-> all passed
+snapshot | new image ID
+->
+VM deleted | Terraform uses the image ID
+```
+
 | | Configure at boot (Ansible, cloud-init scripts) | Bake an image (Packer) |
 | :--- | :--- | :--- |
 | Start-up time | Minutes (installs packages on every boot) | Seconds |

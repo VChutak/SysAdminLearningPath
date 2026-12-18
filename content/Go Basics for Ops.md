@@ -61,6 +61,9 @@ go mod init example.com/portcheck
 
 ## 1. A Tool in One File
 
+> [!model] Mental model: one static binary, errors as ordinary values
+> Go compiles a whole program, dependencies included, into **one static binary** that runs on any Linux of the right CPU type, with nothing to install, which is why so many ops tools (kubectl, Terraform, Prometheus) are written in it. Errors are not exceptions: functions return them as a normal value next to the result, and the caller checks `if err != nil` right away, so failure handling is always visible in the code.
+
 `main.go` checks whether TCP ports answer, all at the same time:
 
 ```go
