@@ -43,6 +43,11 @@ NETWORK NETWORK NETWORK | HOST
 ```
 A `/24` means "the first 24 bits (three full octets) are the network part, the remaining 8 bits are up for grabs as host addresses." That's the entire concept. A `/29`, covered in depth below, just moves that line further into the last octet, leaving fewer host bits and therefore fewer usable addresses.
 
+Try it: type an address with a prefix, or drag the slider, and watch the dividing line move through the bits.
+
+```explore cidr
+```
+
 ---
 
 ## 2. The Cheatsheet: Reading It in 3 Steps

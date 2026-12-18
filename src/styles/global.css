@@ -1645,3 +1645,33 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .ex-explain { margin: 8px 0 0 !important; font-size: 0.9rem; }
 .ex-warn { color: var(--md-error); }
 .ex-note { margin: 8px 0 0 !important; font-size: 0.85rem; }
+.ex-presets { flex-wrap: wrap; border-radius: 12px; margin-bottom: 8px; }
+.ex-presets button { font-family: var(--mono); }
+.note-body .explore .ex-field input.ex-cron { width: 14em; }
+.note-body .explore .ex-field input.ex-cidr { width: 13em; }
+.ex-pfx { width: 160px; accent-color: var(--md-primary); }
+.note-body .ex-cronf td { font-size: 1rem; padding: 2px 10px; }
+.note-body .ex-cronf th { font-size: 0.72rem; font-weight: 400; color: var(--md-on-surface-variant); padding: 2px 10px; }
+.ex-say { margin: 8px 0; font-size: 0.92rem; }
+.ex-say .ex-warn { display: block; font-size: 0.85rem; margin-top: 4px; }
+.ex-find-wrap { overflow-x: auto; }
+.note-body .ex-find td { font-family: var(--mono); font-size: 0.8rem; padding: 3px 10px; text-align: left; opacity: 0.5; }
+.note-body .ex-find th { text-align: left; font-size: 0.78rem; }
+.note-body .ex-find tr.hit td { opacity: 1; background: color-mix(in srgb, var(--md-primary) 16%, transparent); }
+.note-body .ex-find tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--md-primary); }
+
+/* sidebar: interactive tools card */
+.side-card { margin: 10px 8px 4px; border-radius: var(--shape-l); background: var(--md-surface-container); border: 1px solid var(--md-outline-variant); overflow: hidden; }
+.side-card summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 16px; cursor: pointer; list-style: none; color: var(--md-on-surface-variant); font-size: 0.9rem; font-weight: 500; }
+.side-card summary::-webkit-details-marker { display: none; }
+.side-card summary:hover { background: color-mix(in srgb, var(--md-on-surface) 6%, transparent); }
+.side-count { font-size: 0.72rem; padding: 1px 7px; border-radius: 10px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.side-card-chev { margin-left: auto; transition: transform 0.2s; }
+.side-card[open] .side-card-chev { transform: rotate(180deg); }
+.side-card ul { list-style: none; margin: 0; padding: 0 6px 8px; }
+.side-card li a { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 12px; text-decoration: none; }
+.side-card li a:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.side-card li a.active { background: var(--md-secondary-container); }
+.side-card .w-name { font-size: 0.85rem; font-weight: 500; color: var(--md-on-surface); }
+.side-card .w-note { font-size: 0.75rem; color: var(--md-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-body .ex-find { width: 100%; }

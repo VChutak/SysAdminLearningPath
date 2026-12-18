@@ -115,6 +115,11 @@ If `crontab -l` says `no crontab for <user>`, you simply have none yet. That is 
 | `/` | step | `*/15 * * * *` | every 15 minutes |
 | `-` + `/` | stepped range | `0 8-18/2 * * *` | 08, 10, 12, 14, 16, 18 |
 
+Try it: type a schedule (or pick an example) to see it in plain English and the next five times it would fire.
+
+```explore cron
+```
+
 ### Worked examples to read aloud
 
 | Crontab time | In plain English |

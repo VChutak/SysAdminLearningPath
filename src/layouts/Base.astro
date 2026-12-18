@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { getSite, spineParts } from '../lib/site.mjs';
+import { widgetList } from '../lib/widgets.mjs';
 import EditTools from '../components/EditTools.astro';
 import Tutor from '../components/Tutor.astro';
 import Outline from '../components/Outline.astro';
@@ -28,6 +29,7 @@ const hasOutline = !wide && toc.filter((h) => h.depth >= 2 && h.depth <= 6 && h.
 const path = Astro.url.pathname;
 // spines grouped by track: Linux first, then a header and the DevOps spines
 const navSpines: any[] = site.tracks.flatMap((t: any, i: number) => [...(i ? [{ header: t }] : []), ...site.spinesOf(t.id)]);
+const widgets = widgetList(site);
 const currentTrack = current ? site.trackOf(current) : null;
 const spineMap = Object.fromEntries(site.spines.map((s: any) => [s.slug, subtree(s.title).map(({ note }) => note.slug)]));
 
@@ -131,6 +133,31 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/commands/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Commands</a>
         <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> Progress by spine</a>
         <a href="/exams/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
+        {
+          widgets.length > 0 && (
+            <details class="side-card" id="side-tools" open>
+              <summary><Icon name="focus" size={20} /> Interactive tools <span class="side-count">{widgets.length}</span><Icon name="expand" size={20} class="side-card-chev" /></summary>
+              <ul>
+                {widgets.map((w: any) => (
+                  <li>
+                    <a href={w.url} class:list={{ active: w.note === current }}>
+                      <span class="w-name">{w.label}</span>
+                      <span class="w-note">{w.note}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+        <script is:inline>
+          (function () {
+            var d = document.getElementById('side-tools');
+            if (!d) return;
+            if (localStorage.getItem('side-tools') === '0') d.open = false;
+            d.addEventListener('toggle', function () { localStorage.setItem('side-tools', d.open ? '1' : '0'); });
+          })();
+        </script>
         <ol class="spine-list">
           {
             navSpines.map((s: any) => {

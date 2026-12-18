@@ -235,6 +235,11 @@ $ ( umask 077; touch newfile077 ); ls -l newfile077
 > [!tip] umask subtraction is **bitwise AND of the complement**, not plain subtraction
 > It looks like arithmetic subtraction in the common cases above, but it is really `creation_mode & ~umask`. This matters once a umask bit and a base-permission bit don't line up — for files, the base is always `666` (no bit on the execute columns), so a umask like `133` *appears* to subtract cleanly but you should know the real rule if you ever compute an unusual case by hand.
 
+Try it: type any umask, including odd ones like `033` or `027`, and watch what `touch` and `mkdir` would create.
+
+```explore umask
+```
+
 ### 2.1 Where umask is actually set
 
 | Scope | File |

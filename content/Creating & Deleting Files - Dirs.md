@@ -322,6 +322,11 @@ find /var/log/app -type f -name "*.log.gz" -mtime +30 -delete
 > [!danger] Order matters: `-delete` acts at the position where it appears
 > `find /var/log/app -delete -name "*.gz"` deletes **everything** under `/var/log/app`, because `-delete` runs before the name test. Always put `-delete` last, and always run the command without it first.
 
+Try it before you delete anything: fill in tests and see which files in this sample directory would match.
+
+```explore find
+```
+
 **Practice:**
 
 - [ ] Practice `rm`, `rm -i`, `rm -I`, `rm -v`, `rmdir`, `rmdir -p`, and `rm -r` on sandbox files
