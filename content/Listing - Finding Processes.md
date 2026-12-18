@@ -2,6 +2,7 @@
 title: "Listing / Finding Processes"
 parent: "[[07 - Process Management]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Listing - Finding Processes"
   - "Listing_-_Finding_Processes"

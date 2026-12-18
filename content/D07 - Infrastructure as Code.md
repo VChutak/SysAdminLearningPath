@@ -3,6 +3,7 @@ title: "D07 - Infrastructure as Code"
 parent: "[[DevOps Roadmap]]"
 order: 107
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[22 - Cloud & Virtualization]]"

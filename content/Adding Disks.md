@@ -2,6 +2,7 @@
 title: "Adding Disks"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Adding Disks (lsblk, MBR vs. GPT, fdisk, gdisk, parted & Cloud Volumes)"
 tags: [devops, linux, rhcsa, linux-plus, partitioning, fdisk, gdisk, parted, gpt, mbr, lsblk, sysadmin]

@@ -2,6 +2,8 @@
 title: "Centralized Logging"
 parent: "[[14 - Logs Management]]"
 status: sub-node
+difficulty: hard
+priority: later
 tags: [devops, linux, logging, loki, promtail, vector, fluent-bit, elk, opensearch, observability, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

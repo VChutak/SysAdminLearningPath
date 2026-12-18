@@ -2,6 +2,7 @@
 title: "Logs Location"
 parent: "[[14 - Logs Management]]"
 status: sub-node
+difficulty: easy
 tags: [devops, linux, rhcsa, linux-plus, logs, var-log, journald, auditd, forensics, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

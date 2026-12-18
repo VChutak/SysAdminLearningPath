@@ -3,6 +3,7 @@ title: "13 - Networking"
 parent: "[[Linux Roadmap]]"
 order: 13
 status: core-concept
+difficulty: medium
 aliases:
   - "Networking"
   - "Networking Tools"

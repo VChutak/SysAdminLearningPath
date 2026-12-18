@@ -2,6 +2,7 @@
 title: "Standard Streams, Pipes & tee"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Standard Streams - Pipes - Tee"
 tags: [devops, linux, stdio, stdin, stdout, stderr, pipes, tee, bash, sysadmin]

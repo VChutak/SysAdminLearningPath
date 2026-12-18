@@ -2,6 +2,7 @@
 title: "Creating & Deleting Files / Dirs"
 parent: "[[01 - Navigation Basics]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Creating - Deleting Files - Dirs"
 tags: [devops, linux, mkdir, touch, rm, rmdir, shred, inodes, sysadmin]

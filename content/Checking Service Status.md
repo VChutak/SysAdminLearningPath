@@ -2,6 +2,7 @@
 title: "Checking Service Status"
 parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Checking Service Status (systemctl status, show, is-active & Exit Code Forensics)"
 tags: [devops, linux, systemd, systemctl, status, cgroups, debugging, exit-codes, sysadmin]

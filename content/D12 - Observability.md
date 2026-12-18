@@ -3,6 +3,7 @@ title: "D12 - Observability"
 parent: "[[DevOps Roadmap]]"
 order: 112
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[14 - Logs Management]]"

@@ -3,6 +3,7 @@ title: "Feature Flags & Platform Engineering"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Feature flags"
   - "OpenFeature"

@@ -2,6 +2,7 @@
 title: "Filesystems"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Filesystems (ext4, xfs, btrfs, tmpfs, Formatting, Repair & Online Resizing)"
 tags: [devops, linux, rhcsa, linux-plus, filesystems, ext4, xfs, btrfs, mkfs, fsck, fstrim, sysadmin]

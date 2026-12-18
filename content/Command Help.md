@@ -2,6 +2,7 @@
 title: "Command Help"
 parent: "[[03 - Shell and Other Basics]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Command Help (man, --help, info, tldr)"
 tags: [devops, linux, man, info, help, tldr, documentation, cli, sysadmin]

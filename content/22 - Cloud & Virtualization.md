@@ -3,6 +3,7 @@ title: "22 - Cloud & Virtualization"
 parent: "[[Linux Roadmap]]"
 order: 22
 status: core-concept
+difficulty: medium
 aliases:
   - "22 - Cloud and Virtualization"
 tags: [devops, linux, cloud, virtualization, kvm, libvirt, aws, azure, gcp]

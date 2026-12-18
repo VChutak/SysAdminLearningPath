@@ -2,6 +2,8 @@
 title: "ulimits"
 parent: "[[16 - Containerization]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Ulimits (Resource Limits)"
 tags: [devops, linux, ulimits, resource-limits, containers, cgroups, systemd]

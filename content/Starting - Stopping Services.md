@@ -2,6 +2,7 @@
 title: "Starting / Stopping Services"
 parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Starting - Stopping Services"
 tags: [devops, linux, systemd, systemctl, reload, restart, enable, mask, daemon-reload, sysadmin]

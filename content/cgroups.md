@@ -2,6 +2,8 @@
 title: "cgroups"
 parent: "[[16 - Containerization]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Cgroups"
   - "cgroups (Control Groups)"

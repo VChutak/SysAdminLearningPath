@@ -2,6 +2,8 @@
 title: "unexpand"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: easy
+priority: later
 tags: [devops, linux, text-processing, unexpand, tabs, whitespace, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

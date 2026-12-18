@@ -74,9 +74,9 @@ const lessonMap = studyable && !isSpine ? lessonCards(entry.body || '', studyDat
 // "where am I": this note's place in its spine and the time left in the spine
 const isMine = !!note?.mine;
 const spineNotes = spine ? site.reading.filter((n: any) => !site.isSpine(n.title) && !n.runbook && !n.mine && site.spineOf(n.title) === spine) : [];
-const spineTotal = spineNotes.reduce((s: number, n: any) => s + noteEffort(n.body).total, 0);
+const spineTotal = spineNotes.reduce((s: number, n: any) => s + noteEffort(n.body, n.difficulty || undefined).total, 0);
 const posInSpine = spineNotes.findIndex((n: any) => n.title === title);
-const leftInSpine = posInSpine >= 0 ? spineNotes.slice(posInSpine).reduce((s: number, n: any) => s + noteEffort(n.body).total, 0) : 0;
+const leftInSpine = posInSpine >= 0 ? spineNotes.slice(posInSpine).reduce((s: number, n: any) => s + noteEffort(n.body, n.difficulty || undefined).total, 0) : 0;
 const spineNote = spine ? site.spines.find((s: any) => s.title === spine) : null;
 const spineList = spineNote ? site.spinesOf(spineNote.track) : [];
 const outcome = typeof entry.data?.outcome === 'string' ? entry.data.outcome : '';

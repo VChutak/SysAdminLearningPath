@@ -2,6 +2,8 @@
 title: "Ethernet & ARP/RARP"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Ethernet and ARP"
 tags: [devops, linux, networking, ethernet, arp, rarp, link-layer, mac-address]

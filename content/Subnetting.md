@@ -2,6 +2,7 @@
 title: "Subnetting"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: hard
 tags: [devops, linux, networking, subnetting, cidr, ip-addressing, vlsm]
 category: Linux Roadmap
 verified: 2026-12-15

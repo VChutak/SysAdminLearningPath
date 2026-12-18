@@ -3,6 +3,7 @@ title: "GitHub Actions Workflows"
 parent: "[[D06 - CI-CD]]"
 order: 2
 status: sub-node
+difficulty: medium
 aliases:
   - "GitHub Actions"
   - "Workflows"

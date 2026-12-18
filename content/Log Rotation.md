@@ -2,6 +2,7 @@
 title: "Log Rotation"
 parent: "[[14 - Logs Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Log Rotation (logrotate Architecture, copytruncate vs. postrotate & Dry-Run Testing)"
   - "Log Rotation logrotate"

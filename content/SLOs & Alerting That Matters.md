@@ -3,6 +3,7 @@ title: "SLOs & Alerting That Matters"
 parent: "[[D12 - Observability]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "SLO"
   - "SLI"

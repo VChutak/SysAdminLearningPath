@@ -2,6 +2,7 @@
 title: "Authentication Logs"
 parent: "[[06 - Server Review]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Authentication Logs (auth.log, secure, journalctl & Login Forensics)"
 tags: [devops, linux, authentication-logs, security, ssh, pam, sudo, auditd, journalctl, sysadmin]

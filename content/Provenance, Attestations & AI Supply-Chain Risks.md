@@ -3,6 +3,7 @@ title: "Provenance, Attestations & AI Supply-Chain Risks"
 parent: "[[D13 - Secrets and Supply-Chain Security]]"
 order: 4
 status: sub-node
+difficulty: hard
 aliases:
   - "SLSA"
   - "Build provenance"

@@ -3,6 +3,7 @@ title: "D06 - CI-CD"
 parent: "[[DevOps Roadmap]]"
 order: 106
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[D01 - Git and Version Control]]"

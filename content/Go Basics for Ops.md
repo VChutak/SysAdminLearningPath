@@ -3,6 +3,7 @@ title: "Go Basics for Ops"
 parent: "[[D02 - Programming for Ops]]"
 order: 6
 status: sub-node
+difficulty: hard
 aliases:
   - "Go"
   - "Golang"

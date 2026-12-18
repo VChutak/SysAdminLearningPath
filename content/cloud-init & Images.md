@@ -2,6 +2,8 @@
 title: "cloud-init & Images"
 parent: "[[19 - Automation & Config Management]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Cloud-init and Images"
 tags: [devops, linux, cloud, cloud-init, virtualization, kvm, automation, images]

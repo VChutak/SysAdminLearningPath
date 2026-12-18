@@ -2,6 +2,7 @@
 title: "GRUB"
 parent: "[[12 - Booting Linux]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "GRUB2"
   - "GRUB2 Bootloader"

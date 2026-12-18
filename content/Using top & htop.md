@@ -2,6 +2,7 @@
 title: "Using top & htop"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Using Top & Htop"
   - "Using Top - Htop"

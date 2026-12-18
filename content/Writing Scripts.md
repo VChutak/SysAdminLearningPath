@@ -2,6 +2,7 @@
 title: "Writing Scripts"
 parent: "[[17 - Shell Programming]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Writing Scripts (Production Bash Architecture, Strict Modes, Parameter Expansion, Traps & Debugging)"
 tags: [devops, linux, rhcsa, linux-plus, bash, scripting, automation, shell, sysadmin]

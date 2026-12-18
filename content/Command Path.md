@@ -2,6 +2,7 @@
 title: "Command Path"
 parent: "[[03 - Shell and Other Basics]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Command Path ($PATH & Binary Resolution)"
 tags: [devops, linux, path, shell, bash, sysadmin, security, binaries]

@@ -2,6 +2,8 @@
 title: "VPN & Overlay Networking"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "VPN & Overlay Networking (WireGuard, IPsec, VXLAN, Network Namespaces & Container CNI)"
   - "VPN Overlay Networking"

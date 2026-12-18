@@ -2,6 +2,8 @@
 title: "Python for Sysadmins"
 parent: "[[17 - Shell Programming]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Python"
   - "Python Basics"

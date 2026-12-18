@@ -3,6 +3,7 @@ title: "Blameless Postmortems"
 parent: "[[D14 - Reliability and Incident Response]]"
 order: 2
 status: sub-node
+difficulty: medium
 aliases:
   - "Postmortem"
   - "Post-incident review"

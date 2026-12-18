@@ -2,6 +2,8 @@
 title: "Packet Analysis"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Packet Analysis (tcpdump)"
   - "tcpdump"

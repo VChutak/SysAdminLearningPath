@@ -2,6 +2,8 @@
 title: "Disaster Recovery"
 parent: "[[21 - Backup & Recovery]]"
 status: sub-node
+difficulty: medium
+priority: later
 tags: [devops, linux, backup, disaster-recovery, rto, rpo, runbooks, dr]
 category: Linux Roadmap
 verified: 2026-12-17

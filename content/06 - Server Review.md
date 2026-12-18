@@ -3,6 +3,7 @@ title: "06 - Server Review"
 parent: "[[Linux Roadmap]]"
 order: 6
 status: core-concept
+difficulty: medium
 tags: [devops, linux, server-review, troubleshooting, logs, monitoring, sysadmin]
 category: Linux Roadmap
 outcome: "Size up an unfamiliar or misbehaving server in about a minute: load, memory, disk, processes, network and recent errors."

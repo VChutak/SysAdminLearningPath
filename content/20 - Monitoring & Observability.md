@@ -3,6 +3,7 @@ title: "20 - Monitoring & Observability"
 parent: "[[Linux Roadmap]]"
 order: 20
 status: core-concept
+difficulty: medium
 aliases:
   - "20 - Monitoring and Observability"
 tags: [devops, linux, monitoring, observability, prometheus, metrics, alerting, logging]

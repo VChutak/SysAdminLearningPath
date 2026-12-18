@@ -2,6 +2,7 @@
 title: "Patch Management"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, patch-management, dnf-automatic, unattended-upgrades, live-patching, security]
 category: Linux Roadmap
 verified: 2026-12-14

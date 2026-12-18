@@ -2,6 +2,7 @@
 title: "File Permissions"
 parent: "[[04 - Working with Files]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "File Permissions (chmod, chown, umask, Special Bits & ACLs)"
 tags: [devops, linux, permissions, chmod, chown, umask, acl, capabilities, selinux, apparmor, sysadmin]

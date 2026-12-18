@@ -2,6 +2,7 @@
 title: "ACLs, umask & Special Permissions"
 parent: "[[04 - Working with Files]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "ACLs - umask - Special Permissions"
 tags: [devops, linux, rhcsa, linux-plus, acl, setfacl, getfacl, umask, setuid, setgid, sticky-bit, permissions, sysadmin]

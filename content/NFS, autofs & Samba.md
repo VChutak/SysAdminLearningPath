@@ -2,6 +2,7 @@
 title: "NFS, autofs & Samba"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "NFS - autofs - Samba"
   - "NFS, autofs & Samba (Network File Sharing)"

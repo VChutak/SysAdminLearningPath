@@ -39,13 +39,13 @@ const freshCount = checked.length - stale.length;
   </ol>
 
   <div class="dash-head">
-    <h2 class="section-title">This week's plan</h2>
+    <h2 class="section-title">The next 7 days</h2>
     <div class="wp-controls">
-      <div class="field compact narrow"><input type="number" id="wp-hours" min="1" max="60" step="0.5" placeholder=" " /><label for="wp-hours">Hours this week</label></div>
-      <div class="field compact narrow"><input type="number" id="wp-days" min="1" max="7" placeholder=" " /><label for="wp-days">Study days</label></div>
+      <div class="field compact narrow"><input type="number" id="wp-hours" min="1" max="80" step="0.5" placeholder=" " /><label for="wp-hours">Hours a week</label></div>
+      <a class="btn-text" href="/calendar/"><Icon name="calendar" size={18} /> Calendar and milestones</a>
     </div>
   </div>
-  <p class="muted exam-intro">The next notes of your active track that fit the time you have, split over your study sessions. Sessions are not calendar days: the plan is worked out again from what is left every time you open this page, so "Next session" is always what to do the next time you sit down, whenever that is. A fifth of the time is kept for mixed review. Times are rough estimates.</p>
+  <p class="muted exam-intro" id="wp-intro">Your study days from the <a href="/calendar/">learning calendar</a>: the next notes in order, each with its time weighted by difficulty, and a fifth of every session for mixed review. Miss a day and everything moves to the next study day; nothing piles up.</p>
   <div class="wp" id="wp"></div>
 
   <div class="dash-head">
@@ -152,6 +152,8 @@ const freshCount = checked.length - stale.length;
     import { activeTrack, readiness } from '../lib/tracks';
     import { ago } from '../lib/session';
     import { deviceName } from '../lib/progress-client';
+    import { compute, fmtDay, unitName, partLabel, paceText, shortStep, type Cal } from '../lib/calendar-client';
+    import { isPaused } from '../lib/schedule';
 
     /* ---------- unfinished sessions, from any device ---------- */
     const DRILL_NAME: Record<string, string> = { cmd: 'Drill: commands', opt: 'Drill: options', err: 'Drill: errors', fill: 'Drill: config files' };
@@ -332,7 +334,41 @@ const freshCount = checked.length - stale.length;
         links: [['Flashcards', '/review/'], ['Drill', `/drill/?mode=${(Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][0] : 'cmd')}`]],
       });
 
-      // keep reading: where you were last, the first note there you haven't learned
+      // keep reading: today's session in the learning calendar (Linux track), or
+      // where you were last, the first note there you haven't learned
+      const c = track === 'linux' ? cal() : null;
+      if (c && c.plan.days.length) {
+        const tp = c.todayPlan;
+        const pt = paceText(c);
+        if (tp) {
+          const left = tp.slots.filter((x) => c.slotDone(x) < 1);
+          const first = left[0] || tp.slots[0];
+          const st = s.notes[first.unit.slug]?.s;
+          items.push({
+            icon: 'calendar',
+            title: left.length ? `Today: ${unitName(first.unit)}${left.length > 1 ? ` and ${left.length - 1} more` : ''}` : "Today's calendar session is done",
+            sub: left.length
+              ? `${tp.slots.map((x) => `${unitName(x.unit)}, ${fmtMin(x.m)}${partLabel[x.part] ? ` (${partLabel[x.part]})` : ''}`).join('; ')}. Pace: ${pt.short.toLowerCase()}. Tick the tasks as you go: that is what moves the plan.`
+              : `Pace: ${pt.short.toLowerCase()}. Anything more today puts you ahead.`,
+            href: first.unit.url,
+            cta: left.length ? (st === 'learning' || st === 'practised' ? 'Continue' : 'Start') : 'Open',
+            done: !left.length,
+            links: [['Calendar', '/calendar/']],
+          });
+        } else {
+          const nx = c.plan.days[0];
+          const before = !c.started;
+          items.push({
+            icon: 'calendar',
+            title: before ? `Your calendar starts ${fmtDay(c.st.start, { weekday: 'long', day: 'numeric', month: 'long' })}` : isPaused(c.st, c.t) ? 'A paused week in your calendar' : 'No session today in your calendar',
+            sub: `${before ? 'First session' : 'Next session'}: ${nx.slots.map((x) => unitName(x.unit)).join(', ')}, ${fmtDay(nx.day, { weekday: 'long', day: 'numeric', month: 'short' })}. Starting it today puts you ahead.`,
+            href: nx.slots[0].unit.url,
+            cta: before ? 'Start early' : 'Read ahead',
+            done: !before,
+            links: [['Calendar', '/calendar/']],
+          });
+        }
+      } else {
       const touched = learnable.filter((n) => s.notes[n.slug] && s.notes[n.slug].s !== 'none').sort((a, b) => s.notes[b.slug].u - s.notes[a.slug].u);
       const spineOrder = [...new Set(learnable.map((n) => n.spine!))];
       const startAt = touched.length ? spineOrder.indexOf(touched[0].spine!) : 0;
@@ -355,6 +391,7 @@ const freshCount = checked.length - stale.length;
         const tr = tracks.find((x) => x.id === track);
         items.push({ icon: 'book', title: `No ${tr?.name || track} notes to read yet`, sub: 'Write the first topic notes under one of its spines (D01 Git is open now), or switch back to the Linux track.', href: tr?.url || '/', cta: 'Roadmap' });
       } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/progress/', cta: 'Progress', done: true });
+      }
 
       // 3. hands-on: a runbook or a break-fix scenario, whichever you did longer ago
       const rbs = notes.filter((n) => n.runbook);
@@ -434,6 +471,16 @@ const freshCount = checked.length - stale.length;
           </li>`,
         )
         .join('');
+      // the 15-minute version of today's session: keep the habit on a bad day
+      const c = activeTrack(s) === 'linux' ? cal() : null;
+      const tp = c?.todayPlan;
+      if (c && tp && tp.slots.some((x) => c.slotDone(x) < 1)) {
+        const first = tp.slots.find((x) => c.slotDone(x) < 1)!;
+        $('plan').insertAdjacentHTML(
+          'beforeend',
+          `<li class="plan-hint muted"><b>Only 15 minutes today?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(first.unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</li>`,
+        );
+      }
       // a nudge when a planned spine of the next track has its prerequisites learned
       if (activeTrack(s) === 'linux') {
         const ready = spinesData.filter((sp) => sp.track !== 'linux' && sp.planned && sp.requires.length && readiness(s, sp.requires).ready);
@@ -793,74 +840,47 @@ const freshCount = checked.length - stale.length;
     $('rw-again').addEventListener('click', rewrite);
     $('rw-replace').addEventListener('click', replaceInNote);
 
-    /* ---------- weekly plan ---------- */
+    /* ---------- the next 7 days, from the learning calendar ---------- */
     const wpHours = $('wp-hours') as HTMLInputElement;
-    const wpDays = $('wp-days') as HTMLInputElement;
-    wpHours.value = localStorage.getItem('week-hours') || '5';
-    wpDays.value = localStorage.getItem('week-days') || '5';
     const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${Math.round(m % 60)} min` : ''}` : `${Math.round(m)} min`);
-    function renderWeekPlan(s: State) {
-      const hours = Math.max(0.5, parseFloat(wpHours.value) || 5);
-      const days = Math.min(7, Math.max(1, parseInt(wpDays.value, 10) || 5));
-      const budget = hours * 60 * 0.8;
-      const review = (hours * 60 * 0.2) / days;
-      const track = activeTrack(s);
-      const learnable = notes.filter((n) => n.spine && !n.runbook && !n.planned && !n.mine && !n.isSpine && (n.track || 'linux') === track);
-      // start in the spine you touched last, then follow the reading order
-      const touched = learnable.filter((n) => s.notes[n.slug] && s.notes[n.slug].s !== 'none').sort((a, b) => s.notes[b.slug].u - s.notes[a.slug].u);
-      const spineOrder = [...new Set(learnable.map((n) => n.spine!))];
-      const startAt = touched.length ? spineOrder.indexOf(touched[0].spine!) : 0;
-      const queue: N[] = [];
-      for (let i = 0; i < spineOrder.length; i++) {
-        const sp = spineOrder[(startAt + i) % spineOrder.length];
-        queue.push(...learnable.filter((n) => n.spine === sp && s.notes[n.slug]?.s !== 'learned'));
-      }
-      const picked: N[] = [];
-      let used = 0;
-      for (const n of queue) {
-        const m = n.min || 20;
-        if (picked.length && used + m > budget) break;
-        picked.push(n);
-        used += m;
-      }
-      if (!picked.length) {
-        $('wp').innerHTML = '<p class="muted">Nothing left to read in this track. Spend the time on mixed review and runbooks.</p>';
+    let calData: { notes: any[]; exams: any[] } | null = null;
+    const cal = (): Cal | null => (calData ? compute(calData as any, getState(), today()) : null);
+    function renderWeekPlan(_s: State) {
+      if (document.activeElement !== wpHours) wpHours.value = localStorage.getItem('cal-hours') || '7';
+      const c = cal();
+      if (!c) return;
+      const end = c.from + 7;
+      const days = c.plan.days.filter((d) => d.day < end);
+      if (!days.length) {
+        $('wp').innerHTML = c.plan.days.length
+          ? `<p class="muted">No study days in the next 7 days${isPaused(c.st, c.from) ? ' (a paused week)' : ''}. Next session: ${fmtDay(c.plan.days[0].day, { weekday: 'long', day: 'numeric', month: 'long' })}.</p>`
+          : '<p class="muted">Nothing left to plan: every note is done. Spend the time on mixed review and runbooks.</p>';
         return;
       }
-      // fill each day up to its share of the time, in reading order; a long note
-      // carries over into the next day ("continued")
-      const perDay = budget / days;
-      type Slot = { n: N; m: number; part: 'whole' | 'start' | 'cont' };
-      const byDay: Slot[][] = Array.from({ length: days }, () => []);
-      let d = 0, room = perDay;
-      for (const n of picked) {
-        let left = n.min || 20;
-        let first = true;
-        while (left > 0) {
-          if (room < 5 && d < days - 1) { d++; room = perDay; }
-          const take = d === days - 1 ? left : Math.min(left, Math.max(room, 5));
-          byDay[d].push({ n, m: take, part: first ? (take < left ? 'start' : 'whole') : 'cont' });
-          left -= take; room -= take; first = false;
-        }
-      }
-      const label = (sp: string | null) => (sp || '').replace(/^(D?\d+) - /, '$1 · ');
-      const partLbl = { whole: '', start: ' · start, continues next session', cont: ' · continued' };
+      const soon = c.ms.filter((m) => Number.isFinite(m.day) && m.day > 0 && m.day < end);
       $('wp').innerHTML =
-        byDay
-          .map((list, i) => {
-            const mins = list.reduce((a, x) => a + x.m, 0);
-            return `<div class="wp-day"><div class="wp-day-h"><b>${i === 0 ? 'Next session' : `Session ${i + 1}`}</b><span class="muted">${fmtMin(mins + review)}</span></div>
-              <ul>${list.map((x) => `<li><a href="${esc(x.n.url)}">${esc(x.n.title)}</a><span class="muted">${esc(label(x.n.spine))} · ${fmtMin(x.m)}${partLbl[x.part]}${['learning', 'practised'].includes(s.notes[x.n.slug]?.s as string) && x.part !== 'cont' ? ' · in progress' : ''}</span></li>`).join('')}
-              <li class="muted">Mixed review · ${fmtMin(review)}</li></ul></div>`;
+        days
+          .map((d) => {
+            const isToday = d.day === c.t;
+            const head = isToday ? 'Today' : fmtDay(d.day, { weekday: 'long', day: 'numeric', month: 'short' });
+            return `<div class="wp-day${isToday ? ' today' : ''}"><div class="wp-day-h"><b>${head}</b><span class="muted">${fmtMin(d.learn + d.review)}</span></div>
+              <ul>${d.slots
+                .map((x) => {
+                  const done = isToday ? c.slotDone(x) >= 1 : false;
+                  return `<li${done ? ' class="done"' : ''}><a href="${esc(x.unit.url)}">${done ? '✓ ' : ''}${esc(unitName(x.unit))}</a><span class="muted">${esc(x.unit.spine.replace(/^(D?\d+) - /, '$1 · '))} · ${fmtMin(x.m)}${partLabel[x.part] ? ` · ${partLabel[x.part]}` : ''}</span></li>`;
+                })
+                .join('')}
+              <li class="muted">Mixed review · ${fmtMin(d.review)}</li></ul></div>`;
           })
           .join('') +
-        `<p class="muted wp-foot">${picked.length} note${picked.length === 1 ? '' : 's'}, about ${fmtMin(used)} of reading and hands-on${queue.length > picked.length ? `; ${queue.length - picked.length} more after that in this track` : ''}.</p>`;
+        `<p class="muted wp-foot">${esc(paceText(c).short)}. ${soon.length ? `Coming up: ${soon.map((m) => `${esc(m.label)} ${m.day === c.t ? 'today' : `on ${fmtDay(m.day, { weekday: 'long' })}`}`).join(', ')}.` : ''} <a href="/calendar/">Open the calendar</a> for milestones, pauses and the export to your phone's calendar.</p>`;
     }
-    for (const [el, key] of [[wpHours, 'week-hours'], [wpDays, 'week-days']] as const)
-      el.addEventListener('change', () => {
-        setPref(key, el.value);
-        renderWeekPlan(getState());
-      });
+    wpHours.addEventListener('change', () => {
+      const h = parseFloat(wpHours.value);
+      if (!(h > 0 && h <= 80)) return void (wpHours.value = localStorage.getItem('cal-hours') || '7');
+      setPref('cal-hours', String(h));
+      render();
+    });
 
     function render() {
       const s = getState();
@@ -891,6 +911,7 @@ const freshCount = checked.length - stale.length;
         tracks = study.tracks;
         exams = ex.exams;
         scenarios = scs;
+        calData = { notes: study.notes, exams: ex.exams };
         render();
       })
       .catch(() => ($('plan').innerHTML = '<li class="muted">Could not load the study data.</li>'));
@@ -903,6 +924,7 @@ const freshCount = checked.length - stale.length;
   <template data-icon="sync"><Icon name="sync" size={22} /></template>
   <template data-icon="play"><Icon name="play" size={22} /></template>
   <template data-icon="exam"><Icon name="exam" size={22} /></template>
+  <template data-icon="calendar"><Icon name="calendar" size={22} /></template>
   <script>
     // one line: the notes whose flashcards and drill items you keep missing
     import { getState, subscribe } from '../lib/progress-client';

@@ -3,6 +3,7 @@ title: "04 - Working with Files"
 parent: "[[Linux Roadmap]]"
 order: 4
 status: core-concept
+difficulty: medium
 tags: [devops, linux, permissions, chmod, chown, tar, symlinks, files]
 category: Linux Roadmap
 verified: 2026-12-14

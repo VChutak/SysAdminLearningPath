@@ -3,6 +3,7 @@ title: "D11 - A Cloud Provider (AWS)"
 parent: "[[DevOps Roadmap]]"
 order: 111
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[22 - Cloud & Virtualization]]"

@@ -3,6 +3,7 @@ title: "Calling an LLM API from a Script"
 parent: "[[D02 - Programming for Ops]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "LLM API"
   - "Claude API from Python"

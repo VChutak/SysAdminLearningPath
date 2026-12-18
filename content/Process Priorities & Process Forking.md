@@ -2,6 +2,7 @@
 title: "Process Priorities & Process Forking"
 parent: "[[07 - Process Management]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Process Priorities & Forking"
   - "Process Priorities & Process Forking (nice, renice, ionice, fork() & exec())"

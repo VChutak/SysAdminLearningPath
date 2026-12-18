@@ -2,6 +2,8 @@
 title: "ICMP"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "ICMP (Internet Control Message Protocol)"
 tags: [devops, linux, networking, icmp, ping, traceroute, firewall]

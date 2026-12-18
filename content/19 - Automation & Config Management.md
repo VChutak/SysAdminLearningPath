@@ -3,6 +3,7 @@ title: "19 - Automation & Config Management"
 parent: "[[Linux Roadmap]]"
 order: 19
 status: core-concept
+difficulty: medium
 aliases:
   - "19 - Automation and Config Management"
 tags: [devops, linux, automation, ansible, git, gitops, monitoring, config-management]

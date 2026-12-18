@@ -2,6 +2,8 @@
 title: "Analyzing Disk Performance"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Analyzing Disk Performance (iostat -xz, iotop, pidstat -d & Storage Latency Bottlenecks)"
 tags: [devops, linux, rhcsa, linux-plus, iostat, iotop, fio, disk-performance, iops, latency, sysadmin]

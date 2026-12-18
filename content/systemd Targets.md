@@ -2,6 +2,7 @@
 title: "systemd Targets"
 parent: "[[12 - Booting Linux]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, rhcsa, linux-plus, systemd, targets, runlevels, rescue-mode, emergency-mode, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

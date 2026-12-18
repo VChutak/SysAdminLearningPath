@@ -2,6 +2,7 @@
 title: "Web Servers & Reverse Proxy"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Web Servers & Reverse Proxy (nginx, HAProxy)"
   - "Web Servers and Reverse Proxy"

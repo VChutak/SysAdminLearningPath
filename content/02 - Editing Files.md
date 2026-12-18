@@ -3,6 +3,7 @@ title: "02 - Editing Files"
 parent: "[[Linux Roadmap]]"
 order: 2
 status: core-concept
+difficulty: medium
 tags: [devops, linux, vim, nano, editors, cli, terminal]
 category: Linux Roadmap
 verified: 2026-12-14

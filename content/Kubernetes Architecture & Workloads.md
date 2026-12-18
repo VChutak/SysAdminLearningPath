@@ -3,6 +3,7 @@ title: "Kubernetes Architecture & Workloads"
 parent: "[[D09 - Kubernetes]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "Kubernetes control plane"
   - "Deployments"

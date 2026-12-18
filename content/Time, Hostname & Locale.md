@@ -2,6 +2,7 @@
 title: "Time, Hostname & Locale"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Time - Hostname - Locale"
   - "Time, Hostname & Locale (chrony, timedatectl, hostnamectl, localectl)"

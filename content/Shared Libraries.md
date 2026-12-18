@@ -2,6 +2,8 @@
 title: "Shared Libraries"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Shared Libraries (ldd, ldconfig, ld.so.conf & LD_LIBRARY_PATH)"
   - "ldconfig"

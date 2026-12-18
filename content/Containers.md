@@ -2,6 +2,7 @@
 title: "Containers"
 parent: "[[16 - Containerization]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Container Runtime"
   - "Containers (Linux Kernel Internals, OCI Standards, cgroups v2, OverlayFS, Docker & Podman Runtime Architecture)"

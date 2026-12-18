@@ -2,6 +2,8 @@
 title: "Network Diagnostics & Packet Capture"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Network Diagnostics & Packet Capture (ss, ping, mtr, nc, tcpdump, ethtool)"
   - "Network Diagnostics Packet Capture"

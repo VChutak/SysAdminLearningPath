@@ -2,6 +2,7 @@
 title: "Boot Sequence & Kernel"
 parent: "[[12 - Booting Linux]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Boot Sequence  Kernel"
 tags: [devops, linux, rhcsa, linux-plus, boot-sequence, kernel, initramfs, dracut, sysctl, modprobe, sysadmin]

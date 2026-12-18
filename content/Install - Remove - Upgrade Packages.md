@@ -2,6 +2,7 @@
 title: "Install / Remove / Upgrade Packages"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Install - Remove - Upgrade Packages"
 tags: [devops, linux, rhcsa, linux-plus, dnf, apt, upgrade, rollback, versionlock, patching, sysadmin]

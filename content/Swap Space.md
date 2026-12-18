@@ -2,6 +2,7 @@
 title: "Swap Space"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Swap"
   - "Swap Space (mkswap, swapon, Swap Partitions vs. Swap Files, swappiness & zram)"

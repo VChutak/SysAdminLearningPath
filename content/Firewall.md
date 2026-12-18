@@ -2,6 +2,7 @@
 title: "Firewall"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Firewalls"
   - "Firewalls (nftables, firewalld, ufw, Zones, Rules, NAT, Persistence & Lock-out Safety)"

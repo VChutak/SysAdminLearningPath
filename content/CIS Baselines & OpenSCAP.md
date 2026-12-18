@@ -2,6 +2,8 @@
 title: "CIS Baselines & OpenSCAP"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "CIS Baselines and OpenSCAP"
   - "Hardening Baselines"

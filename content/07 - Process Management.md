@@ -3,6 +3,7 @@ title: "07 - Process Management"
 parent: "[[Linux Roadmap]]"
 order: 7
 status: core-concept
+difficulty: medium
 aliases:
   - "Process - Performance Monitoring"
   - "Process Management"

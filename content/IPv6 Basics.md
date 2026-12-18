@@ -2,6 +2,8 @@
 title: "IPv6 Basics"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "IPv6"
 tags: [devops, linux, networking, ipv6, slaac, ndp, subnetting]

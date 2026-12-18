@@ -2,6 +2,7 @@
 title: "Redirects"
 parent: "[[03 - Shell and Other Basics]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Redirects (stdin, stdout, stderr & File Descriptors)"
 tags: [devops, linux, redirects, stdio, stdin, stdout, stderr, bash, pipes, sysadmin]

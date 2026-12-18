@@ -2,6 +2,7 @@
 title: "HTTP Clients & File Transfers"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "File Transfer"
   - "File Transfers"

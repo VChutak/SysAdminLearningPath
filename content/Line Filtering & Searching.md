@@ -2,6 +2,8 @@
 title: "Line Filtering & Searching"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Line Filtering  Searching grep  head  tail  wc  nl"
   - "Line Filtering & Searching (grep, head, tail, wc, nl)"

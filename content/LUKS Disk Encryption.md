@@ -2,6 +2,8 @@
 title: "LUKS Disk Encryption"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "LUKS Encryption"
 tags: [devops, linux, security, luks, cryptsetup, disk-encryption, linux-plus]

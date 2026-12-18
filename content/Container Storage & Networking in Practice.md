@@ -3,6 +3,7 @@ title: "Container Storage & Networking in Practice"
 parent: "[[D05 - Containers in Depth]]"
 order: 6
 status: sub-node
+difficulty: medium
 aliases:
   - "Docker volumes"
   - "Bind mounts"

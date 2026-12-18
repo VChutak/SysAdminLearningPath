@@ -2,6 +2,7 @@
 title: "SELinux"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "SELinux (Mandatory Access Control, Contexts, Booleans, Ports, Troubleshooting & the AppArmor Contrast)"
 tags: [devops, linux, rhcsa, linux-plus, security, selinux, mac, rhel, sysadmin]

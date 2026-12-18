@@ -2,6 +2,7 @@
 title: "Git for Sysadmins"
 parent: "[[19 - Automation & Config Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Git"
   - "Git for Sysadmins (Config Tracking, Safe Rollbacks & GitOps Basics)"

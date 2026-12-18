@@ -3,6 +3,7 @@ title: "D05 - Containers in Depth"
 parent: "[[DevOps Roadmap]]"
 order: 105
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[16 - Containerization]]"

@@ -2,6 +2,7 @@
 title: "SSH & Tunneling"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "SSH"
   - "SSH & Tunneling (sshd Hardening, ed25519 Keys, ProxyJump Bastions & Port Forwarding)"

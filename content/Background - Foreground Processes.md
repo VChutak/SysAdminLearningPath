@@ -2,6 +2,7 @@
 title: "Background / Foreground Processes"
 parent: "[[07 - Process Management]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Background - Foreground Processes"
 tags: [devops, linux, processes, jobs, foreground, background, nohup, disown, tmux, screen, sysadmin]

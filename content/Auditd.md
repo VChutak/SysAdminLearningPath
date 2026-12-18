@@ -2,6 +2,8 @@
 title: "Auditd"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Auditing with auditd"
 tags: [devops, linux, security, auditd, auditing, compliance, rhcsa, forensics]

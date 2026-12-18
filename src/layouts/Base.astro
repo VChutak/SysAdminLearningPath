@@ -124,6 +124,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
     <div class:list={['shell', { wide, 'no-outline': !hasOutline }]}>
       <aside class="sidebar" id="sidebar">
         <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
+        <a href="/calendar/" class:list={['side-home', { active: path.startsWith('/calendar') }]}><Icon name="calendar" size={20} /> Learning calendar</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
         <a href="/mix/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
         <a href="/review/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>

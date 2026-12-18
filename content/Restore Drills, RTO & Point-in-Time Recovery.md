@@ -3,6 +3,7 @@ title: "Restore Drills, RTO & Point-in-Time Recovery"
 parent: "[[D14 - Reliability and Incident Response]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Point-in-time recovery"
   - "PITR"

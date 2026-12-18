@@ -2,6 +2,7 @@
 title: "Package Repositories"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, rhcsa, linux-plus, dnf, apt, repositories, gpg, epel, appstream, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

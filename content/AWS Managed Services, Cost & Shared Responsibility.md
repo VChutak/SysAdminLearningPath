@@ -3,6 +3,7 @@ title: "AWS Managed Services, Cost & Shared Responsibility"
 parent: "[[D11 - A Cloud Provider (AWS)]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Amazon EKS"
   - "AWS Lambda"

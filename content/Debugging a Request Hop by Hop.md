@@ -3,6 +3,7 @@ title: "Debugging a Request Hop by Hop"
 parent: "[[D03 - Networking for DevOps]]"
 order: 6
 status: sub-node
+difficulty: medium
 aliases:
   - "Request debugging"
   - "Hop-by-hop troubleshooting"

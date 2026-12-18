@@ -2,6 +2,7 @@
 title: "Diagnosing System Issues"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Diagnosing System Issues (Brendan Gregg's USE Method, 60-Second Triage & strace)"
 tags: [devops, linux, rhcsa, linux-plus, troubleshooting, use-method, perf, strace, dmesg, sysadmin]

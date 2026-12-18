@@ -2,6 +2,7 @@
 title: "Incident Response & Runbooks"
 parent: "[[20 - Monitoring & Observability]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Incident Response and Runbooks"
   - "Incident_Response_and_Runbooks"

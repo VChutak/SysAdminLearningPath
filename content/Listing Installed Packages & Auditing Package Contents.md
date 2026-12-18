@@ -2,6 +2,7 @@
 title: "Listing Installed Packages & Auditing Package Contents"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Listing Installed Packages"
   - "Listing Installed Packages & Auditing Package Contents (rpm, dpkg, dnf, apt)"

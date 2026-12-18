@@ -3,6 +3,7 @@ title: "14 - Logs Management"
 parent: "[[Linux Roadmap]]"
 order: 14
 status: core-concept
+difficulty: medium
 aliases:
   - "Logs Management"
 tags: [linux, logging, journald, rsyslog, rhcsa, linux-plus]

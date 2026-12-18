@@ -3,6 +3,7 @@ title: "Dashboards, Profiling & Observing LLM Services"
 parent: "[[D12 - Observability]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Grafana dashboards as code"
   - "Continuous profiling"

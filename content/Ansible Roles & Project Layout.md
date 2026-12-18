@@ -3,6 +3,7 @@ title: "Ansible Roles & Project Layout"
 parent: "[[D08 - Config Management at Scale]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "Ansible roles"
   - "Ansible collections"

@@ -2,6 +2,8 @@
 title: "X11, Wayland & Desktops"
 parent: "[[12 - Booting Linux]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "X11"
   - "X Window System"

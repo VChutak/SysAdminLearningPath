@@ -2,6 +2,8 @@
 title: "MTA Basics"
 parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "MTA Basics (Postfix, Aliases, .forward & the Mail Queue)"
   - "Mail Transfer Agent"

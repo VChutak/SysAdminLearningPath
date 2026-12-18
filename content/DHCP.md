@@ -2,6 +2,8 @@
 title: "DHCP"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "DHCP (Dynamic Host Configuration Protocol)"
 tags: [devops, linux, networking, dhcp, ip-addressing, dhclient]

@@ -3,6 +3,7 @@ title: "11 - Disks and Filesystems"
 parent: "[[Linux Roadmap]]"
 order: 11
 status: core-concept
+difficulty: medium
 tags: [devops, linux, disks, filesystems, lvm, inodes, fstab, mount, swap]
 category: Linux Roadmap
 verified: 2026-12-14

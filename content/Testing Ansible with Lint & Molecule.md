@@ -3,6 +3,7 @@ title: "Testing Ansible with Lint & Molecule"
 parent: "[[D08 - Config Management at Scale]]"
 order: 3
 status: sub-node
+difficulty: medium
 aliases:
   - "Molecule"
   - "ansible-lint"

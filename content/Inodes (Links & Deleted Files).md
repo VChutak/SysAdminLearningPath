@@ -2,6 +2,8 @@
 title: "Inodes (Links & Deleted Files)"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Inodes (File Metadata, Hard & Symbolic Links, Inode Exhaustion, Deleted-but-Open Files)"
   - "Inodes 2"

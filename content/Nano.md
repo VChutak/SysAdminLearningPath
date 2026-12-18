@@ -2,6 +2,8 @@
 title: "Nano"
 parent: "[[02 - Editing Files]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "Nano (GNU nano)"
 tags: [devops, linux, nano, editors, cli, sysadmin, ubuntu, debian]

@@ -3,6 +3,7 @@ title: "Building & Releasing from CI"
 parent: "[[D06 - CI-CD]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Release pipeline"
   - "Semantic versioning"

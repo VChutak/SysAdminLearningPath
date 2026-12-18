@@ -2,6 +2,7 @@
 title: "Basic Commands"
 parent: "[[01 - Navigation Basics]]"
 status: sub-node
+difficulty: easy
 tags: [devops, linux, cli, navigation, posix, sysadmin, bash, coreutils]
 category: Linux Roadmap
 verified: 2026-12-17

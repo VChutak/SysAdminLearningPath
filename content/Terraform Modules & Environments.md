@@ -3,6 +3,7 @@ title: "Terraform Modules & Environments"
 parent: "[[D07 - Infrastructure as Code]]"
 order: 3
 status: sub-node
+difficulty: hard
 aliases:
   - "Terraform modules"
   - "for_each"

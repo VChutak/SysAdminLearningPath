@@ -2,6 +2,7 @@
 title: "Vim"
 parent: "[[02 - Editing Files]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Vim (and vi)"
 tags: [devops, linux, vim, vi, editors, cli, sysadmin, yaml]

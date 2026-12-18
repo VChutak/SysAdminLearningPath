@@ -2,6 +2,8 @@
 title: "sar, sysstat & tuned"
 parent: "[[20 - Monitoring & Observability]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Sysstat and Tuning"
   - "sar"

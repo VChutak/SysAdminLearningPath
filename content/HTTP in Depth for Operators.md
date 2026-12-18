@@ -3,6 +3,7 @@ title: "HTTP in Depth for Operators"
 parent: "[[D03 - Networking for DevOps]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "HTTP/2"
   - "HTTP/3"

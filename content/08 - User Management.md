@@ -3,6 +3,7 @@ title: "08 - User Management"
 parent: "[[Linux Roadmap]]"
 order: 8
 status: core-concept
+difficulty: medium
 tags: [devops, linux, users, groups, permissions, sudoers, security, iam]
 category: Linux Roadmap
 verified: 2026-12-14

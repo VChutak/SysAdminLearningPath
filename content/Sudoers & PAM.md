@@ -2,6 +2,7 @@
 title: "Sudoers & PAM"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Sudo and PAM"
   - "Sudo_and_PAM"

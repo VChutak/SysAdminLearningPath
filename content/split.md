@@ -2,6 +2,8 @@
 title: "split"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: easy
+priority: later
 tags: [devops, linux, text-processing, split, large-files, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

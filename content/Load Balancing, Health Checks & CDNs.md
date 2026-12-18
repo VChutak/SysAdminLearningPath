@@ -3,6 +3,7 @@ title: "Load Balancing, Health Checks & CDNs"
 parent: "[[D03 - Networking for DevOps]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "Load balancing"
   - "L4 vs L7"

@@ -2,6 +2,7 @@
 title: "ping"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Ping"
 tags: [devops, linux, networking, ping, troubleshooting, latency, mtu]

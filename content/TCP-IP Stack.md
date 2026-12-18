@@ -2,6 +2,7 @@
 title: "TCP/IP Stack"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "TCP-IP Stack"
 tags: [devops, linux, networking, tcp-ip, osi, fundamentals, mtu, congestion-control]

@@ -3,6 +3,7 @@ title: "Resources, Probes & Autoscaling"
 parent: "[[D09 - Kubernetes]]"
 order: 4
 status: sub-node
+difficulty: hard
 aliases:
   - "Requests and limits"
   - "Liveness and readiness probes"

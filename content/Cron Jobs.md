@@ -2,6 +2,7 @@
 title: "Cron Jobs"
 parent: "[[17 - Shell Programming]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Cron"
   - "Cron, at & systemd Timers"

@@ -3,6 +3,7 @@ title: "DNS for Services & Service Discovery"
 parent: "[[D03 - Networking for DevOps]]"
 order: 2
 status: sub-node
+difficulty: medium
 aliases:
   - "DNS TTL"
   - "Split-horizon DNS"

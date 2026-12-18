@@ -3,6 +3,7 @@ title: "Rewriting History & Recovering Work"
 parent: "[[D01 - Git and Version Control]]"
 order: 2
 status: sub-node
+difficulty: hard
 aliases:
   - "Git Rebase"
   - "Git Reflog"

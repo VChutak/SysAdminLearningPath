@@ -2,6 +2,7 @@
 title: "Network Configuration"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Network Configuration (iproute2, nmcli, Netplan, systemd-networkd, Bonding & VLANs)"
 tags: [devops, linux, rhcsa, linux-plus, networking, nmcli, netplan, iproute2, vlan, bonding, sysadmin]

@@ -3,6 +3,7 @@ title: "Minimal, Non-Root & Rootless Containers"
 parent: "[[D05 - Containers in Depth]]"
 order: 2
 status: sub-node
+difficulty: medium
 aliases:
   - "Distroless images"
   - "Rootless Podman"

@@ -3,6 +3,7 @@ title: "D13 - Secrets and Supply-Chain Security"
 parent: "[[DevOps Roadmap]]"
 order: 113
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[18 - Security Hardening]]"

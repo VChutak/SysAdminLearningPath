@@ -3,6 +3,7 @@ title: "D03 - Networking for DevOps"
 parent: "[[DevOps Roadmap]]"
 order: 103
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[13 - Networking]]"

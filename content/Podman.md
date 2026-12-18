@@ -2,6 +2,7 @@
 title: "Podman"
 parent: "[[16 - Containerization]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, rhcsa, linux-plus, podman, rootless, quadlet, systemd, selinux, ubi, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

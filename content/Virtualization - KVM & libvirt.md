@@ -2,6 +2,8 @@
 title: "Virtualization: KVM & libvirt"
 parent: "[[22 - Cloud & Virtualization]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "KVM and libvirt"
 tags: [devops, linux, virtualization, kvm, libvirt, qemu, hypervisor, rhcsa]

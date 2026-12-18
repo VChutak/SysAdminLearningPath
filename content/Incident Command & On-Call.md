@@ -3,6 +3,7 @@ title: "Incident Command & On-Call"
 parent: "[[D14 - Reliability and Incident Response]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "Incident commander"
   - "Incident severity levels"

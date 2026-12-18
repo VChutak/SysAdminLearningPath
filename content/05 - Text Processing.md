@@ -3,6 +3,7 @@ title: "05 - Text Processing"
 parent: "[[Linux Roadmap]]"
 order: 5
 status: core-concept
+difficulty: medium
 aliases:
   - "05 Text Manipulation"
   - "Text Manipulation"

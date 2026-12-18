@@ -3,6 +3,7 @@ title: "21 - Backup & Recovery"
 parent: "[[Linux Roadmap]]"
 order: 21
 status: core-concept
+difficulty: medium
 aliases:
   - "21 - Backup and Recovery"
 tags: [devops, linux, backups, disaster-recovery, restic, borg, rsync, tar]

@@ -2,6 +2,8 @@
 title: "Column & Field Manipulation"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Column  Field Manipulation cut  paste  join  split  tr  expand"
   - "Column & Field Manipulation (cut, paste, join, split, tr, expand, unexpand)"

@@ -2,6 +2,7 @@
 title: "awk"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: hard
 tags: [devops, linux, text-processing, awk, gawk, mawk, reports, logs, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

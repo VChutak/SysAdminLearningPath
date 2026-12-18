@@ -3,6 +3,7 @@ title: "Dockerfiles, Layers & BuildKit"
 parent: "[[D05 - Containers in Depth]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "Dockerfile best practices"
   - "Multi-stage builds"

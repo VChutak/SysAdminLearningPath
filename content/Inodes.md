@@ -2,6 +2,7 @@
 title: "Inodes"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Inodes (stat, df -i, Directory Entries & Inode Exhaustion Forensics)"
 tags: [devops, linux, rhcsa, linux-plus, inodes, filesystems, ext4, xfs, stat, sysadmin]

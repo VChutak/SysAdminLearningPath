@@ -3,6 +3,7 @@ title: "09 - Service Management (systemd)"
 parent: "[[Linux Roadmap]]"
 order: 9
 status: core-concept
+difficulty: medium
 aliases:
   - "09 - Service Management systemd"
 tags: [devops, linux, systemd, systemctl, journalctl, daemons, services]
@@ -36,6 +37,7 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 1. [[Starting / Stopping Services]]: Start, stop, restart, and reload services, and choose the right one
 1. [[Checking Service Status]]: Read every line of `systemctl status` output and know what it tells you
 1. [[CUPS Printing]]: Explain what **`cupsd`**, a **queue**, a **filter** and **IPP Everywhere** (driverless printing) are
+1. [[Databases for Operators]]: Install and start **PostgreSQL** and **MariaDB** on RHEL and Ubuntu, and find their data, config and log files
 
 ## 1. Starting, Stopping & Checking Service Status (`systemctl`)
 

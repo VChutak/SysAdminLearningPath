@@ -3,6 +3,7 @@ title: "Compose & Dev Containers"
 parent: "[[D05 - Containers in Depth]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Docker Compose"
   - "compose.yaml"

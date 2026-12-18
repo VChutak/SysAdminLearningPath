@@ -2,6 +2,7 @@
 title: "Super User"
 parent: "[[03 - Shell and Other Basics]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Super User (root, sudo, su & Least Privilege)"
 tags: [devops, linux, sudo, su, root, security, sudoers, sysadmin, pam]

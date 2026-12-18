@@ -2,6 +2,7 @@
 title: "Soft Links / Hard Links"
 parent: "[[04 - Working with Files]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Soft Links - Hard Links"
 tags: [devops, linux, symlinks, hardlinks, ln, inodes, deployments, filesystems, sysadmin]

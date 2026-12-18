@@ -3,6 +3,7 @@ title: "12 - Booting Linux"
 parent: "[[Linux Roadmap]]"
 order: 12
 status: core-concept
+difficulty: medium
 tags: [devops, linux, boot, grub, kernel, initramfs, systemd, dmesg]
 category: Linux Roadmap
 verified: 2026-12-14

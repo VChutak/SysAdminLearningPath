@@ -2,6 +2,7 @@
 title: "Create / Delete / Update Users"
 parent: "[[08 - User Management]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Create - Delete - Update"
 tags: [devops, linux, useradd, usermod, userdel, passwd, chage, users, sysadmin, security]

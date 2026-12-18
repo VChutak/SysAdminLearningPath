@@ -2,6 +2,7 @@
 title: "Firewall & Packet Filtering"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "Firewall  Packet Filtering UFW  firewalld  nftables  iptables"
   - "Firewall & Packet Filtering (firewalld, UFW, nftables, iptables & Docker Bypass Trap)"

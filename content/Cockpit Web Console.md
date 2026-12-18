@@ -2,6 +2,8 @@
 title: "Cockpit Web Console"
 parent: "[[22 - Cloud & Virtualization]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "Cockpit"
 tags: [devops, linux, rhel, cockpit, web-console, gui, sysadmin, virtualization]

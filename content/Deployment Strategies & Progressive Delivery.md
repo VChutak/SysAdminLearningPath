@@ -3,6 +3,7 @@ title: "Deployment Strategies & Progressive Delivery"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "Blue/green deployment"
   - "Canary deployment"

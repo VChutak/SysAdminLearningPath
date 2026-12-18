@@ -2,6 +2,8 @@
 title: "Software RAID (mdadm)"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "RAID"
   - "RAID mdadm"

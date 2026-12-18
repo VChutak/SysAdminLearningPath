@@ -2,6 +2,7 @@
 title: "Debugging"
 parent: "[[17 - Shell Programming]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, bash, scripting, shell, debugging, shellcheck, troubleshooting, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

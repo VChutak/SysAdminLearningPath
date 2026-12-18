@@ -2,6 +2,8 @@
 title: "fail2ban & Brute-Force Defence"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Fail2ban"
   - "Fail2ban and Brute Force Defence"

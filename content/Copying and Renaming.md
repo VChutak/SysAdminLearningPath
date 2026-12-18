@@ -2,6 +2,7 @@
 title: "Copying and Renaming"
 parent: "[[04 - Working with Files]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Copying and Renaming (cp, rsync, install & Safe Cloning)"
 tags: [devops, linux, cp, mv, rsync, scp, backups, filesystems, sysadmin]

@@ -3,6 +3,7 @@ title: "Chaos Engineering & Resilience Patterns"
 parent: "[[D14 - Reliability and Incident Response]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "Chaos engineering"
   - "Game day"

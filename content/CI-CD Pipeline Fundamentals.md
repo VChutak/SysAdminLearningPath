@@ -3,6 +3,7 @@ title: "CI-CD Pipeline Fundamentals"
 parent: "[[D06 - CI-CD]]"
 order: 1
 status: sub-node
+difficulty: medium
 aliases:
   - "CI/CD"
   - "Continuous integration"

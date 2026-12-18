@@ -3,6 +3,7 @@ title: "Instrumenting Services with OpenTelemetry"
 parent: "[[D12 - Observability]]"
 order: 1
 status: sub-node
+difficulty: hard
 aliases:
   - "OpenTelemetry"
   - "OTel"

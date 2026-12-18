@@ -2,6 +2,7 @@
 title: "TLS Certificates"
 parent: "[[18 - Security Hardening]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "TLS Certificates (openssl, certbot)"
 tags: [devops, linux, security, tls, ssl, openssl, certbot, pki, certificates]

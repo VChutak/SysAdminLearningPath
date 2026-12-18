@@ -2,6 +2,8 @@
 title: "AI-Assisted Administration"
 parent: "[[19 - Automation & Config Management]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "AI Best Practices"
   - "Responsible AI Use"

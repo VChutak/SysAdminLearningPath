@@ -3,6 +3,7 @@ title: "18 - Security Hardening"
 parent: "[[Linux Roadmap]]"
 order: 18
 status: core-concept
+difficulty: medium
 tags: [devops, linux, security, selinux, apparmor, firewall, hardening]
 category: Linux Roadmap
 verified: 2026-12-14
@@ -30,6 +31,7 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 1. [[Auditd]]: | Exam | What's tested |
 1. [[TLS Certificates]]: | Exam | What's tested |
 1. [[CIS Baselines & OpenSCAP]]: | Exam | What's tested |
+1. [[Central Login: LDAP, SSSD & Active Directory]]: Explain the two questions every login asks: **who is this?** (NSS: name, UID, groups) and **is it really them?** (PAM: password, access rules)
 
 ## 1. Mandatory Access Control (MAC): Beyond `rwx`
 
@@ -117,5 +119,5 @@ sudo ufw allow from 192.0.2.0/24 to any port 22 proto tcp
 ## Connections
 - **Parent:** [[Linux Roadmap]]
 - **Previous:** [[17 - Shell Programming]] | **Next:** [[19 - Automation & Config Management]]
-- **Children:** [[Firewall]], [[SELinux]], [[AppArmor]], [[Sudoers & PAM]], [[fail2ban & Brute-Force Defence]], [[Auditd]], [[TLS Certificates]], [[CIS Baselines & OpenSCAP]]
+- **Children:** [[Firewall]], [[SELinux]], [[AppArmor]], [[Sudoers & PAM]], [[fail2ban & Brute-Force Defence]], [[Auditd]], [[TLS Certificates]], [[CIS Baselines & OpenSCAP]], [[Central Login: LDAP, SSSD & Active Directory]]
 - **Related Notes:** [[04 - Working with Files]], [[08 - User Management]], [[Cron Jobs]], [[NFS, autofs & Samba]]

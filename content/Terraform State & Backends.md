@@ -3,6 +3,7 @@ title: "Terraform State & Backends"
 parent: "[[D07 - Infrastructure as Code]]"
 order: 2
 status: sub-node
+difficulty: hard
 aliases:
   - "Terraform state"
   - "Remote state"

@@ -2,6 +2,8 @@
 title: "join"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
+priority: later
 tags: [devops, linux, text-processing, join, merge, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

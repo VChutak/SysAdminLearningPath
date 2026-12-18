@@ -3,6 +3,7 @@ title: "D01 - Git and Version Control"
 parent: "[[DevOps Roadmap]]"
 order: 101
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[17 - Shell Programming]]"

@@ -2,6 +2,7 @@
 title: "Available Memory / Disk"
 parent: "[[06 - Server Review]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Available Memory - Disk"
 tags: [devops, linux, memory, free, disk, df, du, inodes, oom, swap, sysadmin]

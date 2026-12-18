@@ -3,6 +3,7 @@ title: "D09 - Kubernetes"
 parent: "[[DevOps Roadmap]]"
 order: 109
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[D05 - Containers in Depth]]"

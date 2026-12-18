@@ -3,6 +3,7 @@ title: "TLS Automation, ACME & mTLS"
 parent: "[[D03 - Networking for DevOps]]"
 order: 3
 status: sub-node
+difficulty: hard
 aliases:
   - "ACME"
   - "mTLS"

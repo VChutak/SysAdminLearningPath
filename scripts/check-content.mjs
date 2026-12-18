@@ -7,7 +7,9 @@
 //              a #! line) pass `bash -n`, and `shellcheck -S error` when it is
 //              installed. Command snippets with placeholders such as <pid> are
 //              not scripts and are skipped.
-//   4. dates   a `verified:` value, when present, is a real YYYY-MM-DD date
+//   4. dates   a `verified:` value, when present, is a real YYYY-MM-DD date;
+//              `difficulty:` is easy | medium | hard and `priority:` is later,
+//              when present (they weight study time and order the calendar)
 //   5. spines  (warning only) every spine note (01-22, D01-D14) links every note under it, in
 //              its "Sub-notes in reading order" section (`npm run spine-lists`)
 //
@@ -102,6 +104,8 @@ fs.rmSync(tmp, { recursive: true, force: true });
 /* 4. verified dates */
 for (const n of vault.notes) {
   const { data } = splitFrontmatter(fs.readFileSync(path.join(CONTENT, n.file), 'utf8'));
+  if (data.difficulty != null && !['easy', 'medium', 'hard'].includes(data.difficulty)) fail('meta', n.file, `difficulty: "${data.difficulty}" is not easy, medium or hard`);
+  if (data.priority != null && data.priority !== 'later') fail('meta', n.file, `priority: "${data.priority}" is not "later"`);
   if (data.verified == null) continue;
   const v = String(data.verified);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))) fail('date', n.file, `verified: "${v}" is not YYYY-MM-DD`);

@@ -2,6 +2,7 @@
 title: "Traceroute"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: easy
 tags: [devops, linux, networking, troubleshooting, traceroute, mtr, ttl]
 category: Linux Roadmap
 verified: 2026-12-15

@@ -2,6 +2,7 @@
 title: "Process Signals & Killing Processes"
 parent: "[[07 - Process Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Process Signals & Killing Processes (kill, pkill, SIGTERM, SIGKILL, SIGHUP)"
   - "Process Signals Killing Processes"

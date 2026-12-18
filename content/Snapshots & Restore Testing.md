@@ -2,6 +2,7 @@
 title: "Snapshots & Restore Testing"
 parent: "[[21 - Backup & Recovery]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Snapshots & Restore Testing (LVM, Btrfs)"
   - "Snapshots and Restore Testing"

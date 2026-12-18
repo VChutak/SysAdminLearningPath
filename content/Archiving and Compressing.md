@@ -2,6 +2,7 @@
 title: "Archiving and Compressing"
 parent: "[[04 - Working with Files]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Archiving and Compressing (tar, gzip, zstd, xz, zip)"
 tags: [devops, linux, tar, gzip, zstd, xz, zip, archiving, compression, backups, sysadmin]

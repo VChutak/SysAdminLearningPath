@@ -3,6 +3,7 @@ title: "Testing & Scanning Infrastructure Code"
 parent: "[[D07 - Infrastructure as Code]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "terraform test"
   - "tflint"

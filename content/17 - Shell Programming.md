@@ -3,6 +3,7 @@ title: "17 - Shell Programming"
 parent: "[[Linux Roadmap]]"
 order: 17
 status: core-concept
+difficulty: medium
 aliases:
   - "14 - Shell Programming"
   - "17 - Bash Scripting"

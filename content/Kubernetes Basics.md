@@ -2,6 +2,8 @@
 title: "Kubernetes Basics"
 parent: "[[16 - Containerization]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Kubernetes"
 tags: [devops, linux, containers, kubernetes, orchestration, k8s]

@@ -2,6 +2,7 @@
 title: "Network Troubleshooting"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: hard
 tags: [devops, linux, rhcsa, linux-plus, networking, troubleshooting, tcpdump, ss, curl, openssl, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

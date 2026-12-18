@@ -3,6 +3,7 @@ title: "Signed Commits & Secret Scanning"
 parent: "[[D01 - Git and Version Control]]"
 order: 4
 status: sub-node
+difficulty: medium
 aliases:
   - "Signed Commits"
   - "SSH Commit Signing"

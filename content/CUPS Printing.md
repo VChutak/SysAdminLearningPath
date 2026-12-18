@@ -2,6 +2,8 @@
 title: "CUPS Printing"
 parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "CUPS Printing (lpadmin, lpstat, lp/lpr, Queues & cups-browsed)"
   - "CUPS"

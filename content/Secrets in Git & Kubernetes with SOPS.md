@@ -3,6 +3,7 @@ title: "Secrets in Git & Kubernetes with SOPS"
 parent: "[[D13 - Secrets and Supply-Chain Security]]"
 order: 2
 status: sub-node
+difficulty: hard
 aliases:
   - "SOPS"
   - "age encryption"

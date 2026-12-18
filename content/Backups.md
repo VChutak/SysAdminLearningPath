@@ -2,6 +2,7 @@
 title: "Backups"
 parent: "[[21 - Backup & Recovery]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, rhcsa, linux-plus, backups, rsync, tar, restic, borg, disaster-recovery, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

@@ -2,6 +2,7 @@
 title: "Checking Service Logs"
 parent: "[[09 - Service Management (systemd)]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Checking Service Logs (journalctl & systemd-journald Forensics)"
 tags: [devops, linux, systemd, journalctl, journald, logs, troubleshooting, forensics, sysadmin]

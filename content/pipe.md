@@ -2,6 +2,8 @@
 title: "pipe"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: easy
+priority: later
 tags: [devops, linux, text-processing, pipe, pipeline, fifo, sigpipe, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

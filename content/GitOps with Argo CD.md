@@ -3,6 +3,7 @@ title: "GitOps with Argo CD"
 parent: "[[D10 - GitOps and Deployment Strategies]]"
 order: 3
 status: sub-node
+difficulty: hard
 aliases:
   - "Argo CD"
   - "ArgoCD"

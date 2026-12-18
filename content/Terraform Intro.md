@@ -2,6 +2,8 @@
 title: "Terraform Intro"
 parent: "[[19 - Automation & Config Management]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Terraform"
 tags: [devops, linux, cloud, terraform, iac, infrastructure-as-code, automation]

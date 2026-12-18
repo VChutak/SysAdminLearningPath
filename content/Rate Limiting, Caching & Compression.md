@@ -3,6 +3,7 @@ title: "Rate Limiting, Caching & Compression"
 parent: "[[D04 - Web Servers and Reverse Proxies]]"
 order: 3
 status: sub-node
+difficulty: medium
 aliases:
   - "nginx rate limiting"
   - "proxy_cache"

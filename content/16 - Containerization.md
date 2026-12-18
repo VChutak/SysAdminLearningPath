@@ -3,6 +3,7 @@ title: "16 - Containerization"
 parent: "[[Linux Roadmap]]"
 order: 16
 status: core-concept
+difficulty: medium
 tags: [devops, linux, containerization, cgroups, namespaces, ulimits, containerd, runc, docker]
 category: Linux Roadmap
 outcome: "Run, inspect and build containers with Podman and Docker, and explain the namespaces and cgroups that make them work."

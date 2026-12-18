@@ -2,6 +2,7 @@
 title: "Monitoring"
 parent: "[[20 - Monitoring & Observability]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Monitoring (Prometheus)"
   - "Monitoring (Prometheus, node_exporter, PromQL & Alerting)"

@@ -2,6 +2,7 @@
 title: "Moving Files / Directories"
 parent: "[[01 - Navigation Basics]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Moving Files - Directories"
 tags: [devops, linux, mv, rename, rsync, atomic-operations, filesystems, sysadmin]

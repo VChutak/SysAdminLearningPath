@@ -111,6 +111,10 @@ export function loadVault() {
       planned: data.planned === true,
       // your own pages (author: me): labelled, kept out of flashcards, plans and estimates
       mine: data.author === 'me',
+      // how hard the note is (easy | medium | hard): weights its study time
+      difficulty: ['easy', 'medium', 'hard'].includes(data.difficulty) ? data.difficulty : null,
+      // priority: later = depth you can skip to be job-ready, studied after the core
+      later: data.priority === 'later',
       requires: (Array.isArray(data.requires) ? data.requires : data.requires ? [data.requires] : []).map(unlink).filter(Boolean),
       runbook: isRunbookFile(file) || data.type === 'runbook',
       // date the facts in the note were last checked (YYYY-MM-DD), or null if never

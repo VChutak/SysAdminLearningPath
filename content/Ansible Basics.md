@@ -2,6 +2,7 @@
 title: "Ansible Basics"
 parent: "[[19 - Automation & Config Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Ansible"
   - "Ansible Basics (Playbooks, Inventory, Idempotency & Vault)"

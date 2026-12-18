@@ -3,6 +3,7 @@ title: "REST APIs & CLI Tools in Python"
 parent: "[[D02 - Programming for Ops]]"
 order: 3
 status: sub-node
+difficulty: medium
 aliases:
   - "httpx"
   - "argparse"

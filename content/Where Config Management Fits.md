@@ -3,6 +3,7 @@ title: "Where Config Management Fits"
 parent: "[[D08 - Config Management at Scale]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Configuration drift"
   - "Ansible vs Terraform"

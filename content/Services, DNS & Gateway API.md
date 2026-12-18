@@ -3,6 +3,7 @@ title: "Services, DNS & Gateway API"
 parent: "[[D09 - Kubernetes]]"
 order: 2
 status: sub-node
+difficulty: hard
 aliases:
   - "Kubernetes Services"
   - "Gateway API"

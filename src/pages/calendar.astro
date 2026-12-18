@@ -1,0 +1,335 @@
+---
+// Learning calendar: the notes left to study, poured into dated sessions from
+// your weekly hours, with milestones and pace. All of it is worked out in the
+// browser (src/lib/schedule.ts) from the study data and your synced progress.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Learning calendar" description="A study schedule from your weekly hours and the weighted time of every note, with exam-readiness milestones." indexable={false} wide>
+  <div class="page-head">
+    <h1>Learning calendar</h1>
+    <div class="row-btns">
+      <button class="btn-tonal" id="cal-ics" type="button"><Icon name="download" size={18} /> Add to my calendar app</button>
+    </div>
+  </div>
+  <p class="muted exam-intro">
+    Every note left to study, in order, poured into your study days. Each note's time is weighted by its difficulty, and a fifth of every session is kept for mixed review. The plan is worked out again each time you open it, from what you have done, so it never piles up: a missed session moves everything one study day later.
+  </p>
+
+  <section class="cal-settings" aria-label="Calendar settings" id="settings">
+    <div class="field compact"><input type="date" id="cs-start" /><label for="cs-start">Start date</label></div>
+    <div class="field compact narrow"><input type="number" id="cs-hours" min="1" max="80" step="0.5" placeholder=" " /><label for="cs-hours">Hours a week</label></div>
+    <div class="cal-set">
+      <span class="cal-set-l" id="cs-days-l">Study days</span>
+      <div class="segmented cal-days" id="cs-days" role="group" aria-labelledby="cs-days-l"></div>
+    </div>
+    <div class="cal-set">
+      <span class="cal-set-l" id="cs-goal-l">Order</span>
+      <div class="segmented" id="cs-goal" role="tablist" aria-labelledby="cs-goal-l">
+        <button type="button" data-v="core" role="tab">Job-ready core first</button>
+        <button type="button" data-v="order" role="tab">Reading order</button>
+      </div>
+    </div>
+    <div class="cal-set">
+      <span class="cal-set-l" id="cs-dev-l">After Linux</span>
+      <div class="segmented" id="cs-dev" role="tablist" aria-labelledby="cs-dev-l">
+        <button type="button" data-v="1" role="tab">DevOps track</button>
+        <button type="button" data-v="0" role="tab">Stop</button>
+      </div>
+    </div>
+    <div class="field compact narrow"><input type="time" id="cs-time" /><label for="cs-time">Reminder time</label></div>
+  </section>
+
+  <div class="kpis" id="cal-kpis"><p class="muted">Working out your calendar…</p></div>
+  <p class="cal-note" id="cal-note" hidden></p>
+
+  <h2 class="section-title">Milestones</h2>
+  <ol class="cal-ms" id="cal-ms"></ol>
+  <details class="heat-table">
+    <summary>Spine by spine</summary>
+    <ol class="cal-ms small" id="cal-spines"></ol>
+  </details>
+
+  <div class="dash-head">
+    <h2 class="section-title">Month by month</h2>
+    <div class="row-btns cal-nav">
+      <button class="icon-btn" id="cal-prev" type="button" aria-label="Previous month"><span class="cal-flip"><Icon name="chevronRight" size={22} /></span></button>
+      <span class="cal-month" id="cal-month" aria-live="polite"></span>
+      <button class="icon-btn" id="cal-next" type="button" aria-label="Next month"><Icon name="chevronRight" size={22} /></button>
+      <button class="chip" id="cal-today" type="button">Today</button>
+    </div>
+  </div>
+  <p class="muted exam-intro">Pick a day to see its session. The <span class="inline-ico"><Icon name="pause" size={16} /></span> button at the start of a week takes that week off: everything after it moves a week later.</p>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="cal-day" id="cal-day" aria-live="polite"></div>
+
+  <h2 class="section-title">How the dates are worked out</h2>
+  <div class="note-body cal-how">
+    <ul>
+      <li><b>Time per note.</b> Words read at 160, 130 or 110 words a minute for easy, medium and hard notes (code counts half), plus 6, 9 or 13 minutes per hands-on task. The difficulty is in each note's frontmatter. It is slower than a quick read on purpose: you type the commands and break things on a VM.</li>
+      <li><b>Your week.</b> Your weekly hours, minus a fifth for mixed review (flashcards, drill, re-reads), split evenly over your study days. A note too long for one session carries over to the next one.</li>
+      <li><b>Order.</b> "Job-ready core first" studies the core notes and the capstone of every Linux spine first, then the 47 notes marked <code>priority: later</code> (RAID, LUKS, AppArmor, CUPS, KVM and other depth), then the DevOps track. "Reading order" studies each spine whole.</li>
+      <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
+      <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
+      <li><b>Pace.</b> What you have done since the start date against what the plan (with your current settings) wanted by today. After two weeks the calendar also shows where your real pace leads.</li>
+    </ul>
+  </div>
+
+  <template id="tpl-pause"><Icon name="pause" size={16} /></template>
+
+  <script>
+    import { getState, subscribe, today, setPref } from '../lib/progress-client';
+    import { compute, fmtDay, fmtMin, unitName, partLabel, paceText, milestone, shortStep, type Cal, type CalData } from '../lib/calendar-client';
+    import { DAY_MS, DEFAULTS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursNeeded, minutesLeft, toICS, readSettings } from '../lib/schedule';
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const PAUSE = ($('tpl-pause') as HTMLTemplateElement).innerHTML;
+    const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const get = (k: string) => localStorage.getItem(k);
+    let data: CalData | null = null;
+    let month = 0; // first day of the shown month
+    let picked: number | null = null;
+
+    /* ---------- settings ---------- */
+    const startIn = $('cs-start') as HTMLInputElement;
+    const hoursIn = $('cs-hours') as HTMLInputElement;
+    const timeIn = $('cs-time') as HTMLInputElement;
+    function fillSettings() {
+      const st = readSettings(get);
+      const busy = document.activeElement;
+      if (busy !== startIn) startIn.value = isoOf(st.start);
+      if (busy !== hoursIn) hoursIn.value = String(st.hours);
+      if (busy !== timeIn) timeIn.value = get('cal-time') || DEFAULTS.time;
+      $('cs-days').innerHTML = DOW.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${st.days.includes(i)}">${d}</button>`).join('');
+      document.querySelectorAll<HTMLButtonElement>('#cs-goal button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === st.goal)));
+      document.querySelectorAll<HTMLButtonElement>('#cs-dev button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === (st.devops ? '1' : '0'))));
+    }
+    startIn.addEventListener('change', () => {
+      if (!Number.isFinite(dayFromISO(startIn.value))) return;
+      setPref('cal-start', startIn.value);
+      render();
+    });
+    hoursIn.addEventListener('change', () => {
+      const h = parseFloat(hoursIn.value);
+      if (!(h > 0 && h <= 80)) return void (hoursIn.value = String(readSettings(get).hours));
+      setPref('cal-hours', String(h));
+      render();
+    });
+    timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
+    $('cs-days').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+      if (!b) return;
+      const days = new Set(readSettings(get).days);
+      const d = Number(b.dataset.d);
+      if (days.has(d)) {
+        if (days.size === 1) return; // at least one study day
+        days.delete(d);
+      } else days.add(d);
+      setPref('cal-days', [...days].sort().join(','));
+      fillSettings();
+      render();
+    });
+    for (const [id, key] of [['cs-goal', 'cal-goal'], ['cs-dev', 'cal-devops']] as const)
+      $(id).addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-v]');
+        if (!b) return;
+        setPref(key, b.dataset.v!);
+        fillSettings();
+        render();
+      });
+    function togglePause(monday: number) {
+      const st = readSettings(get);
+      const set = new Set(st.pauses);
+      set.has(monday) ? set.delete(monday) : set.add(monday);
+      setPref('cal-pause', [...set].sort((a, b) => a - b).map(isoOf).join(','));
+      render();
+    }
+
+    /* ---------- summary ---------- */
+    const when = (d: number) => (Number.isFinite(d) ? fmtDay(d, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not in the plan');
+    const months = (cal: Cal, d: number) => (Number.isFinite(d) ? `${((d - cal.st.start) / 30.44).toFixed(1)} months from the start` : '');
+    function renderSummary(cal: Cal) {
+      const core = milestone(cal, 'core')!;
+      const linux = milestone(cal, 'linux')!;
+      const all = cal.plan.end;
+      const pt = paceText(cal);
+      const target = dayFromISO(get('cal-target') || isoOf(cal.st.start + 26 * 7));
+      const coreUnits = cal.units.filter((u) => u.track === 'linux' && !u.later);
+      const need = Number.isFinite(target) ? hoursNeeded(minutesLeft(coreUnits, cal.now), cal.st, cal.from, target) : null;
+      const kpi = (label: string, value: string, sub: string, extra = '') => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="muted">${sub}</div>${extra}</div>`;
+      $('cal-kpis').innerHTML = [
+        kpi('Job-ready core', when(core.day), `${months(cal, core.day)}, at ${cal.st.hours} h a week`),
+        kpi('Pace', esc(pt.short), esc(pt.long)),
+        kpi('Linux track done', when(linux.day), months(cal, linux.day)),
+        kpi(
+          'What it takes',
+          need == null ? '–' : `${need < 10 ? need.toFixed(1) : Math.round(need)}<small> h a week</small>`,
+          need == null ? 'Pick a date after the start.' : `to finish the job-ready core by the date below${need > cal.st.hours + 0.05 ? ` (you plan ${cal.st.hours})` : ''}.`,
+          `<div class="field compact cal-target"><input type="date" id="cs-target" value="${isoOf(target)}" /><label for="cs-target">Core done by</label></div>`,
+        ),
+      ].join('');
+      ($('cs-target') as HTMLInputElement).addEventListener('change', (e) => {
+        const v = (e.target as HTMLInputElement).value;
+        if (Number.isFinite(dayFromISO(v))) setPref('cal-target', v), render();
+      });
+      // real pace, after two weeks
+      const note = $('cal-note');
+      if (cal.projected && cal.pace.hoursEq != null) {
+        const pc = cal.projected.find((m) => m.id === 'core')!;
+        note.hidden = false;
+        note.innerHTML = `<b>Your real pace so far</b> is about ${cal.pace.hoursEq.toFixed(1)} hours a week (new material and its review), against the ${cal.st.hours} you planned. At that pace the job-ready core is done on <b>${when(pc.day)}</b>${all ? `, everything on ${when(cal.projected.reduce((a, m) => (m.kind === 'track' && Number.isFinite(m.day) ? Math.max(a, m.day) : a), 0))}` : ''}. Set "Hours a week" to what you really do, or find the missing hours: the dates above assume your plan.`;
+      } else if (cal.pace.started) {
+        note.hidden = false;
+        note.textContent = 'After two weeks the calendar also shows where your real pace leads, next to the plan.';
+      } else note.hidden = true;
+    }
+
+    /* ---------- milestones ---------- */
+    function renderMilestones(cal: Cal) {
+      const row = (m: (typeof cal.ms)[number]) => {
+        const past = Number.isFinite(m.day) && m.day <= cal.t && m.day > 0;
+        return `<li class="cal-m ${m.kind}${past ? ' past' : ''}" data-day="${Number.isFinite(m.day) ? m.day : ''}">
+          <span class="cal-m-date">${m.day === 0 ? 'Done' : Number.isFinite(m.day) ? fmtDay(m.day, { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</span>
+          <span class="cal-m-text"><b>${esc(m.label)}</b><span class="muted">${esc(m.detail)}${Number.isFinite(m.day) && m.day > 0 ? ` ${months(cal, m.day)}.` : ''}</span></span>
+        </li>`;
+      };
+      const main = cal.ms.filter((m) => m.kind !== 'spine').sort((a, b) => (Number.isFinite(a.day) ? a.day : 1e9) - (Number.isFinite(b.day) ? b.day : 1e9));
+      $('cal-ms').innerHTML = main.map(row).join('');
+      $('cal-spines').innerHTML = cal.ms.filter((m) => m.kind === 'spine').map(row).join('');
+    }
+    for (const id of ['cal-ms', 'cal-spines'])
+      $(id).addEventListener('click', (e) => {
+        const li = (e.target as HTMLElement).closest<HTMLElement>('[data-day]');
+        if (!li || !li.dataset.day) return;
+        pick(Number(li.dataset.day), true);
+      });
+
+    /* ---------- month grid ---------- */
+    const firstOfMonth = (d: number) => {
+      const dt = new Date(d * DAY_MS);
+      return Math.round(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), 1) / DAY_MS);
+    };
+    const addMonths = (d: number, n: number) => {
+      const dt = new Date(d * DAY_MS);
+      return Math.round(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + n, 1) / DAY_MS);
+    };
+    function activityDays() {
+      const s = getState();
+      const out = new Set<number>();
+      for (const [k, v] of Object.entries(s.meta)) if (k.startsWith('a:') && v.n) out.add(Number(k.slice(2)));
+      return out;
+    }
+    function renderGrid(cal: Cal) {
+      $('cal-month').textContent = fmtDay(month, { month: 'long', year: 'numeric' });
+      const byDay = new Map(cal.plan.days.map((d) => [d.day, d]));
+      const msBy = new Map<number, string[]>();
+      for (const m of cal.ms) if (Number.isFinite(m.day) && m.day > 0) msBy.set(m.day, [...(msBy.get(m.day) || []), m.label]);
+      const act = activityDays();
+      const next = addMonths(month, 1);
+      const head = `<div class="cal-h" aria-hidden="true"></div>` + DOW.map((d) => `<div class="cal-h">${d}</div>`).join('');
+      let cells = '';
+      for (let w = mondayOf(month); w < next; w += 7) {
+        const paused = isPaused(cal.st, w);
+        cells += `<button type="button" class="cal-wk" data-pause="${w}" aria-pressed="${paused}" title="${paused ? 'Paused: click to study this week again' : 'Take this week off'}" aria-label="${paused ? 'Resume' : 'Pause'} the week of ${fmtDay(w, { day: 'numeric', month: 'long' })}">${PAUSE}</button>`;
+        for (let d = w; d < w + 7; d++) {
+          const inMonth = d >= month && d < next;
+          const plan = byDay.get(d);
+          const mls = msBy.get(d);
+          const cls = ['cal-c', inMonth ? '' : 'out', d === cal.t ? 'today' : '', d < cal.t ? 'past' : '', paused ? 'paused' : '', plan ? 'study' : '', d === picked ? 'sel' : '', mls ? 'ms' : ''].filter(Boolean).join(' ');
+          const sub = plan ? `${Math.round((plan.learn + plan.review) / 5) * 5}m` : d < cal.t && act.has(d) ? '✓' : '';
+          const label = `${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}${plan ? `, ${fmtMin(plan.learn + plan.review)}: ${plan.slots.map((s) => unitName(s.unit)).join(', ')}` : paused ? ', paused week' : d < cal.t && act.has(d) ? ', studied' : ''}${mls ? `. Milestone: ${mls.join(', ')}` : ''}`;
+          cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${esc(label)}"${d === picked ? ' aria-current="date"' : ''}><span class="cal-n">${new Date(d * DAY_MS).getUTCDate()}</span>${sub ? `<span class="cal-s">${sub}</span>` : ''}${plan ? `<span class="cal-t">${esc(unitName(plan.slots[0].unit))}</span>` : ''}${mls ? '<span class="cal-dot" aria-hidden="true"></span>' : ''}</button>`;
+        }
+      }
+      $('cal-grid').innerHTML = head + cells;
+      ($('cal-prev') as HTMLButtonElement).disabled = month <= firstOfMonth(Math.min(cal.st.start, cal.t));
+    }
+    $('cal-grid').addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      const p = el.closest<HTMLElement>('[data-pause]');
+      if (p) return togglePause(Number(p.dataset.pause));
+      const c = el.closest<HTMLElement>('[data-day]');
+      if (c) pick(Number(c.dataset.day), false);
+    });
+    $('cal-prev').addEventListener('click', () => ((month = addMonths(month, -1)), render()));
+    $('cal-next').addEventListener('click', () => ((month = addMonths(month, 1)), render()));
+    $('cal-today').addEventListener('click', () => {
+      const cal = current();
+      if (cal) pick(Math.max(cal.t, cal.st.start), true);
+    });
+
+    function pick(d: number, scroll: boolean) {
+      picked = d;
+      month = firstOfMonth(d);
+      render();
+      if (scroll) $('cal-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ---------- selected day ---------- */
+    function renderDay(cal: Cal) {
+      const d = picked ?? cal.from;
+      const plan = cal.plan.days.find((x) => x.day === d);
+      const mls = cal.ms.filter((m) => m.day === d);
+      const title = fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      let body = '';
+      if (plan) {
+        const isToday = d === cal.t;
+        body = `<ul class="cal-slots">${plan.slots
+          .map((s) => {
+            const done = isToday ? cal.slotDone(s) : 0;
+            return `<li class="${done >= 1 ? 'done' : ''}"><span class="cal-state" aria-hidden="true">${done >= 1 ? '✓' : '○'}</span><a href="${esc(s.unit.url)}">${esc(unitName(s.unit))}</a><span class="muted">${fmtMin(s.m)}${partLabel[s.part] ? ` · ${partLabel[s.part]}` : ''}${s.unit.later ? ' · later' : ''}${isToday && done > 0 && done < 1 ? ` · ${Math.round(done * 100)}% done today` : ''}</span></li>`;
+          })
+          .join('')}<li><span class="cal-state" aria-hidden="true">○</span><a href="/mix/">Mixed review</a><span class="muted">${fmtMin(plan.review)}</span></li></ul>
+          ${isToday || d === cal.from ? `<p class="muted cal-15"><b>Only 15 minutes?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(plan.slots[0].unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</p>` : ''}`;
+      } else if (d < cal.t) body = `<p class="muted">${activityDays().has(d) ? 'You studied this day.' : 'Nothing logged this day.'} The calendar only plans from today on.</p>`;
+      else if (isPaused(cal.st, d)) body = `<p class="muted">A paused week. Click the pause button at the start of the week to study it again.</p>`;
+      else if (!isStudyDay(cal.st, d)) body = `<p class="muted">Not a study day. Anything you do today puts you ahead.</p>`;
+      else if (d < cal.st.start) body = `<p class="muted">Before your start date.</p>`;
+      else body = `<p class="muted">Nothing left to plan: every note is done.</p>`;
+      $('cal-day').innerHTML = `<div class="cal-day-h"><h3>${title}</h3>${plan ? `<span class="muted">${fmtMin(plan.learn + plan.review)}</span>` : ''}</div>${mls.map((m) => `<p class="cal-day-ms"><b>Milestone: ${esc(m.label)}.</b> ${esc(m.detail)}</p>`).join('')}${body}`;
+    }
+
+    /* ---------- export ---------- */
+    $('cal-ics').addEventListener('click', () => {
+      const cal = current();
+      if (!cal) return;
+      const ics = toICS(cal.plan, cal.ms, { from: cal.from, weeks: 8, time: get('cal-time') || DEFAULTS.time, origin: location.origin, stamp: new Date() });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'study-plan.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      import('../lib/auth-ui').then(({ toast }) => toast('Downloaded study-plan.ics: the next 8 weeks of sessions, with a reminder 10 minutes before each, and the milestones. Open it to add them to your calendar app. Export again when the plan moves.'));
+    });
+
+    /* ---------- render ---------- */
+    function current() {
+      return data ? compute(data, getState(), today()) : null;
+    }
+    function render() {
+      const cal = current();
+      if (!cal) return;
+      if (!month) {
+        picked = cal.from;
+        month = firstOfMonth(cal.from);
+      }
+      renderSummary(cal);
+      renderMilestones(cal);
+      renderGrid(cal);
+      renderDay(cal);
+    }
+    fillSettings();
+    subscribe(() => {
+      fillSettings();
+      render();
+    });
+    Promise.all([fetch('/data/study.json').then((r) => r.json()), fetch('/data/exams.json').then((r) => r.json())])
+      .then(([study, ex]) => {
+        data = { notes: study.notes, exams: ex.exams };
+        render();
+      })
+      .catch(() => ($('cal-kpis').innerHTML = '<p class="muted">Could not load the study data.</p>'));
+  </script>
+</Base>

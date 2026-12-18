@@ -2,6 +2,7 @@
 title: "Managing Permissions"
 parent: "[[08 - User Management]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, permissions, sudoers, acl, pam, limits, capabilities, security, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

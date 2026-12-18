@@ -2,6 +2,8 @@
 title: "Snap, Flatpak & AppImage"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "Snap"
   - "Snap  Flatpak  ApoImage"

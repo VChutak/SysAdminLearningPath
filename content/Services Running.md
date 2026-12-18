@@ -2,6 +2,7 @@
 title: "Services Running"
 parent: "[[06 - Server Review]]"
 status: sub-node
+difficulty: easy
 aliases:
   - "Services Running (systemctl, ss, Process Trees & Zombie Daemons)"
 tags: [devops, linux, services, systemd, systemctl, ss, ports, daemons, sysadmin]

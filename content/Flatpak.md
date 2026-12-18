@@ -2,6 +2,8 @@
 title: "Flatpak"
 parent: "[[10 - Package Management]]"
 status: sub-node
+difficulty: easy
+priority: later
 aliases:
   - "Flatpak remotes"
   - "flatpak"

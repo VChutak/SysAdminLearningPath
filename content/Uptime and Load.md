@@ -2,6 +2,7 @@
 title: "Uptime and Load"
 parent: "[[06 - Server Review]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, uptime, load-average, cpu, iowait, psi, performance, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

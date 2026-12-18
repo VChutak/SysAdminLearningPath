@@ -3,6 +3,7 @@ title: "Secrets Management with OpenBao"
 parent: "[[D13 - Secrets and Supply-Chain Security]]"
 order: 1
 status: sub-node
+difficulty: hard
 aliases:
   - "OpenBao"
   - "HashiCorp Vault"

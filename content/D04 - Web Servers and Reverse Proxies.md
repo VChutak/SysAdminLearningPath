@@ -3,6 +3,7 @@ title: "D04 - Web Servers and Reverse Proxies"
 parent: "[[DevOps Roadmap]]"
 order: 104
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[09 - Service Management (systemd)]]"

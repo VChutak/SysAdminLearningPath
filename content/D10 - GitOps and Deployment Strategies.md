@@ -3,6 +3,7 @@ title: "D10 - GitOps and Deployment Strategies"
 parent: "[[DevOps Roadmap]]"
 order: 110
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[D06 - CI-CD]]"

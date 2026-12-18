@@ -3,6 +3,7 @@ title: "10 - Package Management"
 parent: "[[Linux Roadmap]]"
 order: 10
 status: core-concept
+difficulty: medium
 tags: [devops, linux, package-management, apt, dnf, yum, snap, repositories]
 category: Linux Roadmap
 verified: 2026-12-15

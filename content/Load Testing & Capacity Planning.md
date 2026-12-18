@@ -3,6 +3,7 @@ title: "Load Testing & Capacity Planning"
 parent: "[[D14 - Reliability and Incident Response]]"
 order: 3
 status: sub-node
+difficulty: medium
 aliases:
   - "k6"
   - "Little's law"

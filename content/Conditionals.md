@@ -2,6 +2,7 @@
 title: "Conditionals"
 parent: "[[17 - Shell Programming]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, bash, scripting, shell, conditionals, exit-codes, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

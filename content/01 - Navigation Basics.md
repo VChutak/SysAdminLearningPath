@@ -3,6 +3,7 @@ title: "01 - Navigation Basics"
 parent: "[[Linux Roadmap]]"
 order: 1
 status: core-concept
+difficulty: medium
 tags: [devops, linux, navigation, fhs, filesystem, cli, bash]
 category: Linux Roadmap
 verified: 2026-12-14

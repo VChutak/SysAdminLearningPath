@@ -2,6 +2,7 @@
 title: "System Logging"
 parent: "[[14 - Logs Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Logging"
   - "System Logging (rsyslog & journald)"

@@ -2,6 +2,8 @@
 title: "Kernel Modules, sysctl & initramfs"
 parent: "[[12 - Booting Linux]]"
 status: sub-node
+difficulty: hard
+priority: later
 aliases:
   - "Kernel Modules and initramfs"
 tags: [devops, linux, kernel, modules, sysctl, initramfs, dracut, rhcsa]

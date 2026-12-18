@@ -2,6 +2,7 @@
 title: "Directory Hierarchy Overview"
 parent: "[[01 - Navigation Basics]]"
 status: sub-node
+difficulty: easy
 tags: [devops, linux, fhs, filesystem, hierarchy, proc, sys, etc, var, run]
 category: Linux Roadmap
 verified: 2026-12-14

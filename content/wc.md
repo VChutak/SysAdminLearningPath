@@ -2,6 +2,7 @@
 title: "wc"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: easy
 tags: [devops, linux, text-processing, wc, counting, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-17

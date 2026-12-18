@@ -3,6 +3,7 @@ title: "Image Building with Packer"
 parent: "[[D07 - Infrastructure as Code]]"
 order: 5
 status: sub-node
+difficulty: medium
 aliases:
   - "Packer"
   - "Golden images"

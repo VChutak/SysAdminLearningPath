@@ -2,6 +2,7 @@
 title: "Reading & Filtering Logs"
 parent: "[[14 - Logs Management]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Reading & Filtering Logs (tail -F, zgrep, awk, jq & High-Speed Incident Forensics)"
   - "Reading - Filtering Logs"

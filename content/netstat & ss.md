@@ -2,6 +2,7 @@
 title: "netstat & ss"
 parent: "[[15 - Troubleshooting]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "netstat"
   - "netstat (and its modern replacement, ss)"

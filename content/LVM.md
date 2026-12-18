@@ -2,6 +2,7 @@
 title: "LVM"
 parent: "[[11 - Disks and Filesystems]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "LVM exp"
   - "LVM — Logical Volume Manager (PV → VG → LV, Online Resize & Snapshots)"

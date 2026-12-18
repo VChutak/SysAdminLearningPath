@@ -3,6 +3,7 @@ title: "D14 - Reliability and Incident Response"
 parent: "[[DevOps Roadmap]]"
 order: 114
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[15 - Troubleshooting]]"

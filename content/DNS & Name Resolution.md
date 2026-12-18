@@ -2,6 +2,7 @@
 title: "DNS & Name Resolution"
 parent: "[[13 - Networking]]"
 status: sub-node
+difficulty: hard
 aliases:
   - "DNS"
   - "DNS  Name Resolution"

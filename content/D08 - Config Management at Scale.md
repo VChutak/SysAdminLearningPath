@@ -3,6 +3,7 @@ title: "D08 - Config Management at Scale"
 parent: "[[DevOps Roadmap]]"
 order: 108
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[19 - Automation & Config Management]]"

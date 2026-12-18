@@ -2,6 +2,7 @@
 title: "Users and Groups"
 parent: "[[08 - User Management]]"
 status: sub-node
+difficulty: medium
 tags: [devops, linux, users, groups, passwd, shadow, groupadd, getent, nsswitch, sysadmin]
 category: Linux Roadmap
 verified: 2026-12-14

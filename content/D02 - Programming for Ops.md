@@ -3,6 +3,7 @@ title: "D02 - Programming for Ops"
 parent: "[[DevOps Roadmap]]"
 order: 102
 status: core-concept
+difficulty: medium
 track: devops
 requires:
   - "[[17 - Shell Programming]]"

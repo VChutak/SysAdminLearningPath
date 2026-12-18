@@ -3,6 +3,7 @@ title: "Kubernetes Least Privilege & Admission Policies"
 parent: "[[D13 - Secrets and Supply-Chain Security]]"
 order: 5
 status: sub-node
+difficulty: hard
 aliases:
   - "ValidatingAdmissionPolicy"
   - "Kyverno"

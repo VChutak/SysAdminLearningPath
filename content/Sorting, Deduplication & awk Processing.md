@@ -2,6 +2,8 @@
 title: "Sorting, Deduplication & awk Processing"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "Sorting  Deduplication  Awk Processing sort  uniq  awk"
   - "Sorting, Deduplication & awk Processing (sort, uniq, awk)"

@@ -2,6 +2,8 @@
 title: "stdout / stdin / stderr"
 parent: "[[05 - Text Processing]]"
 status: sub-node
+difficulty: medium
+priority: later
 aliases:
   - "stdout-stdin-stderr"
 tags: [devops, linux, text-processing, stdin, stdout, stderr, redirection, file-descriptors, sysadmin]

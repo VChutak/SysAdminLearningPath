@@ -2,6 +2,7 @@
 title: "Cloud Basics"
 parent: "[[22 - Cloud & Virtualization]]"
 status: sub-node
+difficulty: medium
 aliases:
   - "Cloud Fundamentals"
 tags: [devops, linux, cloud, aws, azure, iam, storage, cloud-basics]
