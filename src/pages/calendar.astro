@@ -70,6 +70,7 @@ import Icon from '../components/Icon.astro';
       <li><b>Time per note.</b> Words read at 160, 130 or 110 words a minute for easy, medium and hard notes (code counts half), plus 6, 9 or 13 minutes per hands-on task. The difficulty is in each note's frontmatter. It is slower than a quick read on purpose: you type the commands and break things on a VM.</li>
       <li><b>Your week.</b> Your weekly hours, minus a fifth for mixed review (flashcards, drill, re-reads), split evenly over your study days. A note too long for one session carries over to the next one.</li>
       <li><b>Order.</b> "Job-ready core first" studies the core notes and the capstone of every Linux spine first, then the 47 notes marked <code>priority: later</code> (RAID, LUKS, AppArmor, CUPS, KVM and other depth), then the DevOps track. "Reading order" studies each spine whole.</li>
+      <li><b>Start applying.</b> The day two thirds of the job-ready core's study time is done (capstones included). Junior jobs rarely need all of it on day one; finish the rest while you apply.</li>
       <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
       <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
       <li><b>Pace.</b> What you have done since the start date against what the plan (with your current settings) wanted by today. After two weeks the calendar also shows where your real pace leads.</li>
@@ -152,7 +153,7 @@ import Icon from '../components/Icon.astro';
     const months = (cal: Cal, d: number) => (Number.isFinite(d) ? `${((d - cal.st.start) / 30.44).toFixed(1)} months from the start` : '');
     function renderSummary(cal: Cal) {
       const core = milestone(cal, 'core')!;
-      const linux = milestone(cal, 'linux')!;
+      const apply = milestone(cal, 'apply')!;
       const all = cal.plan.end;
       const pt = paceText(cal);
       const target = dayFromISO(get('cal-target') || isoOf(cal.st.start + 26 * 7));
@@ -162,7 +163,7 @@ import Icon from '../components/Icon.astro';
       $('cal-kpis').innerHTML = [
         kpi('Job-ready core', when(core.day), `${months(cal, core.day)}, at ${cal.st.hours} h a week`),
         kpi('Pace', esc(pt.short), esc(pt.long)),
-        kpi('Linux track done', when(linux.day), months(cal, linux.day)),
+        kpi('Start applying', when(apply.day), `${months(cal, apply.day)}: two thirds of the core done`),
         kpi(
           'What it takes',
           need == null ? '–' : `${need < 10 ? need.toFixed(1) : Math.round(need)}<small> h a week</small>`,

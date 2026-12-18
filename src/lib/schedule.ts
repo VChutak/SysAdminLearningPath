@@ -197,6 +197,16 @@ export function milestones(plan: Plan, units: Unit[], exams: Exam[], goal: Goal)
   }
   const linux = units.filter((u) => u.track === 'linux');
   const core = linux.filter((u) => !u.later);
+  // start applying: two thirds of the core's study time behind you
+  if (core.length) {
+    const total = core.reduce((a, u) => a + u.min, 0);
+    let sum = 0, day = NaN;
+    for (const u of [...core].sort((a, b) => (plan.doneOn.get(a.key) ?? Infinity) - (plan.doneOn.get(b.key) ?? Infinity))) {
+      sum += u.min;
+      if (sum >= (total * 2) / 3) { day = plan.doneOn.get(u.key) ?? Infinity; break; }
+    }
+    out.push({ id: 'apply', kind: 'core', label: 'Start applying', day, detail: 'Two thirds of the job-ready core done, capstones included: enough to talk through real tasks in an interview. Keep studying the rest of the core while you apply.' });
+  }
   out.push({ id: 'core', kind: 'core', label: 'Job-ready core done', day: at(core), detail: `${core.filter((u) => u.kind === 'note').length} core notes and the 22 capstones: the sysadmin skills interviews and junior jobs ask for. The ${linux.filter((u) => u.later).length} "later" notes are depth for after.` });
   // exams: an objective is covered when its core notes are done (or its Linux
   // notes, when none is core); ready = every objective covered + two weeks of practice
