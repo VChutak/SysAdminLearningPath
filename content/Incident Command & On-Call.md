@@ -76,6 +76,23 @@ export default function () { http.post(`${__ENV.BASE}/checkout`); }
 
 ## 1. Declare Early, Name a Severity
 
+> [!model] Mental model: stop the bleeding first, find the cause later
+> An incident has two separate goals that people mix up under pressure: **mitigate** (make users whole again, often by rolling back) and **understand** (find the cause). Mitigation comes first and is allowed to be crude; understanding happens calmly in the postmortem. Declaring early is what lets a team switch into this mode before the damage grows.
+
+```flow
+dir: right
+title: The life of an incident
+detect | alert or report
+->
+declare | severity, commander
+->
+mitigate | rollback, failover
+->
+resolve | users unaffected
+->
+postmortem | causes, actions
+```
+
 An incident is any unplanned event that hurts users or puts them at risk and needs coordinated response. **Declaring it is cheap; not declaring it is expensive.** Declaring means: open an incident channel or bridge, name an incident commander, set a severity. If it turns out to be nothing, close it in five minutes.
 
 Severity comes from **impact**, decided in advance so nobody argues at 3 a.m.:

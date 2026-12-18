@@ -238,17 +238,18 @@ Container runtimes use the same cgroup files: `podman run --cpu-shares 512` / `-
 
 Unlike Windows (`CreateProcess()`), Unix and Linux create a new program in **two separate steps**:
 
-```
-  [ Parent Process (e.g., bash, PID 1200) ]
-                     │
-                     ├── 1. fork() / clone()  → child (PID 1201): a COPY of the parent
-                     │      Same code, same environment variables, same open files, same current directory.
-                     │      Memory is shared via Copy-on-Write: pages are copied only when someone WRITES.
-                     │
-                     └── 2. execve("/usr/bin/ls", …)  (inside the child)
-                            Replaces the child's memory with the new program. Same PID (1201),
-                            same open files (unless marked close-on-exec), same nice value.
-  Then the parent calls wait() to get the child's exit status (otherwise: zombie).
+> [!model] Mental model: copy yourself, then become something else
+> A new program never appears from nothing. A running process first makes a **copy of itself** (`fork`), and the copy then **replaces its own program** with a new one (`exec`), keeping its PID, open files and environment. The parent waits to collect the exit status. This two-step trick is why redirections work: the shell sets up files in the copy *between* the two steps.
+
+```flow
+title: What bash does to run ls
+bash | parent, PID 1200
+-> fork() or clone()
+child, PID 1201 | a copy: same env, files, cwd; memory shared (CoW)
+-> execve("/usr/bin/ls")
+ls, still PID 1201 | new program, same open files and nice value
+-> exit(status)
+bash calls wait() | reads the status into $?; no wait() leaves a zombie
 ```
 
 What a shell does when you type `ls -l | wc -l`: creates **two pipes' worth of children** with `fork()`, connects their stdin/stdout, `exec()`s `ls` and `wc` in them, waits for them, and reads the exit status (`$?`).

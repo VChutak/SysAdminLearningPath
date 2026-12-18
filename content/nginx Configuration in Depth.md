@@ -134,6 +134,20 @@ sudo nginx -T 2>/dev/null | grep -n "server_name"
 
 ## 2. Choosing the `server` Block
 
+> [!model] Mental model: two choices per request, then one handler
+> For every request nginx makes **two choices**: first which `server` block (by the address and port the connection came in on, then the `Host` header), then which `location` inside it (by the URI). The chosen location decides what happens: serve a file, return a fixed answer, or proxy to an upstream. When a request ends up somewhere unexpected, find out which of the two choices went differently than you thought.
+
+```flow
+title: How nginx routes one request
+request | GET /static/a.css, Host: lab.test, port 8080
+-> 1. match listen, then server_name
+server block | no name matches: default_server, else the first one
+-> 2. match the URI
+location | = exact; longest prefix (^~ stops here); regexes in order
+->
+handler | root/try_files, return, or proxy_pass to an upstream
+```
+
 For each request nginx first picks the `server` block:
 
 1. Blocks whose `listen` matches the address and port the connection arrived on.

@@ -69,6 +69,33 @@ verified: 2026-12-15
   └─────────────────────────────────────────────────────────────────────┘
 ```
 
+> [!model] Mental model: checkpoints on a road, and the route decides which ones you pass
+> Every packet travels the kernel's road and passes **checkpoints** (hooks) where rules can look at it. Right after it arrives, a **routing decision** splits the road: packets for this machine go through `INPUT`, packets passing through go through `FORWARD`. Packets this machine sends start at `OUTPUT`. So "why is this blocked?" begins with "which road did this packet take?"
+
+```flow
+title: A packet for a service on this host
+arrives on NIC |
+->
+PREROUTING | DNAT happens here
+-> routing decision: for me
+INPUT | where firewalld and ufw filter
+->
+local process | sshd, nginx
+```
+
+```flow
+title: A packet routed through this host (router, containers, VPN)
+arrives on NIC |
+->
+PREROUTING |
+-> routing decision: not for me
+FORWARD | needs ip_forward=1
+->
+POSTROUTING | SNAT, masquerade
+->
+out another NIC |
+```
+
 ### The Five Hooks, and What Actually Happens
 The diagram shows the five hooks, but the priority order and the packets that flow through each are what matter for "why is this packet being dropped":
 

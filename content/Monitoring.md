@@ -58,6 +58,20 @@ On a normal install, `systemctl enable --now prometheus-node-exporter` and `syst
 
 ## 1. Monitoring, Logging, and Alerting Are Three Different Things
 
+> [!model] Mental model: pull numbers on a timer, judge them with rules
+> Every few seconds Prometheus **pulls** (scrapes) current numbers from small web endpoints called exporters, and stores each as a time series. Alerting rules are queries that run on a timer too; when one stays true for long enough, the alert goes to Alertmanager, which decides **who** to tell and **how**. Grafana only reads and draws; it is not part of the alert path.
+
+```flow
+title: The Prometheus path from a number to a page
+node_exporter | :9100/metrics
+-> scrape every 15s
+Prometheus | stores time series, runs rules
+-> rule firing
+Alertmanager | groups, silences, routes
+->
+email, chat, pager | a human
+```
+
 | | Answers | Tool example |
 | :--- | :--- | :--- |
 | **Logging** | "What **events** happened, and what did they say?" | `journalctl`, rsyslog ([[Reading & Filtering Logs]], [[System Logging\|System Logging (rsyslog & journald)]]) |

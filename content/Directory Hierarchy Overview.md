@@ -56,6 +56,16 @@ Do these on **both** VMs and note the differences in a table in Obsidian.
 
 ## 1. The Big Picture
 
+> [!model] Mental model: one tree, three kinds of content
+> Everything hangs off `/`. Most of the tree is ordinary files on disk, sorted by **who changes them**: packages own `/usr`, you own `/etc`, and running programs own `/var`. A few directories are not on disk at all: `/proc`, `/sys` and `/dev` are windows into the kernel, and `/run` lives in RAM. When you wonder "where would this be?", first ask "who writes it, and does it survive a reboot?"
+
+```layers
+title: The tree sorted by who writes it
+/ | one tree, other disks are mounted into it
+/usr | programs, written by packages ;; /etc | config, written by you ;; /var | logs, data, caches, written by services ;; /home | user files
+/proc, /sys, /dev | kernel views, not on disk ;; /run | in RAM, empty after every boot
+```
+
 There are **no drive letters** in Linux (no `C:` or `D:`). There is **one tree**, starting at `/`. Additional disks, partitions, USB sticks, and network shares are **mounted** (attached) at directories somewhere in that tree.
 
 ```text

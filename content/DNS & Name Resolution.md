@@ -34,6 +34,20 @@ verified: 2026-12-14
 
 ## 1. The Linux Hostname Resolution Order (`/etc/nsswitch.conf`)
 
+> [!model] Mental model: ask locally first, then ask someone who knows
+> A program never talks to DNS directly; it asks the C library, which walks a list of sources in `nsswitch.conf` and stops at the first answer. Only when local sources have nothing does the question leave the machine, usually through a local cache (`systemd-resolved` on `127.0.0.53`) to a recursive resolver that does the real legwork. That is why `/etc/hosts` can "override DNS", and why `dig` (which skips `/etc/hosts`) and `getent hosts` (which does not) can disagree.
+
+```flow
+title: Where getaddrinfo("db.internal") looks
+application | getaddrinfo()
+-> glibc reads nsswitch.conf
+files: /etc/hosts | first answer wins
+-> no match
+dns or resolve | systemd-resolved cache, or nameserver in resolv.conf
+-> cache miss
+recursive resolver | asks root, TLD, then the authoritative server
+```
+
 Whenever any Linux application calls `getaddrinfo("db.internal")`, `glibc` consults **`/etc/nsswitch.conf`** first:
 
 ```conf

@@ -54,7 +54,7 @@ function arrow(x1, y1, x2, y2, label, vertical) {
   const kids = [h('line', { x1, y1, x2, y2, className: ['dg-line'], markerEnd: 'url(#dg-head)' })];
   if (label) {
     kids.push(vertical
-      ? h('text', { x: x1 + 10, y: (y1 + y2) / 2 + 4, className: ['dg-edge'], textAnchor: 'start' }, [text(label)])
+      ? h('text', { x: x1 + 10, y: (y1 + y2) / 2 + 4, className: ['dg-edge', 'dg-edge-v'] }, [text(label)])
       : h('text', { x: (x1 + x2) / 2, y: y1 - 8, className: ['dg-edge'] }, [text(label)]));
   }
   return h('g', {}, kids);

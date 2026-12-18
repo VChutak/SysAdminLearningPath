@@ -66,6 +66,19 @@ ansible web -i inventory.ini -m ping
 
 ## 1. Why Configuration Management? (Core Concept)
 
+> [!model] Mental model: describe the result, and let modules close the gap
+> You write what should be true ("nginx is installed, this file has this content"). For each task, a module runs **on the target over SSH**, checks the current state, changes only what differs, and reports `ok` (already right) or `changed` (it fixed something). Run it again and everything is `ok`: that is idempotence, and it is what makes a playbook safe to re-run.
+
+```flow
+dir: right
+title: One Ansible task on one host
+playbook task | package: nginx present
+-> over SSH
+module on the host | checks the current state
+-> already right?
+ok or changed | ok: already right, changed: it fixed the difference
+```
+
 | Doing it by hand (SSH + commands) | Configuration management (Ansible) |
 | :--- | :--- |
 | Works until server #47 is slightly different | Same result on every server, guaranteed by the tool |

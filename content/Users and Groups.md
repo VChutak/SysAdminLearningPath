@@ -50,6 +50,21 @@ Clean up at the end: `sudo userdel -r labalice; sudo userdel -r labbob; sudo gro
 
 ## 1. Identity Is Numbers
 
+> [!model] Mental model: the kernel only knows numbers; names are a phone book
+> Files and processes carry a UID and a GID, nothing else. Every time a tool shows a **name**, it looked the number up in a "phone book" (`/etc/passwd`, `/etc/group`, or a directory service through SSSD). Delete the entry and the files stay, now showing a bare number; give the number to someone else and they inherit the files.
+
+```flow
+dir: right
+title: How ls -l turns a number into a name
+file inode | owner UID 1000
+-> ls asks NSS
+nsswitch.conf | passwd: files sss
+-> lookup
+/etc/passwd or SSSD | 1000 = vali
+-> prints
+ls -l output | vali
+```
+
 ```bash
 id                     # uid=1000(vali) gid=1000(vali) groups=1000(vali),10(wheel)
 id -u; id -g; id -G    # just the numbers: UID, primary GID, all GIDs

@@ -246,6 +246,18 @@ Use the `csv` module instead of `line.split(",")`: it handles quoted fields that
 
 ## 5. Running Commands: `subprocess.run`
 
+> [!model] Mental model: a list goes straight to the program; a string goes through a shell
+> With a **list**, Python starts the program directly and hands it each item as one argument: nothing is interpreted, so a value like `; rm -rf ~` is just an odd file name. With `shell=True` and a **string**, `/bin/sh` reads the whole line first and acts on every `;`, `$()` and `*` in it. Then each way the call can end (not found, timed out, non-zero exit, success) arrives as a different exception or result, so your tool can say exactly what went wrong.
+
+```flow
+title: subprocess.run(["systemctl", "is-active", "sshd"], timeout=10)
+your list of arguments | no shell, no quoting
+-> execve()
+systemctl runs | receives exactly 3 arguments
+-> ends
+CompletedProcess | returncode, stdout, stderr
+```
+
 [[Python for Sysadmins]] introduced `subprocess.run`. In tools that others rely on, use it like this:
 
 ```python

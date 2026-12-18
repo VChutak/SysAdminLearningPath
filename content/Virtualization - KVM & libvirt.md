@@ -37,6 +37,17 @@ cat /proc/cpuinfo | grep -E 'vmx|svm'  # confirm the CPU itself supports hardwar
 
 ## 2. libvirt — The Management Layer
 
+> [!model] Mental model: three cooperating pieces, not one program
+> **KVM** (in the kernel) lets the CPU run guest code directly. **QEMU** (one process per VM) pretends to be the rest of a computer: disks, network cards, firmware. **libvirt** manages the VMs: it stores their definitions, starts the QEMU processes, and sets up networks and storage. You talk to libvirt with `virsh`, `virt-install`, Cockpit or virt-manager, and a problem usually lives in exactly one of the three.
+
+```layers
+title: The KVM stack, from what you type to the hardware
+virsh, virt-install, Cockpit, virt-manager | the tools you use
+libvirt | virtqemud and friends on RHEL, libvirtd on Ubuntu: definitions, networks, storage
+QEMU | one process per VM: virtual disks, NICs, firmware
+KVM | kernel module: runs guest CPU and memory with VT-x or AMD-V
+```
+
 **libvirt** is a set of daemons plus a standardized API that provides a consistent way to create, start, stop, and configure VMs — regardless of which actual hypervisor is underneath (KVM/QEMU is the most common on Linux, but libvirt also supports others). Nearly every day-to-day interaction with KVM goes through libvirt's tools rather than talking to QEMU directly:
 
 > [!note] RHEL 10 and Ubuntu 24.04

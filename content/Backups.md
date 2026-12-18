@@ -55,6 +55,16 @@ sudo apt install -y tar rsync restic borgbackup     # Ubuntu
 
 ## 1. The Discipline Before the Tools
 
+> [!model] Mental model: each copy protects against one kind of disaster
+> A backup is only as good as the disaster it survives. A snapshot survives `rm -rf` but not a dead disk; a second disk survives the dead disk but not a fire; an offsite copy survives the fire; an **offline or immutable** copy survives ransomware that deletes everything it can reach. 3-2-1 is a short way of covering the common ones. And none of them count until a restore has been tested.
+
+```layers
+title: 3-2-1: what each copy survives
+production data | the original
+local backup, different disk or system | survives disk failure and rm -rf ;; offsite copy | survives fire, theft, a site outage
+tested restore | proves all of the above actually works
+```
+
 ### 1.1 The 3-2-1 rule
 
 | Rule | Meaning |

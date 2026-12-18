@@ -69,27 +69,13 @@ vimtutor                                  # a 30-minute interactive lesson: do i
 
 Vim is **modal**: the same key does different things depending on the **mode**. That's the part that confuses beginners, and it's the source of Vim's power.
 
-```
-                     ┌───────────────────────────┐
-           ┌────────►│       NORMAL MODE         │◄────────┐
-           │         │  (Default: Move, Delete,  │         │
-      Esc or Ctrl+[  │   Yank, Undo, Search)     │   Esc or Ctrl+[
-           │         └───┬───────────────────┬───┘         │
-           │             │ i, a, o, I, A, O  │ v, V, Ctrl+v│
-           │             ▼                   ▼             │
-  ┌──────────────────────────┐           ┌──────────────────────────┐
-  │       INSERT MODE        │           │       VISUAL MODE        │
-  │ (Typing inserts literal  │           │ (Highlight Char, Line,   │
-  │  text into buffer)       │           │  or Vertical Block)      │
-  └──────────────────────────┘           └──────────────────────────┘
-                         │                   │
-                         └─────────┬─────────┘
-                                   │ : (from Normal Mode)
-                                   ▼
-                     ┌───────────────────────────┐
-                     │     COMMAND-LINE MODE     │
-                     │ (:w, :q!, :%s/a/b/g, :set)│
-                     └───────────────────────────┘
+> [!model] Mental model: Normal mode is home
+> Think of Normal mode as the room you always return to. You step out to do one job (type text, select text, or run a `:` command) and `Esc` brings you back home. Most "Vim did something strange" moments are just being in a different mode than you thought, so the habit is: **when unsure, press `Esc` and look at the bottom line**.
+
+```layers
+title: Vim's modes: every trip starts and ends in Normal mode
+Normal | home: every key is a command, Esc always leads back here
+Insert | i a o I A O: typing inserts text ;; Visual | v V Ctrl+v: select, then act ;; Command-line | : / ?: save, quit, search, replace
 ```
 
 | Mode | How you get there | What it's for | Status line shows |

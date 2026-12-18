@@ -58,6 +58,19 @@ The app (`app/app.py`) has a `/checkout` route that reserves stock and charges a
 
 ## 1. Three Signals and the Context Between Them
 
+> [!model] Mental model: one producer, one pipe, one sorting office
+> The SDK inside your app **produces** all three signals and stamps them with the same trace context. OTLP is the **pipe** that carries them. The Collector is the **sorting office**: it receives everything, can batch, filter or enrich it, and sends each signal to the backend that stores it. Changing backends means changing the Collector's config, not your code.
+
+```flow
+dir: right
+title: How telemetry travels from the app to storage
+app + OTel SDK | traces, metrics, logs
+-> OTLP
+Collector | receivers, processors, exporters
+->
+Tempo, Prometheus, Loki | one backend per signal
+```
+
 | Signal | Answers | Example |
 | :--- | :--- | :--- |
 | **Metrics** | How much, how often, how fast, in aggregate | 4 checkouts/s, p95 74 ms, 0.5% errors |

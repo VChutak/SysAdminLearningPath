@@ -135,6 +135,20 @@ The three sections:
 | **`[Service]`** | How to run the program | `Type=`, `ExecStart=`, `User=`, `WorkingDirectory=`, `Environment=`, `Restart=` |
 | **`[Install]`** | What `systemctl enable` does | `WantedBy=multi-user.target` (start at normal boot) |
 
+> [!model] Mental model: a unit file is a recipe; enable and start are different promises
+> systemd works from its **loaded copy** of your file, so after editing you must `daemon-reload` to make it read the recipe again. `start` means "run it now"; `enable` means "run it at boot", and is nothing more than a symlink into a target's `.wants/` directory. One does not imply the other, which is why `enable --now` exists.
+
+```flow
+title: From a unit file to a running service
+demo-api.service | file in /etc/systemd/system
+-> systemctl daemon-reload
+systemd's loaded copy | systemctl cat shows it
+-> systemctl enable
+symlink in multi-user.target.wants/ | runs at every boot from now on
+-> systemctl start (or the next boot)
+running process | in its own cgroup, watched by systemd
+```
+
 ### 3.2 Load, check, start, enable
 
 ```bash

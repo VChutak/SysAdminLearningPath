@@ -104,6 +104,17 @@ IPv6 is worth enabling for new VPCs: AWS charges for every public IPv4 address, 
 
 ## 2. Public and Private Is a Route
 
+> [!model] Mental model: a subnet is public because of where its default route points
+> Every subnet in a VPC can reach the others through the local route. What differs is the answer to "where do packets for the rest of the internet go?": a **public** subnet's route table sends `0.0.0.0/0` to an internet gateway (and its instances need public IPs); a **private** subnet sends it to a NAT gateway, which lets instances call out but lets nothing call in.
+
+```layers
+title: One VPC, two kinds of subnet, decided by their route tables
+internet
+internet gateway | attached to the VPC ;; NAT gateway | sits in a public subnet, outbound only
+public subnet | route table: 0.0.0.0/0 to the internet gateway ;; private subnet | route table: 0.0.0.0/0 to the NAT gateway
+VPC 10.0.0.0/16 | local route: every subnet reaches every other
+```
+
 Nothing in a subnet's settings makes it public. Its **route table** does:
 
 ```hcl

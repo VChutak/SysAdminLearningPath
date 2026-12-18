@@ -122,6 +122,22 @@ Do these on **both** VMs.
 
 ## 3. Which Program Actually Runs? (Exact Precedence Order)
 
+> [!model] Mental model: the shell asks in a fixed order and stops at the first yes
+> Typing a name without a `/` starts a search: the shell checks its own things first (aliases, keywords, functions, builtins) and only then goes looking for a file on disk. The first match wins, and nothing after it is even looked at. That is why an alias can hide a program, and why `type -a` (which shows *every* match) is the right tool to explain a surprise.
+
+```flow
+title: How bash finds what to run for a name like kubectl
+alias | interactive only
+-> no
+keyword or function | if, for, nvm
+-> no
+builtin | cd, echo, export
+-> no
+hash table | cached path
+-> no
+$PATH scan | left to right, first file wins
+```
+
 When you type a command name without slashes (e.g. `kubectl`), Bash resolves it in this order:
 
 1. **Aliases** (interactive shells only, unless a script enables `shopt -s expand_aliases`)

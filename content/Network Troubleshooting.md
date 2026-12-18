@@ -64,6 +64,19 @@ Large `dns` = resolver problem; large `connect` = path/firewall/SYN issue; large
 
 ---
 
+> [!model] Mental model: check from the bottom up, and let the error pick the layer
+> A connection needs every layer below it to work: a link, an address, a route, a name, and finally something listening. Checking from the bottom up means each test can trust the ones before it. The error message is a shortcut: **refused** means you reached the host and nothing listens (top layers); **timed out** means packets vanish on the way (route or firewall); **could not resolve** means the name layer.
+
+```layers
+title: Network checks, top layer depends on everything below it
+application answers | curl -v, the service's own logs
+port open, process listening | ss -tlnp on the server, nc -vz from the client
+name resolves | getent hosts, dig
+route to the target | ip route get, ping the gateway
+address on the interface | ip -br addr
+link is up | ip -br link
+```
+
 ## 1. Incident Runbook 1: `"Connection Refused"` (`RST` Received)
 
 A `Connection refused` error means **packets reached a host and that host (or a device in front of it) actively answered with a TCP `RST`**. Usually the server's kernel replied because **no process is listening on that IP:port**. A firewall rule that uses `REJECT` with a TCP reset gives the same error, so confirm on the server:

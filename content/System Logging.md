@@ -60,6 +60,9 @@ sudo rsyslogd -v | head -2                                   # version
 
 ## 1. How `journald` and `rsyslog` Work Together on Modern Linux
 
+> [!model] Mental model: one collector, one optional copier
+> `journald` is the **collector**: every message on a systemd machine goes to it first and is stored with fields you can query. `rsyslog` is an optional **copier** that takes those messages and writes them out as classic text files or ships them to another server. If a message is missing from `/var/log/messages` but present in `journalctl`, the copier is the place to look.
+
 ```
   [ Linux Kernel (kmsg) ] ───────┐
   [ systemd Units stdout/err ] ──┼──► [ systemd-journald ] ──► /var/log/journal/ (persistent, indexed binary)

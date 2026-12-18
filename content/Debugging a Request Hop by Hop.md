@@ -54,9 +54,22 @@ unset http_proxy https_proxy        # see the proxy warning in the HTTP note
 
 ## 1. The Hops, in Order
 
-```text
-client --DNS--> name resolves? --route--> path to the IP? --TCP--> port open?
-       --TLS--> certificate valid? --HTTP--> proxy answers? --> backend answers? --> correct answer?
+> [!model] Mental model: a request is a chain, and the first broken link explains the rest
+> Each hop depends on every hop before it: no address means no route, no TCP connection means no TLS, and so on up to the application. So the first hop that fails is the cause, and everything after it is only a symptom. Work left to right and stop at the first "no".
+
+```flow
+title: The hops of one HTTPS request
+DNS | name to IP
+->
+Route | path to the IP
+->
+TCP | port accepts
+->
+TLS | valid certificate
+->
+Proxy / LB | healthy backends
+->
+Application | correct answer
 ```
 
 | Hop | Question | One tool that answers it | Typical failure |

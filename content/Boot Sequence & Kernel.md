@@ -60,6 +60,24 @@ mkdir -p ~/lab-boot && cd ~/lab-boot      # a scratch directory for saved output
 
 ## 1. The Boot Pipeline
 
+> [!model] Mental model: a relay race where each runner finds the next
+> Each boot stage has one job: **find and start the next stage**, then get out of the way. Firmware finds the bootloader, GRUB finds the kernel and initramfs, the initramfs finds the real root filesystem, and systemd starts everything else. When a boot fails, the question is always "which runner dropped the baton?", and the screen you are left on tells you.
+
+```flow
+title: The boot relay
+Firmware: UEFI or BIOS | finds the bootloader on disk
+-> loads
+GRUB | loads kernel and initramfs into RAM
+-> hands over
+Kernel | starts drivers, unpacks initramfs
+-> runs /init
+initramfs | finds and mounts the real root (LVM, LUKS)
+-> switch_root
+systemd, PID 1 | mounts fstab, reaches default.target
+```
+
+The same pipeline in detail:
+
 ```text
  [1. Firmware: UEFI  (or legacy BIOS)]
       │  POST hardware self-test. UEFI reads its boot entries from NVRAM and starts an EFI program from

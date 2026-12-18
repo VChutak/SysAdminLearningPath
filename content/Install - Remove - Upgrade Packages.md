@@ -51,6 +51,16 @@ Small, harmless packages to experiment with: `tree`, `nano`, `jq`, `zip`, `cowsa
 
 ## 1. Installing Packages
 
+> [!model] Mental model: two layers of package tools
+> The low layer (`rpm`, `dpkg`) installs **one package file** and records which files it owns, but it will not fetch anything. The high layer (`dnf`, `apt`) knows the **repositories**: it works out dependencies, downloads everything, and then hands the files to the low layer. Use the high layer for installing and removing; use the low layer to ask questions ("which package owns this file?").
+
+```layers
+title: Package tools: high level on top, low level underneath
+dnf | RHEL: repositories and dependencies ;; apt | Ubuntu: repositories and dependencies
+rpm | installs one .rpm, rpm -qf asks who owns a file ;; dpkg | installs one .deb, dpkg -S asks who owns a file
+installed files + package database | the record of every file each package put on disk
+```
+
 ### 1.1 From repositories
 
 ```bash

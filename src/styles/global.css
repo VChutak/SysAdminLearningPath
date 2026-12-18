@@ -1612,6 +1612,7 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .dg-label { fill: var(--md-on-surface); font-size: 14px; font-weight: 500; text-anchor: middle; }
 .dg-sub { fill: var(--md-on-surface-variant); font-size: 12px; text-anchor: middle; font-family: var(--mono); }
 .dg-edge { fill: var(--md-primary); font-size: 12px; text-anchor: middle; font-family: var(--mono); }
+.dg-edge-v { text-anchor: start; }
 .dg-line { stroke: var(--md-primary); stroke-width: 1.6; }
 .dg-headfill { fill: var(--md-primary); }
 

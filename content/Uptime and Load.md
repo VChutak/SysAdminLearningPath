@@ -49,6 +49,15 @@ No `stress-ng`? `yes > /dev/null &` (one per CPU) creates CPU load; `kill %1 %2`
 
 ## 1. Anatomy of `uptime` & `/proc/loadavg`
 
+> [!model] Mental model: load is a queue, not a percentage
+> Picture a supermarket with one checkout per CPU. Load average is the number of people **at or waiting for** a checkout, plus (on Linux) people stuck waiting for storage. A load of 4 on a 4-CPU machine means every checkout is busy and nobody waits; a load of 8 means four people are always waiting. So load only means something **next to the CPU count** (`nproc`), and a high load with an idle CPU points at disks, not processors.
+
+```layers
+title: What Linux counts in the load average
+running on a CPU | R, using a checkout ;; waiting for a CPU | R, in the run queue ;; waiting for storage | D, uninterruptible sleep
+smoothed into three numbers | 1, 5 and 15 minute averages: compare with nproc
+```
+
 ```bash
 uptime
 #  22:12:04 up 118 days, 14:37,  2 users,  load average: 6.42, 3.18, 1.45

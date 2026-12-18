@@ -52,12 +52,20 @@ You need Docker running and your user able to use it.
 
 ## 1. Declarative: Describe the Result, Not the Steps
 
+> [!model] Mental model: a shopping list compared with the cupboard
+> Your `.tf` files are a shopping list of what should exist. The **state** is your notebook of what you already bought and where you put it. `plan` compares list, notebook and the actual cupboard (the cloud API) and prints only the difference; `apply` buys exactly that. Losing or editing the notebook by hand is how Terraform ends up creating duplicates or deleting things it thinks are extra.
+
 A shell script says *how*: "create a network, then start two containers". Run it twice and you get errors or duplicates. Terraform says *what*: "there should be one network and two containers like this". It compares that with what exists and does only the difference.
 
-```text
-  write .tf files ──> terraform plan ──> review ──> terraform apply
-        ^                  │ compares: configuration + state + real world
-        └──────────────────┘
+```flow
+title: The Terraform loop
+.tf files | what should exist
+-> terraform plan
+diff | config vs state vs real world
+-> you review
+terraform apply | does only the difference
+->
+state updated | which real object is which resource
 ```
 
 The **state** (section 6 and [[Terraform State & Backends]]) is Terraform's record of which real objects belong to which resource in your code.

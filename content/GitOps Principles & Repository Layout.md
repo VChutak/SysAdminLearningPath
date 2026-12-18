@@ -54,6 +54,9 @@ kubectl -n git exec deploy/gitea -- su git -c \
 
 ## 1. The Four Principles
 
+> [!model] Mental model: Git is the thermostat setting, the agent is the thermostat
+> You set the temperature (desired state) in Git. An agent in the cluster keeps checking the room (actual state) against it and corrects any difference, whether the change came from a new commit or from someone editing the cluster by hand. Nobody pushes changes into the cluster; you change the setting and the agent follows.
+
 The OpenGitOps project (part of the CNCF) defines GitOps by four principles:
 
 | Principle | Meaning | What it gives you |
@@ -84,14 +87,15 @@ The tools that implement this for Kubernetes are **Flux** and **Argo CD**, both 
 
 CI does not go away. It still tests, builds and pushes the image. Its last step changes to "update the image tag in the GitOps repository" (a commit or a pull request) instead of "deploy".
 
-```text
-developer -> app repo -> CI: test, build, push image shop/api:1.2.0
-                              |
-                              v  commit: image tag 1.1.0 -> 1.2.0
-                         GitOps repo  <-- review, merge
-                              |
-                              v  pulled every minute
-                  Flux / Argo CD in the cluster -> applies, reports status
+```flow
+title: Where CI stops and GitOps takes over
+CI | test, build, push image shop/api:1.2.0
+-> commit: tag 1.1.0 to 1.2.0
+GitOps repository | reviewed and merged like code
+-> pulled every minute
+Flux or Argo CD in the cluster | compares Git with the cluster
+-> applies the difference
+cluster | runs 1.2.0; drift is reverted at the next check
 ```
 
 ---

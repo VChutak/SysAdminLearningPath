@@ -61,6 +61,20 @@ mkdir -p ~/lab-selinux && cd ~/lab-selinux
 
 ## 1. What SELinux Does (and Why It Exists)
 
+> [!model] Mental model: two locks on every door, and both must open
+> Normal permissions are the first lock: owner, group, mode. SELinux is a **second lock** checked after the first, using labels instead of users: a process in domain `httpd_t` may touch a file only if the policy allows that domain on that file's type. `chmod 777` only opens the first lock, which is why it never fixes an SELinux denial; fixing the label (or a boolean) opens the second.
+
+```flow
+title: Can httpd read /var/www/html/index.html?
+process httpd_t asks to read |
+-> 1. permission check (DAC)
+owner, group, mode | fails: Permission denied, nothing in the audit log
+-> allowed
+2. SELinux policy | domain httpd_t, file type httpd_sys_content_t
+-> allowed
+read succeeds | denied instead: an AVC record in /var/log/audit/audit.log
+```
+
 Normal Linux security is **discretionary (DAC)**: you own a file, so you decide who can read it. If an attacker takes over a service running as `apache`, they inherit everything `apache` can read and write. If the service runs as root, they own the machine.
 
 SELinux adds **mandatory access control (MAC)**:

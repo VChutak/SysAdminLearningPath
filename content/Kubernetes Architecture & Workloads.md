@@ -86,6 +86,22 @@ Load locally built images into the nodes instead of pushing to a registry: `kind
                 kube-proxy (Service rules)   CNI plugin (pod network)
 ```
 
+> [!model] Mental model: a database of wishes and robots that grant them
+> The API server and etcd are a **database of wishes**: "3 replicas of api:1.2", "this pod on some node". Everything else is a robot in a loop: watch the database, compare a wish with reality, take one step to close the gap, repeat. `kubectl apply` only writes a wish; the scheduler, controllers and kubelets make it real, and keep making it real when something breaks.
+
+```flow
+title: kubectl apply -f deployment.yaml, step by step
+kubectl | sends the Deployment to the API
+-> stored in etcd
+Deployment controller | creates a ReplicaSet, which creates Pods
+-> pods without a node
+scheduler | picks a node for each pod
+-> pod bound to a node
+kubelet on that node | asks containerd to start the containers
+-> status reported back
+API server | reality now matches the wish (until something changes)
+```
+
 Everything talks to the API server; nothing else talks to etcd. Controllers watch the API for objects, compare desired with actual state, and act: that loop is the whole of Kubernetes.
 
 On a kubeadm-built cluster (kind is one), the control plane itself runs as **static pods**: manifests on disk that the kubelet starts without asking the API server.

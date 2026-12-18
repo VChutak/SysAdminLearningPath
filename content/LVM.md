@@ -58,20 +58,15 @@ sudo apt install -y lvm2 xfsprogs       # Ubuntu: lvm2 is on Server; xfsprogs ma
 
 ## 1. The Three-Layer LVM Architecture
 
-```
-  LAYER 1: Physical Volumes (PV)       /dev/nvme1n1      /dev/nvme2n1p1     (pvcreate)
-                                              │                 │
-                                              └────────┬────────┘
-                                                       ▼
-  LAYER 2: Volume Group (VG)                  [   vg_enterprise   ]         (vgcreate / vgextend)
-                                              (Pool of 4 MiB Physical Extents / PEs)
-                                                │               │
-                                    ┌───────────┘               └───────────┐
-                                    ▼                                       ▼
-  LAYER 3: Logical Volumes (LV)   /dev/vg_enterprise/lv_data     /dev/vg_enterprise/lv_logs   (lvcreate)
-                                    │                                       │
-                                    ▼                                       ▼
-  FILESYSTEM & MOUNTPOINT         mkfs.xfs -> /srv/data          mkfs.ext4 -> /var/log/app
+> [!model] Mental model: disks become a pool, the pool is cut into volumes
+> LVM puts a pool between disks and filesystems. Disks (PVs) pour their space into a **volume group**, a pool of equal-size extents. **Logical volumes** are cut from the pool, and a filesystem never knows which disk its blocks are on. That indirection is the whole point: grow an LV by adding a disk to the pool, without moving data or unmounting.
+
+```layers
+title: LVM: from disks to mounted filesystems (top layer is what you use)
+/srv/data | XFS, mkfs.xfs ;; /var/log/app | ext4, mkfs.ext4
+lv_data | /dev/vg_enterprise/lv_data (lvcreate) ;; lv_logs | /dev/vg_enterprise/lv_logs (lvcreate)
+vg_enterprise | one pool of 4 MiB extents (vgcreate, vgextend)
+/dev/nvme1n1 | PV (pvcreate) ;; /dev/nvme2n1p1 | PV (pvcreate)
 ```
 
 | Term | What it is | Analogy |

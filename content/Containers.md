@@ -24,6 +24,9 @@ verified: 2026-12-14
 
 ## 1. The Four Linux Kernel Pillars Behind Every Container
 
+> [!model] Mental model: a container is a normal process wearing blinkers and a budget
+> There is no "container" object in the kernel. A container is an **ordinary process** that the kernel shows a limited view of the world (namespaces: its own PIDs, network, mounts, hostname), gives a limited budget (cgroups: memory, CPU, process count), starts on a layered filesystem (the image plus a thin writable layer), and fences in with security rules. On the host, `ps` shows it like any other process.
+
 ```
   ┌────────────────────────────────────────────────────────────────────────────┐
   │                       CONTAINER PROCESS (`nginx` / `app`)                  │

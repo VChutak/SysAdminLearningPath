@@ -132,6 +132,19 @@ rm bad.txt
 
 ## 3. Getting Lost Work Back: `git reflog`
 
+> [!model] Mental model: branches are sticky notes, commits stay put
+> A commit is a permanent snapshot that points at its parent. A **branch is only a sticky note** with a commit hash on it, and `HEAD` says which note you are on. `reset`, `rebase` and deleting a branch only **move or remove notes**; the commits themselves stay in the repository until garbage collection, weeks later. The reflog is the list of every place your `HEAD` note has been, so it can find a commit no note points at any more.
+
+```flow
+dir: right
+title: After git reset --hard HEAD~3, nothing is deleted yet
+main points at f2dd22c | where the branch note is now
+-> but
+4dd142f still exists | no branch points at it
+-> reflog: HEAD@{1}
+git reset --hard HEAD@{1} | the note moves back
+```
+
 The **reflog** records every position `HEAD` has been at on this clone: commits, resets, rebases, checkouts. A commit that no branch points to any more is still in the repository, and the reflog tells you its hash. Tested, after a `reset --hard` three commits back:
 
 ```bash

@@ -42,6 +42,18 @@ The production hosts from [[Rolling Updates & Running Ansible at Scale]], all co
 
 ## 1. Who Owns What
 
+> [!model] Mental model: layers with exactly one owner each
+> A running service is built in layers, from the infrastructure up to the application, and each layer has a natural tool. Trouble starts when two tools manage the same setting: they undo each other, and nobody knows which one is right. Decide the owner of every layer first, then pick tools.
+
+```layers
+title: Layers of a running service, each with one owner
+Application | which version runs where: Kubernetes, CI/CD, GitOps
+Configuration | what must stay true while it runs: Ansible
+First boot | what makes this machine unique: cloud-init
+Image | what is on disk at boot: Packer, Dockerfile
+Provisioning | which machines and networks exist: Terraform, OpenTofu
+```
+
 | Layer | Question | Typical tool |
 | :--- | :--- | :--- |
 | Provisioning | Which machines, networks and databases exist? | Terraform / OpenTofu ([[D07 - Infrastructure as Code]]) |

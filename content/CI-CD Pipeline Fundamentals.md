@@ -67,6 +67,9 @@ Most teams run continuous delivery: the pipeline does everything, and production
 
 ## 2. The Parts of Every Pipeline
 
+> [!model] Mental model: a pipeline is a recipe of clean rooms
+> Each job runs in a fresh, empty machine, does one thing, and leaves behind only what it explicitly saves (artifacts). Jobs run side by side unless one needs another's result. The outcome is a single tested artifact, usually an image, that moves unchanged from staging to production, so what you tested is exactly what you ship.
+
 | Part | Meaning | GitHub Actions | GitLab CI |
 | :--- | :--- | :--- | :--- |
 | **Trigger** | What starts a run | `on: push`, `pull_request`, `schedule`, `workflow_dispatch` | Pushes, merge requests, schedules; filtered by `rules:` |
@@ -85,10 +88,19 @@ Two facts shape every design decision:
 
 A typical layout:
 
-```text
-lint ─┐
-      ├─> build image ─> scan ─> push ─> deploy staging ─> (approval) ─> deploy production
-test ─┘     (matrix: 3.12, 3.13)
+```flow
+title: A typical pipeline: build once, deploy the same image everywhere
+push or pull request | trigger
+->
+lint and test | run in parallel, test as a matrix: 3.12, 3.13
+-> both pass
+build image | once, tagged with the commit
+->
+scan, then push | to the registry
+->
+deploy staging | automatic
+-> approval
+deploy production | the same image digest
 ```
 
 Lint and test run at the same time because neither needs the other. The image is built once, and that exact image is scanned, pushed and deployed everywhere: **build once, deploy many**.

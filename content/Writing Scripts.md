@@ -66,6 +66,21 @@ shellcheck --version
 
 ## 1. Shebangs, Executable Permissions & `PATH` Resolution
 
+> [!model] Mental model: the first line tells the kernel who reads the rest
+> A script is just a text file. When you run it as `./backup.sh`, the kernel looks at the first two bytes; seeing `#!`, it starts the program named on that line and passes it the script's path. Running `bash backup.sh` skips all of that: you picked the interpreter yourself, and the execute bit and shebang are ignored.
+
+```flow
+dir: right
+title: What happens when you run ./backup.sh
+./backup.sh | needs the x bit
+-> execve()
+kernel reads line 1 | #!/usr/bin/env bash
+-> starts the interpreter
+env bash ./backup.sh | env finds bash in PATH
+->
+bash runs the file | top to bottom
+```
+
 Every script begins with a **shebang (`#!`)** on line 1, telling the kernel's `execve` loader which interpreter binary executes the file:
 
 ```bash

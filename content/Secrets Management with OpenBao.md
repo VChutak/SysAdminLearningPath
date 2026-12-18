@@ -67,6 +67,20 @@ Storage Type    inmem
 
 ## 1. Why a Secrets Manager
 
+> [!model] Mental model: prove who you are, get a short-lived key for what you are allowed
+> An application never holds a long-lived password. It **logs in** with an identity (AppRole, a Kubernetes service account, a cloud role), receives a **token** limited by a policy, and uses that token to read a secret or to have one **created** for it. Every secret comes with a lease: when it expires or is revoked, the credential stops working, and every step is in the audit log.
+
+```flow
+title: An application getting database credentials
+application | proves its identity: AppRole role ID + secret ID
+-> login
+token | short TTL, limited by a policy
+-> read database/creds/app
+OpenBao creates a database user | valid for one hour
+->
+lease | expires or is revoked: the user is dropped
+```
+
 | Where the secret lives | Who can read it | Rotation | Audit |
 | :--- | :--- | :--- | :--- |
 | `.env` file in the repository | Everyone with clone access, forever (Git history) | Manual, rarely done | None |

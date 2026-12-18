@@ -71,6 +71,18 @@ mkdir -p node_modules && head -c 30000000 /dev/urandom > node_modules/big.bin   
 
 ## 1. Layers and the Cache
 
+> [!model] Mental model: a stack of layers where a change rebuilds everything above it
+> An image is a stack: each `RUN`, `COPY` or `ADD` adds a layer on top of the one before. The cache works from the bottom up, and the first instruction whose inputs changed is rebuilt **together with every layer above it**. So put what rarely changes (base image, system packages, dependencies) low in the stack and what changes on every commit (your code) at the top.
+
+```layers
+title: The better Dockerfile below, as a stack (top = changes most often)
+container layer | writable, created per container, thrown away with it
+COPY app.py . | your code: changes every commit, rebuilds only this
+RUN pip install | dependencies: cached while requirements.txt is unchanged
+COPY requirements.txt . | changes rarely
+FROM python:3.13-slim | base image layers, pulled once
+```
+
 Each instruction that changes files (`RUN`, `COPY`, `ADD`) creates a **layer**: a tar of the changes. An image is the base image's layers plus yours, and a container adds one writable layer on top ([[Containers]]).
 
 When building, BuildKit reuses a layer from cache if the instruction and its inputs are unchanged. For `COPY`, the inputs are the checksums of the copied files. **Once one step misses the cache, every step after it is rebuilt.** That single rule decides how to order a Dockerfile.
