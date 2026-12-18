@@ -793,6 +793,74 @@ Three instructions that affect runtime behavior rather than the image:
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. In one sentence, what is a container?
+> An ordinary Linux process whose view is narrowed by namespaces, whose resources are capped by cgroups, whose filesystem comes from OverlayFS layers, and whose attack surface is reduced by capabilities, seccomp and SELinux or AppArmor.
+
+> [!question]- 2. Name the namespaces and what each one isolates.
+> mnt (mount table), pid (process numbering, so the entrypoint is PID 1 inside), net (interfaces, routes, firewall rules), uts (hostname), ipc (shared memory and message queues), user (UID mapping), cgroup (the cgroup tree it sees), time (clock offsets).
+
+> [!question]- 3. How does the user namespace make rootless containers possible?
+> It maps UID 0 inside the container to an unprivileged host UID from the user's range in `/etc/subuid` (e.g. 100000 and up). "root" in the container has no root rights on the host.
+
+> [!question]- 4. What does `cpu.max` = `50000 100000` mean, and how does it differ from `cpu.weight`?
+> A hard cap of 50,000 µs of CPU per 100,000 µs period, i.e. half a CPU (`--cpus=0.5`). `cpu.weight` is a proportional share that only matters when the CPU is contended.
+
+> [!question]- 5. How does `pids.max` defend against a fork bomb?
+> It caps the number of processes in the container's cgroup, so a runaway fork loop fails inside the container instead of exhausting the host's process table.
+
+> [!question]- 6. A container was killed for memory. How do you tell a cgroup OOM kill from a host OOM kill?
+> Cgroup OOM: the container hit its own `memory.max`, and its `memory.events` shows `oom_kill`; the host is fine. Host OOM: the whole machine ran out, and `dmesg` shows the global OOM killer picking a victim anywhere. Setting `memory.max` on every container turns the second into the first.
+
+> [!question]- 7. Explain OverlayFS's lowerdir and upperdir.
+> lowerdir is the stack of read-only image layers, shared (and shared in the page cache) by every container from that image. upperdir is a thin writable layer per container; it disappears when the container is removed.
+
+> [!question]- 8. Why doesn't deleting a file in a running container, or in a later Dockerfile `RUN`, make the image smaller?
+> The lower layer is read-only, so OverlayFS only records a whiteout in the upper layer; the bytes are still in the earlier layer. The same is why a secret copied in and deleted later stays in the image.
+
+> [!question]- 9. Why must a database's data directory be a volume, not the container's writable layer?
+> The writable layer is lost on `podman rm`, and copy-up copies a whole file on its first change, which is heavy write amplification for big data files.
+
+> [!question]- 10. On a RHEL host with SELinux enforcing, a bind mount gives "Permission denied" inside the container. What is the fix?
+> Relabel it for containers: `-v /host/path:/data:Z` (private to one container) or `:z` (shared). Confirm with `ausearch -m avc -ts recent`.
+
+> [!question]- 11. The container image has no `ss` or `tcpdump`. How do you inspect its network from the host?
+> Enter only its network namespace with the host's tools: `PID=$(podman inspect -f '{{.State.Pid}}' NAME)`, then `nsenter -t "$PID" -n ss -tulpn` (or `ip addr`, `tcpdump`).
+
+> [!question]- 12. What is the difference between Docker's and Podman's architecture?
+> Docker clients talk to a root daemon (`dockerd`) that owns every container. Podman has no daemon: each container is a child of the command (or of systemd) and runs rootless by default. Both use OCI images and an OCI runtime such as `runc` or `crun`.
+
+> [!question]- 13. What is a Quadlet, and what does it replace?
+> A `.container` file (in `/etc/containers/systemd/` or `~/.config/containers/systemd/`) that systemd turns into a service. It replaces the deprecated `podman generate systemd`.
+
+> [!question]- 14. Why use the exec (JSON) form for `ENTRYPOINT`?
+> In shell form, `/bin/sh -c` becomes PID 1 and doesn't forward SIGTERM, so the app is SIGKILLed after the grace period. In exec form, the app is PID 1 and can shut down cleanly. If a shell wrapper is needed, end it with `exec`, or run with `--init`.
+
+> [!question]- 15. List four hardening rules for a production image.
+> Run as a non-root `USER`; use a multi-stage build on a minimal base; never put secrets in `ENV`, `ARG` or copied files; use the exec form for `ENTRYPOINT` and `CMD`. Also pin the base image by digest and keep a `.dockerignore`.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Host PID of a container | `podman inspect -f '{{.State.Pid}}' NAME` |
+| Its namespaces | `lsns -p PID` · `ls -l /proc/PID/ns` |
+| Debug with host tools | `nsenter -t PID -n ss -tulpn` · `nsenter -t PID -p -m ps aux` |
+| Its cgroup limits | `cat /proc/PID/cgroup` · `cat /sys/fs/cgroup/<path>/{cpu.max,memory.max,pids.max,memory.events}` |
+| Run with limits | `podman run --cpus=1.5 --memory=512m --pids-limit=200 IMAGE` |
+| Live usage | `podman stats` · `podman top NAME` |
+| Rootless UID ranges | `grep $USER /etc/subuid /etc/subgid` · `podman unshare cat /proc/self/uid_map` |
+| SELinux bind mount | `podman run -v /host/dir:/data:Z IMAGE` · `ausearch -m avc -ts recent` |
+| Layers and size | `podman history IMAGE` · `podman image inspect IMAGE` |
+| Start at boot | Quadlet `NAME.container` + `systemctl --user daemon-reload` · `systemctl --user start NAME` |
+| Signal-safe start | `ENTRYPOINT ["/app/server"]` · `podman run --init ...` |
+| Drop privileges | `--cap-drop=ALL --cap-add=NET_BIND_SERVICE` · `--read-only` · `--security-opt no-new-privileges` |
+
+---
+
 ## Connections
 - **Parent:** [[16 - Containerization]]
 - **Sibling Sub-Node:** [[Podman]]

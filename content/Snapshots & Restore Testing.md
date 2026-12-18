@@ -160,6 +160,65 @@ A disciplined, real restore-testing practice looks like:
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. How can a snapshot of a 500 GB volume be taken almost instantly?
+> Copy-on-write: the snapshot starts by sharing every block with the live volume, and only a block that changes afterwards has its original copied to the snapshot's space.
+
+> [!question]- 2. Why is a snapshot on the same disk not a backup?
+> It shares storage with the original. It protects against logical mistakes (a bad upgrade, `rm -rf`), but not against the disk failing, the server being lost, or ransomware encrypting the volume.
+
+> [!question]- 3. In `lvcreate --size 5G --snapshot --name data_snap /dev/vg_data/data_lv`, what is the 5G?
+> The copy-on-write reserve: room to keep the original blocks that change on the live volume after the snapshot. It is not a limit on the data size.
+
+> [!question]- 4. What happens when an LVM snapshot's reserve fills up, and how do you see it coming?
+> LVM marks the snapshot `Invalid` and it can no longer be used. Watch the `Snap%` / `snap_percent` column of `lvs` and size the reserve for the expected change.
+
+> [!question]- 5. How do you get one deleted file back from an LVM snapshot without touching the live volume?
+> Mount the snapshot somewhere else (read-only is safest, e.g. `mount -o ro /dev/vg_data/data_snap /mnt/snapshot`) and copy the file out.
+
+> [!question]- 6. Which command rolls a whole logical volume back to its snapshot?
+> `lvconvert --merge /dev/VG/SNAPSHOT`. If the origin is in use, the merge happens the next time it is activated (for example after unmounting or a reboot).
+
+> [!question]- 7. Describe the snapshot pattern around a risky change.
+> Snapshot right before the change; if it goes well, `lvremove` the snapshot; if it goes badly, `lvconvert --merge` it to undo the change.
+
+> [!question]- 8. How do Btrfs snapshots differ from LVM snapshots in daily use?
+> They are built into the filesystem: a snapshot of a subvolume appears as an ordinary directory you can browse, and you revert by swapping subvolumes, with no separate block device or merge.
+
+> [!question]- 9. How does a Btrfs snapshot become a real off-machine backup?
+> `btrfs send` the snapshot (or the difference between two snapshots) and `btrfs receive` it on another machine.
+
+> [!question]- 10. Why can a snapshot of a busy database be unusable?
+> It may capture the files in the middle of a write. Quiesce or flush the database first, or use the database's own backup tools.
+
+> [!question]- 11. When does a backup count as a backup?
+> When it has been restored, into a separate environment, and checked: the data is complete and the application works against it. Until then it is a hypothesis.
+
+> [!question]- 12. What are RTO and RPO, and where do the real numbers come from?
+> RTO: how long the service may be down. RPO: how much data (in time since the last good backup) may be lost. A timed restore drill gives the real RTO; the backup schedule sets the RPO.
+
+> [!question]- 13. State the 3-2-1 rule.
+> At least 3 copies of the data, on 2 different kinds of storage, with 1 copy off site.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| LVM snapshot | `lvcreate --size 5G --snapshot --name snap /dev/VG/LV` |
+| Snapshot usage | `lvs -o lv_name,origin,snap_percent` |
+| Look inside a snapshot | `mount -o ro /dev/VG/snap /mnt/snap` |
+| Roll back the volume | `lvconvert --merge /dev/VG/snap` |
+| Keep the change, drop the snapshot | `lvremove /dev/VG/snap` |
+| Btrfs subvolume / snapshot | `btrfs subvolume create DIR` · `btrfs subvolume snapshot SRC DST` (`-r` for read-only) |
+| List Btrfs snapshots | `btrfs subvolume list /mnt` |
+| Ship a Btrfs snapshot | `btrfs send SNAP \| ssh host btrfs receive /backup` |
+| Restore drill | restore into an isolated host, check the data and the app, time it (RTO) |
+
+---
+
 ## Connections
 - **Parent Node:** [[21 - Backup & Recovery]]
 - **Related Notes:** [[Software RAID (mdadm)|RAID (mdadm)]], [[LUKS Disk Encryption|LUKS Encryption]], [[Incident Response & Runbooks]], [[Patch Management]], [[22 - Cloud & Virtualization]]

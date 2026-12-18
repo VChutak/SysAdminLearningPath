@@ -586,6 +586,78 @@ ACLs and containers interact because a container's filesystem is usually an over
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What does each of `r`, `w` and `x` allow on a directory?
+> `r`: list the names inside. `w`: create, rename and delete entries, even files you don't own (unless the sticky bit is set). `x`: enter and traverse it and reach the inodes inside; without it, `ls -l` shows `???` and nothing inside can be opened.
+
+> [!question]- 2. alice owns a file with mode `0470` and is also in its group. Can she write to it?
+> No. The kernel uses only the owner bits for the owner (`r--` here) and ignores the group bits; the classes are checked in order, not combined.
+
+> [!question]- 3. A file is `0644`, yet a user gets "Permission denied" reading it. Where do you look?
+> At every directory on the path: reading needs `x` on each one. `namei -l /full/path` shows the mode of every component, and the error names the file, not the directory that blocked it.
+
+> [!question]- 4. Give the usual mode for: an SSH private key, a config holding a DB password for a service group, a public config, `~/.ssh`, a script in `/usr/local/bin`.
+> `0600`, `0640` (e.g. `root:postgres`), `0644`, `0700`, `0755`.
+
+> [!question]- 5. With a umask of `027`, what modes do a new file and a new directory get?
+> Files start from `666`, directories from `777`, and the umask bits are removed: file `640`, directory `750`.
+
+> [!question]- 6. What does capital `X` do in `chmod -R u=rwX,g=rX,o= /srv/app`?
+> It adds execute to directories, and to files only if they already had an execute bit. Directories stay traversable without making every `.conf` and `.json` executable.
+
+> [!question]- 7. What is the difference between `chown alice file`, `chown alice: file` and `chown :staff file`?
+> The first changes only the user. The trailing colon also sets the group to alice's primary group. `:staff` changes only the group.
+
+> [!question]- 8. Where does the umask come from for a cron job and for a systemd service?
+> Cron uses its own default (`022`) unless the job sets one. A service uses `UMask=` in its unit (default `0022`), or `DefaultUMask=` in `/etc/systemd/system.conf`.
+
+> [!question]- 9. What do SUID, SGID and the sticky bit do, and what are their octal values?
+> SUID (`4000`): an executable runs as the file's owner (e.g. `passwd`). SGID (`2000`): on a directory, new files inherit the directory's group. Sticky (`1000`): in a shared directory like `/tmp`, users can delete only their own files.
+
+> [!question]- 10. How do you set up a team directory where everyone in `devs` can edit each other's files?
+> `chgrp devs /srv/team`, `chmod 2770 /srv/team` (SGID so new files get the `devs` group), and a umask of `002` for the members or a default ACL such as `setfacl -d -m g:devs:rwX /srv/team`.
+
+> [!question]- 11. What does the `+` at the end of `-rw-r-----+` mean, and how do you read and change it?
+> The file has a POSIX ACL. `getfacl FILE` shows it; `setfacl -m u:promtail:r FILE` adds an entry; `setfacl -x u:promtail FILE` removes it.
+
+> [!question]- 12. In an ACL, what does the `mask` entry do?
+> It caps the effective rights of every named user, named group and the owning group. A `group::rw-` entry with `mask::r--` is effectively read-only.
+
+> [!question]- 13. root gets "Operation not permitted" deleting a file it owns. Name two causes.
+> The immutable or append-only attribute (`lsattr` shows `i` or `a`; remove with `chattr -i`), or a mandatory access control denial from SELinux or AppArmor.
+
+> [!question]- 14. How can a non-root web server bind to port 443 without running as root or being SUID?
+> Give it the capability: `setcap cap_net_bind_service=+ep /path/to/binary` (or `AmbientCapabilities=CAP_NET_BIND_SERVICE` in its systemd unit). Check with `getcap`.
+
+> [!question]- 15. A container running as UID 1000 can't write to a bind-mounted host directory owned by root. What is the right fix, and what is the wrong one?
+> Right: make the numeric owner match, `chown -R 1000:1000 /host/data` (and on SELinux hosts, mount with `:Z`). Wrong: `chmod 777`, which lets every user on the host write there.
+
+> [!question]- 16. How do you audit SUID and SGID files across a fleet?
+> `find / -xdev \( -perm -4000 -o -perm -2000 \) -type f`, saved per host and diffed against a known baseline; anything new needs review. Add `getcap -r /` for capabilities.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Exact mode, owner, inode | `stat FILE` · `stat -c '%a %U:%G %n' FILE` |
+| Every directory on a path | `namei -l /full/path` |
+| Set the whole mode / one class | `chmod 0640 FILE` · `chmod u+x FILE` · `chmod g+rw,o-rwx FILE` |
+| Tree without making files executable | `chmod -R u=rwX,g=rX,o= DIR` |
+| Owner / group | `chown alice:staff FILE` · `chown alice: FILE` · `chown :staff FILE` |
+| Current umask | `umask` · `umask -S` |
+| SGID team directory | `chmod 2770 DIR` |
+| Sticky shared directory | `chmod 1777 DIR` |
+| ACL read / add / default / remove | `getfacl F` · `setfacl -m u:bob:rw F` · `setfacl -d -m g:devs:rwX DIR` · `setfacl -x u:bob F` |
+| Immutable flag | `lsattr F` · `chattr +i F` · `chattr -i F` |
+| Capabilities | `getcap -r / 2>/dev/null` · `setcap cap_net_bind_service=+ep BIN` |
+| SUID/SGID audit | `find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -ls` |
+| SELinux denials | `ls -Z F` · `ausearch -m AVC -ts recent` |
+
+---
+
 ## Connections
 - **Parent:** [[04 - Working with Files]]
 - **Sibling Sub-Nodes:** [[Archiving and Compressing]], [[Copying and Renaming]], [[Soft Links / Hard Links]]

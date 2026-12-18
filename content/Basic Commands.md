@@ -538,6 +538,77 @@ This is exactly the symlink trap from §1, and it is the most common place it bi
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. After `sudo -i`, what do `whoami`, `logname` and `$SUDO_USER` each tell you?
+> `whoami`: the effective user, now root. `logname`: the user who originally logged in. `$SUDO_USER` (and `$SUDO_UID`): who invoked sudo, which is what you need to hand a root-created file back with `chown`.
+
+> [!question]- 2. You ran `FOO=bar` and then a script, and the script can't see `FOO`. Why?
+> `FOO=bar` makes a shell-local variable. Only exported variables (`export FOO`) are passed to child processes.
+
+> [!question]- 3. You added a directory to `PATH` in your shell. Why doesn't a systemd service see it?
+> An export affects only that shell and its children. A service gets its environment from its unit file (`Environment=`, `EnvironmentFile=`), not from your login shell.
+
+> [!question]- 4. What does `cd -` do, and what do `pushd` / `popd` add?
+> `cd -` swaps `$PWD` and `$OLDPWD`, toggling between two directories. `pushd` keeps a stack of directories, `popd` walks back through it, and `dirs -v` lists it.
+
+> [!question]- 5. How do you `cd` into a directory named `-rf`, and into one named `My Documents`?
+> `cd -- -rf` (the `--` ends option parsing). `cd "My Documents"` or `cd My\ Documents`.
+
+> [!question]- 6. Why can `ls -l` hang on a directory with 500,000 files, and what do you use instead?
+> It sorts every name in memory and calls `stat()` on each entry. Use `ls -f` (no sort, no stat) or `find DIR -maxdepth 1 -type f | head`.
+
+> [!question]- 7. What do `mtime`, `ctime` and `atime` record?
+> `mtime`: the content last changed (what `ls -l` shows). `ctime`: the inode last changed (permissions, owner, links, or content); only the kernel sets it. `atime`: the file was last read.
+
+> [!question]- 8. Why can't you trust `atime` to prove a file was opened?
+> Most systems mount with `relatime`, which updates `atime` only when it is older than `mtime` or more than a day old. Use auditd when you need real read tracking.
+
+> [!question]- 9. A downloaded "archive" won't extract. What do you check first?
+> `file download.tar.gz`. Often it is an HTML error page (a 404 or a login page) saved under the archive's name.
+
+> [!question]- 10. In what order does bash resolve a bare command name?
+> Alias, function, builtin, the hash table of remembered paths, then a search of `PATH`.
+
+> [!question]- 11. You installed a new version of a tool, but the shell still runs the old one. Why, and what is the fix?
+> Bash remembered the old full path in its hash table. Run `hash -r` (or `hash -d NAME`) and check with `type -a NAME`.
+
+> [!question]- 12. Which lookup belongs in a script, and why not `which`?
+> `command -v NAME`. It is POSIX, built in and sees aliases, functions and builtins. `which` is an external program that only searches `PATH` and is missing on many minimal images.
+
+> [!question]- 13. Does `\ls` bypass a function named `ls`? What does?
+> No. A backslash only skips alias expansion. `command ls` skips aliases and functions; `/usr/bin/ls` skips everything.
+
+> [!question]- 14. Why does `false | true; echo $?` print 0, and how do you make a script notice the failure?
+> `$?` holds the status of the last command in the pipeline. Use `set -o pipefail` (usually `set -euo pipefail`), or read `${PIPESTATUS[@]}` right after the pipeline.
+
+> [!question]- 15. Why prefer `printf` over `echo` in scripts?
+> `echo`'s handling of `-e`, `-n` and backslashes differs between bash, dash and `/bin/echo`. `printf '%s\n' "$var"` behaves the same everywhere.
+
+> [!question]- 16. You `cd /var/www/current` and `pwd` shows that path, but the files are in a release directory. How do you see where you really are?
+> `current` is a symlink. `pwd -P` (or `readlink -f .`) prints the physical path it resolves to.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Command |
+| :--- | :--- |
+| Effective user / who invoked sudo | `whoami` · `id` · `echo "$SUDO_USER"` · `logname` |
+| Physical working directory | `pwd -P` · `readlink -f PATH` |
+| Toggle / stack directories | `cd -` · `pushd DIR` · `popd` · `dirs -v` |
+| Odd directory names | `cd -- -rf` · `cd "My Documents"` |
+| Huge directory | `ls -f DIR` · `find DIR -maxdepth 1 -type f \| head` |
+| Timestamps and type | `stat FILE` · `file FILE` · `findmnt -no OPTIONS /` |
+| What will this name run | `type -a NAME` · `command -v NAME` (scripts) |
+| Forget remembered paths | `hash -r` |
+| Bypass alias / function | `\ls` (alias only) · `command ls` · `/usr/bin/ls` |
+| Exported variables | `export VAR=value` · `env` · `set` (all shell variables) |
+| Pipeline failures | `set -euo pipefail` · `echo "${PIPESTATUS[@]}"` |
+| Safe printing | `printf '%s\n' "$var"` |
+
+---
+
 ## Connections
 - **Parent:** [[01 - Navigation Basics]]
 - **Sibling Sub-Nodes:** [[Moving Files / Directories]], [[Creating & Deleting Files / Dirs]], [[Directory Hierarchy Overview]]

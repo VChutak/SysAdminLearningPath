@@ -199,6 +199,68 @@ This is the real, substantive tradeoff worth understanding clearly: a managed se
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What does the cloud change about servers, and what does it leave the same?
+> It changes how you get them: by API call, in minutes, billed by use, on a hypervisor you never see. A VM, a disk image, a subnet and a firewall rule are the same concepts you already know.
+
+> [!question]- 2. Give the AWS and Azure names for a VM, its size and the image it boots from.
+> AWS: EC2 instance, instance type (e.g. `t3.micro`), AMI. Azure: Virtual Machine, VM size (e.g. `Standard_B1s`), VM image.
+
+> [!question]- 3. In IAM, what is the difference between a user, a role and a policy?
+> A user is a lasting identity that signs in. A role is a set of permissions assumed temporarily, by a person or by a VM. A policy is the (usually JSON) document that allows or denies specific actions on specific resources.
+
+> [!question]- 4. An application on a VM needs to read one storage bucket. How should it get credentials?
+> Through an instance role (AWS) or managed identity (Azure) that allows only that read on that bucket. The SDK picks up short-lived credentials automatically, so no access key is ever copied onto the server.
+
+> [!question]- 5. How do people and CI pipelines sign in under current practice?
+> People: single sign-on with MFA and temporary credentials (`aws sso login`). Pipelines: OIDC federation, where the CI job swaps its own signed token for a short-lived role session. No long-lived keys in either case.
+
+> [!question]- 6. What is the first command to run on an unfamiliar AWS account?
+> `aws sts get-caller-identity`: it shows which identity and account your credentials belong to.
+
+> [!question]- 7. What is IMDS, and why require IMDSv2?
+> The instance metadata service at `169.254.169.254`, where a VM learns its identity and fetches its role credentials. IMDSv2 requires a session token obtained with a PUT, which blocks the attack where a vulnerable web app is tricked into fetching the credentials for an attacker.
+
+> [!question]- 8. Block, object or file storage: which one for a VM's root disk, for backups, and for a directory several VMs share?
+> Root disk: block (EBS / Managed Disks). Backups and static assets: object (S3 / Blob Storage), fetched over HTTPS by key. Shared directory: file (EFS / Azure Files), mounted over NFS or SMB by many VMs.
+
+> [!question]- 9. What are a VPC and a security group, in terms you already know?
+> A VPC (Azure VNet) is an isolated network with subnets and routes, the same CIDR maths as on premises. A security group (Azure NSG) is a firewall applied by the platform to instances, like firewalld rules outside the guest.
+
+> [!question]- 10. Why avoid a public IP with port 22 open to `0.0.0.0/0`, and what replaces it?
+> Scanners find it within minutes. Use a bastion host (`ssh -J`), a mesh VPN, or identity-based access with no inbound port: AWS Session Manager, EC2 Instance Connect Endpoint, Azure Bastion or Google IAP.
+
+> [!question]- 11. What is the real trade-off of a managed service such as RDS?
+> You pay more on the bill, and in return the provider does the patching, backups and failover. You still own the schema, the queries, the access rules and the cost.
+
+> [!question]- 12. In managed Kubernetes (EKS, AKS), what does the provider run and what is still yours?
+> The provider runs the control plane. The worker nodes (unless you use a serverless node option), the workloads and their configuration are still yours.
+
+---
+
+## Quick Cheat Sheet
+
+| Concept | AWS | Azure |
+| :--- | :--- | :--- |
+| VM / size / image | EC2 instance / instance type / AMI | VM / VM size / VM image |
+| Private network / firewall | VPC + subnets / security group | VNet + subnets / NSG |
+| Block / object / file storage | EBS / S3 / EFS | Managed Disks / Blob Storage / Azure Files |
+| Machine identity | instance role | managed identity |
+| People sign-in | IAM Identity Center (`aws sso login`) | Entra ID (`az login`) |
+| Managed DB / LB / Kubernetes | RDS / ELB / EKS | Azure SQL / Load Balancer / AKS |
+| No-port shell access | Session Manager (`aws ssm start-session --target ID`) | Azure Bastion |
+
+| Task | Command |
+| :--- | :--- |
+| Who am I | `aws sts get-caller-identity` |
+| List instances | `aws ec2 describe-instances` |
+| IMDSv2 token | `TOKEN=$(curl -sX PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")` |
+| Metadata with token | `curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id` |
+| Require IMDSv2 | `aws ec2 modify-instance-metadata-options --instance-id ID --http-tokens required` |
+
+---
+
 ## Connections
 - **Parent Node:** [[22 - Cloud & Virtualization]]
 - **Related Notes:** [[Virtualization: KVM & libvirt]], [[Terraform Intro|Infrastructure as Code: Terraform Intro]], [[Sudoers & PAM]], [[Subnetting]], [[IP Routing]], [[Kubernetes Basics]], [[Web Servers & Reverse Proxy]], [[Patch Management]], [[CIS Baselines & OpenSCAP]]

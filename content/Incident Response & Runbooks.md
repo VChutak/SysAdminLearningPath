@@ -180,6 +180,65 @@ A real postmortem document typically covers:
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. List the phases of the incident-response flow in order.
+> Detect, triage (scope and severity), stabilise, diagnose the root cause, communicate, resolve, postmortem.
+
+> [!question]- 2. Users are down and you don't know why yet. Is it wrong to restart the service or roll back before you understand the cause?
+> No. Stabilising first restores service and buys time. Save what you need for diagnosis (logs, the deploy version, a copy of the broken config) and find the root cause afterwards.
+
+> [!question]- 3. What is the first, cheapest triage question, and why does it come first?
+> Scope: one host or many, one service or the whole machine, one user or everyone. The answer decides which tools make sense next (host-level tools for one box, routing, DNS or shared dependencies for everything at once).
+
+> [!question]- 4. You can't SSH to the affected host either. What does that tell you?
+> The problem is probably at the host or network level (host down, network path, firewall, sshd itself), not inside one application.
+
+> [!question]- 5. Which single question has the highest value before you run any deep diagnostic tool?
+> "What changed?" Most incidents follow a change: a deploy, a config edit, a package update, an expired certificate, a provisioning run. Check the change history first.
+
+> [!question]- 6. Map each symptom to a first tool: host unreachable; port refused or hanging; slow but reachable; service won't start.
+> `ping` / `mtr`; `ss -tlnp` then `tcpdump`; `sar`, `top`, `iostat`; `systemctl status` and `journalctl -u SERVICE`.
+
+> [!question]- 7. How do you investigate an intermittent problem you can't reproduce on demand?
+> Use history: `sar` data from the time it happened, correlated with the logs by timestamp (centralised logging and synchronised clocks make this possible).
+
+> [!question]- 8. What is a runbook, and which sections does a good one have?
+> A step-by-step procedure for one known failure, written calmly in advance. Sections: symptoms, immediate triage commands, common causes in order of likelihood, resolution steps, escalation.
+
+> [!question]- 9. During a /var-full incident, why must you not just delete a large log file that a process still has open?
+> The space is not freed until the process closes the file. Truncate it or restart the process (and check `lsof +L1` for deleted-but-open files).
+
+> [!question]- 10. What does "blameless" mean in a postmortem, and why does it matter?
+> It looks for the systemic change that prevents a repeat, not for a person to blame. Without blame, people report mistakes and near misses honestly, so the real causes surface.
+
+> [!question]- 11. Distinguish the trigger from the root cause in a disk-full incident.
+> The trigger is the disk filling up. The root cause is what let it happen, for example log rotation that silently stopped working weeks earlier.
+
+> [!question]- 12. Why does every postmortem action item need a single named owner and a deadline?
+> Items owned by "the team" with no date quietly never get done, so the same incident comes back.
+
+> [!question]- 13. The incident "fixed itself". Can you close the ticket?
+> Not without at least a basic root-cause attempt. An unexplained recovery usually means the problem will return.
+
+---
+
+## Quick Cheat Sheet
+
+| Step | What to do |
+| :--- | :--- |
+| Scope | `ping` another host · `ssh` the host · is it one box, one service, everyone? |
+| What changed | deploy history, `rpm -qa --last` / `/var/log/apt/history.log`, config management log, cert expiry |
+| Stabilise | restart, fail over or roll back; keep logs and the broken config for later |
+| Service down | `systemctl status SVC` · `journalctl -u SVC -b --since "-1h"` |
+| Network | `ss -tlnp` · `mtr HOST` · `tcpdump -ni any port N` |
+| Slow host | `top` · `sar -u` / `sar -q` · `iostat -xz 1` · `free -h` |
+| Disk full | `df -h` · `du -xsh /var/* \| sort -rh \| head` · `lsof +L1` |
+| Past baseline | `sar -u -f /var/log/sa/saDD` |
+| Afterwards | blameless postmortem: timeline, impact, root cause, owned action items; update or write the runbook |
+
+---
+
 ## Connections
 - **Parent Node:** [[15 - Troubleshooting]]
 - **Related Notes:** [[sar, sysstat & tuned|Sysstat and Tuning]], [[Analyzing Disk Performance]], [[netstat & ss|netstat]], [[Packet Analysis]], [[Centralized Logging]], [[Auditd|Auditing with auditd]], [[Patch Management]], [[TLS Certificates|TLS Certificates (openssl, certbot)]]

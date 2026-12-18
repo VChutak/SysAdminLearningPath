@@ -201,6 +201,63 @@ sudo kpatch list                              # show loaded live-patch kernel mo
 
 ---
 
+## Self-Check Questions
+
+> [!question]- 1. What are the two risks every patching decision balances?
+> Patching too slowly leaves known, public vulnerabilities (CVEs) open to attack and fails compliance timelines; patching too automatically risks regressions, broken dependencies and reboots at the worst moment.
+
+> [!question]- 2. Which two lines in `/etc/apt/apt.conf.d/20auto-upgrades` turn automatic patching on, and what does each do?
+> `APT::Periodic::Update-Package-Lists "1";` refreshes the package lists (like `apt update`); `APT::Periodic::Unattended-Upgrade "1";` installs the upgrades. Both must be `"1"`.
+
+> [!question]- 3. What does Ubuntu's `unattended-upgrades` install by default, and where is that set?
+> Security updates only, through the `Unattended-Upgrade::Allowed-Origins` list in `/etc/apt/apt.conf.d/50unattended-upgrades`.
+
+> [!question]- 4. How do you keep the kernel out of automatic updates on Ubuntu, and why do admins often do it?
+> Add `"linux-image*";` to `Unattended-Upgrade::Package-Blacklist`. A kernel update needs a reboot and carries more regression risk, so many teams apply it by hand in a planned window.
+
+> [!question]- 5. How do you know an Ubuntu server needs a reboot after patching, and because of which packages?
+> The file `/var/run/reboot-required` exists; `/var/run/reboot-required.pkgs` lists the packages that caused it.
+
+> [!question]- 6. What is the RHEL way to ask "does this box need a reboot?"
+> `dnf needs-restarting -r`: exit code 1 means a reboot is needed. Without `-r` it lists running processes that still use replaced libraries.
+
+> [!question]- 7. Name the three preset `dnf-automatic` timers and what each does.
+> `dnf-automatic-notifyonly.timer` only reports; `dnf-automatic-download.timer` downloads but does not install; `dnf-automatic-install.timer` downloads and installs. Enable only one.
+
+> [!question]- 8. Which setting makes `dnf-automatic` apply only security updates?
+> `upgrade_type = security` in the `[commands]` section of `/etc/dnf/automatic.conf`.
+
+> [!question]- 9. What can live patching (Livepatch, kpatch) fix, and what can it not?
+> It hot-patches selected kernel functions, mostly security fixes, in the running kernel. It cannot install a new kernel version or structural changes, so planned reboots are still needed.
+
+> [!question]- 10. The patch job ran, but a scanner still reports the service as vulnerable. What is the usual cause?
+> The running process still uses the old library from memory. Restart the service (or reboot), checked with `needs-restarting` or `/var/run/reboot-required.pkgs`.
+
+> [!question]- 11. Why should a fleet not all reboot at the same automatic reboot time?
+> Every replica of a service would go down at once. Stagger reboot windows by host group or zone, and roll patches out to a canary group first.
+
+> [!question]- 12. How do you patch a containerised application's OS packages?
+> Rebuild the image from an updated base image and redeploy it; patching packages inside a running container is lost on the next restart and is considered an anti-pattern.
+
+---
+
+## Quick Cheat Sheet
+
+| Goal | Ubuntu / Debian | RHEL family |
+| :--- | :--- | :--- |
+| Install the tool | `apt install unattended-upgrades` | `dnf install dnf-automatic` |
+| Turn it on | `20auto-upgrades`: both `Periodic` lines `"1"` | `systemctl enable --now dnf-automatic-install.timer` |
+| Security updates only | `Allowed-Origins` with `-security` (the default) | `upgrade_type = security` in `/etc/dnf/automatic.conf` |
+| Exclude a package | `Unattended-Upgrade::Package-Blacklist` | `exclude=kernel*` in `/etc/dnf/dnf.conf` (or `automatic.conf`) |
+| Preview | `unattended-upgrade --dry-run --debug` | `dnf-automatic-notifyonly.timer` · `dnf check-update --security` |
+| Timer status | `systemctl status unattended-upgrades.timer` · `systemctl list-timers apt*` | `systemctl list-timers dnf-automatic*` |
+| Reboot needed? | `/var/run/reboot-required` (+ `.pkgs`) | `dnf needs-restarting -r` (exit 1 = yes) |
+| What was applied | `/var/log/unattended-upgrades/` · `/var/log/apt/history.log` | `dnf history` · `journalctl -u dnf-automatic*` |
+| Reboot automatically | `Automatic-Reboot "true"` + `Automatic-Reboot-Time` | `reboot = when-needed` in `automatic.conf` (dnf 4.x) |
+| Live kernel patches | `canonical-livepatch status --verbose` | `kpatch list` |
+
+---
+
 ## Connections
 - **Parent Node:** [[10 - Package Management]]
 - **Related Notes:** [[Install / Remove / Upgrade Packages]], [[Listing Installed Packages & Auditing Package Contents|Listing Installed Packages]], [[Package Repositories]], [[Firewall]], [[Monitoring]]
