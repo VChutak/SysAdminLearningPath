@@ -14,7 +14,7 @@ outcome: "Run, enable, debug and write systemd services and timers, and read the
 
 # 09 - Service Management (systemd)
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[08 - User Management]] | **Next:** [[13 - Networking]]
 
 > [!info] Core Spine Node
 > **systemd** is the modern init system (`PID 1`) and service manager across virtually all enterprise Linux distributions (Ubuntu/Debian, RHEL/Rocky/Alma, SUSE, Arch). It parallelizes boot startup, supervises background daemons with automatic restart policies, enforces cgroup resource limits, and centralizes structured logs via **`journald`**.
@@ -159,5 +159,5 @@ Two older services still appear on real systems and in LPIC-1 (108.3 and 108.4):
 
 ## Connections
 - **Parent:** [[Linux Roadmap]]
-- **Previous:** [[08 - User Management]] | **Next:** [[10 - Package Management]]
+- **Previous:** [[08 - User Management]] | **Next:** [[13 - Networking]]
 - **Related Notes:** [[06 - Server Review]], [[08 - User Management]], [[12 - Booting Linux]], [[16 - Containerization]], [[MTA Basics]], [[CUPS Printing]]

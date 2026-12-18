@@ -34,7 +34,7 @@ verified: 2026-12-17
 10. [[10 - Package Management]] — Repositories, `apt` (Ubuntu/Debian), `dnf` (RHEL/Rocky/Alma), and `snap`
 11. [[11 - Disks and Filesystems]] — Inodes, `ext4`/`xfs`, `mount`/`/etc/fstab`, **LVM**, partitioning disks (`lsblk`/`fdisk`), and swap space
 12. [[12 - Booting Linux]] — BIOS/UEFI → GRUB2 → Kernel + `initramfs` → `systemd` (`PID 1`), and boot logs (`dmesg` / `journalctl -b`)
-13. [[13 - Networking|13 - Networking]] — TCP/IP stack, CIDR subnetting, ARP, DHCP, `ip route`, [[DNS & Name Resolution|DNS]], [[Firewall|Netfilter]], [[SSH & Tunneling|SSH]], and `scp`/`rsync`
+13. [[13 - Networking|13 - Networking]] (studied right after 09: you need it for the homelab and for interviews) — TCP/IP stack, CIDR subnetting, ARP, DHCP, `ip route`, [[DNS & Name Resolution|DNS]], [[Firewall|Netfilter]], [[SSH & Tunneling|SSH]], and `scp`/`rsync`
 14. [[14 - Logs Management]] — `journald`, `rsyslog`, `/var/log`, log rotation, filtering and centralized logging
 15. [[15 - Troubleshooting]] — ICMP/`ping`, `traceroute`/`mtr`, `ss`/`netstat`, and packet capture (`tcpdump` / Wireshark)
 16. [[16 - Containerization]] — `ulimits`, Linux kernel **`cgroups` v2** & **Namespaces**, OCI Container Runtimes (`containerd`/`runc`), and [[Containers|Docker]]

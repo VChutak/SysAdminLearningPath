@@ -84,7 +84,7 @@ homelab/
 
 ## Stage 1: Servers
 
-Read first: [[01 - Navigation Basics]] to [[12 - Booting Linux]], especially [[08 - User Management]], [[09 - Service Management (systemd)]] and [[10 - Package Management]]. All twelve spines count toward this stage.
+Read first: [[01 - Navigation Basics]] to [[13 - Networking]], especially [[08 - User Management]], [[09 - Service Management (systemd)]], [[13 - Networking]] (static IPs and name resolution) and [[10 - Package Management]]. All thirteen spines count toward this stage; Networking comes right after 09 in the study order.
 
 - [ ] Create the three VMs with static IP addresses and hostnames that resolve to each other
 - [ ] Create your own admin user with `sudo`, log in with an SSH key, and stop using the console

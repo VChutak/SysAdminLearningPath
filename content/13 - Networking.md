@@ -1,7 +1,7 @@
 ---
 title: "13 - Networking"
 parent: "[[Linux Roadmap]]"
-order: 13
+order: 9.5
 status: core-concept
 difficulty: medium
 aliases:

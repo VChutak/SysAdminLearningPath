@@ -12,7 +12,7 @@ outcome: "Install, update, verify and remove software with apt and dnf, manage r
 
 # 10 - Package Management
 
-**Parent:** [[Linux Roadmap]] | **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
+**Parent:** [[Linux Roadmap]] | **Previous:** [[13 - Networking]] | **Next:** [[11 - Disks and Filesystems]]
 
 > [!info] Core Spine Node
 > **Package Management** automates installing, upgrading, verifying cryptographic GPG signatures, resolving shared library dependencies, and cleanly removing software on Linux. Mastering both major enterprise ecosystems—**`apt` / `dpkg`** (Ubuntu/Debian) and **`dnf` / `rpm`** (RHEL/Rocky/Alma)—plus universal formats like **`snap`** is essential for building golden VM images and [[Containers|Docker]] containers.
@@ -134,5 +134,5 @@ Full coverage, with a local practice repository: [[Flatpak]].
 
 ## Connections
 - **Parent:** [[Linux Roadmap]]
-- **Previous:** [[09 - Service Management (systemd)]] | **Next:** [[11 - Disks and Filesystems]]
+- **Previous:** [[13 - Networking]] | **Next:** [[11 - Disks and Filesystems]]
 - **Related Notes:** [[Shared Libraries]], [[Flatpak]], [[Ansible Basics|Ansible]], [[Containers|Docker]], [[Artifactory]], [[Nexus]]
