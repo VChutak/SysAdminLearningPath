@@ -28,13 +28,16 @@ export type CalNote = {
   track: string | null; min?: number; lv?: string; checks: number; later?: boolean;
 };
 export type Goal = 'core' | 'order';
+/** What follows the Linux track: stored in `cal-devops` as 1 (DevOps), s (Security), b (both), 0 (nothing). */
+export type After = 'devops' | 'security' | 'both' | 'none';
+const AFTER: Record<string, After> = { '1': 'devops', s: 'security', b: 'both', '0': 'none' };
 export type Settings = {
   start: number; // first day of the plan
   hours: number; // per week
   days: number[]; // study weekdays, 0 = Monday
   goal: Goal;
   pauses: number[]; // Mondays of the weeks you take off
-  devops: boolean; // include the DevOps track after Linux
+  after: After; // which track(s) follow Linux
 };
 export type Unit = {
   key: string; slug: string; title: string; url: string; spine: string; track: string;
@@ -78,7 +81,7 @@ export function readSettings(get: (k: string) => string | null | undefined): Set
     days: days.length ? days : [0, 1, 2, 3, 4],
     goal: get('cal-goal') === 'order' ? 'order' : 'core',
     pauses: (get('cal-pause') || '').split(',').map(dayFromISO).filter(Number.isFinite).map(mondayOf),
-    devops: (get('cal-devops') ?? DEFAULTS.devops) !== '0',
+    after: AFTER[get('cal-devops') ?? DEFAULTS.devops] || 'devops',
   };
 }
 
@@ -96,9 +99,9 @@ const learnable = (n: CalNote) => !!n.spine && !n.runbook && !n.planned && !n.mi
  * Everything to study, in the order of the plan. A spine page becomes two units:
  * its overview (read first) and its capstone tasks (done last). With goal 'core',
  * every Linux spine's core comes first, then the notes marked `priority: later`,
- * then the DevOps track; with 'order', each spine is studied whole.
+ * then the track(s) chosen to follow Linux (DevOps, Security or both); with 'order', each spine is studied whole.
  */
-export function buildUnits(notes: CalNote[], goal: Goal, devops: boolean): Unit[] {
+export function buildUnits(notes: CalNote[], goal: Goal, after: After): Unit[] {
   const bySpine = new Map<string, CalNote[]>();
   for (const n of notes) if (learnable(n)) (bySpine.get(n.spine!) || bySpine.set(n.spine!, []).get(n.spine!)!).push(n);
   const unit = (n: CalNote, kind: Unit['kind'], min: number): Unit => ({
@@ -119,7 +122,8 @@ export function buildUnits(notes: CalNote[], goal: Goal, devops: boolean): Unit[
   const spines = [...bySpine.keys()];
   const trackOf = (sp: string) => bySpine.get(sp)![0].track || 'linux';
   const linux = spines.filter((sp) => trackOf(sp) === 'linux');
-  const other = devops ? spines.filter((sp) => trackOf(sp) !== 'linux') : [];
+  const next = after === 'both' ? ['devops', 'security'] : after === 'none' ? [] : [after];
+  const other = next.flatMap((tr) => spines.filter((sp) => trackOf(sp) === tr));
   const out: Unit[] = [];
   if (goal === 'core') {
     for (const sp of linux) { const p = parts(sp); out.push(...p.overview, ...p.core, ...p.capstone); }
@@ -184,7 +188,7 @@ export function schedule(units: Unit[], credit: Credit, st: Settings, from: numb
 type ExamObj = { id: string; text: string; notes: string[] };
 type Exam = { id: string; name: string; code: string; sections: { name: string; objectives: ExamObj[] }[] };
 
-const shortSpine = (sp: string) => sp.replace(/^(D?\d+) - /, '$1 ');
+const shortSpine = (sp: string) => sp.replace(/^([DS]?\d+) - /, '$1 ');
 
 export function milestones(plan: Plan, units: Unit[], exams: Exam[], goal: Goal): Milestone[] {
   const at = (list: Unit[]) => (list.length ? Math.max(...list.map((u) => plan.doneOn.get(u.key) ?? Infinity)) : NaN);
@@ -232,13 +236,15 @@ export function milestones(plan: Plan, units: Unit[], exams: Exam[], goal: Goal)
     out.push({
       id: 'exam:' + e.id, kind: 'exam', label: `${e.name} ready`, day,
       detail: open
-        ? `${open} objective${open === 1 ? '' : 's'} not in the plan: switch the DevOps track on to see this date.`
+        ? `${open} objective${open === 1 ? '' : 's'} not in the plan: choose a track after Linux to see this date.`
         : `${e.code}: every objective covered, plus two weeks of practice exams.${last > 0 ? ` The last one to be covered is "${lastObj}" (${lastNote}); study that note earlier to bring the date forward.` : ''}`,
     });
   }
   out.push({ id: 'linux', kind: 'track', label: 'Linux track done', day: at(linux), detail: 'Every Linux note, the later ones included.' });
-  const dev = units.filter((u) => u.track !== 'linux');
-  if (dev.length) out.push({ id: 'devops', kind: 'track', label: 'DevOps track done', day: at(dev), detail: 'Every DevOps note and capstone.' });
+  for (const [id, name] of [['devops', 'DevOps'], ['security', 'Security']] as const) {
+    const list = units.filter((u) => u.track === id);
+    if (list.length) out.push({ id, kind: 'track', label: `${name} track done`, day: at(list), detail: `Every ${name} note and capstone written so far (planned spines are not in the plan yet).` });
+  }
   return out;
 }
 

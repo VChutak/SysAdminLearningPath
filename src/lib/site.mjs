@@ -40,7 +40,7 @@ export function getSite() {
   const isSpineNote = (n) => !trackIndexes.has(n.title) && (n.status === 'core-concept' || TRACKS.some((t) => t.spineRe.test(n.title)));
   /** A spine's track: frontmatter, else its name pattern; Linux by default. */
   const spineTrack = (n) => n.track || TRACKS.find((t) => t.spineRe.test(n.title))?.id || 'linux';
-  const num = (n) => n.order ?? (parseInt(n.title.replace(/^D/, ''), 10) || 99);
+  const num = (n) => n.order ?? (parseInt(n.title.replace(/^[DS]/, ''), 10) || 99);
   const tIdx = (n) => TRACKS.findIndex((t) => t.id === spineTrack(n));
   const spines = notes
     .filter(isSpineNote)
@@ -157,6 +157,6 @@ export function getSite() {
 
 /** "05 - Text Processing" -> { num: "05", name: "Text Processing" } */
 export function spineParts(title) {
-  const m = String(title).match(/^(D?\d{2})\s*-\s*(.+)$/);
+  const m = String(title).match(/^([DS]?\d{2})\s*-\s*(.+)$/);
   return m ? { num: m[1], name: m[2] } : { num: '', name: title };
 }

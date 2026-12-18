@@ -57,7 +57,7 @@ function rawSummary(note) {
 }
 
 /** Linux spines (01-22) and DevOps spines (D01-D14); spines without sub-notes are skipped. */
-export const isNumberedSpine = (t) => /^D?\d\d - /.test(t);
+export const isNumberedSpine = (t) => /^[DS]?\d\d - /.test(t);
 
 function main() {
   const site = getSite();

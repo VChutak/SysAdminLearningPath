@@ -34,7 +34,9 @@ import Icon from '../components/Icon.astro';
     <div class="cal-set">
       <span class="cal-set-l" id="cs-dev-l">After Linux</span>
       <div class="segmented" id="cs-dev" role="tablist" aria-labelledby="cs-dev-l">
-        <button type="button" data-v="1" role="tab">DevOps track</button>
+        <button type="button" data-v="1" role="tab">DevOps</button>
+        <button type="button" data-v="s" role="tab">Security</button>
+        <button type="button" data-v="b" role="tab">Both</button>
         <button type="button" data-v="0" role="tab">Stop</button>
       </div>
     </div>
@@ -69,7 +71,7 @@ import Icon from '../components/Icon.astro';
     <ul>
       <li><b>Time per note.</b> Words read at 160, 130 or 110 words a minute for easy, medium and hard notes (code counts half), plus 6, 9 or 13 minutes per hands-on task. The difficulty is in each note's frontmatter. It is slower than a quick read on purpose: you type the commands and break things on a VM.</li>
       <li><b>Your week.</b> Your weekly hours, minus a fifth for mixed review (flashcards, drill, re-reads), split evenly over your study days. A note too long for one session carries over to the next one.</li>
-      <li><b>Order.</b> "Job-ready core first" studies the core notes and the capstone of every Linux spine first, then the 47 notes marked <code>priority: later</code> (RAID, LUKS, AppArmor, CUPS, KVM and other depth), then the DevOps track. "Reading order" studies each spine whole.</li>
+      <li><b>Order.</b> "Job-ready core first" studies the core notes and the capstone of every Linux spine first, then the 47 notes marked <code>priority: later</code> (RAID, LUKS, AppArmor, CUPS, KVM and other depth), then the track you pick under "After Linux" (DevOps, Security or both). "Reading order" studies each spine whole.</li>
       <li><b>Start applying.</b> The day two thirds of the job-ready core's study time is done (capstones included). Junior jobs rarely need all of it on day one; finish the rest while you apply.</li>
       <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
       <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
@@ -105,7 +107,7 @@ import Icon from '../components/Icon.astro';
       if (busy !== timeIn) timeIn.value = get('cal-time') || DEFAULTS.time;
       $('cs-days').innerHTML = DOW.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${st.days.includes(i)}">${d}</button>`).join('');
       document.querySelectorAll<HTMLButtonElement>('#cs-goal button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === st.goal)));
-      document.querySelectorAll<HTMLButtonElement>('#cs-dev button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === (st.devops ? '1' : '0'))));
+      document.querySelectorAll<HTMLButtonElement>('#cs-dev button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === ({ devops: '1', security: 's', both: 'b', none: '0' } as const)[st.after])));
     }
     startIn.addEventListener('change', () => {
       if (!Number.isFinite(dayFromISO(startIn.value))) return;

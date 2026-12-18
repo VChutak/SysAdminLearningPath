@@ -1,0 +1,282 @@
+{
+ "nodes": [
+  {
+   "id": "linux",
+   "type": "text",
+   "text": "**Linux track first**\n[[Linux Roadmap]]: networking, logs, troubleshooting and hardening come first",
+   "x": 0,
+   "y": -200,
+   "width": 460,
+   "height": 80,
+   "color": "4"
+  },
+  {
+   "id": "g0",
+   "type": "group",
+   "label": "1 \u00b7 Foundations",
+   "x": -20,
+   "y": 0,
+   "width": 1400,
+   "height": 180
+  },
+  {
+   "id": "s01",
+   "type": "text",
+   "text": "[[S01 - Security Foundations|S01 \u00b7 Security Foundations]]",
+   "x": 20,
+   "y": 50,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s08",
+   "type": "text",
+   "text": "[[S08 - Vulnerability Management|S08 \u00b7 Vulnerability Management]]",
+   "x": 360,
+   "y": 50,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "g1",
+   "type": "group",
+   "label": "2 \u00b7 Windows and identity",
+   "x": -20,
+   "y": 240,
+   "width": 1400,
+   "height": 180
+  },
+  {
+   "id": "s02",
+   "type": "text",
+   "text": "[[S02 - Windows Endpoint & Server Security|S02 \u00b7 Windows Endpoint & Server Security]]",
+   "x": 20,
+   "y": 290,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s03",
+   "type": "text",
+   "text": "[[S03 - Active Directory & Entra ID|S03 \u00b7 Active Directory & Entra ID]]",
+   "x": 360,
+   "y": 290,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "g2",
+   "type": "group",
+   "label": "3 \u00b7 Detect",
+   "x": -20,
+   "y": 480,
+   "width": 1400,
+   "height": 180
+  },
+  {
+   "id": "s04",
+   "type": "text",
+   "text": "[[S04 - Network Security Monitoring|S04 \u00b7 Network Security Monitoring]]",
+   "x": 20,
+   "y": 530,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s05",
+   "type": "text",
+   "text": "[[S05 - SIEM & Detection Engineering|S05 \u00b7 SIEM & Detection Engineering]]",
+   "x": 360,
+   "y": 530,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s06",
+   "type": "text",
+   "text": "[[S06 - SOC Operations|S06 \u00b7 SOC Operations]]",
+   "x": 700,
+   "y": 530,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s07",
+   "type": "text",
+   "text": "[[S07 - Endpoint Detection & Threat Hunting|S07 \u00b7 Endpoint Detection & Threat Hunting]]",
+   "x": 1040,
+   "y": 530,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "g3",
+   "type": "group",
+   "label": "4 \u00b7 Respond and attack",
+   "x": -20,
+   "y": 720,
+   "width": 1400,
+   "height": 180
+  },
+  {
+   "id": "s09",
+   "type": "text",
+   "text": "[[S09 - Web & Cloud Security|S09 \u00b7 Web & Cloud Security]]",
+   "x": 20,
+   "y": 770,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s10",
+   "type": "text",
+   "text": "[[S10 - Incident Response & Forensics|S10 \u00b7 Incident Response & Forensics]]",
+   "x": 360,
+   "y": 770,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s13",
+   "type": "text",
+   "text": "[[S13 - Offensive Basics for Defenders|S13 \u00b7 Offensive Basics for Defenders]]",
+   "x": 700,
+   "y": 770,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "g4",
+   "type": "group",
+   "label": "5 \u00b7 AI",
+   "x": -20,
+   "y": 960,
+   "width": 1400,
+   "height": 180
+  },
+  {
+   "id": "s11",
+   "type": "text",
+   "text": "[[S11 - AI-Enabled Attacks|S11 \u00b7 AI-Enabled Attacks]]",
+   "x": 20,
+   "y": 1010,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "s12",
+   "type": "text",
+   "text": "[[S12 - AI in the Blue Team|S12 \u00b7 AI in the Blue Team]]",
+   "x": 360,
+   "y": 1010,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  }
+ ],
+ "edges": [
+  {
+   "id": "eS01S02",
+   "fromNode": "s01",
+   "fromSide": "bottom",
+   "toNode": "s02",
+   "toSide": "top"
+  },
+  {
+   "id": "eS02S03",
+   "fromNode": "s02",
+   "fromSide": "right",
+   "toNode": "s03",
+   "toSide": "left"
+  },
+  {
+   "id": "eS04S05",
+   "fromNode": "s04",
+   "fromSide": "right",
+   "toNode": "s05",
+   "toSide": "left"
+  },
+  {
+   "id": "eS05S06",
+   "fromNode": "s05",
+   "fromSide": "right",
+   "toNode": "s06",
+   "toSide": "left"
+  },
+  {
+   "id": "eS06S07",
+   "fromNode": "s06",
+   "fromSide": "right",
+   "toNode": "s07",
+   "toSide": "left"
+  },
+  {
+   "id": "eS01S08",
+   "fromNode": "s01",
+   "fromSide": "right",
+   "toNode": "s08",
+   "toSide": "left"
+  },
+  {
+   "id": "eS08S09",
+   "fromNode": "s08",
+   "fromSide": "bottom",
+   "toNode": "s09",
+   "toSide": "top"
+  },
+  {
+   "id": "eS06S10",
+   "fromNode": "s06",
+   "fromSide": "bottom",
+   "toNode": "s10",
+   "toSide": "top"
+  },
+  {
+   "id": "eS01S11",
+   "fromNode": "s01",
+   "fromSide": "bottom",
+   "toNode": "s11",
+   "toSide": "top"
+  },
+  {
+   "id": "eS11S12",
+   "fromNode": "s11",
+   "fromSide": "right",
+   "toNode": "s12",
+   "toSide": "left"
+  },
+  {
+   "id": "eS05S12",
+   "fromNode": "s05",
+   "fromSide": "bottom",
+   "toNode": "s12",
+   "toSide": "top"
+  },
+  {
+   "id": "eS07S13",
+   "fromNode": "s07",
+   "fromSide": "bottom",
+   "toNode": "s13",
+   "toSide": "top"
+  },
+  {
+   "id": "eS03S13",
+   "fromNode": "s03",
+   "fromSide": "bottom",
+   "toNode": "s13",
+   "toSide": "top"
+  }
+ ]
+}

@@ -867,7 +867,7 @@ const freshCount = checked.length - stale.length;
               <ul>${d.slots
                 .map((x) => {
                   const done = isToday ? c.slotDone(x) >= 1 : false;
-                  return `<li${done ? ' class="done"' : ''}><a href="${esc(x.unit.url)}">${done ? '✓ ' : ''}${esc(unitName(x.unit))}</a><span class="muted">${esc(x.unit.spine.replace(/^(D?\d+) - /, '$1 · '))} · ${fmtMin(x.m)}${partLabel[x.part] ? ` · ${partLabel[x.part]}` : ''}</span></li>`;
+                  return `<li${done ? ' class="done"' : ''}><a href="${esc(x.unit.url)}">${done ? '✓ ' : ''}${esc(unitName(x.unit))}</a><span class="muted">${esc(x.unit.spine.replace(/^([DS]?\d+) - /, '$1 · '))} · ${fmtMin(x.m)}${partLabel[x.part] ? ` · ${partLabel[x.part]}` : ''}</span></li>`;
                 })
                 .join('')}
               <li class="muted">Mixed review · ${fmtMin(d.review)}</li></ul></div>`;

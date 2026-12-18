@@ -22,7 +22,7 @@ if (article && (document.body.dataset.slug || location.pathname.replace(/^\/|\/$
     .then((data: { notes: Note[] }) => {
       const notes = data.notes.filter((n) => !n.planned);
       const bySlug = new Map(notes.map((n) => [n.slug, n]));
-      const spineNo = (t: string) => t.match(/^(D?\d{2}) - /)?.[1] || '';
+      const spineNo = (t: string) => t.match(/^([DS]?\d{2}) - /)?.[1] || '';
       // a spine counts as its sub-notes; "A to B" between two spines takes every spine in between
       const expand = (slugs: string[], text: string) => {
         const out = new Set<string>();

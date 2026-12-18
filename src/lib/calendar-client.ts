@@ -15,7 +15,7 @@ export const fmtMin = (m: number) => {
   m = Math.round(m);
   return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 };
-export const unitName = (u: S.Unit) => (u.kind === 'note' ? u.title : `${u.spine.replace(/^(D?\d+) - /, '$1 · ')} ${u.kind === 'capstone' ? 'capstone' : 'overview'}`);
+export const unitName = (u: S.Unit) => (u.kind === 'note' ? u.title : `${u.spine.replace(/^([DS]?\d+) - /, '$1 · ')} ${u.kind === 'capstone' ? 'capstone' : 'overview'}`);
 /** The 5-minute start of a unit, for the 15-minute version of a session (HTML). */
 export const shortStep = (u: S.Unit) => {
   const a = `<a href="${u.url.replace(/"/g, '&quot;')}">${unitName(u).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</a>`;
@@ -27,7 +27,7 @@ let cache: { key: string; cal: ReturnType<typeof build> } | null = null;
 
 function build(data: CalData, s: State, t: number) {
   const st = calSettings();
-  const units = S.buildUnits(data.notes, st.goal, st.devops);
+  const units = S.buildUnits(data.notes, st.goal, st.after);
   const now = S.creditFrom(s, data.notes);
   const started = t >= st.start;
   // plan from the start of today, so today's session stays put while you work on it

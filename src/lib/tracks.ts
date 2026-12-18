@@ -20,9 +20,11 @@ export function readiness(s: State, requires: string[]) {
 }
 
 /** The track your plan follows: Linux until you switch. Synced like the rest of your progress. */
-export const activeTrack = (s: State = getState()): 'linux' | 'devops' => (s.meta['track']?.n === 1 ? 'devops' : 'linux');
-export function setActiveTrack(id: 'linux' | 'devops') {
+export type TrackId = 'linux' | 'devops' | 'security';
+const TRACK_IDS: TrackId[] = ['linux', 'devops', 'security'];
+export const activeTrack = (s: State = getState()): TrackId => TRACK_IDS[s.meta['track']?.n ?? 0] || 'linux';
+export function setActiveTrack(id: TrackId) {
   update((s) => {
-    s.meta['track'] = { n: id === 'devops' ? 1 : 0, u: now() };
+    s.meta['track'] = { n: Math.max(0, TRACK_IDS.indexOf(id)), u: now() };
   });
 }
