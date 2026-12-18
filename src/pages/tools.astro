@@ -1,0 +1,37 @@
+---
+// Interactive tools: every ```explore widget in the notes, as cards that open
+// the note at the section holding the widget.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite } from '../lib/site.mjs';
+import { widgetList } from '../lib/widgets.mjs';
+
+const site = getSite();
+const widgets = widgetList(site);
+---
+
+<Base title="Interactive tools" description="Calculators, explorers and playgrounds from the notes, in one place." wide>
+  <div class="page-head">
+    <h1>Interactive tools</h1>
+  </div>
+  <p class="muted exam-intro">
+    Small tools that let you try an idea instead of only reading about it. Each card opens the note at the section where the tool lives, next to the
+    explanation it belongs to.
+  </p>
+  <div class="tools-grid">
+    {
+      widgets.map((w: any) => (
+        <a class="tool-card" href={w.url}>
+          <span class="tool-icon"><Icon name={w.icon} size={22} /></span>
+          <h2>{w.label}</h2>
+          <p>{w.desc}</p>
+          <span class="tool-where">
+            <Icon name="note" size={16} />
+            <span>{w.note}</span>
+          </span>
+          {w.spine && w.spine !== w.note && <span class="tool-spine">{w.spine}</span>}
+        </a>
+      ))
+    }
+  </div>
+</Base>

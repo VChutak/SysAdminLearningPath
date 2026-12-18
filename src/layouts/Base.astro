@@ -130,34 +130,10 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <a href="/runbooks/" class:list={['side-home', { active: path.startsWith('/runbooks') }]}><Icon name="play" size={20} /> Runbooks</a>
         <a href="/breakfix/" class:list={['side-home', { active: path.startsWith('/breakfix') }]}><Icon name="restart" size={20} /> Break-fix lab</a>
         <a href="/practice/" class:list={['side-home', { active: path.startsWith('/practice') }]}><Icon name="terminal" size={20} /> Practice lab</a>
+        <a href="/tools/" class:list={['side-home', { active: path.startsWith('/tools') }]}><Icon name="focus" size={20} /> Interactive tools <span class="side-count">{widgets.length}</span></a>
         <a href="/commands/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/commands') }]}><Icon name="terminal" size={20} /> Commands</a>
         <a href="/progress/" class:list={['side-home', { active: path.startsWith('/progress') }]}><Icon name="progress" size={20} /> Progress by spine</a>
         <a href="/exams/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/exams') }]}><Icon name="exam" size={20} /> Exam coverage</a>
-        {
-          widgets.length > 0 && (
-            <details class="side-card" id="side-tools" open>
-              <summary><Icon name="focus" size={20} /> Interactive tools <span class="side-count">{widgets.length}</span><Icon name="expand" size={20} class="side-card-chev" /></summary>
-              <ul>
-                {widgets.map((w: any) => (
-                  <li>
-                    <a href={w.url} class:list={{ active: w.note === current }}>
-                      <span class="w-name">{w.label}</span>
-                      <span class="w-note">{w.note}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )
-        }
-        <script is:inline>
-          (function () {
-            var d = document.getElementById('side-tools');
-            if (!d) return;
-            if (localStorage.getItem('side-tools') === '0') d.open = false;
-            d.addEventListener('toggle', function () { localStorage.setItem('side-tools', d.open ? '1' : '0'); });
-          })();
-        </script>
         <ol class="spine-list">
           {
             navSpines.map((s: any) => {

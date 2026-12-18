@@ -1662,17 +1662,17 @@ figure.yt figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--md-on-
 .note-body .ex-find tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--md-primary); }
 
 /* sidebar: interactive tools card */
-.side-card { margin: 10px 8px 4px; border-radius: var(--shape-l); background: var(--md-surface-container); border: 1px solid var(--md-outline-variant); overflow: hidden; }
-.side-card summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 16px; cursor: pointer; list-style: none; color: var(--md-on-surface-variant); font-size: 0.9rem; font-weight: 500; }
-.side-card summary::-webkit-details-marker { display: none; }
-.side-card summary:hover { background: color-mix(in srgb, var(--md-on-surface) 6%, transparent); }
 .side-count { font-size: 0.72rem; padding: 1px 7px; border-radius: 10px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.side-card-chev { margin-left: auto; transition: transform 0.2s; }
-.side-card[open] .side-card-chev { transform: rotate(180deg); }
-.side-card ul { list-style: none; margin: 0; padding: 0 6px 8px; }
-.side-card li a { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 12px; text-decoration: none; }
-.side-card li a:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-.side-card li a.active { background: var(--md-secondary-container); }
-.side-card .w-name { font-size: 0.85rem; font-weight: 500; color: var(--md-on-surface); }
-.side-card .w-note { font-size: 0.75rem; color: var(--md-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note-body .ex-find { width: 100%; }
+
+/* Interactive tools page */
+.side-home .side-count { margin-left: auto; font-size: 0.75rem; color: var(--md-on-surface-variant); }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.tool-card { display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 16px; border-radius: var(--shape-l); background: var(--md-surface-container); border: 1px solid var(--md-outline-variant); text-decoration: none; color: var(--md-on-surface); transition: background 0.15s, border-color 0.15s; }
+.tool-card:hover, .tool-card:focus-visible { background: color-mix(in srgb, var(--md-primary) 8%, var(--md-surface-container)); border-color: var(--md-primary); }
+.tool-card .tool-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.tool-card h2 { margin: 0; font-size: 1.05rem; font-weight: 500; }
+.tool-card p { margin: 0; font-size: 0.88rem; color: var(--md-on-surface-variant); line-height: 1.45; flex: 1; }
+.tool-card .tool-where { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--md-primary); }
+.tool-card .tool-where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-card .tool-spine { font-size: 0.75rem; color: var(--md-on-surface-variant); }
