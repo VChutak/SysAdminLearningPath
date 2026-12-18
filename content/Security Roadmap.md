@@ -13,7 +13,7 @@ verified: 2026-12-18
 **Parent:** [[Linux Roadmap]]
 
 > [!info] The third track
-> Cybersecurity, from the defender's side first: the jobs most people enter through are SOC analyst and security-minded sysadmin roles. Like DevOps, it builds on the [[Linux Roadmap]]: you defend systems you understand. Planned spines are outlines; [[S11 - AI-Enabled Attacks]] is written.
+> Cybersecurity, from the defender's side first: the jobs most people enter through are SOC analyst and security-minded sysadmin roles. Like DevOps, it builds on the [[Linux Roadmap]]: you defend systems you understand. Planned spines are outlines; [[S01 - Security Foundations]] and [[S11 - AI-Enabled Attacks]] are written.
 
 ## How this track works
 
