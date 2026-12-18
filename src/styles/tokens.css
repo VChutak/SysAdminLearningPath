@@ -1,0 +1,220 @@
+/* =====================================================================
+   DESIGN TOKENS: the single source of truth for every visual value on the
+   site. Material 3, dark blue scheme (seed #0061A4), light scheme on toggle.
+
+   Rules (enforced by `npm run check`, see scripts/check-styles.mjs):
+   - global.css and every component use only these variables for colour,
+     font size, font weight, spacing, corner radius, shadow, motion and
+     z-index. No raw hex/rgb colours, no ad-hoc rem/px font sizes.
+   - Need a new value? Add a token here first, then use it.
+   - The living reference is the /styleguide/ page.
+   ===================================================================== */
+
+/* ---------- 1. Colour roles (per theme) ---------- */
+:root,
+[data-theme='dark'] {
+  --md-primary: #9ecaff;
+  --md-on-primary: #003258;
+  --md-primary-container: #00497d;
+  --md-on-primary-container: #d1e4ff;
+  --md-secondary: #bbc7db;
+  --md-secondary-container: #3b4858;
+  --md-on-secondary-container: #d7e3f7;
+  --md-tertiary: #d6bee4;
+  --md-tertiary-container: #523f5f;
+  --md-on-tertiary-container: #f2daff;
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-surface: #111318;
+  --md-surface-lowest: #0c0e13;
+  --md-surface-low: #191c20;
+  --md-surface-container: #1d2024;
+  --md-surface-high: #282a2f;
+  --md-surface-highest: #33353a;
+  --md-on-surface: #e2e2e9;
+  --md-on-surface-variant: #c3c6cf;
+  --md-outline: #8d9199;
+  --md-outline-variant: #43474e;
+  --md-inverse-surface: #e2e2e9;
+  --md-inverse-on-surface: #2e3035;
+  --md-inverse-primary: #0061a4;
+  --md-on-inverse-primary: #ffffff;
+  --md-scrim: rgba(0, 0, 0, 0.6);
+  --code-bg: var(--md-surface-lowest);
+  --missing: #ffb870;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --code-comment: #69718c;
+  --ink-strong: #e2e2e9;
+  /* data-viz categorical slots, validated for colour-vision deficiency, fixed order */
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+  --viz-5: #e24d8b;
+  --viz-ink: #10131a;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --md-primary: #0061a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d1e4ff;
+  --md-on-primary-container: #001d36;
+  --md-secondary: #535f70;
+  --md-secondary-container: #d7e3f7;
+  --md-on-secondary-container: #101c2b;
+  --md-tertiary: #6b5778;
+  --md-tertiary-container: #f2daff;
+  --md-on-tertiary-container: #251431;
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-surface: #f9f9ff;
+  --md-surface-lowest: #ffffff;
+  --md-surface-low: #f3f3fa;
+  --md-surface-container: #ededf4;
+  --md-surface-high: #e7e8ee;
+  --md-surface-highest: #e2e2e9;
+  --md-on-surface: #191c20;
+  --md-on-surface-variant: #43474e;
+  --md-outline: #73777f;
+  --md-outline-variant: #c3c6cf;
+  --md-inverse-surface: #2e3035;
+  --md-inverse-on-surface: #f0f0f7;
+  --md-inverse-primary: #9ecaff;
+  --md-on-inverse-primary: #003258;
+  --md-scrim: rgba(0, 0, 0, 0.32);
+  --code-bg: var(--md-surface-low);
+  --missing: #9a4f00;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --elev-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  --code-comment: #607078;
+  --ink-strong: #10141a;
+  /* data-viz categorical slots, validated for colour-vision deficiency, fixed order */
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+  --viz-5: #ee7fac;
+  --viz-ink: #10131a;
+  color-scheme: light;
+}
+
+:root {
+  /* ---------- 2. Accent hues (R, G, B channels) ----------
+     Used by callouts, canvas groups and tags: rgb(var(--hue-x)) or
+     color-mix(in srgb, rgb(var(--hue-x)) var(--tint-...), ...). */
+  --hue-blue: 158, 202, 255;
+  --hue-cyan: 80, 200, 220;
+  --hue-teal: 90, 210, 170;
+  --hue-green: 120, 210, 120;
+  --hue-yellow: 230, 200, 80;
+  --hue-orange: 255, 184, 112;
+  --hue-red: 255, 125, 115;
+  --hue-pink: 255, 130, 170;
+  --hue-violet: 186, 160, 255;
+  --hue-lilac: 214, 190, 228;
+  --hue-gray: 165, 168, 178;
+  --media-bg: #000;
+
+  /* ---------- 3. Tint strengths (for color-mix) ----------
+     hover 8 / focus 12 / pressed 16 follow M3 state layers. */
+  --tint-hover: 8%;
+  --tint-focus: 12%;
+  --tint-press: 16%;
+  --tint-select: 24%;
+  --tint-strong: 35%;
+  --tint-half: 50%;
+  --tint-heavy: 75%;
+  --tint-text: 85%;
+  /* sequential ramp (heatmap levels 1-3, level 4 is the full colour) */
+  --ramp-1: 30%;
+  --ramp-2: 55%;
+  --ramp-3: 78%;
+
+  /* ---------- 4. Typography ---------- */
+  --sans: 'Roboto Variable', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --mono: 'Roboto Mono Variable', 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-2xs: 0.75rem;    /* 12px  labels, badges, axis ticks */
+  --fs-xs: 0.8125rem;   /* 13px  captions, secondary meta */
+  --fs-sm: 0.875rem;    /* 14px  UI text, buttons, tables, widgets */
+  --fs-md: 1rem;        /* 16px  body */
+  --fs-lg: 1.125rem;    /* 18px  card titles, lead text */
+  --fs-xl: 1.25rem;     /* 20px  section titles */
+  --fs-2xl: 1.5rem;     /* 24px  h2 */
+  --fs-3xl: 1.75rem;    /* 28px  page titles on small screens */
+  --fs-4xl: 2.25rem;    /* 36px  page titles, hero numbers */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+  --lh-tight: 1.25;
+  --lh-snug: 1.4;
+  --lh-normal: 1.5;
+  --lh-body: 1.65;
+
+  /* ---------- 5. Spacing (4px grid) ---------- */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ---------- 6. Shape (corner radius) ---------- */
+  --shape-xs: 4px;
+  --shape-s: 8px;
+  --shape-m: 12px;
+  --shape-l: 16px;
+  --shape-xl: 28px;
+  --shape-full: 999px;   /* pills: buttons, badges, chips */
+  --shape-circle: 50%;
+
+  /* ---------- 7. Motion ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-short: 150ms;
+  --dur-medium: 200ms;
+  --dur-long: 300ms;
+
+  /* ---------- 8. Layers (z-index), lowest to highest ---------- */
+  --z-raised: 5;        /* sticky bars and tooltips inside a component */
+  --z-pin: 20;          /* badges pinned on cards */
+  --z-scrim: 30;        /* backdrop behind the nav drawer */
+  --z-drawer: 40;       /* nav drawer */
+  --z-fab: 43;          /* floating action button */
+  --z-panel-scrim: 44;  /* backdrop behind side panels, bottom bar */
+  --z-panel: 45;        /* tutor panel */
+  --z-panel-top: 46;    /* outline drawer, resume bar */
+  --z-progress: 49;     /* reading progress line */
+  --z-header: 50;       /* top app bar */
+  --z-menu: 60;         /* dropdowns and floating toggles */
+  --z-toast: 70;        /* short hints that fade out */
+  --z-modal: 90;        /* search dialog and other modals */
+  --z-snackbar: 100;    /* snackbar above everything */
+
+  /* ---------- 9. Layout ---------- */
+  --top: 64px;          /* top app bar height */
+
+  /* ---------- 10. Icons (data URIs used as masks) ---------- */
+  --i-info: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/></svg>");
+  --i-note: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'/></svg>");
+  --i-abstract: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z'/></svg>");
+  --i-tip: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/></svg>");
+  --i-important: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/></svg>");
+  --i-success: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/></svg>");
+  --i-question: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z'/></svg>");
+  --i-warning: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/></svg>");
+  --i-failure: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z'/></svg>");
+  --i-danger: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 2v11h3v9l7-12h-4l4-8z'/></svg>");
+  --i-bug: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20 8h-2.81a5.985 5.985 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z'/></svg>");
+  --i-example: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.8 18.4 14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z'/></svg>");
+  --i-quote: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z'/></svg>");
+  --i-chevron: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/></svg>");
+}

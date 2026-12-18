@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",
-    "check": "node scripts/check-content.mjs",
+    "check": "node scripts/check-content.mjs && node scripts/check-styles.mjs",
     "freshness": "node scripts/freshness.mjs",
     "spine-lists": "node scripts/spine-lists.mjs"
   },

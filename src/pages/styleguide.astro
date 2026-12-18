@@ -1,0 +1,259 @@
+---
+// Living style guide. Everything here is read from src/styles/tokens.css at
+// build time, so this page can never disagree with the real tokens.
+import Base from '../layouts/Base.astro';
+import src from '../styles/tokens.css?raw';
+
+type Tok = { name: string; value: string; note: string };
+function block(selector: string) {
+  const i = src.indexOf(selector + ' {');
+  return src.slice(i, src.indexOf('\n}', i));
+}
+function parse(text: string): Tok[] {
+  return [...text.matchAll(/^[ \t]*(--[\w-]+):[ \t]*([^;]+);[ \t]*(?:\/\*[ \t]*(.*?)[ \t]*\*\/)?/gm)].map((m) => ({ name: m[1], value: m[2].trim(), note: m[3] || '' }));
+}
+const dark = parse(block(":root,\n[data-theme='dark']"));
+const light = Object.fromEntries(parse(block("[data-theme='light']")).map((t) => [t.name, t.value]));
+const rootBlock = src.slice(src.indexOf(':root {'));
+const all = parse(rootBlock);
+const pick = (prefix: string) => all.filter((t) => t.name.startsWith(prefix));
+
+const roles = dark.filter((t) => t.name.startsWith('--md-') && !t.name.includes('scrim'));
+const extraColours = dark.filter((t) => ['--code-bg', '--code-comment', '--missing', '--ink-strong'].includes(t.name));
+const viz = dark.filter((t) => /^--viz-\d/.test(t.name));
+const hues = pick('--hue-');
+const tints = pick('--tint-').concat(pick('--ramp-'));
+const sizes = pick('--fs-');
+const weights = pick('--fw-');
+const lines = pick('--lh-');
+const space = pick('--space-');
+const shapes = pick('--shape-');
+const motion = pick('--dur-').concat(pick('--ease'));
+const layers = pick('--z-');
+const elev = dark.filter((t) => t.name.startsWith('--elev-'));
+const callouts = ['info', 'tip', 'success', 'question', 'warning', 'danger', 'example', 'model', 'lab', 'quote'];
+---
+
+<Base title="Style guide" description="The design tokens and components every page of the site is built from." wide>
+  <div class="page-head">
+    <h1>Style guide</h1>
+  </div>
+  <p class="muted exam-intro">
+    Every colour, size, space, corner, shadow, animation and layer on this site comes from one file, <code>src/styles/tokens.css</code>. This page is
+    generated from that file, so it always shows what the site really uses. <code>npm run check</code> fails if a stylesheet uses a raw value instead of
+    a token. Switch dark mode in the settings menu to see the light values.
+  </p>
+
+  <nav class="sg-toc" aria-label="Sections">
+    {['Colour', 'Accent hues', 'Data colours', 'Typography', 'Spacing', 'Shape', 'Elevation', 'Motion', 'Layers', 'Components'].map((s) => <a href={'#' + s.toLowerCase().replace(/ /g, '-')}>{s}</a>)}
+  </nav>
+
+  <section class="sg-sec" id="colour">
+    <h2>Colour</h2>
+    <p class="muted">Material 3 colour roles. Pair each <code>--md-X</code> background with its <code>--md-on-X</code> text colour.</p>
+    <div class="sg-swatches">
+      {
+        roles.concat(extraColours).map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-chip" style={`background: var(${t.name})`} />
+            <code>{t.name}</code>
+            <span class="sg-val">dark {t.value} · light {light[t.name]}</span>
+          </div>
+        ))
+      }
+    </div>
+    <h3>Tint strengths</h3>
+    <p class="muted">Used as the percentage in <code>color-mix()</code>. Hover, focus and pressed follow the Material state layers.</p>
+    <div class="sg-swatches">
+      {
+        tints.map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-chip" style={`background: color-mix(in srgb, var(--md-primary) var(${t.name}), var(--md-surface))`} />
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="accent-hues">
+    <h2>Accent hues</h2>
+    <p class="muted">Stored as R, G, B channels for callouts, diagram groups and tags: <code>rgb(var(--hue-blue))</code>.</p>
+    <div class="sg-swatches">
+      {
+        hues.filter((t) => t.name !== '--media-bg').map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-chip" style={`background: rgb(var(${t.name}))`} />
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="data-colours">
+    <h2>Data colours</h2>
+    <p class="muted">Categorical slots for charts and diagrams, checked for colour-blind readers. Use them in this order, and always add a text label.</p>
+    <div class="sg-swatches">
+      {
+        viz.map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-chip" style={`background: var(${t.name})`} />
+            <code>{t.name}</code>
+            <span class="sg-val">dark {t.value} · light {light[t.name]}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="typography">
+    <h2>Typography</h2>
+    <p class="muted">Roboto for text, Roboto Mono for code. Nine sizes, three weights, four line heights.</p>
+    <div class="sg-rows">
+      {
+        sizes.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value} {t.note && `· ${t.note}`}</span>
+            <span style={`font-size: var(${t.name})`}>The kernel picks a route</span>
+          </div>
+        ))
+      }
+      {
+        weights.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+            <span style={`font-weight: var(${t.name})`}>systemctl restart nginx</span>
+          </div>
+        ))
+      }
+      {
+        lines.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+            <span class="sg-lh" style={`line-height: var(${t.name})`}>Two lines of text show how much room the line height leaves between them.</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="spacing">
+    <h2>Spacing</h2>
+    <p class="muted">A 4px grid for padding, margin and gap.</p>
+    <div class="sg-rows">
+      {
+        space.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+            <span class="sg-space" style={`width: var(${t.name})`} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="shape">
+    <h2>Shape</h2>
+    <div class="sg-swatches">
+      {
+        shapes.map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-shape" style={`border-radius: var(${t.name})`} />
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value} {t.note && `· ${t.note}`}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="elevation">
+    <h2>Elevation</h2>
+    <div class="sg-swatches">
+      {
+        elev.map((t) => (
+          <div class="sg-swatch">
+            <span class="sg-shape sg-elev" style={`box-shadow: var(${t.name})`} />
+            <code>{t.name}</code>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="motion">
+    <h2>Motion</h2>
+    <p class="muted">Hover the bars to see each duration with the standard easing curve.</p>
+    <div class="sg-rows">
+      {
+        motion.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+            {t.name.startsWith('--dur') ? <span class="sg-motion" style={`--d: var(${t.name})`}><i /></span> : <span />}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec" id="layers">
+    <h2>Layers</h2>
+    <p class="muted">Every z-index on the site, lowest to highest.</p>
+    <div class="sg-rows">
+      {
+        layers.map((t) => (
+          <div class="sg-row">
+            <code>{t.name}</code>
+            <span class="sg-val">{t.value}</span>
+            <span class="muted">{t.note}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sg-sec note-body" id="components">
+    <h2>Components</h2>
+    <h3>Buttons and chips</h3>
+    <div class="sg-demo">
+      <button type="button" class="btn-filled">Filled</button>
+      <button type="button" class="btn-tonal">Tonal</button>
+      <button type="button" class="btn-text">Text</button>
+      <button type="button" class="chip">Chip</button>
+      <div class="ex-seg" role="group" aria-label="Segmented example"><button type="button" class="on">On</button><button type="button">Off</button><button type="button">Off</button></div>
+      <label class="sg-switch"><input type="checkbox" role="switch" class="toggle" checked /> Switch</label>
+    </div>
+    <h3>Callouts</h3>
+    <div class="sg-callouts">
+      {
+        callouts.map((c) => (
+          <div class="callout" data-callout={c}>
+            <div class="callout-title">{c[0].toUpperCase() + c.slice(1)}</div>
+            <div class="callout-content">
+              <p>
+                The <code>[!{c}]</code> callout.
+              </p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <h3>Table and code</h3>
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>ip route get 8.8.8.8</code></td><td>Shows the route the kernel would pick</td></tr>
+        <tr><td><code>lvextend -r -L +2G</code></td><td>Grows a volume and its filesystem</td></tr>
+      </tbody>
+    </table>
+    <pre><code>$ systemctl status nginx --no-pager</code></pre>
+  </section>
+</Base>
