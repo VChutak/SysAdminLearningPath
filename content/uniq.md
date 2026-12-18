@@ -45,6 +45,22 @@ printf 'a\na\nb\nc\nc\n' > mixed.txt
 
 ## 1. The Basics
 
+> [!model] Mental model: uniq only looks at the line just above
+> `uniq` reads line by line and compares each line with **the one before it**. It merges runs of identical neighbours and nothing else, so duplicates that are not next to each other survive. That is why it is almost always used as `sort | uniq`: sorting puts equal lines next to each other first.
+
+Leave "sort first" off and see the repeated lines survive, then tick it:
+
+```explore text uniq sort grep
+sshd Failed password for root
+sshd Accepted publickey for alice
+cron session opened for root
+sshd Failed password for root
+sshd Failed password for admin
+sshd Accepted publickey for bob
+sshd failed password for alice
+cron session opened for root
+```
+
 ```bash
 uniq dups.txt                 # a b a       (the last "a" is NOT adjacent to the first two, so it stays)
 sort dups.txt | uniq          # a b         (sorted first: every duplicate is adjacent)

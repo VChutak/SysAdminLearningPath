@@ -63,6 +63,21 @@ ls /tmp ~/lab-text /does/not/exist       # stdout: the listings   stderr: "canno
 
 ## 1. Standard Streams (`stdin`, `stdout`, `stderr`) in Text Pipelines
 
+> [!model] Mental model: every program has one tap in and two taps out
+> Each process starts with three numbered pipes already connected: **0 stdin** (what it reads), **1 stdout** (results) and **2 stderr** (errors and progress). By default all three are your terminal, which is why errors and output look mixed. Redirection (`>`, `2>`, `2>&1`) re-plumbs these taps *before* the program starts; the program itself does not know or care where they lead. A pipe `|` connects one program's tap 1 to the next program's tap 0, and only tap 1.
+
+```flow
+dir: right
+title: find /etc -name '*.conf' 2>&1 | tee found.txt | wc -l
+find | stdout and stderr
+-> 1 and 2 into the pipe
+tee | copies to found.txt
+-> stdout
+wc -l | counts the lines
+```
+
+Without `2>&1`, the "Permission denied" lines from `find` would skip the pipe, go straight to your terminal, and never reach `tee` or `wc`.
+
 Every process starts with three **file descriptors** (small integers that refer to open files): **`0` = stdin** (input), **`1` = stdout** (normal output), **`2` = stderr** (errors and diagnostics). By default all three are the terminal. Keeping errors on a separate stream means a result file or a pipe is not polluted by error messages.
 
 When chaining commands, **only `stdout` (FD 1) travels down a pipe (`|`)**; `stderr` (FD 2) bypasses it and prints to your terminal unless it is merged (`2>&1` or `|&`):

@@ -22,19 +22,41 @@ verified: 2026-12-17
 
 ## 1. Discretionary Access Control (DAC): Reading `ls -l` & Octal Modes
 
+> [!model] Mental model: three locks, and you get exactly one
+> Every file carries three sets of rights: for its **owner**, for its **group**, for **everyone else**. When you open a file, the kernel picks **one** set (the first that fits you, in that order) and checks only that one. It never adds them up, and never falls back to the next set. That is why the owner of a `---rwxrwx` file cannot read it, even though everyone else can. Root skips the locks for read and write.
+
+```flow
+title: How the kernel picks which rights apply to you
+Are you root? | UID 0
+-> no
+Are you the file's owner? | your UID = file UID
+-> no
+Are you in the file's group? | primary or extra group
+-> no
+Use the "others" bits | the last three
+```
+
+On a "yes" at any step, the kernel stops and uses that set: root gets read and write (and execute if any `x` bit is set), the owner gets the owner bits, a group member the group bits. ACLs and SELinux are checked on top of this (§4).
+
+Change the bits and watch what changes:
+
+```explore chmod
+```
+
 Running `ls -la` reveals a 10-character mode field plus owner and group:
 
 ```text
-  -  rwx  r-x  ---   1  deploy  www-data  4096 Nov 19 22:00 deploy.sh
-  │   │    │    │    │
-  │   │    │    │    └── Hard link count (regular files: usually 1;
-  │   │    │    │        directories: 2 + number of subdirectories)
-  │   │    │    └─────── Group (g):        Read + Execute (r-x = 5)
-  │   │    └──────────── Group (g):        Read + Execute (r-x = 5)
-  │   │                 Owner (u):         Read + Write + Execute (rwx = 7)
-  │   └───────────────── Others (o):       No access (--- = 0)
-  └───────────────────── File type char (- file, d dir, l symlink,
-                         s socket, p FIFO, c char device, b block device)
+-  rwx  r-x  ---   1  deploy  www-data  4096 Nov 19 22:00 deploy.sh
+│   │    │    │    │    │        │
+│   │    │    │    │    │        └── group owner
+│   │    │    │    │    └─────────── user owner
+│   │    │    │    └──────────────── hard link count (files: usually 1;
+│   │    │    │                      directories: 2 + subdirectories)
+│   │    │    └───────────────────── others (o): no access       (--- = 0)
+│   │    └────────────────────────── group  (g): read + execute  (r-x = 5)
+│   └─────────────────────────────── owner  (u): read + write + execute (rwx = 7)
+└─────────────────────────────────── file type: - file, d dir, l symlink,
+                                     s socket, p FIFO, c char device, b block device
 ```
 
 Read as **three groups of three bits**, always in the order **user (owner), group, others** — never in any other order, and **never combined**. The `-rw-r-----` mode on a config file means "owner can read and write, group can read only, others have nothing." The `-rwsr-xr-x` mode on a binary means "owner can read/write/execute, **and execute with the owner's UID regardless of who runs it**" (see §3).
@@ -227,6 +249,9 @@ The default ACL is applied as the *initial* ACL on every new file/dir created in
 > - [ ] Lab `perm-modes` passed
 
 ## 3. Special Permission Bits (`SUID`, `SGID`, `Sticky Bit`)
+
+> [!model] Mental model: three switches that change *who* acts, not *what* is allowed
+> The normal nine bits answer "may this person do it?". The three special bits change the identity or rule that applies: **setuid** runs a program as its owner (so `passwd` can write `/etc/shadow`), **setgid** on a directory makes new files inherit its group (shared folders), and **sticky** on a directory lets only a file's owner delete it (`/tmp`). In `ls -l` they take the place of an `x`: a lower-case `s`/`t` means `x` is also set, an upper-case `S`/`T` means it is not (usually a mistake). Tick them in the explorer in §1 to see the letters change.
 
 | Bit | Octal Prefix | Shown in `ls -l` | Behavior & Real-World Security Impact |
 | :--- | :--- | :--- | :--- |

@@ -52,6 +52,16 @@ ls -li
 
 ## 1. First, What Is an Inode?
 
+> [!model] Mental model: names are labels on a box
+> The file itself is the **inode** (owner, permissions, size, where the data is) plus its **data blocks**. A file name is just a label in a directory that points at an inode. A **hard link** is a second label on the same box: both names are equal, and the box is thrown away only when the last label is removed. A **symbolic link** is a separate small box whose content is a *path*: follow the path and you may find the file, or nothing, if it moved.
+
+```layers
+title: Two hard links and a symlink to the same file
+report.txt | name in docs/ ;; backup.txt | hard link, same inode ;; latest | symlink: its own inode
+inode 1048601 | owner, mode, size, link count 2 ;; inode 1048777 | content: "report.txt"
+data blocks | the actual bytes
+```
+
 A file on Linux has **two parts**:
 
 | Part | Contains |

@@ -47,6 +47,20 @@ printf 'b 2\na 10\nc 1\na 10\n' > pairs.txt
 
 ## 1. Basic Sorting
 
+> [!model] Mental model: sort compares one key per line, as text, unless told otherwise
+> `sort` decides the order by comparing a **key** from each line. With no options the key is the whole line, compared **character by character** (so `10` comes before `9`). `-n` compares the key as a number, `-k` picks which field is the key, `-t` says what separates the fields, and `-r` flips the result. Most sort bugs are one of these four defaults.
+
+Try it on `/etc/passwd`-style lines: sort by UID with `-t ':' -k 3` and see "999" jump around, then add `-n`.
+
+```explore text sort cut uniq grep
+alice:x:1001:1001:Alice Ng:/home/alice:/bin/bash
+bob:x:1002:1002:Bob Ruiz:/home/bob:/bin/zsh
+carol:x:1003:1001:Carol Ito:/home/carol:/bin/bash
+dave:x:999:999:backup service:/var/backups:/usr/sbin/nologin
+erin:x:1010:1001:Erin Wu:/home/erin:/bin/bash
+frank:x:1004:1002:Frank Ode:/home/frank:/bin/zsh
+```
+
 ```bash
 sort pairs.txt                  # alphabetical by whole line
 sort -r pairs.txt               # reverse

@@ -46,6 +46,18 @@ printf 'a\tb\tc\n1\t2\t3\n' > tabs.tsv
 
 ## 1. Fields: `-d` and `-f`
 
+> [!model] Mental model: cut uses scissors at one exact character
+> `cut -d` cuts every line at **each** occurrence of one delimiter character and keeps the pieces you name with `-f`, counted from 1. It does not understand "columns of spaces": two spaces in a row make an empty field. Use it for files with a fixed single separator (`:` in `/etc/passwd`, `,` in simple CSV, tabs); use `awk` when the separator is "any amount of whitespace".
+
+```explore text cut sort
+alice:x:1001:1001:Alice Ng:/home/alice:/bin/bash
+bob:x:1002:1002:Bob Ruiz:/home/bob:/bin/zsh
+carol:x:1003:1001:Carol Ito:/home/carol:/bin/bash
+dave:x:999:999:backup service:/var/backups:/usr/sbin/nologin
+erin:x:1010:1001:Erin Wu:/home/erin:/bin/bash
+frank:x:1004:1002:Frank Ode:/home/frank:/bin/zsh
+```
+
 ```bash
 cut -d: -f1 passwd.copy                  # first field = user names ( -d: = delimiter is a colon)
 cut -d: -f1,7 passwd.copy                # fields 1 and 7: user and login shell

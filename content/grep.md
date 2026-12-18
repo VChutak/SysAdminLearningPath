@@ -46,6 +46,20 @@ mkdir -p conf && printf 'PermitRootLogin yes\n#PermitRootLogin no\nPort 22\n' > 
 
 ## 1. The Basics
 
+> [!model] Mental model: grep is a filter that keeps or drops whole lines
+> `grep` reads lines and **keeps each line where the pattern matches anywhere in it** (or, with `-v`, drops it). It never changes or shortens a line. `-i` relaxes case, `-w` demands a whole word, `-c` counts kept lines instead of printing them, and the pattern is a regular expression, not a plain string: `.` means any character.
+
+```explore text grep uniq sort
+sshd Failed password for root
+sshd Accepted publickey for alice
+cron session opened for root
+sshd Failed password for root
+sshd Failed password for admin
+sshd Accepted publickey for bob
+sshd failed password for alice
+cron session opened for root
+```
+
 ```bash
 grep 'alice' access.log             # lines containing "alice"
 grep -i 'ALICE' access.log          # ignore case

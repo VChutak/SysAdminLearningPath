@@ -8,6 +8,7 @@ import GithubSlugger from 'github-slugger';
 import { resolveTitle, urlFor, INDEX_TITLE, TRACKS } from './vault.mjs';
 import { lineHash } from './linehash.mjs';
 import { parseYouTube, youtubeHast, embedUrl, watchUrl } from './youtube.mjs';
+import { diagramNode } from './diagrams.mjs';
 
 const WIKI = /(!?)\[\[([^\]\n]+?)\]\]/g;
 
@@ -267,6 +268,23 @@ function youtubeify(node) {
   }
 }
 
+// ```flow / ```layers / ```explore blocks, anywhere (callouts included)
+function diagramify(node) {
+  if (!node.children) return;
+  node.children = node.children.map((c) => {
+    if (c.type === 'code') {
+      const d = diagramNode(c);
+      if (d) {
+        if (c.data?.hProperties) d.data.hProperties = { ...c.data.hProperties, ...d.data.hProperties };
+        return d;
+      }
+      return c;
+    }
+    diagramify(c);
+    return c;
+  });
+}
+
 export default function remarkVault() {
   return (tree, file) => {
     const src = String(file.value ?? '');
@@ -283,6 +301,7 @@ export default function remarkVault() {
     // An 'html' top-level node can't carry properties; drop the stamp silently.
 
     // 2. callouts, 3. wikilinks + placeholder tags
+    diagramify(tree);
     calloutify(tree);
     youtubeify(tree);
     walk(tree, transformText);
