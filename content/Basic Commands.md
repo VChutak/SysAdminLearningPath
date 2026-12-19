@@ -80,6 +80,8 @@ cat /sys/class/dmi/id/product_uuid  # Hardware/instance UUID (root-only on some 
 
 `/etc/machine-id` is the right key for "is this the same installation as before" (it survives reboots, hostname changes, and cloning is detectable because a cloned VM may carry the *original's* machine-id—a real and reportable misconfiguration in fleet management). The DMI product UUID is the right key for "is this the same hardware or cloud instance."
 
+→ [[machine-id vs cloud instance id]]
+
 ### Session Provenance: Where Did This Shell Come From?
 When you inherit a session from someone else—a shared `tmux`, a `su` from a colleague, an SSH connection multiplexed through a bastion—the environment variables record the trail:
 
