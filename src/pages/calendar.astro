@@ -19,7 +19,8 @@ import Icon from '../components/Icon.astro';
 
   <section class="cal-settings" aria-label="Calendar settings" id="settings">
     <div class="field compact"><input type="date" id="cs-start" /><label for="cs-start">Start date</label></div>
-    <div class="field compact narrow"><input type="number" id="cs-hours" min="1" max="80" step="0.5" placeholder=" " /><label for="cs-hours">Hours a week</label></div>
+    <div class="field compact narrow"><input type="number" id="cs-session" min="10" max="600" step="5" placeholder=" " /><label for="cs-session">Minutes a session</label></div>
+    <div class="field compact narrow"><input type="number" id="cs-hours" min="0.5" max="80" step="0.1" placeholder=" " /><label for="cs-hours">Hours a week</label></div>
     <div class="cal-set">
       <span class="cal-set-l" id="cs-days-l">Study days</span>
       <div class="segmented cal-days" id="cs-days" role="group" aria-labelledby="cs-days-l"></div>
@@ -70,11 +71,12 @@ import Icon from '../components/Icon.astro';
   <div class="note-body cal-how">
     <ul>
       <li><b>Time per note.</b> Words read at 160, 130 or 110 words a minute for easy, medium and hard notes (code counts half), plus 6, 9 or 13 minutes per hands-on task. The difficulty is in each note's frontmatter. It is slower than a quick read on purpose: you type the commands and break things on a VM.</li>
-      <li><b>Your week.</b> Your weekly hours, minus a fifth for mixed review (flashcards, drill, re-reads), split evenly over your study days. A note too long for one session carries over to the next one.</li>
+      <li><b>Your week.</b> Minutes a session times study days gives your weekly hours; a fifth of each session is mixed review (flashcards, drill, re-reads), the rest is new material. Adding a study day adds a session of the same length, so every date moves earlier; changing "Hours a week" instead keeps your days and changes the session length. A note too long for one session carries over to the next one, and a session does not start a new note with less than 10 minutes left.</li>
       <li><b>Order.</b> "Job-ready core first" studies the core notes and the capstone of every Linux spine first, then the 47 notes marked <code>priority: later</code> (RAID, LUKS, AppArmor, CUPS, KVM and other depth), then the track you pick under "After Linux" (DevOps, Security or both). "Reading order" studies each spine whole.</li>
       <li><b>Start applying.</b> The day two thirds of the job-ready core's study time is done (capstones included). Junior jobs rarely need all of it on day one; finish the rest while you apply.</li>
       <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
       <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
+      <li><b>What it takes.</b> The weekly hours at which the planner itself puts the end of the job-ready core on or before your date, with your study days, pauses and order (in reading order the later notes studied before the end of the core count too).</li>
       <li><b>Pace.</b> What you have done since the start date against what the plan (with your current settings) wanted by today. After two weeks the calendar also shows where your real pace leads.</li>
     </ul>
   </div>
@@ -84,7 +86,7 @@ import Icon from '../components/Icon.astro';
   <script>
     import { getState, subscribe, today, setPref } from '../lib/progress-client';
     import { compute, fmtDay, fmtMin, unitName, partLabel, paceText, milestone, shortStep, type Cal, type CalData } from '../lib/calendar-client';
-    import { DAY_MS, DEFAULTS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursNeeded, minutesLeft, toICS, readSettings } from '../lib/schedule';
+    import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursToReach, doneDay, sessionMinutes, weeklyHours, toICS, readSettings } from '../lib/schedule';
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -98,12 +100,14 @@ import Icon from '../components/Icon.astro';
     /* ---------- settings ---------- */
     const startIn = $('cs-start') as HTMLInputElement;
     const hoursIn = $('cs-hours') as HTMLInputElement;
+    const sessionIn = $('cs-session') as HTMLInputElement;
     const timeIn = $('cs-time') as HTMLInputElement;
     function fillSettings() {
       const st = readSettings(get);
       const busy = document.activeElement;
       if (busy !== startIn) startIn.value = isoOf(st.start);
       if (busy !== hoursIn) hoursIn.value = String(st.hours);
+      if (busy !== sessionIn) sessionIn.value = String(Math.round(sessionMinutes(st)));
       if (busy !== timeIn) timeIn.value = get('cal-time') || DEFAULTS.time;
       $('cs-days').innerHTML = DOW.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${st.days.includes(i)}">${d}</button>`).join('');
       document.querySelectorAll<HTMLButtonElement>('#cs-goal button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === st.goal)));
@@ -116,21 +120,34 @@ import Icon from '../components/Icon.astro';
     });
     hoursIn.addEventListener('change', () => {
       const h = parseFloat(hoursIn.value);
-      if (!(h > 0 && h <= 80)) return void (hoursIn.value = String(readSettings(get).hours));
+      if (!(h > 0 && h <= MAX_HOURS)) return void (hoursIn.value = String(readSettings(get).hours));
       setPref('cal-hours', String(h));
+      fillSettings();
+      render();
+    });
+    // the session length is the number you live with: set it, and the weekly hours follow
+    sessionIn.addEventListener('change', () => {
+      const st = readSettings(get);
+      const m = parseFloat(sessionIn.value);
+      if (!(m >= 10 && m <= 600)) return void (sessionIn.value = String(Math.round(sessionMinutes(st))));
+      setPref('cal-hours', String(weeklyHours(m, st.days.length)));
+      fillSettings();
       render();
     });
     timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
     $('cs-days').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
       if (!b) return;
-      const days = new Set(readSettings(get).days);
+      const st = readSettings(get);
+      const days = new Set(st.days);
       const d = Number(b.dataset.d);
       if (days.has(d)) {
         if (days.size === 1) return; // at least one study day
         days.delete(d);
       } else days.add(d);
-      setPref('cal-days', [...days].sort().join(','));
+      // keep the session length: one more study day is one more session a week
+      setPref('cal-hours', String(weeklyHours(sessionMinutes(st), days.size)));
+      setPref('cal-days', [...days].sort((a, b) => a - b).join(','));
       fillSettings();
       render();
     });
@@ -159,8 +176,8 @@ import Icon from '../components/Icon.astro';
       const all = cal.plan.end;
       const pt = paceText(cal);
       const target = dayFromISO(get('cal-target') || isoOf(cal.st.start + 26 * 7));
-      const coreUnits = cal.units.filter((u) => u.track === 'linux' && !u.later);
-      const need = Number.isFinite(target) ? hoursNeeded(minutesLeft(coreUnits, cal.now), cal.st, cal.from, target) : null;
+      const coreKeys = cal.units.filter((u) => u.track === 'linux' && !u.later).map((u) => u.key);
+      const need = Number.isFinite(target) && target >= cal.from ? hoursToReach(cal.units, cal.dayStart, cal.st, cal.from, target, (p) => doneDay(p, coreKeys)) : null;
       const kpi = (label: string, value: string, sub: string, extra = '') => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="muted">${sub}</div>${extra}</div>`;
       $('cal-kpis').innerHTML = [
         kpi('Job-ready core', when(core.day), `${months(cal, core.day)}, at ${cal.st.hours} h a week`),
@@ -169,7 +186,9 @@ import Icon from '../components/Icon.astro';
         kpi(
           'What it takes',
           need == null ? '–' : `${need < 10 ? need.toFixed(1) : Math.round(need)}<small> h a week</small>`,
-          need == null ? 'Pick a date after the start.' : `to finish the job-ready core by the date below${need > cal.st.hours + 0.05 ? ` (you plan ${cal.st.hours})` : ''}.`,
+          need == null
+            ? target < cal.from ? 'Pick a date after today and the start.' : `Not reachable by that date even at ${MAX_HOURS} h a week.`
+            : `to finish the job-ready core by the date below${need > cal.st.hours + 0.05 ? ` (you plan ${cal.st.hours})` : ''}: about ${Math.round((need * 60) / cal.st.days.length)} min a session on your ${cal.st.days.length} study day${cal.st.days.length === 1 ? '' : 's'}.`,
           `<div class="field compact cal-target"><input type="date" id="cs-target" value="${isoOf(target)}" /><label for="cs-target">Core done by</label></div>`,
         ),
       ].join('');

@@ -8,7 +8,9 @@
 //
 // The model, in one paragraph: every week has `hours` of study time. A fifth of
 // it is kept for mixed review (flashcards, drill, re-reads), the rest goes to new
-// material, split evenly over your study days. Notes are queued in order (the
+// material, split evenly over your study days. The session length (hours / days)
+// is what you live with, so changing the study days keeps the session length and
+// changes the weekly hours (sessionHours below), never the other way round. Notes are queued in order (the
 // job-ready core of every Linux spine first, or plain reading order), each with
 // its weighted time from effort.mjs, and poured into the days; a long note
 // carries over into the next session. What you have already done is taken off,
@@ -74,7 +76,7 @@ export const DEFAULTS = { start: '2026-12-21', hours: '7', days: '0,1,2,3,4', go
 export function readSettings(get: (k: string) => string | null | undefined): Settings {
   const start = dayFromISO(get('cal-start') || DEFAULTS.start);
   const hours = parseFloat(get('cal-hours') || DEFAULTS.hours);
-  const days = [...new Set((get('cal-days') ?? DEFAULTS.days).split(',').map(Number).filter((x) => x >= 0 && x <= 6 && Number.isInteger(x)))].sort();
+  const days = [...new Set((get('cal-days') ?? DEFAULTS.days).split(',').filter((x) => x.trim() !== '').map(Number).filter((x) => x >= 0 && x <= 6 && Number.isInteger(x)))].sort((a, b) => a - b);
   return {
     start: Number.isFinite(start) ? start : dayFromISO(DEFAULTS.start),
     hours: hours > 0 && hours <= 80 ? hours : 7,
@@ -89,6 +91,11 @@ export const isPaused = (st: Settings, d: number) => st.pauses.includes(mondayOf
 export const isStudyDay = (st: Settings, d: number) => st.days.includes(weekday(d)) && !isPaused(st, d);
 export const learnPerDay = (st: Settings) => (st.hours * 60 * (1 - REVIEW_SHARE)) / st.days.length;
 export const reviewPerDay = (st: Settings) => (st.hours * 60 * REVIEW_SHARE) / st.days.length;
+/** Minutes of one study session, new material and review together. */
+export const sessionMinutes = (st: Settings) => (st.hours * 60) / st.days.length;
+export const MAX_HOURS = 80;
+/** Weekly hours for `days` study days a week with sessions of `minutes`, rounded to 0.1 h and capped. */
+export const weeklyHours = (minutes: number, days: number) => Math.min(MAX_HOURS, Math.max(0.5, Math.round((minutes * days) / 6) / 10));
 
 /* ---------- the queue ---------- */
 
@@ -311,13 +318,31 @@ export function pace(units: Unit[], now: Credit, atStart: Credit, st: Settings, 
   };
 }
 
-/** Weekly hours you would need to finish `minutes` of new material by `target`. */
-export function hoursNeeded(minutes: number, st: Settings, from: number, target: number): number | null {
-  let studyDays = 0;
-  for (let d = from; d < target; d++) if (isStudyDay(st, d)) studyDays++;
-  if (!studyDays) return null;
-  return ((minutes / studyDays) * st.days.length) / 60 / (1 - REVIEW_SHARE);
+/**
+ * Weekly hours you would need for `done(plan)` (the day a milestone is reached)
+ * to fall on or before `target`, found by running the real scheduler: it counts
+ * everything queued before the milestone (in reading order, the later notes
+ * studied before the end of the core), pauses and session carry-over. Null when
+ * even the maximum hours cannot make it, or there is no study day before the target.
+ */
+export function hoursToReach(units: Unit[], credit: Credit, st: Settings, from: number, target: number, done: (p: Plan) => number): number | null {
+  const ok = (h: number) => {
+    const d = done(schedule(units, credit, { ...st, hours: h }, from));
+    return Number.isFinite(d) && d <= target;
+  };
+  // search in tenths of an hour: hi always reaches the target, lo never does
+  let lo = 0, hi = MAX_HOURS * 10;
+  if (!ok(hi / 10)) return null;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (ok(mid / 10)) hi = mid;
+    else lo = mid;
+  }
+  return hi / 10;
 }
+
+/** The day every unit in `keys` is done in a plan (0 when all were done already). */
+export const doneDay = (p: Plan, keys: string[]) => (keys.length ? Math.max(...keys.map((k) => p.doneOn.get(k) ?? Infinity)) : NaN);
 
 /** Minutes of new material in a set of units, after what is done. */
 export const minutesLeft = (units: Unit[], credit: Credit) =>
