@@ -1,6 +1,6 @@
 // The learning calendar in the browser: your settings (synced prefs) + the study
 // data + your progress -> today's plan, the days ahead, milestones and pace.
-// Used by /calendar/ and the dashboard, so both always agree.
+// Used by the dashboard: its study calendar and today's plan, so both always agree.
 import { getState, today, type State } from './progress-client';
 import * as S from './schedule';
 

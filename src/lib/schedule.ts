@@ -414,7 +414,7 @@ export function toICS(plan: Plan, ms: Milestone[], opts: { from: number; weeks: 
       `DTSTART;VALUE=DATE:${icsDate(m.day)}`,
       `DTEND;VALUE=DATE:${icsDate(m.day + 1)}`,
       `SUMMARY:${icsEsc(`Milestone: ${m.label}`)}`,
-      `DESCRIPTION:${icsEsc(`${m.detail} Planned date; it moves with your pace. ${opts.origin}/calendar/`)}`,
+      `DESCRIPTION:${icsEsc(`${m.detail} Planned date; it moves with your pace. ${opts.origin}/dashboard/#calendar`)}`,
       'TRANSP:TRANSPARENT',
       'END:VEVENT',
     );

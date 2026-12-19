@@ -1,8 +1,9 @@
 ---
-// Dashboard: today's plan, streak, activity and overall progress, all computed
+// Dashboard: today's plan, the study calendar, streak, activity and overall progress, all computed
 // in the browser from your synced progress plus the build-time study data.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import StudyCalendar from '../components/StudyCalendar.astro';
 import { loadVault } from '../lib/vault.mjs';
 
 // Note freshness, worked out at build time from each note's `verified:` date.
@@ -38,24 +39,7 @@ const freshCount = checked.length - stale.length;
     <li class="muted">Working out your plan…</li>
   </ol>
 
-  <div class="dash-head">
-    <h2 class="section-title">The next 7 days</h2>
-    <div class="wp-controls">
-      <div class="field compact narrow"><input type="number" id="wp-hours" min="0.5" max="80" step="0.1" placeholder=" " /><label for="wp-hours">Hours a week</label></div>
-      <a class="btn-text" href="/calendar/"><Icon name="calendar" size={18} /> Calendar and milestones</a>
-    </div>
-  </div>
-  <p class="muted exam-intro" id="wp-intro">Your study days from the <a href="/calendar/">learning calendar</a>: the next notes in order, each with its time weighted by difficulty, and a fifth of every session for mixed review. Miss a day and everything moves to the next study day; nothing piles up.</p>
-  <div class="wp" id="wp"></div>
-
-  <div class="dash-head">
-    <h2 class="section-title">Weekly summary</h2>
-    <div class="segmented small" id="week-pick" role="tablist" aria-label="Which week">
-      <button type="button" data-week="0" aria-selected="true">This week</button>
-      <button type="button" data-week="1" aria-selected="false">Last week</button>
-    </div>
-  </div>
-  <div class="week" id="week"></div>
+  <StudyCalendar />
 
   <h2 class="section-title">Problem spots</h2>
   <p class="muted exam-intro">What you keep getting wrong. Reviewing these more often rarely helps: re-read the part of the note, then rewrite the card or practise the command until it makes sense.</p>
@@ -353,7 +337,7 @@ const freshCount = checked.length - stale.length;
             href: first.unit.url,
             cta: left.length ? (st === 'learning' || st === 'practised' ? 'Continue' : 'Start') : 'Open',
             done: !left.length,
-            links: [['Calendar', '/calendar/']],
+            links: [['Calendar', '#calendar']],
           });
         } else {
           const nx = c.plan.days[0];
@@ -365,7 +349,7 @@ const freshCount = checked.length - stale.length;
             href: nx.slots[0].unit.url,
             cta: before ? 'Start early' : 'Read ahead',
             done: !before,
-            links: [['Calendar', '/calendar/']],
+            links: [['Calendar', '#calendar']],
           });
         }
       } else {
@@ -532,15 +516,12 @@ const freshCount = checked.length - stale.length;
         .join('');
     }
 
-    /* ---------- weekly summary ---------- */
-    let weekOffset = 0;
-    document.querySelectorAll<HTMLButtonElement>('#week-pick [data-week]').forEach((b) =>
-      b.addEventListener('click', () => {
-        weekOffset = Number(b.dataset.week);
-        document.querySelectorAll('#week-pick [data-week]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-        renderWeek(getState());
-      }),
-    );
+    /* ---------- a week's summary, in the calendar's week panel ---------- */
+    let weekSel: { start: number; el: HTMLElement } | null = null;
+    document.addEventListener('cal:week', (e) => {
+      weekSel = (e as CustomEvent).detail;
+      if (notes.length) renderWeek(getState());
+    });
 
     function weekStats(s: State, act: Map<number, number>, start: number, end: number) {
       const inR = (d: number) => d >= start && d <= end;
@@ -559,10 +540,12 @@ const freshCount = checked.length - stale.length;
     }
 
     function renderWeek(s: State) {
+      if (!weekSel || !weekSel.el.isConnected) return;
       const act = activity(s);
       const t = today();
       const monday = t - ((dateOf(t).getDay() + 6) % 7);
-      const start = monday - weekOffset * 7;
+      const start = weekSel.start;
+      const current = start === monday;
       const end = Math.min(start + 6, t);
       const w = weekStats(s, act, start, end);
       const p = weekStats(s, act, start - 7, start - 1);
@@ -585,8 +568,9 @@ const freshCount = checked.length - stale.length;
       if (weak && focus.length < 4) focus.push(`Spend one session on ${esc(weak.exam.name)}: ${esc(weak.obj.text)} (${Math.round(weak.score * 100)}%).`);
       if (!focus.length) focus.push('A good week. Keep the same rhythm and add a few new notes.');
 
-      $('week').innerHTML = `
-        <p class="wk-range">${fmt(start, { weekday: 'short', day: 'numeric', month: 'short' })} to ${fmt(end, { weekday: 'short', day: 'numeric', month: 'short' })}: <b>${plural(w.actions, 'action')}</b> on ${w.active} of ${days} days${delta(w.actions, p.actions)}</p>
+      weekSel.el.innerHTML = `
+        <h4 class="cal-wk-h">What you did${current ? ' so far' : ''}</h4>
+        <p class="wk-range"><b>${plural(w.actions, 'action')}</b> on ${w.active} of ${days} days${delta(w.actions, p.actions)}</p>
         <div class="wk-tiles">
           ${tile('Notes learned', w.learned.length)}
           ${tile('Tasks ticked', w.tasks)}
@@ -596,8 +580,7 @@ const freshCount = checked.length - stale.length;
           ${tile('Explained', w.exp.length, w.exp.length ? `average ${avgExp}%` : '')}
         </div>
         ${w.learned.length ? `<p class="wk-learned"><span class="muted">Learned:</span> ${w.learned.map((n) => `<a class="rb-tag" href="${esc(n.url)}">${esc(n.title)}</a>`).join(' ')}</p>` : ''}
-        <h3 class="wk-h">${weekOffset ? 'Focus for this week' : 'Suggested focus'}</h3>
-        <ul class="wk-focus">${focus.slice(0, 4).map((f) => `<li>${f}</li>`).join('')}</ul>`;
+        ${current ? `<h4 class="cal-wk-h">Suggested focus</h4><ul class="wk-focus">${focus.slice(0, 4).map((f) => `<li>${f}</li>`).join('')}</ul>` : ''}`;
     }
 
     function weakestObjective(s: State) {
@@ -840,54 +823,16 @@ const freshCount = checked.length - stale.length;
     $('rw-again').addEventListener('click', rewrite);
     $('rw-replace').addEventListener('click', replaceInNote);
 
-    /* ---------- the next 7 days, from the learning calendar ---------- */
-    const wpHours = $('wp-hours') as HTMLInputElement;
+    /* ---------- today's session, from the study calendar ---------- */
     const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${Math.round(m % 60)} min` : ''}` : `${Math.round(m)} min`);
     let calData: { notes: any[]; exams: any[] } | null = null;
     const cal = (): Cal | null => (calData ? compute(calData as any, getState(), today()) : null);
-    function renderWeekPlan(_s: State) {
-      if (document.activeElement !== wpHours) wpHours.value = localStorage.getItem('cal-hours') || '7';
-      const c = cal();
-      if (!c) return;
-      const end = c.from + 7;
-      const days = c.plan.days.filter((d) => d.day < end);
-      if (!days.length) {
-        $('wp').innerHTML = c.plan.days.length
-          ? `<p class="muted">No study days in the next 7 days${isPaused(c.st, c.from) ? ' (a paused week)' : ''}. Next session: ${fmtDay(c.plan.days[0].day, { weekday: 'long', day: 'numeric', month: 'long' })}.</p>`
-          : '<p class="muted">Nothing left to plan: every note is done. Spend the time on mixed review and runbooks.</p>';
-        return;
-      }
-      const soon = c.ms.filter((m) => Number.isFinite(m.day) && m.day > 0 && m.day < end);
-      $('wp').innerHTML =
-        days
-          .map((d) => {
-            const isToday = d.day === c.t;
-            const head = isToday ? 'Today' : fmtDay(d.day, { weekday: 'long', day: 'numeric', month: 'short' });
-            return `<div class="wp-day${isToday ? ' today' : ''}"><div class="wp-day-h"><b>${head}</b><span class="muted">${fmtMin(d.learn + d.review)}</span></div>
-              <ul>${d.slots
-                .map((x) => {
-                  const done = isToday ? c.slotDone(x) >= 1 : false;
-                  return `<li${done ? ' class="done"' : ''}><a href="${esc(x.unit.url)}">${done ? '✓ ' : ''}${esc(unitName(x.unit))}</a><span class="muted">${esc(x.unit.spine.replace(/^([DS]?\d+) - /, '$1 · '))} · ${fmtMin(x.m)}${partLabel[x.part] ? ` · ${partLabel[x.part]}` : ''}</span></li>`;
-                })
-                .join('')}
-              <li class="muted">Mixed review · ${fmtMin(d.review)}</li></ul></div>`;
-          })
-          .join('') +
-        `<p class="muted wp-foot">${esc(paceText(c).short)}. ${soon.length ? `Coming up: ${soon.map((m) => `${esc(m.label)} ${m.day === c.t ? 'today' : `on ${fmtDay(m.day, { weekday: 'long' })}`}`).join(', ')}.` : ''} <a href="/calendar/">Open the calendar</a> for milestones, pauses and the export to your phone's calendar.</p>`;
-    }
-    wpHours.addEventListener('change', () => {
-      const h = parseFloat(wpHours.value);
-      if (!(h > 0 && h <= 80)) return void (wpHours.value = localStorage.getItem('cal-hours') || '7');
-      setPref('cal-hours', String(h));
-      render();
-    });
 
     function render() {
       const s = getState();
       renderActivity(s);
       if (!notes.length) return;
       renderPlan(s);
-      renderWeekPlan(s);
       renderWeek(s);
       renderProblems(s);
       renderCalib(s);

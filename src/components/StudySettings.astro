@@ -1,0 +1,99 @@
+---
+// Study plan settings, in the settings sheet: start date, session length, weekly
+// hours, study days, order, the track after Linux and the goal date. Saved as
+// synced prefs; the dashboard calendar re-renders when they change.
+---
+
+<div class="study-settings">
+  <div class="field compact"><input type="date" id="cs-start" /><label for="cs-start">Start date</label></div>
+  <div class="ss-pair">
+    <div class="field compact"><input type="number" id="cs-session" min="10" max="600" step="5" placeholder=" " /><label for="cs-session">Minutes a session</label></div>
+    <div class="field compact"><input type="number" id="cs-hours" min="0.5" max="80" step="0.1" placeholder=" " /><label for="cs-hours">Hours a week</label></div>
+  </div>
+  <div class="cal-set">
+    <span class="cal-set-l" id="cs-days-l">Study days</span>
+    <div class="segmented cal-days" id="cs-days" role="group" aria-labelledby="cs-days-l"></div>
+  </div>
+  <div class="cal-set">
+    <span class="cal-set-l" id="cs-goal-l">Order</span>
+    <div class="segmented" id="cs-goal" role="tablist" aria-labelledby="cs-goal-l">
+      <button type="button" data-v="core" role="tab">Job-ready core first</button>
+      <button type="button" data-v="order" role="tab">Reading order</button>
+    </div>
+  </div>
+  <div class="cal-set">
+    <span class="cal-set-l" id="cs-dev-l">After Linux</span>
+    <div class="segmented" id="cs-dev" role="tablist" aria-labelledby="cs-dev-l">
+      <button type="button" data-v="1" role="tab">DevOps</button>
+      <button type="button" data-v="s" role="tab">Security</button>
+      <button type="button" data-v="b" role="tab">Both</button>
+      <button type="button" data-v="0" role="tab">Stop</button>
+    </div>
+  </div>
+  <div class="field compact"><input type="date" id="cs-target" /><label for="cs-target">Goal: core done by</label></div>
+</div>
+
+<script>
+  import { setPref, subscribe } from '../lib/progress-client';
+  import { MAX_HOURS, dayFromISO, isoOf, readSettings, sessionMinutes, weeklyHours } from '../lib/schedule';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const get = (k: string) => localStorage.getItem(k);
+  const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const startIn = $('cs-start') as HTMLInputElement;
+  const hoursIn = $('cs-hours') as HTMLInputElement;
+  const sessionIn = $('cs-session') as HTMLInputElement;
+  const targetIn = $('cs-target') as HTMLInputElement;
+
+  function fill() {
+    const st = readSettings(get);
+    const busy = document.activeElement;
+    if (busy !== startIn) startIn.value = isoOf(st.start);
+    if (busy !== hoursIn) hoursIn.value = String(st.hours);
+    if (busy !== sessionIn) sessionIn.value = String(Math.round(sessionMinutes(st)));
+    if (busy !== targetIn) targetIn.value = get('cal-target') || isoOf(st.start + 26 * 7);
+    $('cs-days').innerHTML = DOW.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${st.days.includes(i)}">${d}</button>`).join('');
+    document.querySelectorAll<HTMLButtonElement>('#cs-goal button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === st.goal)));
+    document.querySelectorAll<HTMLButtonElement>('#cs-dev button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === ({ devops: '1', security: 's', both: 'b', none: '0' } as const)[st.after])));
+  }
+  for (const [el, key] of [[startIn, 'cal-start'], [targetIn, 'cal-target']] as const)
+    el.addEventListener('change', () => {
+      if (Number.isFinite(dayFromISO(el.value))) setPref(key, el.value);
+      fill();
+    });
+  hoursIn.addEventListener('change', () => {
+    const h = parseFloat(hoursIn.value);
+    if (h > 0 && h <= MAX_HOURS) setPref('cal-hours', String(h));
+    fill();
+  });
+  // the session length is the number you live with: set it, and the weekly hours follow
+  sessionIn.addEventListener('change', () => {
+    const m = parseFloat(sessionIn.value);
+    if (m >= 10 && m <= 600) setPref('cal-hours', String(weeklyHours(m, readSettings(get).days.length)));
+    fill();
+  });
+  $('cs-days').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+    if (!b) return;
+    const st = readSettings(get);
+    const days = new Set(st.days);
+    const d = Number(b.dataset.d);
+    if (days.has(d)) {
+      if (days.size === 1) return; // at least one study day
+      days.delete(d);
+    } else days.add(d);
+    // keep the session length: one more study day is one more session a week
+    setPref('cal-hours', String(weeklyHours(sessionMinutes(st), days.size)));
+    setPref('cal-days', [...days].sort((a, b) => a - b).join(','));
+    fill();
+  });
+  for (const [id, key] of [['cs-goal', 'cal-goal'], ['cs-dev', 'cal-devops']] as const)
+    $(id).addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-v]');
+      if (!b) return;
+      setPref(key, b.dataset.v!);
+      fill();
+    });
+  fill();
+  subscribe(fill);
+</script>

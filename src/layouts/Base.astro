@@ -37,6 +37,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
   if (depth > 3) return [];
   return site.children(t).flatMap((c: any) => (site.isSpine(c.title) ? [] : [{ note: c, depth }, ...subtree(c.title, depth + 1)]));
 }
+import StudySettings from '../components/StudySettings.astro';
 ---
 
 <!doctype html>
@@ -111,21 +112,31 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <div class="settings">
           <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu"><Icon name="settings" /></button>
-          <div class="settings-menu" id="settings-menu" role="menu" hidden>
-            <label role="menuitemcheckbox"><span>Dark mode</span><input type="checkbox" role="switch" class="toggle" id="dark-on" /></label>
-            <label role="menuitemcheckbox"><span>Lesson mode</span><input type="checkbox" role="switch" class="toggle" id="lesson-on" /></label>
-            <label class="settings-time" title="Used by Add to my calendar app on the calendar page: each exported session starts at this time, with an alert 10 minutes before"><span>Study reminder<small>In the calendar export</small></span><input type="time" id="cal-time-in" /></label>
-            <hr />
-            <a href="/styleguide/" role="menuitem"><Icon name="palette" size={18} /> Style guide</a>
-          </div>
         </div>
       </div>
     </header>
+    <div class="sheet-scrim" id="settings-scrim" hidden></div>
+    <aside class="settings-menu" id="settings-menu" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
+      <div class="sheet-head">
+        <h2 id="settings-h">Settings</h2>
+        <button class="icon-btn" id="settings-close" type="button" aria-label="Close settings"><Icon name="close" /></button>
+      </div>
+      <h3 class="sheet-h">Appearance</h3>
+      <label><span>Dark mode</span><input type="checkbox" role="switch" class="toggle" id="dark-on" /></label>
+      <label><span>Lesson mode<small>One part of a note at a time</small></span><input type="checkbox" role="switch" class="toggle" id="lesson-on" /></label>
+      <hr />
+      <h3 class="sheet-h">Study plan</h3>
+      <StudySettings />
+      <hr />
+      <h3 class="sheet-h">Calendar export</h3>
+      <label class="settings-time" title="Each session in the file from Add to my calendar app starts at this time, with an alert 10 minutes before"><span>Study reminder<small>Session start time in the exported file</small></span><input type="time" id="cal-time-in" /></label>
+      <hr />
+      <a href="/styleguide/"><Icon name="palette" size={18} /> Style guide</a>
+    </aside>
 
     <div class:list={['shell', { wide, 'no-outline': !hasOutline }]}>
       <aside class="sidebar" id="sidebar">
         <a href="/dashboard/" class:list={['side-home', { active: path.startsWith('/dashboard') }]}><Icon name="dashboard" size={20} /> Dashboard</a>
-        <a href="/calendar/" class:list={['side-home', { active: path.startsWith('/calendar') }]}><Icon name="calendar" size={20} /> Learning calendar</a>
         <a href="/roadmap/" class:list={['side-home', { active: path.startsWith('/roadmap') }]}><Icon name="map" size={20} /> Visual roadmap</a>
         <a href="/mix/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/mix') }]}><Icon name="sync" size={20} /> Mixed review</a>
         <a href="/review/" class:list={['side-home', 'side-mobile', { active: path.startsWith('/review') }]}><Icon name="cards" size={20} /> Flashcards <span class="badge" data-due-badge hidden></span></a>
@@ -241,14 +252,24 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       const sBtn = document.getElementById('settings-btn')!;
       const sMenu = document.getElementById('settings-menu')!;
       const timeIn = document.getElementById('cal-time-in') as HTMLInputElement;
+      const scrim = document.getElementById('settings-scrim')!;
       const setMenu = (o: boolean) => {
         if (o) timeIn.value = localStorage.getItem('cal-time') || DEFAULTS.time;
         sMenu.hidden = !o;
+        scrim.hidden = !o;
+        document.body.classList.toggle('sheet-open', o);
         sBtn.setAttribute('aria-expanded', String(o));
+        if (o) (document.getElementById('settings-close') as HTMLElement).focus();
       };
+      document.getElementById('settings-close')!.addEventListener('click', () => { setMenu(false); sBtn.focus(); });
+      // open from a link anywhere: <a href="#settings">
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a[href="#settings"]');
+        if (a) { e.preventDefault(); e.stopPropagation(); setMenu(true); }
+      }, true);
       timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
       sBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(sMenu.hidden); });
-      document.addEventListener('click', (e) => { if (!sMenu.hidden && !sMenu.contains(e.target as Node)) setMenu(false); });
+      scrim.addEventListener('click', () => setMenu(false));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sMenu.hidden) { setMenu(false); sBtn.focus(); } });
       const dark = document.getElementById('dark-on') as HTMLInputElement;
       dark.checked = root.dataset.theme !== 'light';
