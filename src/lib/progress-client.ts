@@ -23,7 +23,7 @@ const PULL_EVERY = 60000;
 
 /** Study settings that follow you between devices. The pages keep reading them from
  *  localStorage; this module mirrors the synced copy into it. */
-export const PREF_KEYS = ['lesson-mode', 'fc-deck', 'fc-kind', 'week-hours', 'week-days', 'fc-new-limit', 'drill-mode', 'drill-src', 'drill-new-limit-cmd', 'drill-new-limit-opt', 'drill-new-limit-err', 'drill-new-limit-fill', 'mix-src', 'mix-len', 'cal-start', 'cal-hours', 'cal-days', 'cal-goal', 'cal-pause', 'cal-devops', 'cal-time', 'cal-target'];
+export const PREF_KEYS = ['lesson-mode', 'fc-deck', 'fc-kind', 'week-hours', 'week-days', 'fc-new-limit', 'drill-mode', 'drill-src', 'drill-new-limit-cmd', 'drill-new-limit-opt', 'drill-new-limit-err', 'drill-new-limit-fill', 'mix-src', 'mix-len', 'cal-start', 'cal-hours', 'cal-days', 'cal-goal', 'cal-pause', 'cal-devops', 'cal-time', 'cal-target', 'term-url'];
 
 let state: State = load();
 let lastSync = 0;

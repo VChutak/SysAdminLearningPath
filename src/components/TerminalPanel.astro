@@ -1,0 +1,242 @@
+---
+// Lab terminal: a panel that slides up from the bottom (Ctrl+` or the top bar
+// button) with a real terminal on your home lab machine. It speaks ttyd's
+// WebSocket protocol, so the home side is just `ttyd` behind Tailscale; see
+// lab/terminal/README.md. The address is a synced pref. Access control is
+// Tailscale's: ttyd's own -c login cannot be used from another site, because
+// it checks HTTP Basic auth on the WebSocket upgrade, which browsers do not send.
+import Icon from './Icon.astro';
+---
+
+<section class="term-panel" id="term-panel" aria-label="Lab terminal" hidden>
+  <div class="term-grip" id="term-grip" title="Drag to resize" aria-hidden="true"><span></span></div>
+  <div class="term-head">
+    <span class="term-dot" id="term-dot" aria-hidden="true"></span>
+    <b>Lab terminal</b>
+    <span class="muted term-status" id="term-status" aria-live="polite">Not connected</span>
+    <span class="term-sp"></span>
+    <button class="btn-text term-btn" id="term-connect" type="button"><Icon name="restart" size={18} /> <span class="lbl">Reconnect</span></button>
+    <a class="icon-btn" href="#settings" title="Terminal settings" aria-label="Terminal settings"><Icon name="settings" size={20} /></a>
+    <button class="icon-btn" id="term-close" type="button" title="Close (Ctrl+`)" aria-label="Close the terminal"><Icon name="close" size={20} /></button>
+  </div>
+  <div class="term-body">
+    <div class="term-screen" id="term-screen"></div>
+    <div class="term-empty" id="term-empty" hidden>
+      <p><b>No lab machine set yet.</b> The terminal connects to <code>ttyd</code> on your home machine over Tailscale.</p>
+      <ol>
+        <li>On the machine that runs your lab VMs: install Tailscale and ttyd, then run <code>ttyd -W -i lo -p 7681 tmux new -A -s lab</code> in your lab folder.</li>
+        <li>Publish it to your own devices only: <code>tailscale serve --bg 7681</code>.</li>
+        <li>Put the address it prints, such as <code>wss://homelab.your-tailnet.ts.net/ws</code>, in <a href="#settings">Settings, Lab terminal</a>.</li>
+      </ol>
+      <p class="muted">The full steps are in <code>lab/terminal/README.md</code> in the repository.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { subscribe } from '../lib/progress-client';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const panel = $('term-panel');
+  const screen = $('term-screen');
+  const statusEl = $('term-status');
+  const dot = $('term-dot');
+  const OPEN_KEY = 'term-open'; // per tab: reopen after you follow a link
+  const H_KEY = 'term-height';
+
+  type XTerm = import('@xterm/xterm').Terminal;
+  let term: XTerm | null = null;
+  let fit: { fit(): void } | null = null;
+  let ws: WebSocket | null = null;
+  let wanted = false; // the panel is open and should be connected
+  let retry = 0;
+  let retryTimer = 0;
+  let host = '';
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  const address = () => (localStorage.getItem('term-url') || '').trim();
+  function setStatus(state: 'off' | 'connecting' | 'on' | 'error', text: string) {
+    dot.dataset.state = state;
+    statusEl.textContent = text;
+    ($('term-connect') as HTMLButtonElement).hidden = state === 'on' || state === 'connecting';
+  }
+
+  // colours from the site's tokens, so it follows dark and light mode
+  function theme() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (n: string) => cs.getPropertyValue(n).trim();
+    return { background: v('--code-bg') || '#0c0e13', foreground: v('--md-on-surface'), cursor: v('--md-primary'), selectionBackground: v('--md-secondary-container') };
+  }
+
+  let making: Promise<void> | null = null;
+  // two reconnects can start at once (address change + settings event): make one terminal
+  const ensureTerm = () => (making ??= makeTerm());
+  async function makeTerm() {
+    const [{ Terminal }, { FitAddon }] = await Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit'), import('@xterm/xterm/css/xterm.css')]);
+    term = new Terminal({ cursorBlink: true, fontFamily: "'Roboto Mono Variable', ui-monospace, monospace", fontSize: 14, scrollback: 5000, theme: theme(), allowProposedApi: false });
+    const f = new FitAddon();
+    term.loadAddon(f);
+    fit = f;
+    term.open(screen);
+    term.onData((d) => send('0', d));
+    term.onBinary((d) => send('0', d));
+    term.onResize(({ cols, rows }) => send('1', JSON.stringify({ columns: cols, rows })));
+    new ResizeObserver(() => !panel.hidden && fit?.fit()).observe(screen);
+    new MutationObserver(() => term && (term.options.theme = theme())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  function send(cmd: string, data: string) {
+    if (ws?.readyState !== WebSocket.OPEN) return;
+    ws.send(enc.encode(cmd + data));
+  }
+
+  function disconnect() {
+    clearTimeout(retryTimer);
+    if (ws) {
+      ws.onclose = null;
+      ws.close();
+      ws = null;
+    }
+  }
+
+  let attempt = 0;
+  async function connect() {
+    const mine = ++attempt;
+    disconnect();
+    const url = address();
+    $('term-empty').hidden = !!url;
+    screen.hidden = !url;
+    if (!url) return setStatus('off', 'No address set');
+    if (location.protocol === 'https:' && url.startsWith('ws:'))
+      return setStatus('error', 'This page is HTTPS, so the address must start with wss:// (tailscale serve gives you one)');
+    await ensureTerm();
+    if (mine !== attempt) return; // a newer connect took over
+    fit!.fit();
+    setStatus('connecting', 'Connecting…');
+    let sock: WebSocket;
+    try {
+      sock = new WebSocket(url, ['tty']);
+    } catch {
+      return setStatus('error', 'That address is not a WebSocket URL (wss://…/ws)');
+    }
+    sock.binaryType = 'arraybuffer';
+    ws = sock;
+    let opened = false;
+    let got = false;
+    sock.onopen = () => {
+      opened = true;
+      retry = 0;
+      // ttyd's handshake: a token (unused without -c) and the terminal size
+      sock.send(enc.encode(JSON.stringify({ AuthToken: '', columns: term!.cols, rows: term!.rows })));
+      host = url.replace(/^wss?:\/\//, '').replace(/\/ws$/, '');
+      setStatus('on', host);
+      term!.focus();
+    };
+    sock.onmessage = (e) => {
+      got = true;
+      const buf = new Uint8Array(e.data as ArrayBuffer);
+      const cmd = String.fromCharCode(buf[0]);
+      if (cmd === '0') term!.write(buf.subarray(1));
+      else if (cmd === '1') statusEl.textContent = `${host} · ${dec.decode(buf.subarray(1))}`; // ttyd sends the window title
+    };
+    sock.onclose = (e) => {
+      ws = null;
+      if (!wanted) return setStatus('off', 'Not connected');
+      // connected, then hung up before any output: the command ttyd runs failed
+      if (opened && !got) return setStatus('error', 'The lab machine hung up right away: check the command ttyd runs');
+      if (e.code === 1000 && retry === 0) {
+        term!.write('\r\n\x1b[2m[session ended]\x1b[0m\r\n');
+        return setStatus('off', 'Session ended');
+      }
+      // the machine may be asleep or Tailscale off: back off and try again, up to 5 times
+      if (retry < 5) {
+        const wait = Math.min(15000, 1000 * 2 ** retry++);
+        setStatus('error', `Cannot reach the lab machine. Trying again in ${Math.round(wait / 1000)} s`);
+        retryTimer = window.setTimeout(connect, wait);
+      } else setStatus('error', 'Cannot reach the lab machine. Is it on, with Tailscale and ttyd running?');
+    };
+  }
+
+  function open() {
+    if (!panel.hidden) return term?.focus();
+    panel.hidden = false;
+    document.body.classList.add('term-open');
+    sessionStorage.setItem(OPEN_KEY, '1');
+    document.querySelectorAll('[data-term-toggle]').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+    wanted = true;
+    if (!ws) connect();
+    else {
+      fit?.fit();
+      term?.focus();
+    }
+  }
+  function close() {
+    panel.hidden = true;
+    document.body.classList.remove('term-open');
+    sessionStorage.removeItem(OPEN_KEY);
+    document.querySelectorAll('[data-term-toggle]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    // keep the session while the page is open: closing the panel only hides it
+  }
+  const toggle = () => (panel.hidden ? open() : close());
+
+  // Ctrl+` (Cmd+` is taken by macOS for switching windows). Ctrl+Shift+T is the
+  // browser's "reopen closed tab" and cannot be used by a page.
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.ctrlKey && !e.altKey && !e.metaKey && (e.code === 'Backquote' || e.key === '`')) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle();
+      }
+    },
+    true,
+  );
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-term-toggle]')) toggle();
+  });
+  $('term-close').addEventListener('click', close);
+  $('term-connect').addEventListener('click', () => {
+    retry = 0;
+    wanted = true;
+    connect();
+  });
+
+  // drag the grip to resize; the height is remembered
+  const setH = (px: number) => panel.style.setProperty('--term-h', `${Math.round(Math.max(160, Math.min(innerHeight - 80, px)))}px`);
+  const savedH = Number(localStorage.getItem(H_KEY));
+  if (savedH) setH(savedH);
+  $('term-grip').addEventListener('pointerdown', (e) => {
+    const grip = e.currentTarget as HTMLElement;
+    grip.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => setH(innerHeight - ev.clientY);
+    const up = () => {
+      grip.removeEventListener('pointermove', move);
+      localStorage.setItem(H_KEY, String(parseInt(getComputedStyle(panel).height)));
+      fit?.fit();
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up, { once: true });
+  });
+
+  // a new address in Settings: reconnect if the panel is open
+  let lastUrl = address();
+  subscribe(() => {
+    if (address() === lastUrl) return;
+    lastUrl = address();
+    if (!panel.hidden) {
+      retry = 0;
+      connect();
+    }
+  });
+  addEventListener('term:settings', () => {
+    lastUrl = address();
+    if (!panel.hidden) {
+      retry = 0;
+      connect();
+    }
+  });
+
+  if (sessionStorage.getItem(OPEN_KEY)) open();
+</script>

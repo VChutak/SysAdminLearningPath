@@ -38,6 +38,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
   return site.children(t).flatMap((c: any) => (site.isSpine(c.title) ? [] : [{ note: c, depth }, ...subtree(c.title, depth + 1)]));
 }
 import StudySettings from '../components/StudySettings.astro';
+import TerminalPanel from '../components/TerminalPanel.astro';
 ---
 
 <!doctype html>
@@ -109,6 +110,7 @@ import StudySettings from '../components/StudySettings.astro';
         <button class="btn-tonal edit-only" id="new-page-btn" title="Create a new page"><Icon name="add" size={18} /> <span class="lbl">New page</span></button>
         {hasOutline && <button class="icon-btn" data-outline-toggle aria-pressed="false" title="Outline" aria-label="Toggle the outline"><Icon name="toc" /></button>}
         {slug && <button class="icon-btn focus-btn" id="focus-btn" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><span class="fo-on"><Icon name="focus" /></span><span class="fo-off"><Icon name="focusExit" /></span></button>}
+        <button class="icon-btn" data-term-toggle aria-pressed="false" title="Lab terminal (Ctrl+`)" aria-label="Open the lab terminal"><Icon name="terminal" /></button>
         <button class="icon-btn" data-tutor-toggle aria-pressed="false" title="Tutor" aria-label="Open the tutor"><Icon name="school" /></button>
         <div class="settings">
           <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu"><Icon name="settings" /></button>
@@ -130,6 +132,12 @@ import StudySettings from '../components/StudySettings.astro';
       <hr />
       <h3 class="sheet-h">Calendar export</h3>
       <label class="settings-time" title="Each session in the file from Add to my calendar app starts at this time, with an alert 10 minutes before"><span>Study reminder<small>Session start time in the exported file</small></span><input type="time" id="cal-time-in" /></label>
+      <hr />
+      <h3 class="sheet-h">Lab terminal</h3>
+      <div class="study-settings">
+        <div class="field compact"><input type="url" id="term-url-in" placeholder=" " spellcheck="false" autocomplete="off" /><label for="term-url-in">Address, wss://…/ws</label></div>
+        <p class="muted sheet-note">The address <code>tailscale serve</code> gives you, ending in /ws. Open the terminal with Ctrl+` or the terminal button.</p>
+      </div>
       <hr />
       <a href="/styleguide/"><Icon name="palette" size={18} /> Style guide</a>
     </aside>
@@ -225,6 +233,7 @@ import StudySettings from '../components/StudySettings.astro';
 
     <EditTools />
     <Tutor />
+    <TerminalPanel />
     <script type="application/json" id="spine-map" set:html={JSON.stringify(spineMap)} />
 
     <script>
@@ -254,7 +263,10 @@ import StudySettings from '../components/StudySettings.astro';
       const timeIn = document.getElementById('cal-time-in') as HTMLInputElement;
       const scrim = document.getElementById('settings-scrim')!;
       const setMenu = (o: boolean) => {
-        if (o) timeIn.value = localStorage.getItem('cal-time') || DEFAULTS.time;
+        if (o) {
+          timeIn.value = localStorage.getItem('cal-time') || DEFAULTS.time;
+          urlIn.value = localStorage.getItem('term-url') || '';
+        }
         sMenu.hidden = !o;
         scrim.hidden = !o;
         document.body.classList.toggle('sheet-open', o);
@@ -268,6 +280,12 @@ import StudySettings from '../components/StudySettings.astro';
         if (a) { e.preventDefault(); e.stopPropagation(); setMenu(true); }
       }, true);
       timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
+      const urlIn = document.getElementById('term-url-in') as HTMLInputElement;
+      urlIn.addEventListener('change', () => {
+        setPref('term-url', urlIn.value.trim());
+        dispatchEvent(new Event('term:settings'));
+      });
+
       sBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(sMenu.hidden); });
       scrim.addEventListener('click', () => setMenu(false));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sMenu.hidden) { setMenu(false); sBtn.focus(); } });

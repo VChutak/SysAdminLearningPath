@@ -1,0 +1,13 @@
+# systemd user service: the site's lab terminal (see README.md)
+[Unit]
+Description=Lab terminal for the website (ttyd + tmux)
+After=network-online.target
+
+[Service]
+# change this if your lab folder is somewhere else
+WorkingDirectory=%h/lab
+ExecStart=/usr/bin/ttyd -W -i lo -p 7681 tmux new -A -s lab
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
