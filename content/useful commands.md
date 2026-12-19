@@ -15,3 +15,11 @@ MIME type rather than human description:
 ```bash
 file -i /usr/bin/ssh          # application/x-pie-executable; charset=binary
 ```
+
+
+# 1. Always double-quote variables; unquoted expansion is word-split and globbed.
+```bash
+file="my report.txt"
+rm $file          # deletes 'my' AND 'report.txt' — two arguments!
+rm "$file"        # deletes the one file with a space in its name
+```
