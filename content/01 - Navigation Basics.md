@@ -24,10 +24,13 @@ outcome: "Move around any Linux system from the terminal, create, copy and delet
 Every note under this spine, in roadmap order. Work through them top to bottom; indented notes go deeper into the one above.
 
 1. [[Basic Commands]]: Command-line fluency is not about memorizing hundreds of obscure flags—it is about understanding how the shell parses arguments, how paths resolve,
+   - [[machine-id vs cloud instance id]]: What uses /etc/machine-id: systemd-journald (/var/log/journal/<machine-id/), DHCP clients (DUID generation), D-Bus, and monitoring agents
    - [[OS Machine ID]]: When auditing or automating Linux cloud servers, it is important to distinguish between the OS-level installation ID and the cloud provider's
    - [[tips]]: take a backup, validate the config before reloading (nginx -t, sshd -t, visudo -c), and keep a second session open when you edit anything that can
    - [[tracking original vs. current user]]: When working on Linux servers and switching accounts via sudo or su, your session tracks two distinct identities:
    - [[useful commands]]: MIME type rather than human description:
+   - [[what are magic bytes]]: Magic bytes (also called file signatures) are a short sequence of bytes at the very beginning (and occasionally the end) of a file that identify its
+   - [[what is a spool directories]]: A spool (Simultaneous Peripheral Operations On-Line) is a persistent holding queue under /var/spool/ where data waits on disk until a background
 1. [[Moving Files / Directories]]: Move and rename files and directories with `mv`
 1. [[Creating & Deleting Files / Dirs]]: Create empty files, files with content, and whole directory trees in one command
 1. [[Directory Hierarchy Overview]]: Explain what each top-level directory under `/` is for

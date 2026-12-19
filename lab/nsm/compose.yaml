@@ -1,0 +1,38 @@
+# Network security monitoring lab: a victim on a small network talks to a normal
+# web shop and to an attacker's server, while a sensor records every packet.
+# Started by ./run.sh; nothing here reaches the internet.
+name: nsm
+networks:
+  lan:
+    ipam:
+      config: [{ subnet: 172.28.0.0/24 }]
+services:
+  dns:
+    image: python:3.12-alpine
+    command: python -u /lab/dns.py
+    volumes: ["./:/lab:ro"]
+    networks: { lan: { ipv4_address: 172.28.0.53 } }
+  web:
+    image: python:3.12-alpine
+    command: python -u /lab/servers.py web
+    volumes: ["./:/lab:ro"]
+    networks: { lan: { ipv4_address: 172.28.0.20 } }
+  c2:
+    image: python:3.12-alpine
+    command: python -u /lab/servers.py c2
+    volumes: ["./:/lab:ro"]
+    networks: { lan: { ipv4_address: 172.28.0.66 } }
+  victim:
+    image: nicolaka/netshoot
+    command: sh /lab/victim.sh
+    volumes: ["./:/lab:ro"]
+    dns: [172.28.0.53]
+    depends_on: [dns, web, c2]
+    networks: { lan: { ipv4_address: 172.28.0.10 } }
+  sensor:
+    # shares the victim's network interface, like a tap in front of one machine
+    image: nicolaka/netshoot
+    command: tcpdump -i eth0 -n -s 0 -U -w /out/lab.pcap
+    network_mode: "service:victim"
+    depends_on: [victim]
+    volumes: ["./out:/out"]
