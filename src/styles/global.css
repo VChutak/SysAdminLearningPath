@@ -949,6 +949,7 @@ figure.yt figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); colo
 /* drill modes */
 .drill-modes { width: fit-content; margin: var(--space-2) 0 var(--space-3); }
 .drill-modes button { height: 40px; padding: 0 var(--space-5); gap: var(--space-1-5); white-space: nowrap; }
+@media (max-width: 600px) { .drill-modes { width: 100%; } .drill-modes button { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); } }
 .drill-template { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); background: var(--code-bg); border-radius: var(--shape-s); overflow-x: auto; font-size: var(--fs-md); }
 .drill-template .blank { color: var(--md-primary); font-weight: var(--fw-bold); letter-spacing: 1px; }
 .drill-line b { color: var(--md-primary); font-weight: var(--fw-bold); }
@@ -1462,9 +1463,9 @@ figure.yt figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); colo
 .cp-left li.ok { color: var(--md-primary); }
 
 /* dashboard: one button to the most useful next thing */
-.go-next { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-0-5); width: 100%; padding: var(--space-4) var(--space-6); margin: var(--space-2) 0 var(--space-2); border-radius: var(--shape-l); text-decoration: none; height: auto; }
+.go-next { min-width: 0; max-width: 100%; white-space: normal; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-0-5); width: 100%; padding: var(--space-4) var(--space-6); margin: var(--space-2) 0 var(--space-2); border-radius: var(--shape-l); text-decoration: none; height: auto; }
 .go-next .go-label { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.go-next .go-what { font-size: var(--fs-sm); opacity: 0.85; text-align: left; }
+.go-next .go-what { font-size: var(--fs-sm); opacity: 0.85; text-align: left; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .go-next:hover { text-decoration: none; }
 
 /* weak spots */
