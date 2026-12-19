@@ -252,6 +252,8 @@ find /var/spool/mail -maxdepth 1 -type f -printf '%f\n' | wc -l
 - **`file <path>`:** Inspects magic bytes—not file extensions—to identify true file types (e.g., detecting if `backup.tar.gz` is actually an HTML `404` error page downloaded by `curl`!).
 - **`tree -L 2 -pugsh`:** Displays a visual tree up to 2 levels deep with permissions (`-p`), user (`-u`), group (`-g`), and human sizes (`-h`).
 
+→ [[what are magic bytes]]
+
 ```bash
 # Machine-readable single-line stat output for scripts:
 stat --printf='%n\t%i\t%a\t%U:%G\t%s\t%y\n' /etc/hosts
