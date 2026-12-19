@@ -1792,20 +1792,19 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
 .cal-pace .muted { font-size: var(--fs-sm); }
 .cal-pace.ahead, .cal-pace.on { border-left-color: var(--md-primary); }
 .cal-pace.behind { border-left-color: var(--md-tertiary); }
-.cal-line { position: relative; height: 92px; margin: 0 var(--space-6); }
-.cal-line-track { position: absolute; left: 0; right: 0; top: 34px; height: 8px; border-radius: var(--shape-xs); background: var(--md-surface-highest); overflow: hidden; }
+.cal-line { position: relative; margin: 0 var(--space-2); }
+.cal-line-track { position: absolute; left: 0; right: 0; height: 8px; border-radius: var(--shape-xs); background: var(--md-surface-highest); overflow: hidden; }
 .cal-line-track i { display: block; height: 100%; background: var(--md-primary); }
-.cal-line-today { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: var(--fs-2xs); color: var(--md-primary); font-weight: var(--fw-medium); }
-.cal-line-today::after { content: ''; width: 2px; height: 24px; margin-top: 2px; background: var(--md-primary); }
-.cal-line-mark { position: absolute; top: 30px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 22px; font-size: var(--fs-2xs); white-space: nowrap; color: var(--md-on-surface-variant); }
-.cal-line-mark::before { content: ''; position: absolute; top: 0; width: 16px; height: 16px; border-radius: var(--shape-circle); background: var(--md-surface-container); border: 3px solid var(--md-outline); box-sizing: border-box; }
-.cal-line-mark b { color: var(--md-on-surface); font-weight: var(--fw-medium); font-size: var(--fs-xs); }
-.cal-line-mark.apply::before { border-color: var(--md-secondary); }
-.cal-line-mark.end::before { border-color: var(--md-primary); background: var(--md-primary); }
-.cal-line-mark.start { transform: none; align-items: flex-start; }
-.cal-line-mark.start::before { left: -8px; }
-.cal-line-mark.end { transform: translateX(-100%); align-items: flex-end; }
-.cal-line-mark.end::before { right: -8px; }
+.cal-tl-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: var(--shape-circle); box-sizing: border-box; border: 3px solid var(--md-outline); background: var(--md-surface-container); z-index: 1; }
+.cal-tl-dot.core { border-color: var(--md-primary); background: var(--md-primary); }
+.cal-tl-dot.exam { border-color: var(--md-tertiary); }
+.cal-tl-dot.track { border-color: var(--md-secondary); }
+.cal-tl-stem { position: absolute; width: 1px; margin-left: -0.5px; background: var(--md-outline-variant); }
+.cal-tl-stem.today { width: 2px; margin-left: -1px; background: var(--md-primary); z-index: 2; }
+.cal-tl-label { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: var(--fs-2xs); line-height: 1.3; white-space: nowrap; color: var(--md-on-surface-variant); }
+.cal-tl-label b { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--md-on-surface); }
+.cal-tl-label.today b { color: var(--md-primary); }
+.cal-tl-label.exam b { color: var(--md-tertiary); }
 .cal-done { display: grid; gap: var(--space-2); }
 .cal-done-l { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; font-size: var(--fs-sm); }
 .cal-done .pbar { height: 8px; }
@@ -1816,11 +1815,6 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
   .cal-hero { padding: var(--space-4); }
   .cal-hero-top { grid-template-columns: minmax(0, 1fr); }
   .cal-hero-date { font-size: var(--fs-2xl); }
-  .cal-line { margin: 0 var(--space-2); }
-  .cal-line-mark span, .cal-line-today span { display: none; }
-  /* above the bar, so it cannot run into "Core done" */
-  .cal-line-mark.apply { top: 26px; padding: 0 0 4px; transform: translate(-50%, -100%); }
-  .cal-line-mark.apply::before { top: auto; bottom: -20px; }
 }
 .cal-note { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--shape-m); background: var(--md-surface-low); font-size: var(--fs-sm); color: var(--md-on-surface-variant); }
 

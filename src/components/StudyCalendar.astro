@@ -92,15 +92,6 @@ import Icon from './Icon.astro';
       const total = coreUnits.reduce((a, u) => a + u.min, 0);
       const done = coreUnits.reduce((a, u) => a + unitDone(u, cal.now, cal.units) * u.min, 0);
       const share = total ? done / total : 0;
-      // the timeline runs from the start date to the end of the core
-      const t0 = Math.min(cal.st.start, cal.t);
-      const t1 = Number.isFinite(core.day) && core.day > t0 ? core.day : t0 + 1;
-      const at = (d: number) => (d - t0) / (t1 - t0);
-      const marks = [
-        { d: t0, cls: 'start', label: 'Start', date: short(cal.st.start) },
-        ...(Number.isFinite(apply.day) && apply.day > t0 ? [{ d: apply.day, cls: 'apply', label: 'Start applying', date: short(apply.day) }] : []),
-        { d: t1, cls: 'end', label: 'Core done', date: Number.isFinite(core.day) ? short(core.day) : '–' },
-      ];
       const sess = Math.round(sessionMinutes(cal.st));
       const n = cal.st.days.length;
       let goal: string;
@@ -116,16 +107,13 @@ import Icon from './Icon.astro';
           </div>
           <div class="cal-pace ${pt.tone}"><span class="kpi-label">Pace</span><b>${esc(pt.short)}</b><span class="muted">${esc(pt.long)}</span></div>
         </div>
-        <div class="cal-line" role="img" aria-label="Timeline: start ${short(cal.st.start)}, start applying ${Number.isFinite(apply.day) ? short(apply.day) : 'not in the plan'}, core done ${when(core.day)}, today ${short(cal.t)}">
-          <div class="cal-line-track"><i style="width:${pct(at(cal.t))}"></i></div>
-          <span class="cal-line-today" style="left:${pct(at(cal.t))}"><span>Today</span></span>
-          ${marks.map((m) => `<span class="cal-line-mark ${m.cls}" style="left:${pct(at(m.d))}"><b>${m.label}</b><span>${m.date}</span></span>`).join('')}
-        </div>
+        <div class="cal-line" id="cal-line"></div>
         <div class="cal-done">
           <div class="cal-done-l"><span><b>${Math.round(share * 100)}%</b> of the job-ready core done</span><span class="muted">${Math.round(done / 60)} h of ${Math.round(total / 60)} h of study</span></div>
           <span class="pbar"><i style="width:${pct(share)}"></i></span>
         </div>
         <p class="cal-goal">${goal}</p>`;
+      drawTimeline(cal);
       document.getElementById('cal-use')?.addEventListener('click', (e) => {
         setPref('cal-hours', (e.currentTarget as HTMLElement).dataset.h!);
       });
@@ -140,6 +128,76 @@ import Icon from './Icon.astro';
         note.textContent = 'After two weeks the calendar also shows where your real pace leads, next to the plan.';
       } else note.hidden = true;
     }
+
+    /* ---------- timeline: every milestone from the start date to the last one ---------- */
+    let lastCal: Cal | null = null;
+    let measure: CanvasRenderingContext2D | null = null;
+    const textW = (t: string, bold: boolean) => {
+      measure ??= document.createElement('canvas').getContext('2d');
+      measure!.font = `${bold ? 500 : 400} ${bold ? 12 : 11}px ${getComputedStyle(document.body).fontFamily}`;
+      return measure!.measureText(t).width;
+    };
+    function drawTimeline(cal: Cal) {
+      lastCal = cal;
+      const box = document.getElementById('cal-line');
+      if (!box) return;
+      const W = box.clientWidth;
+      if (!W) return;
+      const narrow = W < 560;
+      const t0 = Math.min(cal.st.start, cal.t);
+      const ms = cal.ms.filter((m) => m.kind !== 'spine' && Number.isFinite(m.day) && m.day > 0);
+      const t1 = Math.max(t0 + 1, ...ms.map((m) => m.day));
+      const x = (d: number) => ((Math.max(t0, Math.min(t1, d)) - t0) / (t1 - t0)) * W;
+      type Item = { d: number; kind: string; label: string; date: string; today?: boolean };
+      const items: Item[] = [
+        { d: cal.st.start, kind: 'start', label: 'Start', date: short(cal.st.start) },
+        ...ms.map((m) => ({ d: m.day, kind: m.kind, label: m.label, date: short(m.day) })),
+        { d: cal.t, kind: 'today', label: 'Today', date: short(cal.t), today: true },
+      ].sort((a, b) => a.d - b.d);
+      // lanes: 0 is right under the line, 1 right above it, then further out; first that fits wins
+      const LANE_H = narrow ? 22 : 36;
+      const lanes: number[][] = []; // per lane, the [left, right] spans taken
+      const placed = items.map((it) => {
+        const w = Math.ceil(Math.max(textW(it.label, true), narrow ? 0 : textW(it.date, false))) + 12;
+        const left = Math.max(0, Math.min(W - w, x(it.d) - w / 2));
+        let lane = 0;
+        for (; ; lane++) {
+          const taken = (lanes[lane] ||= []);
+          if (taken.every(([l, r]) => left + w <= l || left >= r)) {
+            taken.push([left, left + w]);
+            break;
+          }
+        }
+        return { ...it, x: x(it.d), left, w, lane };
+      });
+      const below = (lane: number) => lane % 2 === 0;
+      const depth = (lane: number) => Math.floor(lane / 2);
+      const maxBelow = Math.max(0, ...placed.filter((p) => below(p.lane)).map((p) => depth(p.lane) + 1));
+      const maxAbove = Math.max(0, ...placed.filter((p) => !below(p.lane)).map((p) => depth(p.lane) + 1));
+      const GAP = 14; // between the line and the nearest labels
+      const lineY = maxAbove * LANE_H + GAP + 4;
+      const H = lineY + 4 + GAP + maxBelow * LANE_H;
+      const html = placed
+        .map((p) => {
+          const dn = depth(p.lane);
+          const top = below(p.lane) ? lineY + 4 + GAP + dn * LANE_H : lineY - 4 - GAP - (dn + 1) * LANE_H;
+          const stemTop = below(p.lane) ? lineY : top + LANE_H - 4;
+          const stemH = below(p.lane) ? top - lineY + 2 : lineY - stemTop;
+          return `<span class="cal-tl-stem ${p.kind}" style="left:${p.x}px;top:${stemTop}px;height:${stemH}px"></span>
+            ${p.today ? '' : `<span class="cal-tl-dot ${p.kind}" style="left:${p.x}px;top:${lineY}px"></span>`}
+            <span class="cal-tl-label ${p.kind}" style="left:${p.left}px;top:${top}px;width:${p.w}px"><b>${esc(p.label)}</b>${narrow ? '' : `<span>${p.date}</span>`}</span>`;
+        })
+        .join('');
+      box.style.height = `${H}px`;
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', `Timeline: ${placed.map((p) => `${p.label} ${p.date}`).join(', ')}`);
+      box.innerHTML = `<div class="cal-line-track" style="top:${lineY - 4}px"><i style="width:${(x(cal.t) / W) * 100}%"></i></div>${html}`;
+    }
+    let rz = 0;
+    addEventListener('resize', () => {
+      clearTimeout(rz);
+      rz = window.setTimeout(() => lastCal && drawTimeline(lastCal), 120);
+    });
 
     /* ---------- milestones ---------- */
     const KIND = { core: 'Job', exam: 'Exam', track: 'Track', spine: 'Spine' } as const;
