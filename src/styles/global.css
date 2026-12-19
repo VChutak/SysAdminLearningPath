@@ -1738,6 +1738,10 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
 .sg-callouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--space-4); }
 .sg-callouts .callout { margin: var(--space-2) 0; }
 @media (max-width: 600px) { .sg-row { grid-template-columns: 1fr 1fr; } .sg-row > :last-child { grid-column: 1 / -1; } }
+.settings-time span { display: flex; flex-direction: column; white-space: nowrap; }
+.settings-time small { font-size: var(--fs-2xs); color: var(--md-on-surface-variant); }
+.settings-time input { font: inherit; color: var(--md-on-surface); background: var(--md-surface-high); border: 1px solid var(--md-outline-variant); border-radius: var(--shape-xs); padding: var(--space-1) var(--space-2); color-scheme: dark; }
+[data-theme='light'] .settings-time input { color-scheme: light; }
 .settings-menu hr { margin: var(--space-2) 0; border: 0; border-top: 1px solid var(--md-outline-variant); }
 .settings-menu a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--fs-sm); color: var(--md-on-surface); }
 .settings-menu a:hover { text-decoration: none; background: color-mix(in srgb, var(--md-on-surface) var(--tint-hover), transparent); }

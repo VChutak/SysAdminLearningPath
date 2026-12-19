@@ -114,6 +114,7 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
           <div class="settings-menu" id="settings-menu" role="menu" hidden>
             <label role="menuitemcheckbox"><span>Dark mode</span><input type="checkbox" role="switch" class="toggle" id="dark-on" /></label>
             <label role="menuitemcheckbox"><span>Lesson mode</span><input type="checkbox" role="switch" class="toggle" id="lesson-on" /></label>
+            <label class="settings-time" title="Used by Add to my calendar app on the calendar page: each exported session starts at this time, with an alert 10 minutes before"><span>Study reminder<small>In the calendar export</small></span><input type="time" id="cal-time-in" /></label>
             <hr />
             <a href="/styleguide/" role="menuitem"><Icon name="palette" size={18} /> Style guide</a>
           </div>
@@ -222,6 +223,8 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       import '../lib/lesson';
     </script>
     <script>
+      import { setPref } from '../lib/progress-client';
+      import { DEFAULTS } from '../lib/schedule';
       const root = document.documentElement;
       // unlock FAB: hides while scrolling down, comes back on scroll up
       {
@@ -237,7 +240,13 @@ function subtree(t: string, depth = 0): { note: any; depth: number }[] {
       // settings menu: dark mode and lesson mode switches
       const sBtn = document.getElementById('settings-btn')!;
       const sMenu = document.getElementById('settings-menu')!;
-      const setMenu = (o: boolean) => { sMenu.hidden = !o; sBtn.setAttribute('aria-expanded', String(o)); };
+      const timeIn = document.getElementById('cal-time-in') as HTMLInputElement;
+      const setMenu = (o: boolean) => {
+        if (o) timeIn.value = localStorage.getItem('cal-time') || DEFAULTS.time;
+        sMenu.hidden = !o;
+        sBtn.setAttribute('aria-expanded', String(o));
+      };
+      timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
       sBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(sMenu.hidden); });
       document.addEventListener('click', (e) => { if (!sMenu.hidden && !sMenu.contains(e.target as Node)) setMenu(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sMenu.hidden) { setMenu(false); sBtn.focus(); } });

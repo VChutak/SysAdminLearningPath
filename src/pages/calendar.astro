@@ -28,7 +28,6 @@ import Icon from '../components/Icon.astro';
       <span class="cal-set-l" id="cs-days-l">Study days</span>
       <div class="segmented cal-days" id="cs-days" role="group" aria-labelledby="cs-days-l"></div>
     </div>
-    <div class="field compact narrow"><input type="time" id="cs-time" /><label for="cs-time">Reminder time</label></div>
     </div>
     </div>
     <div class="cal-group">
@@ -112,14 +111,12 @@ import Icon from '../components/Icon.astro';
     const startIn = $('cs-start') as HTMLInputElement;
     const hoursIn = $('cs-hours') as HTMLInputElement;
     const sessionIn = $('cs-session') as HTMLInputElement;
-    const timeIn = $('cs-time') as HTMLInputElement;
     function fillSettings() {
       const st = readSettings(get);
       const busy = document.activeElement;
       if (busy !== startIn) startIn.value = isoOf(st.start);
       if (busy !== hoursIn) hoursIn.value = String(st.hours);
       if (busy !== sessionIn) sessionIn.value = String(Math.round(sessionMinutes(st)));
-      if (busy !== timeIn) timeIn.value = get('cal-time') || DEFAULTS.time;
       $('cs-days').innerHTML = DOW.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${st.days.includes(i)}">${d}</button>`).join('');
       document.querySelectorAll<HTMLButtonElement>('#cs-goal button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === st.goal)));
       document.querySelectorAll<HTMLButtonElement>('#cs-dev button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === ({ devops: '1', security: 's', both: 'b', none: '0' } as const)[st.after])));
@@ -145,7 +142,6 @@ import Icon from '../components/Icon.astro';
       fillSettings();
       render();
     });
-    timeIn.addEventListener('change', () => timeIn.value && setPref('cal-time', timeIn.value));
     $('cs-days').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
       if (!b) return;
@@ -371,7 +367,7 @@ import Icon from '../components/Icon.astro';
       a.download = 'study-plan.ics';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      import('../lib/auth-ui').then(({ toast }) => toast('Downloaded study-plan.ics: the next 8 weeks of sessions, with a reminder 10 minutes before each, and the milestones. Open it to add them to your calendar app. Export again when the plan moves.'));
+      import('../lib/auth-ui').then(({ toast }) => toast('Downloaded study-plan.ics: the next 8 weeks of sessions, with a reminder 10 minutes before each, and the milestones. Open it to add them to your calendar app. Export again when the plan moves. Change the session time under Settings, Study reminder.'));
     });
 
     /* ---------- render ---------- */
