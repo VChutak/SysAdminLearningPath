@@ -18,6 +18,9 @@ import Icon from '../components/Icon.astro';
   </p>
 
   <section class="cal-settings" aria-label="Calendar settings" id="settings">
+    <div class="cal-group">
+    <h2 class="cal-group-h">Your week</h2>
+    <div class="cal-group-row">
     <div class="field compact"><input type="date" id="cs-start" /><label for="cs-start">Start date</label></div>
     <div class="field compact narrow"><input type="number" id="cs-session" min="10" max="600" step="5" placeholder=" " /><label for="cs-session">Minutes a session</label></div>
     <div class="field compact narrow"><input type="number" id="cs-hours" min="0.5" max="80" step="0.1" placeholder=" " /><label for="cs-hours">Hours a week</label></div>
@@ -25,6 +28,12 @@ import Icon from '../components/Icon.astro';
       <span class="cal-set-l" id="cs-days-l">Study days</span>
       <div class="segmented cal-days" id="cs-days" role="group" aria-labelledby="cs-days-l"></div>
     </div>
+    <div class="field compact narrow"><input type="time" id="cs-time" /><label for="cs-time">Reminder time</label></div>
+    </div>
+    </div>
+    <div class="cal-group">
+    <h2 class="cal-group-h">Your plan</h2>
+    <div class="cal-group-row">
     <div class="cal-set">
       <span class="cal-set-l" id="cs-goal-l">Order</span>
       <div class="segmented" id="cs-goal" role="tablist" aria-labelledby="cs-goal-l">
@@ -41,10 +50,12 @@ import Icon from '../components/Icon.astro';
         <button type="button" data-v="0" role="tab">Stop</button>
       </div>
     </div>
-    <div class="field compact narrow"><input type="time" id="cs-time" /><label for="cs-time">Reminder time</label></div>
+    <div class="field compact"><input type="date" id="cs-target" /><label for="cs-target">Goal: core done by</label></div>
+    </div>
+    </div>
   </section>
 
-  <div class="kpis" id="cal-kpis"><p class="muted">Working out your calendar…</p></div>
+  <section class="cal-hero" id="cal-hero" aria-label="Your progress"><p class="muted">Working out your calendar…</p></section>
   <p class="cal-note" id="cal-note" hidden></p>
 
   <h2 class="section-title">Milestones</h2>
@@ -76,7 +87,7 @@ import Icon from '../components/Icon.astro';
       <li><b>Start applying.</b> The day two thirds of the job-ready core's study time is done (capstones included). Junior jobs rarely need all of it on day one; finish the rest while you apply.</li>
       <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
       <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
-      <li><b>What it takes.</b> The weekly hours at which the planner itself puts the end of the job-ready core on or before your date, with your study days, pauses and order (in reading order the later notes studied before the end of the core count too).</li>
+      <li><b>Goal.</b> The weekly hours at which the planner itself puts the end of the job-ready core on or before your "Goal: core done by" date, with your study days, pauses and order (in reading order the later notes studied before the end of the core count too).</li>
       <li><b>Pace.</b> What you have done since the start date against what the plan (with your current settings) wanted by today. After two weeks the calendar also shows where your real pace leads.</li>
     </ul>
   </div>
@@ -86,7 +97,7 @@ import Icon from '../components/Icon.astro';
   <script>
     import { getState, subscribe, today, setPref } from '../lib/progress-client';
     import { compute, fmtDay, fmtMin, unitName, partLabel, paceText, milestone, shortStep, type Cal, type CalData } from '../lib/calendar-client';
-    import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursToReach, doneDay, sessionMinutes, weeklyHours, toICS, readSettings } from '../lib/schedule';
+    import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursToReach, doneDay, sessionMinutes, weeklyHours, toICS, readSettings, unitDone } from '../lib/schedule';
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -170,31 +181,65 @@ import Icon from '../components/Icon.astro';
     /* ---------- summary ---------- */
     const when = (d: number) => (Number.isFinite(d) ? fmtDay(d, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not in the plan');
     const months = (cal: Cal, d: number) => (Number.isFinite(d) ? `${((d - cal.st.start) / 30.44).toFixed(1)} months from the start` : '');
+    const targetIn = $('cs-target') as HTMLInputElement;
+    targetIn.addEventListener('change', () => {
+      if (Number.isFinite(dayFromISO(targetIn.value))) setPref('cal-target', targetIn.value), render();
+    });
+    const pct = (x: number) => `${Math.max(0, Math.min(100, x * 100)).toFixed(1)}%`;
+    const short = (d: number) => fmtDay(d, { day: 'numeric', month: 'short', year: 'numeric' });
+    const hrs = (h: number) => String(Math.round(h * 10) / 10);
     function renderSummary(cal: Cal) {
       const core = milestone(cal, 'core')!;
       const apply = milestone(cal, 'apply')!;
       const all = cal.plan.end;
       const pt = paceText(cal);
       const target = dayFromISO(get('cal-target') || isoOf(cal.st.start + 26 * 7));
-      const coreKeys = cal.units.filter((u) => u.track === 'linux' && !u.later).map((u) => u.key);
+      if (document.activeElement !== targetIn) targetIn.value = isoOf(target);
+      const coreUnits = cal.units.filter((u) => u.track === 'linux' && !u.later);
+      const coreKeys = coreUnits.map((u) => u.key);
       const need = Number.isFinite(target) && target >= cal.from ? hoursToReach(cal.units, cal.dayStart, cal.st, cal.from, target, (p) => doneDay(p, coreKeys)) : null;
-      const kpi = (label: string, value: string, sub: string, extra = '') => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="muted">${sub}</div>${extra}</div>`;
-      $('cal-kpis').innerHTML = [
-        kpi('Job-ready core', when(core.day), `${months(cal, core.day)}, at ${cal.st.hours} h a week`),
-        kpi('Pace', esc(pt.short), esc(pt.long)),
-        kpi('Start applying', when(apply.day), `${months(cal, apply.day)}: two thirds of the core done`),
-        kpi(
-          'What it takes',
-          need == null ? '–' : `${need < 10 ? need.toFixed(1) : Math.round(need)}<small> h a week</small>`,
-          need == null
-            ? target < cal.from ? 'Pick a date after today and the start.' : `Not reachable by that date even at ${MAX_HOURS} h a week.`
-            : `to finish the job-ready core by the date below${need > cal.st.hours + 0.05 ? ` (you plan ${cal.st.hours})` : ''}: about ${Math.round((need * 60) / cal.st.days.length)} min a session on your ${cal.st.days.length} study day${cal.st.days.length === 1 ? '' : 's'}.`,
-          `<div class="field compact cal-target"><input type="date" id="cs-target" value="${isoOf(target)}" /><label for="cs-target">Core done by</label></div>`,
-        ),
-      ].join('');
-      ($('cs-target') as HTMLInputElement).addEventListener('change', (e) => {
-        const v = (e.target as HTMLInputElement).value;
-        if (Number.isFinite(dayFromISO(v))) setPref('cal-target', v), render();
+      // work done on the core, by weighted study time
+      const total = coreUnits.reduce((a, u) => a + u.min, 0);
+      const done = coreUnits.reduce((a, u) => a + unitDone(u, cal.now, cal.units) * u.min, 0);
+      const share = total ? done / total : 0;
+      // the timeline runs from the start date to the end of the core
+      const t0 = Math.min(cal.st.start, cal.t);
+      const t1 = Number.isFinite(core.day) && core.day > t0 ? core.day : t0 + 1;
+      const at = (d: number) => (d - t0) / (t1 - t0);
+      const marks = [
+        { d: t0, cls: 'start', label: 'Start', date: short(cal.st.start) },
+        ...(Number.isFinite(apply.day) && apply.day > t0 ? [{ d: apply.day, cls: 'apply', label: 'Start applying', date: short(apply.day) }] : []),
+        { d: t1, cls: 'end', label: 'Core done', date: Number.isFinite(core.day) ? short(core.day) : '–' },
+      ];
+      const sess = Math.round(sessionMinutes(cal.st));
+      const n = cal.st.days.length;
+      let goal: string;
+      if (need == null) goal = `<span>${target < cal.from ? 'Pick a goal date after today and the start date.' : `Your goal of ${short(target)} is not reachable even at ${MAX_HOURS} h a week. Pick a later date.`}</span>`;
+      else if (need <= cal.st.hours + 0.05) goal = `<span><b>Goal ${short(target)}: on track.</b> It takes ${hrs(need)} h a week; you plan ${cal.st.hours}.</span>`;
+      else goal = `<span><b>Goal ${short(target)}: needs ${hrs(need)} h a week</b>, about ${Math.round((need * 60) / n)} min a session on your ${n} study day${n === 1 ? '' : 's'}. You plan ${cal.st.hours}.</span><button class="btn-text" type="button" id="cal-use" data-h="${Math.round(need * 10) / 10}">Use ${hrs(need)} h a week</button>`;
+      $('cal-hero').innerHTML = `
+        <div class="cal-hero-top">
+          <div class="cal-hero-main">
+            <div class="kpi-label">Job-ready core done on</div>
+            <div class="cal-hero-date">${when(core.day)}</div>
+            <div class="muted">${months(cal, core.day)}, at ${cal.st.hours} h a week (${sess} min a session, ${n} day${n === 1 ? '' : 's'} a week)${all ? `. Everything in the plan: ${short(all)}` : ''}.</div>
+          </div>
+          <div class="cal-pace ${pt.tone}"><span class="kpi-label">Pace</span><b>${esc(pt.short)}</b><span class="muted">${esc(pt.long)}</span></div>
+        </div>
+        <div class="cal-line" role="img" aria-label="Timeline: start ${short(cal.st.start)}, start applying ${Number.isFinite(apply.day) ? short(apply.day) : 'not in the plan'}, core done ${when(core.day)}, today ${short(cal.t)}">
+          <div class="cal-line-track"><i style="width:${pct(at(cal.t))}"></i></div>
+          <span class="cal-line-today" style="left:${pct(at(cal.t))}"><span>Today</span></span>
+          ${marks.map((m) => `<span class="cal-line-mark ${m.cls}" style="left:${pct(at(m.d))}"><b>${m.label}</b><span>${m.date}</span></span>`).join('')}
+        </div>
+        <div class="cal-done">
+          <div class="cal-done-l"><span><b>${Math.round(share * 100)}%</b> of the job-ready core done</span><span class="muted">${Math.round(done / 60)} h of ${Math.round(total / 60)} h of study</span></div>
+          <span class="pbar"><i style="width:${pct(share)}"></i></span>
+        </div>
+        <p class="cal-goal">${goal}</p>`;
+      document.getElementById('cal-use')?.addEventListener('click', (e) => {
+        setPref('cal-hours', (e.currentTarget as HTMLElement).dataset.h!);
+        fillSettings();
+        render();
       });
       // real pace, after two weeks
       const note = $('cal-note');
@@ -209,12 +254,15 @@ import Icon from '../components/Icon.astro';
     }
 
     /* ---------- milestones ---------- */
+    const KIND = { core: 'Job', exam: 'Exam', track: 'Track', spine: 'Spine' } as const;
     function renderMilestones(cal: Cal) {
       const row = (m: (typeof cal.ms)[number]) => {
         const past = Number.isFinite(m.day) && m.day <= cal.t && m.day > 0;
-        return `<li class="cal-m ${m.kind}${past ? ' past' : ''}" data-day="${Number.isFinite(m.day) ? m.day : ''}">
-          <span class="cal-m-date">${m.day === 0 ? 'Done' : Number.isFinite(m.day) ? fmtDay(m.day, { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</span>
-          <span class="cal-m-text"><b>${esc(m.label)}</b><span class="muted">${esc(m.detail)}${Number.isFinite(m.day) && m.day > 0 ? ` ${months(cal, m.day)}.` : ''}</span></span>
+        const mo = Number.isFinite(m.day) && m.day > 0 ? `${((m.day - cal.st.start) / 30.44).toFixed(1)} months` : '';
+        return `<li class="cal-m ${m.kind}${past ? ' past' : ''}" data-day="${Number.isFinite(m.day) ? m.day : ''}" tabindex="0">
+          <span class="cal-m-head"><span class="cal-m-date">${m.day === 0 ? 'Done' : Number.isFinite(m.day) ? short(m.day) : 'Not in the plan'}</span><span class="cal-m-kind">${KIND[m.kind]}${mo ? ` · ${mo}` : ''}</span></span>
+          <b class="cal-m-title">${esc(m.label)}</b>
+          <span class="cal-m-detail">${esc(m.detail)}</span>
         </li>`;
       };
       const main = cal.ms.filter((m) => m.kind !== 'spine').sort((a, b) => (Number.isFinite(a.day) ? a.day : 1e9) - (Number.isFinite(b.day) ? b.day : 1e9));
@@ -352,6 +400,6 @@ import Icon from '../components/Icon.astro';
         data = { notes: study.notes, exams: ex.exams };
         render();
       })
-      .catch(() => ($('cal-kpis').innerHTML = '<p class="muted">Could not load the study data.</p>'));
+      .catch(() => ($('cal-hero').innerHTML = '<p class="muted">Could not load the study data.</p>'));
   </script>
 </Base>
