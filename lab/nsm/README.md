@@ -19,6 +19,7 @@ You need Docker (Docker Desktop, or Docker Engine on Linux), `jq` and Python 3.
     ./run.sh          # record out/lab.pcap: about 4 minutes
     ./zeek.sh         # Zeek logs in out/zeek/ (JSON)
     ./suricata.sh     # Suricata alerts with local.rules in out/suricata/eve.json
+    ./suricata.sh et  # also run the ET Open ruleset (downloads it; needs internet); EXTERNAL_NET=any ./suricata.sh et widens it
     python3 beacons.py
 
 The files in `out/` are written by containers running as root; on Linux,

@@ -58,10 +58,12 @@ Suricata parses protocols (HTTP, TLS, DNS, SMB, SSH, Kerberos and more), so rule
 
 | Ruleset | Notes |
 | :--- | :--- |
-| **ET Open** (Proofpoint Emerging Threats) | Free, about 40,000+ rules, updated daily; the default with `suricata-update` |
+| **ET Open** (Proofpoint Emerging Threats) | Free, updated daily; the default with `suricata-update`. In December 2026: 69,721 rules, 53,736 enabled by default |
 | **ET Pro** | Commercial, more and faster malware coverage |
 | **Abuse.ch** (SSL blacklist, URLhaus), **Stamus**, **Positive Technologies** and others | Free or partly free, enable with `suricata-update enable-source` |
 | **Your own** (`local.rules`) | Detections for your environment, `sid` 1000000 to 1999999 |
+
+ET rules are written for attacks from outside: most use `$EXTERNAL_NET -> $HOME_NET`, and `EXTERNAL_NET` defaults to `!$HOME_NET`. Traffic between two internal machines, such as an attacker scanning from a compromised PC, matches few of them unless you change the variables. That is one reason to monitor east-west traffic with your own rules.
 
 ```bash
 sudo suricata-update                      # download ET Open and build /var/lib/suricata/rules/suricata.rules
@@ -140,7 +142,7 @@ cd lab/nsm
 ./suricata.sh       # suricata -r out/lab.pcap -S local.rules -l out/suricata -k none
 ```
 
-`-S` loads only this rule file, `-k none` ignores checksum errors, and `HOME_NET` is set to the lab subnet. Alerts go to `out/suricata/eve.json` (JSON, one event per line) and `out/suricata/fast.log` (one line per alert).
+`-S` loads only this rule file, `-k none` ignores checksum errors, and `HOME_NET` is set to the lab subnet. To compare with a real ruleset, `./suricata.sh et` downloads ET Open with `suricata-update` and runs it together with your rules; add `EXTERNAL_NET=any` in front to let ET's "inbound" rules match the lab's internal traffic. Alerts go to `out/suricata/eve.json` (JSON, one event per line) and `out/suricata/fast.log` (one line per alert).
 
 ```bash
 jq -c 'select(.event_type=="alert") | {timestamp, src_ip, dest_ip, dest_port, sig: .alert.signature, http: .http.url}' out/suricata/eve.json | head
@@ -200,15 +202,30 @@ and point Suricata at it with `--set threshold-file=/path/threshold.config` (or 
 
 Real output from Suricata on the lab capture. Work out what it means, then open the explanation. These also appear in Flashcards under *Read the output*.
 
-> [!output] Alerts from `./suricata.sh`, counted by signature:
+> [!output] Alerts from `./suricata.sh`, counted by rule:
 > ```text
->       1 LAB DNS query with long base32 label, possible tunnel
->       1 LAB HTTP POST to non-standard port
->      16 LAB TLS client fingerprint of the Python implant
->      16 LAB TLS connection to cdn-check.example
->       3 LAB possible port scan, many SYNs
+>      16 1000005 LAB TLS client fingerprint of the Python implant
+>      16 1000001 LAB TLS connection to cdn-check.example
+>       3 1000004 LAB possible port scan, many SYNs
+>       1 1000003 LAB HTTP POST to non-standard port
+>       1 1000002 LAB DNS query with long base32 label, possible tunnel
 > ```
 > Every attacker activity in the scenario fired its rule. The two TLS rules fired 16 times each, once per beacon check-in, which is useful once and noise afterwards. The tunnel rule fired once because its `threshold: type limit` allows one alert per source per 5 minutes, although all 102 tunnel queries matched. The scan rule fired 3 times: about 200 SYNs, one alert per 50 within 10 seconds. Expect the scan count to vary slightly between runs, because Suricata processes packets on several threads.
+
+> [!output] `EXTERNAL_NET=any ./suricata.sh et`: all 53,736 enabled ET Open rules plus the lab rules. What did ET find?
+> ```text
+>     459 2200074 SURICATA TCPv4 invalid checksum
+>     286 2200075 SURICATA UDPv4 invalid checksum
+>      16 1000005 LAB TLS client fingerprint of the Python implant
+>      16 1000001 LAB TLS connection to cdn-check.example
+>       3 1000004 LAB possible port scan, many SYNs
+>       2 2010939 ET SCAN Suspicious inbound to PostgreSQL port 5432
+>       2 2010937 ET SCAN Suspicious inbound to mySQL port 3306
+>       2 2010935 ET SCAN Suspicious inbound to MSSQL port 1433
+>       1 1000003 LAB HTTP POST to non-standard port
+>       1 1000002 LAB DNS query with long base32 label, possible tunnel
+> ```
+> Almost nothing about the attack. ET caught only the **scan's probes of database ports**, and only because `EXTERNAL_NET` was widened; with the default settings it caught none of it. ET's Nmap SYN-scan rule exists (`ET SCAN NMAP -sS window 1024`) but is disabled by default. The beacon, the DNS tunnel and the upload went to a new domain with a custom client, which no public rule describes: only the lab's own rules saw them. The **745 checksum alerts** are noise from capturing on the sending machine (checksums are filled in later by the network interface); on a real sensor you would fix the capture or disable those two rules. Public rulesets catch known malware and exploits; new infrastructure needs your own rules and hunting.
 
 > [!output] Two lines of `fast.log`:
 > ```text
