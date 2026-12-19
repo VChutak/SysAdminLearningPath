@@ -1766,13 +1766,13 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
 /* the week column: week number (select) over the pause button */
 .cal-wkcol { display: flex; flex-direction: column; gap: var(--space-1); }
 .cal-wsel {
-  height: 32px; border: 0; border-radius: var(--shape-s); background: none; color: var(--md-on-surface-variant); cursor: pointer;
+  height: 100%; min-height: 32px; border: 0; border-radius: var(--shape-s); background: none; color: var(--md-on-surface-variant); cursor: pointer;
   font: var(--fw-medium) var(--fs-2xs) var(--sans); font-variant-numeric: tabular-nums;
 }
 .cal-wsel:hover { background: color-mix(in srgb, var(--md-on-surface-variant) var(--tint-hover), transparent); }
 .cal-wsel[aria-pressed='true'] { background: var(--md-primary); color: var(--md-on-primary); }
-.cal-wkcol .cal-wk { flex: 1; }
-.cal-c.wsel { box-shadow: inset 0 -3px 0 var(--md-primary); }
+.cal-c.wsel { background: color-mix(in srgb, var(--md-primary) 10%, var(--md-surface-container)); }
+.cal-c.wsel:not(.study) { background: color-mix(in srgb, var(--md-primary) 7%, var(--md-surface-low)); }
 .cal-wk-h { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--md-on-surface-variant); }
 .cal-wk-days { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1-5); }
 .cal-wk-days li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; font-size: var(--fs-sm); }
@@ -1854,11 +1854,6 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
   display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-3);
 }
 .cal-h { font-size: var(--fs-2xs); color: var(--md-on-surface-variant); text-align: center; padding-bottom: var(--space-1); }
-.cal-wk {
-  display: grid; place-items: center; border: 0; border-radius: var(--shape-s); background: none; color: var(--md-outline); cursor: pointer;
-}
-.cal-wk:hover { background: color-mix(in srgb, var(--md-on-surface-variant) var(--tint-hover), transparent); color: var(--md-on-surface-variant); }
-.cal-wk[aria-pressed='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .cal-c {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-0-5); min-height: 84px; min-width: 0;
   padding: var(--space-1-5) var(--space-2); border: 1px solid transparent; border-radius: var(--shape-s); background: var(--md-surface-low);
@@ -1869,7 +1864,6 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
 .cal-c.study:hover { background: var(--md-surface-high); }
 .cal-c.out { opacity: 0.45; }
 .cal-c.past { background: none; }
-.cal-c.paused { background: repeating-linear-gradient(135deg, var(--md-surface-low) 0 6px, transparent 6px 12px); }
 .cal-c.today { border-color: var(--md-primary); }
 .cal-c.sel { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .cal-n { font-size: var(--fs-sm); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }

@@ -27,7 +27,7 @@ import Icon from './Icon.astro';
       <button class="chip" id="cal-today" type="button">Today</button>
     </div>
   </div>
-  <p class="muted cal-hint">Pick a day to see its session, or a week number for that week's plan and what you did. The <span class="inline-ico"><Icon name="pause" size={16} /></span> button under the week number takes that week off: everything after it moves a week later.</p>
+  <p class="muted cal-hint">Pick a day to see its session, or a week number for that week's plan and what you did.</p>
   <div class="cal-grid" id="cal-grid"></div>
   <div class="cal-day" id="cal-day" aria-live="polite"></div>
 
@@ -50,23 +50,21 @@ import Icon from './Icon.astro';
       <li><b>Start applying.</b> The day two thirds of the job-ready core's study time is done (capstones included). Junior jobs rarely need all of it on day one; finish the rest while you apply.</li>
       <li><b>Exam ready.</b> Every objective of the exam covered (its core notes done, or its Linux notes when none is core), plus two weeks of practice exams. A guide, not a promise: book the exam when the practice exams say so.</li>
       <li><b>Progress.</b> A note counts as done when its hands-on tasks are ticked (or it is Learned); half-done notes count by the share of tasks ticked. Reading without ticking tasks does not move the plan.</li>
-      <li><b>Goal.</b> The weekly hours at which the planner itself puts the end of the job-ready core on or before your "Goal: core done by" date, with your study days, pauses and order (in reading order the later notes studied before the end of the core count too).</li>
+      <li><b>Goal.</b> The weekly hours at which the planner itself puts the end of the job-ready core on or before your "Goal: core done by" date, with your study days and order (in reading order the later notes studied before the end of the core count too).</li>
       <li><b>Pace.</b> What you have done since the start date against what the plan (with your current settings) wanted by today. After two weeks the calendar also shows where your real pace leads.</li>
     </ul>
   </div>
   </details>
 </section>
 
-  <template id="tpl-pause"><Icon name="pause" size={16} /></template>
 
   <script>
     import { getState, subscribe, today, setPref } from '../lib/progress-client';
     import { compute, fmtDay, fmtMin, unitName, partLabel, paceText, milestone, shortStep, type Cal, type CalData } from '../lib/calendar-client';
-    import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isPaused, isStudyDay, hoursToReach, doneDay, sessionMinutes, toICS, readSettings, unitDone } from '../lib/schedule';
+    import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isStudyDay, hoursToReach, doneDay, sessionMinutes, toICS, readSettings, unitDone } from '../lib/schedule';
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    const PAUSE = ($('tpl-pause') as HTMLTemplateElement).innerHTML;
     const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const get = (k: string) => localStorage.getItem(k);
     let data: CalData | null = null;
@@ -74,13 +72,6 @@ import Icon from './Icon.astro';
     let picked: number | null = null; // a selected day
     let week: number | null = null; // or a selected week (its Monday)
 
-    function togglePause(monday: number) {
-      const st = readSettings(get);
-      const set = new Set(st.pauses);
-      set.has(monday) ? set.delete(monday) : set.add(monday);
-      setPref('cal-pause', [...set].sort((a, b) => a - b).map(isoOf).join(','));
-      render();
-    }
 
     /* ---------- summary ---------- */
     const when = (d: number) => (Number.isFinite(d) ? fmtDay(d, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not in the plan');
@@ -198,17 +189,16 @@ import Icon from './Icon.astro';
       const head = `<div class="cal-h">Wk</div>` + DOW.map((d) => `<div class="cal-h">${d}</div>`).join('');
       let cells = '';
       for (let w = mondayOf(month); w < next; w += 7) {
-        const paused = isPaused(cal.st, w);
         const wsel = week === w;
         const wn = isoWeek(w);
-        cells += `<div class="cal-wkcol"><button type="button" class="cal-wsel" data-week="${w}" aria-pressed="${wsel}" title="Week ${wn}: plan and what you did" aria-label="Week ${wn}, ${fmtDay(w, { day: 'numeric', month: 'long' })}: show the week">${wn}</button><button type="button" class="cal-wk" data-pause="${w}" aria-pressed="${paused}" title="${paused ? 'Paused: click to study this week again' : 'Take this week off'}" aria-label="${paused ? 'Resume' : 'Pause'} the week of ${fmtDay(w, { day: 'numeric', month: 'long' })}">${PAUSE}</button></div>`;
+        cells += `<div class="cal-wkcol"><button type="button" class="cal-wsel" data-week="${w}" aria-pressed="${wsel}" title="Week ${wn}: plan and what you did" aria-label="Week ${wn}, ${fmtDay(w, { day: 'numeric', month: 'long' })}: show the week">${wn}</button></div>`;
         for (let d = w; d < w + 7; d++) {
           const inMonth = d >= month && d < next;
           const plan = byDay.get(d);
           const mls = msBy.get(d);
-          const cls = ['cal-c', inMonth ? '' : 'out', d === cal.t ? 'today' : '', d < cal.t ? 'past' : '', paused ? 'paused' : '', plan ? 'study' : '', d === picked ? 'sel' : '', wsel ? 'wsel' : '', mls ? 'ms' : ''].filter(Boolean).join(' ');
+          const cls = ['cal-c', inMonth ? '' : 'out', d === cal.t ? 'today' : '', d < cal.t ? 'past' : '', plan ? 'study' : '', d === picked ? 'sel' : '', wsel ? 'wsel' : '', mls ? 'ms' : ''].filter(Boolean).join(' ');
           const sub = plan ? `${Math.round((plan.learn + plan.review) / 5) * 5}m` : d < cal.t && act.has(d) ? '✓' : '';
-          const label = `${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}${plan ? `, ${fmtMin(plan.learn + plan.review)}: ${plan.slots.map((s) => unitName(s.unit)).join(', ')}` : paused ? ', paused week' : d < cal.t && act.has(d) ? ', studied' : ''}${mls ? `. Milestone: ${mls.join(', ')}` : ''}`;
+          const label = `${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}${plan ? `, ${fmtMin(plan.learn + plan.review)}: ${plan.slots.map((s) => unitName(s.unit)).join(', ')}` : d < cal.t && act.has(d) ? ', studied' : ''}${mls ? `. Milestone: ${mls.join(', ')}` : ''}`;
           cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${esc(label)}"${d === picked ? ' aria-current="date"' : ''}><span class="cal-n">${new Date(d * DAY_MS).getUTCDate()}</span>${sub ? `<span class="cal-s">${sub}</span>` : ''}${plan ? `<span class="cal-t">${esc(unitName(plan.slots[0].unit))}</span>` : ''}${mls ? '<span class="cal-dot" aria-hidden="true"></span>' : ''}</button>`;
         }
       }
@@ -217,8 +207,6 @@ import Icon from './Icon.astro';
     }
     $('cal-grid').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
-      const p = el.closest<HTMLElement>('[data-pause]');
-      if (p) return togglePause(Number(p.dataset.pause));
       const wk = el.closest<HTMLElement>('[data-week]');
       if (wk) return pickWeek(Number(wk.dataset.week));
       const c = el.closest<HTMLElement>('[data-day]');
@@ -261,7 +249,7 @@ import Icon from './Icon.astro';
         plan = `<h4 class="cal-wk-h">Planned${w <= cal.t ? ' from today' : ''}</h4><ul class="cal-wk-days">${days
           .map((x) => `<li><button type="button" class="cal-wk-day" data-day="${x.day}">${fmtDay(x.day, { weekday: 'short', day: 'numeric' })}</button><span>${x.slots.map((s) => `<a href="${esc(s.unit.url)}">${esc(unitName(s.unit))}</a>`).join(', ')}, mixed review</span><span class="muted">${fmtMin(x.learn + x.review)}</span></li>`)
           .join('')}</ul>`;
-      else if (end >= cal.from) plan = `<p class="muted">${isPaused(cal.st, w) ? 'A paused week: nothing planned.' : w <= cal.t ? 'No more sessions planned this week.' : 'Nothing planned this week.'}</p>`;
+      else if (end >= cal.from) plan = `<p class="muted">${w <= cal.t ? 'No more sessions planned this week.' : 'Nothing planned this week.'}</p>`;
       $('cal-day').innerHTML = `<div class="cal-day-h"><h3>Week ${isoWeek(w)}: ${range}</h3>${total ? `<span class="muted">${fmtMin(total)} planned</span>` : ''}</div>
         ${mls.map((m) => `<p class="cal-day-ms"><b>Milestone: ${esc(m.label)}</b> on ${fmtDay(m.day, { weekday: 'long' })}.</p>`).join('')}
         ${plan}<div class="cal-week-done" id="cal-week-done"></div>`;
@@ -291,7 +279,6 @@ import Icon from './Icon.astro';
           .join('')}<li><span class="cal-state" aria-hidden="true">○</span><a href="/mix/">Mixed review</a><span class="muted">${fmtMin(plan.review)}</span></li></ul>
           ${isToday || d === cal.from ? `<p class="muted cal-15"><b>Only 15 minutes?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(plan.slots[0].unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</p>` : ''}`;
       } else if (d < cal.t) body = `<p class="muted">${activityDays().has(d) ? 'You studied this day.' : 'Nothing logged this day.'} The calendar only plans from today on.</p>`;
-      else if (isPaused(cal.st, d)) body = `<p class="muted">A paused week. Click the pause button at the start of the week to study it again.</p>`;
       else if (!isStudyDay(cal.st, d)) body = `<p class="muted">Not a study day. Anything you do today puts you ahead.</p>`;
       else if (d < cal.st.start) body = `<p class="muted">Before your start date.</p>`;
       else body = `<p class="muted">Nothing left to plan: every note is done.</p>`;

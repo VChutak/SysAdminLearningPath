@@ -82,7 +82,7 @@ export function readSettings(get: (k: string) => string | null | undefined): Set
     hours: hours > 0 && hours <= 80 ? hours : 7,
     days: days.length ? days : [0, 1, 2, 3, 4],
     goal: get('cal-goal') === 'order' ? 'order' : 'core',
-    pauses: (get('cal-pause') || '').split(',').map(dayFromISO).filter(Number.isFinite).map(mondayOf),
+    pauses: [], // week pauses had a button on the calendar; it is gone, so saved ones no longer apply
     after: AFTER[get('cal-devops') ?? DEFAULTS.devops] || 'devops',
   };
 }
