@@ -59,7 +59,7 @@ import Icon from './Icon.astro';
   function setStatus(state: 'off' | 'connecting' | 'on' | 'error', text: string) {
     dot.dataset.state = state;
     statusEl.textContent = text;
-    ($('term-connect') as HTMLButtonElement).hidden = state === 'on' || state === 'connecting';
+    ($('term-connect') as HTMLButtonElement).hidden = state === 'on' || state === 'connecting' || !address();
   }
 
   // colours from the site's tokens, so it follows dark and light mode
@@ -158,8 +158,23 @@ import Icon from './Icon.astro';
     };
   }
 
+  // on desktop the panel sits under the main content column, between the sidebar and the outline
+  const main = document.getElementById('main');
+  function place() {
+    if (!main || innerWidth <= 900) {
+      panel.style.left = panel.style.width = '';
+      return;
+    }
+    const r = main.getBoundingClientRect();
+    panel.style.left = `${r.left}px`;
+    panel.style.width = `${r.width}px`;
+  }
+  if (main) new ResizeObserver(() => !panel.hidden && place()).observe(main);
+  addEventListener('resize', () => !panel.hidden && place());
+
   function open() {
     if (!panel.hidden) return term?.focus();
+    place();
     panel.hidden = false;
     document.body.classList.add('term-open');
     sessionStorage.setItem(OPEN_KEY, '1');

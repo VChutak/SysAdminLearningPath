@@ -1895,7 +1895,7 @@ svg.ex-chart .bar:hover { opacity: 0.85; }
 /* lab terminal: a bottom sheet that slides up (TerminalPanel.astro) */
 .term-panel {
   --term-h: 45vh;
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-panel-top); height: var(--term-h);
+  position: fixed; left: 0; width: 100%; bottom: 0; z-index: var(--z-panel-top); height: var(--term-h); box-sizing: border-box;
   display: flex; flex-direction: column; background: var(--md-surface-container); color: var(--md-on-surface);
   border-radius: var(--shape-l) var(--shape-l) 0 0; box-shadow: var(--elev-3); animation: term-up var(--dur-medium) var(--ease);
 }
