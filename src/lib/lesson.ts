@@ -74,12 +74,23 @@ if (article) {
       const next = pager.querySelector('[data-next]') as HTMLButtonElement;
       next.textContent = i === lessons.length - 1 ? 'Done' : 'Next';
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
+      // the checkpoint belongs to the end of the note: only on the last lesson
+      checkpointFor(i < lessons.length - 1);
       if (scroll) (i === 0 ? article : lessons[i].els[0]).scrollIntoView({ block: 'start' });
+    }
+    function checkpointFor(hide: boolean) {
+      const cp = document.getElementById('checkpoint');
+      if (!cp) return;
+      cp.classList.toggle('lesson-hidden', hide);
+      document.dispatchEvent(new CustomEvent('lesson:change'));
     }
     function apply() {
       pager.hidden = !on.checked;
       if (on.checked) show(at);
-      else for (const e of all) e.classList.remove('lesson-hidden');
+      else {
+        for (const e of all) e.classList.remove('lesson-hidden');
+        checkpointFor(false);
+      }
     }
     pager.querySelector('[data-back]')!.addEventListener('click', () => at > 0 && show(at - 1, true));
     const advance = () => {

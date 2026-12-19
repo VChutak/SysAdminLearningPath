@@ -156,14 +156,21 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
       if (!$('cp-done').hidden) done();
     });
 
-    // the checkpoint appears when the end of the note comes into view
+    // the checkpoint appears when the end of the note comes into view; in lesson
+    // mode only on the last lesson (lesson.ts hides it on the others)
     const sentinel = document.createElement('div');
     box.before(sentinel);
-    new IntersectionObserver((es, io) => {
-      if (es.some((e) => e.isIntersecting)) {
-        io.disconnect();
-        start();
-      }
-    }).observe(sentinel);
+    let inView = false;
+    const io = new IntersectionObserver((es) => {
+      inView = es[es.length - 1].isIntersecting;
+      maybeStart();
+    });
+    function maybeStart() {
+      if (started || !inView || box!.classList.contains('lesson-hidden')) return;
+      io.disconnect();
+      start();
+    }
+    io.observe(sentinel);
+    document.addEventListener('lesson:change', maybeStart);
   }
 </script>
