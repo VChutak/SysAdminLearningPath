@@ -245,6 +245,8 @@ find /var/spool/mail -maxdepth 1 -type f -printf '%f\n' | wc -l
 
 `-f` means "do not sort, do not imply `-a`, do not `stat`"—which is why it is fast, and why its output is effectively the raw directory order from the filesystem.
 
+→ [[what is a spool directories]]
+
 ### `stat`, `file`, `readlink`, `tree`
 - **`stat <path>`:** Displays exact Inode number, octal permissions (`0640`), UID/GID, and nanosecond **Access (`atime`)**, **Modify (`mtime` — content changed)**, and **Change (`ctime` — metadata/permissions changed)** timestamps.
 - **`file <path>`:** Inspects magic bytes—not file extensions—to identify true file types (e.g., detecting if `backup.tar.gz` is actually an HTML `404` error page downloaded by `curl`!).
