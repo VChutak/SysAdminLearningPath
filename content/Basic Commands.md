@@ -80,6 +80,8 @@ cat /sys/class/dmi/id/product_uuid  # Hardware/instance UUID (root-only on some 
 
 `/etc/machine-id` is the right key for "is this the same installation as before" (it survives reboots, hostname changes, and cloning is detectable because a cloned VM may carry the *original's* machine-id—a real and reportable misconfiguration in fleet management). The DMI product UUID is the right key for "is this the same hardware or cloud instance."
 
+→ [[machine-id vs cloud instance id]]
+
 ### Session Provenance: Where Did This Shell Come From?
 When you inherit a session from someone else—a shared `tmux`, a `su` from a colleague, an SSH connection multiplexed through a bastion—the environment variables record the trail:
 
@@ -243,10 +245,14 @@ find /var/spool/mail -maxdepth 1 -type f -printf '%f\n' | wc -l
 
 `-f` means "do not sort, do not imply `-a`, do not `stat`"—which is why it is fast, and why its output is effectively the raw directory order from the filesystem.
 
+→ [[what is a spool directories]]
+
 ### `stat`, `file`, `readlink`, `tree`
 - **`stat <path>`:** Displays exact Inode number, octal permissions (`0640`), UID/GID, and nanosecond **Access (`atime`)**, **Modify (`mtime` — content changed)**, and **Change (`ctime` — metadata/permissions changed)** timestamps.
 - **`file <path>`:** Inspects magic bytes—not file extensions—to identify true file types (e.g., detecting if `backup.tar.gz` is actually an HTML `404` error page downloaded by `curl`!).
 - **`tree -L 2 -pugsh`:** Displays a visual tree up to 2 levels deep with permissions (`-p`), user (`-u`), group (`-g`), and human sizes (`-h`).
+
+→ [[what are magic bytes]]
 
 ```bash
 # Machine-readable single-line stat output for scripts:
