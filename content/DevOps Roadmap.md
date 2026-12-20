@@ -8,16 +8,13 @@ category: DevOps Roadmap
 verified: 2026-12-17
 ---
 
-# DevOps Roadmap
-
-**Parent:** [[Linux Roadmap]]
 
 > [!info] The second track
 > DevOps builds on everything in the [[Linux Roadmap]]: a DevOps engineer is first a good Linux system administrator. This track is the outline for later. Its spines are planned pages with the topics they will cover and the Linux spines they build on. Each spine shows how ready you are for it, from the Linux notes you have learned.
 
 ## How this track works
 
-- **Linux first.** Your daily plan, mixed review and the dashboard follow the Linux track until you switch the active track on this page.
+- **Linux first.** Your daily plan, mixed review and the dashboard follow the Linux track until you switch the track your daily plan follows at the top of the home page.
 - **Planned spines** are greyed out in the menus and kept out of your plan and statistics until you start writing them: remove `planned: true` from the spine's frontmatter.
 - **Ready when**: a spine counts as ready when 80% of the notes in each Linux spine it builds on are marked Learned.
 - **Start anytime:** [[D01 - Git and Version Control]] is open now. Git is daily sysadmin work too.

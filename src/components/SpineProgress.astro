@@ -1,22 +1,11 @@
 ---
 // Progress per spine (topics, tasks, cards), what you are learning now and a
-// backup of your progress. Shown on the home page as #progress.
+// backup of your progress. The per-spine rows are drawn into each
+// [data-spines=<track>] element and the totals into #kpis, on the home page.
 import Icon from './Icon.astro';
 ---
 
-<section class="spine-progress-sec" id="progress" data-pagefind-ignore>
-  <div class="page-head">
-    <h2>Progress by spine</h2>
-    <div class="row-btns">
-      <span class="muted sync-status" data-sync-status></span>
-      <button class="chip" id="sync-now"><Icon name="sync" size={18} /> Sync now</button>
-    </div>
-  </div>
-
-  <p class="muted exam-intro" id="kpis">Loading…</p>
-
-  <div class="spine-progress" id="spines"></div>
-
+<section class="spine-progress-sec" data-pagefind-ignore>
   <h2 class="section-title">Learning right now</h2>
   <div class="card-grid" id="learning"></div>
 
@@ -63,7 +52,7 @@ import Icon from './Icon.astro';
       const due = cards.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).length;
 
       // the totals, streak and today's plan live on the dashboard; this page is the detail per spine
-      $('kpis').innerHTML =
+      if (document.getElementById('kpis')) $('kpis').innerHTML =
         `${learned} of ${topics.length} topics learned (${learning.length} in progress), ${checksDone} of ${checksTotal} hands-on tasks done, ${mastered} of ${cards.length} flashcards mastered (${seen} seen). ` +
         `Today's plan, your streak and exam readiness are on the <a href="/dashboard/">dashboard</a>${due ? `; ${due} card${due === 1 ? ' is' : 's are'} due in a <a href="/mix/">mixed review</a>` : ''}.`;
 
@@ -78,13 +67,9 @@ import Icon from './Icon.astro';
           }
           return spineRow(sp);
         };
-      $('spines').innerHTML = tracks
-        .map((t, i) => {
-          const list = spines.filter((sp) => sp.track === t.id);
-          if (!list.length) return '';
-          return (i ? `<h3 class="track-head"><a href="${t.url}">${esc(t.name)} track</a></h3>` : '') + list.map(row).join('');
-        })
-        .join('');
+      for (const box of document.querySelectorAll<HTMLElement>('[data-spines]')) {
+        box.innerHTML = spines.filter((sp) => sp.track === box.dataset.spines).map(row).join('');
+      }
       function spineRow(sp: Sp) {
         {
           const ns = topics.filter((n) => n.spine === sp.title);
@@ -112,7 +97,7 @@ import Icon from './Icon.astro';
     subscribe(() => {
       render();
     });
-    $('sync-now').addEventListener('click', () => sync());
+    document.getElementById('sync-now')?.addEventListener('click', () => sync());
 
     $('export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(getState(), null, 1)], { type: 'application/json' });

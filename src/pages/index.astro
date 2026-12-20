@@ -1,9 +1,112 @@
 ---
-import { getEntry } from 'astro:content';
-import Note from '../components/Note.astro';
+// Home page: the three tracks (Linux, DevOps, Security) in one place, one tab
+// at a time. Each panel holds the track's index note, its progress by spine and
+// its visual roadmap. The hash picks the tab: #linux, #devops, #security
+// (also #roadmap-<track> and #progress, from older links).
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RoadmapCanvas from '../components/RoadmapCanvas.astro';
+import SpineProgress from '../components/SpineProgress.astro';
+import { getSite } from '../lib/site.mjs';
 
-const entry = await getEntry('notes', 'index');
-if (!entry) throw new Error('content/Linux Roadmap.md is missing');
+const site = getSite();
+const notes = await getCollection('notes');
+const panels = await Promise.all(
+  site.tracks.map(async (t: any) => {
+    const entry = notes.find((e: any) => (e.data.title || '') === t.index) || (t.id === 'linux' ? notes.find((e: any) => e.id === 'index') : null);
+    if (!entry) throw new Error(`content/${t.index}.md is missing`);
+    const { Content } = await render(entry);
+    return { t, Content, count: site.spinesOf(t.id).length, written: site.spinesOf(t.id).filter((s: any) => !s.planned).length };
+  }),
+);
 ---
 
-<Note entry={entry} />
+<Base title="SysAdmin Learning Path" description="A self-study path to a Linux sysadmin job, with DevOps and Security tracks: notes, labs, flashcards and progress." current="Linux Roadmap" wide>
+  <div class="page-head">
+    <h1>SysAdmin Learning Path</h1>
+    <div class="row-btns">
+      <span class="muted sync-status" data-sync-status></span>
+      <button class="chip" id="sync-now"><Icon name="sync" size={18} /> Sync now</button>
+    </div>
+  </div>
+  <p class="muted exam-intro" id="kpis">Loading…</p>
+
+  <div class="home-tabs" role="tablist" aria-label="Tracks">
+    {
+      panels.map(({ t, count, written }, i) => (
+        <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={String(i === 0)} data-tab={t.id}>
+          <span class="home-tab-name">{t.name}</span>
+          <span class="home-tab-sub">{written === count ? `${count} spines` : `${written} of ${count} spines written`}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="track-switch" data-pagefind-ignore>
+    <span class="muted">Your daily plan follows</span>
+    <div class="segmented small" id="track-pick" role="group" aria-label="Active track">
+      {site.tracks.map((t: any) => <button type="button" data-track={t.id}>{t.name}</button>)}
+    </div>
+  </div>
+
+  {
+    panels.map(({ t, Content }, i) => (
+      <section class="home-panel" id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+        <article class="note-body home-desc" data-pagefind-body data-pagefind-meta={`title:${t.name} track`}>
+          <Content />
+        </article>
+        <h2 class="section-title">Progress by spine</h2>
+        <div class="spine-progress" data-spines={t.id}></div>
+        <RoadmapCanvas track={t.id} />
+      </section>
+    ))
+  }
+
+  <SpineProgress />
+
+  <script>
+    import { subscribe, getState } from '../lib/progress-client';
+    import { activeTrack, setActiveTrack, type TrackId } from '../lib/tracks';
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const ids = tabs.map((b) => b.dataset.tab!);
+    function show(id: string, push = false) {
+      if (!ids.includes(id)) id = ids[0];
+      for (const b of tabs) {
+        const on = b.dataset.tab === id;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById('panel-' + b.dataset.tab)!.hidden = !on;
+      }
+      if (push) history.replaceState(null, '', '#' + id);
+      dispatchEvent(new Event('resize')); // roadmap canvases fit themselves to their now-visible width
+    }
+    function fromHash() {
+      const h = location.hash.slice(1);
+      const m = h.match(/^roadmap-(\w+)$/);
+      if (m) {
+        show(m[1]);
+        requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
+      } else if (ids.includes(h)) show(h);
+      else if (h === 'progress') show(activeTrack(getState()));
+      else if (!h) show(activeTrack(getState()));
+    }
+    tabs.forEach((b, i) =>
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        n.focus();
+        show(n.dataset.tab!, true);
+      }),
+    );
+    tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!, true)));
+    addEventListener('hashchange', fromHash);
+    fromHash();
+
+    const picks = document.querySelectorAll<HTMLButtonElement>('#track-pick [data-track]');
+    const paint = () => picks.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.track === activeTrack(getState()))));
+    picks.forEach((b) => b.addEventListener('click', () => setActiveTrack(b.dataset.track as TrackId)));
+    subscribe(paint);
+    paint();
+  </script>
+</Base>

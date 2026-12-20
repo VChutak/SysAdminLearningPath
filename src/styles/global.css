@@ -1973,3 +1973,16 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .ex-we-tab { width: 100%; font-size: var(--fs-xs); border-collapse: collapse; }
 .ex-we-tab th, .ex-we-tab td { text-align: left; vertical-align: top; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--md-outline-variant); }
 .ex-we-v { font-family: var(--mono); overflow-wrap: anywhere; max-width: 22em; }
+
+/* Home: track tabs */
+.home-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--md-outline-variant); margin: var(--space-6) 0 var(--space-4); }
+.home-tabs button { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-2); background: none; border: 0; border-bottom: 3px solid transparent; color: var(--md-on-surface-variant); font: inherit; cursor: pointer; min-width: 0; }
+.home-tabs button:hover { background: color-mix(in srgb, var(--md-on-surface) var(--tint-hover), transparent); }
+.home-tabs button[aria-selected='true'] { color: var(--md-primary); border-bottom-color: var(--md-primary); }
+.home-tab-name { font-weight: var(--fw-medium); font-size: var(--fs-lg); }
+.home-tab-sub { font-size: var(--fs-xs); color: var(--md-on-surface-variant); text-align: center; }
+.home-panel { margin-top: var(--space-4); }
+.home-panel[hidden] { display: none; }
+.home-desc { max-width: none; }
+.home-panel .roadmap-sec { margin-top: var(--space-10); }
+@media (max-width: 600px) { .home-tab-name { font-size: var(--fs-md); } }

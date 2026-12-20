@@ -8,16 +8,13 @@ category: Security Roadmap
 verified: 2026-12-18
 ---
 
-# Security Roadmap
-
-**Parent:** [[Linux Roadmap]]
 
 > [!info] The third track
 > Cybersecurity, from the defender's side first: the jobs most people enter through are SOC analyst and security-minded sysadmin roles. Like DevOps, it builds on the [[Linux Roadmap]]: you defend systems you understand. Planned spines are outlines; [[S01 - Security Foundations]], [[S02 - Windows Endpoint & Server Security]], [[S03 - Active Directory & Entra ID]], [[S04 - Network Security Monitoring]] and [[S11 - AI-Enabled Attacks]] are written.
 
 ## How this track works
 
-- **Linux core first.** Networking, logs, troubleshooting and hardening are where defence starts. Pick this track under *After Linux* in the [[Linux Roadmap]] calendar, or switch your daily plan to it here.
+- **Linux core first.** Networking, logs, troubleshooting and hardening are where defence starts. Pick this track under *After Linux* in the study plan settings, or switch your daily plan to it at the top of the home page.
 - **Planned spines** stay out of your plan and statistics until they are written.
 - **Ready when**: a spine counts as ready when 80% of the notes in each spine it builds on are marked Learned.
 - **A lab you own.** Every attack technique here is practised only on machines you own or are allowed in writing to test.

@@ -14,8 +14,6 @@ import Reread from './Reread.astro';
 import Verify from './Verify.astro';
 import Checkpoint from './Checkpoint.astro';
 import Ready from './Ready.astro';
-import RoadmapCanvas from './RoadmapCanvas.astro';
-import SpineProgress from './SpineProgress.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -192,21 +190,6 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
     {isRunbook && <span hidden data-pagefind-filter="spine">Runbooks</span>}
     {spine && !isSpine && <span hidden data-pagefind-filter="spine">{spine}</span>}
     {!isIndex && <span hidden data-pagefind-filter="source">{isMine ? 'My notes' : 'Course'}</span>}
-    {
-      isIndex && (
-        <>
-        <h1>SysAdmin Learning Path</h1>
-        <nav class="roadmap-links" aria-label="Visual roadmaps" data-pagefind-ignore>
-          {site.tracks.map((t: any) => (
-            <a class="btn-tonal" href={`#roadmap-${t.id}`}>
-              <Icon name="map" size={18} /> {t.name} roadmap
-            </a>
-          ))}
-        </nav>
-        <SpineProgress />
-        </>
-      )
-    }
     <Content />
   </article>
   {Object.keys(lessonMap).length > 0 && <script type="application/json" id="lesson-cards" set:html={JSON.stringify(lessonMap)} />}
@@ -328,7 +311,6 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       }
     </nav>
   </div>
-  {isIndex && <div class="roadmaps">{site.tracks.map((t: any) => <RoadmapCanvas track={t.id} />)}</div>}
 </Base>
 
 <script>
