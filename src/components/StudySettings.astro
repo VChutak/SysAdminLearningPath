@@ -1,10 +1,18 @@
 ---
-// Study plan settings, in the settings sheet: start date, session length, weekly
+// Study plan settings, in the settings sheet: the track the daily plan follows, start date, session length, weekly
 // hours, study days, order, the track after Linux and the goal date. Saved as
 // synced prefs; the dashboard calendar re-renders when they change.
 ---
 
 <div class="study-settings">
+  <div class="cal-set">
+    <span class="cal-set-l" id="cs-track-l">Daily plan follows</span>
+    <div class="segmented" id="track-pick" role="group" aria-labelledby="cs-track-l">
+      <button type="button" data-track="linux">Linux</button>
+      <button type="button" data-track="devops">DevOps</button>
+      <button type="button" data-track="security">Security</button>
+    </div>
+  </div>
   <div class="field compact"><input type="date" id="cs-start" /><label for="cs-start">Start date</label></div>
   <div class="ss-pair">
     <div class="field compact"><input type="number" id="cs-session" min="10" max="600" step="5" placeholder=" " /><label for="cs-session">Minutes a session</label></div>
@@ -96,4 +104,13 @@
     });
   fill();
   subscribe(fill);
+
+  // the track your daily plan, mixed review and dashboard follow
+  import { getState } from '../lib/progress-client';
+  import { activeTrack, setActiveTrack, type TrackId } from '../lib/tracks';
+  const picks = document.querySelectorAll<HTMLButtonElement>('#track-pick [data-track]');
+  const paintTrack = () => picks.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.track === activeTrack(getState()))));
+  picks.forEach((b) => b.addEventListener('click', () => setActiveTrack(b.dataset.track as TrackId)));
+  subscribe(paintTrack);
+  paintTrack();
 </script>

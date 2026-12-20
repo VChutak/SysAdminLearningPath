@@ -42,12 +42,6 @@ const panels = await Promise.all(
       ))
     }
   </div>
-  <div class="track-switch" data-pagefind-ignore>
-    <span class="muted">Your daily plan follows</span>
-    <div class="segmented small" id="track-pick" role="group" aria-label="Active track">
-      {site.tracks.map((t: any) => <button type="button" data-track={t.id}>{t.name}</button>)}
-    </div>
-  </div>
 
   {
     panels.map(({ t, Content }, i) => (
@@ -65,8 +59,8 @@ const panels = await Promise.all(
   <SpineProgress />
 
   <script>
-    import { subscribe, getState } from '../lib/progress-client';
-    import { activeTrack, setActiveTrack, type TrackId } from '../lib/tracks';
+    import { getState } from '../lib/progress-client';
+    import { activeTrack } from '../lib/tracks';
     const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
     const ids = tabs.map((b) => b.dataset.tab!);
     function show(id: string, push = false) {
@@ -103,10 +97,5 @@ const panels = await Promise.all(
     addEventListener('hashchange', fromHash);
     fromHash();
 
-    const picks = document.querySelectorAll<HTMLButtonElement>('#track-pick [data-track]');
-    const paint = () => picks.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.track === activeTrack(getState()))));
-    picks.forEach((b) => b.addEventListener('click', () => setActiveTrack(b.dataset.track as TrackId)));
-    subscribe(paint);
-    paint();
   </script>
 </Base>

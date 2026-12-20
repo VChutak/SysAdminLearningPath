@@ -14,7 +14,7 @@ verified: 2026-12-17
 
 ## How this track works
 
-- **Linux first.** Your daily plan, mixed review and the dashboard follow the Linux track until you switch the track your daily plan follows at the top of the home page.
+- **Linux first.** Your daily plan, mixed review and the dashboard follow the Linux track until you switch the track your daily plan follows in Settings.
 - **Planned spines** are greyed out in the menus and kept out of your plan and statistics until you start writing them: remove `planned: true` from the spine's frontmatter.
 - **Ready when**: a spine counts as ready when 80% of the notes in each Linux spine it builds on are marked Learned.
 - **Start anytime:** [[D01 - Git and Version Control]] is open now. Git is daily sysadmin work too.

@@ -14,7 +14,7 @@ verified: 2026-12-18
 
 ## How this track works
 
-- **Linux core first.** Networking, logs, troubleshooting and hardening are where defence starts. Pick this track under *After Linux* in the study plan settings, or switch your daily plan to it at the top of the home page.
+- **Linux core first.** Networking, logs, troubleshooting and hardening are where defence starts. Pick this track under *After Linux* in the study plan settings, or switch your daily plan to it in Settings.
 - **Planned spines** stay out of your plan and statistics until they are written.
 - **Ready when**: a spine counts as ready when 80% of the notes in each spine it builds on are marked Learned.
 - **A lab you own.** Every attack technique here is practised only on machines you own or are allowed in writing to test.

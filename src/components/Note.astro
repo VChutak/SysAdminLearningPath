@@ -131,20 +131,6 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
       </a>
     )
   }
-  {
-    isTrackIndex && (
-      <div class="track-switch" data-pagefind-ignore>
-        <span class="muted">Your daily plan follows</span>
-        <div class="segmented small" id="track-pick" role="group" aria-label="Active track">
-          {site.tracks.map((t: any) => (
-            <button type="button" data-track={t.id}>
-              {t.name}
-            </button>
-          ))}
-        </div>
-      </div>
-    )
-  }
   {!isRunbook && !isIndex && !isTrackIndex && <Ready title={title} />}
 
   {
@@ -313,15 +299,3 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
   </div>
 </Base>
 
-<script>
-  // the active-track switch on a track's index page
-  import { subscribe, getState } from '../lib/progress-client';
-  import { activeTrack, setActiveTrack, type TrackId } from '../lib/tracks';
-  const btns = document.querySelectorAll<HTMLButtonElement>('#track-pick [data-track]');
-  if (btns.length) {
-    const paint = () => btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.track === activeTrack(getState()))));
-    btns.forEach((b) => b.addEventListener('click', () => setActiveTrack(b.dataset.track as TrackId)));
-    subscribe(paint);
-    paint();
-  }
-</script>
