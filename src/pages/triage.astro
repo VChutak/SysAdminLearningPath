@@ -99,6 +99,7 @@ const alerts = raw.map((a: any) => {
 
   <script>
     import { getState, subscribe, update, today, now, logActivity } from '../lib/progress-client';
+    import { ico } from '../lib/icons';
     type A = { id: string; title: string; source: string; severity: string; host: string; context?: string; evidence: string; verdict: string; actions: string[]; tells: string[]; why: string; notes: { t: string; u: string }[] };
     const alerts: A[] = JSON.parse(document.getElementById('tri-data')!.textContent || '[]');
     const $ = (id: string) => document.getElementById(id)!;
@@ -202,7 +203,7 @@ const alerts = raw.map((a: any) => {
       const best = a.actions[0];
       $('tri-out').className = 'tri-verdict ' + (ok ? 'ok' : 'bad');
       $('tri-out').innerHTML =
-        `<b>${ok ? '✓ Right' : '✗ Not quite'}</b> <span class="muted">in ${secs} s</span><br>` +
+        `<b>${ok ? ico('check') + ' Right' : ico('close') + ' Not quite'}</b> <span class="muted">in ${secs} s</span><br>` +
         `Verdict: <b>${VL[a.verdict]}</b>${vOk ? '' : ` (you said ${VL[pick.v]})`}. ` +
         `Action: <b>${AL[best]}</b>${a.actions.length > 1 ? ` (also fine: ${a.actions.slice(1).map((x) => AL[x]).join(', ')})` : ''}${aOk ? '' : ` (you said ${AL[pick.a]})`}.`;
       $('tri-tells').innerHTML = a.tells.map((t) => `<li>${esc(t)}</li>`).join('');

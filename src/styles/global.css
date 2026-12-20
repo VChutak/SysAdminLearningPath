@@ -1972,3 +1972,8 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .home-desc { max-width: none; }
 .home-panel .roadmap-sec { margin-top: var(--space-10); }
 @media (max-width: 600px) { .home-tab-name { font-size: var(--fs-md); } }
+
+/* inline Material Symbols built in scripts (src/lib/icons) */
+.ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: currentColor; flex-shrink: 0; }
+.ico-check { color: var(--md-primary); }
+.ico-close { color: var(--md-error); }

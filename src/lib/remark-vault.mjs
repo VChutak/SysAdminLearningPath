@@ -1,3 +1,4 @@
+import { PATHS } from './icons';
 // Remark plugin that makes Obsidian notes render properly:
 //  - [[wikilinks]] / [[target|alias]] / [[target#heading]] / ![[embeds]]
 //  - > [!type]± Title  callouts (collapsible ones become <details>)
@@ -66,6 +67,21 @@ function transformText(node, index, parent) {
   }
   if (!out.length) return;
   if (last < value.length) out.push({ type: 'text', value: value.slice(last) });
+  parent.children.splice(index, 1, ...out);
+  return index + out.length;
+}
+
+// ✓ and ✗ in prose become Material Symbols icons (code blocks keep the characters)
+const SYM = { '✓': ['check', 'yes'], '✗': ['close', 'no'] };
+function symbolIcons(node, index, parent) {
+  if (!/[✓✗]/.test(node.value)) return;
+  const out = [];
+  for (const part of node.value.split(/([✓✗])/)) {
+    if (!part) continue;
+    const sym = SYM[part];
+    if (!sym) { out.push({ type: 'text', value: part }); continue; }
+    out.push({ type: 'symIcon', data: { hName: 'svg', hProperties: { className: ['ico', 'ico-' + sym[0]], viewBox: '0 -960 960 960', role: 'img', ariaLabel: sym[1] }, hChildren: [{ type: 'element', tagName: 'path', properties: { d: PATHS[sym[0]] }, children: [] }] } });
+  }
   parent.children.splice(index, 1, ...out);
   return index + out.length;
 }
@@ -305,6 +321,7 @@ export default function remarkVault() {
     calloutify(tree);
     youtubeify(tree);
     walk(tree, transformText);
+    walk(tree, symbolIcons);
   };
 }
 

@@ -44,6 +44,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
 </section>
 
 <script>
+  import { ico } from '../lib/icons';
   import { getState, update, now, today, logActivity, subscribe } from '../lib/progress-client';
   import { schedule, type Grade } from '../lib/srs';
   import { addCopyButton } from '../lib/study-ui';
@@ -102,7 +103,7 @@ const cards = (await getStudy()).cards.filter((c: any) => c.slug === slug).map((
         return;
       }
       $('cp-result').textContent = score + 'It counts as Learned when both of these are true:';
-      const li = (ok: boolean, t: string) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</li>`;
+      const li = (ok: boolean, t: string) => `<li class="${ok ? 'ok' : ''}">${ok ? ico('check') : ico('circle')} ${t}</li>`;
       $('cp-left').innerHTML =
         (p.total ? li(p.tasksAll, `Hands-on tasks done: ${Math.min(p.done, p.total)} of ${p.total}`) : '') +
         li(p.recall, p.cards

@@ -78,6 +78,7 @@ const realCount = fs.readdirSync('lab/breakfix').filter((f) => f.endsWith('.sh')
 
   <script>
     import { getState, subscribe } from '../lib/progress-client';
+    import { ico } from '../lib/icons';
     type T = { id: string; t: string };
     let tasks: T[] = [];
     function render() {
@@ -88,7 +89,7 @@ const realCount = fs.readdirSync('lab/breakfix').filter((f) => f.endsWith('.sh')
         const t = tasks.find((x) => x.t === `Lab ${li.dataset.lab} passed`);
         const ok = !!(t && s.checks[t.id]);
         li.classList.toggle('done', ok);
-        li.querySelector('.lab-state')!.textContent = ok ? '✓' : '';
+        li.querySelector('.lab-state')!.innerHTML = ok ? ico('check') : '';
         if (ok) done++;
       }
       document.getElementById('lab-count')!.textContent = `${done} of ${items.length} passed`;

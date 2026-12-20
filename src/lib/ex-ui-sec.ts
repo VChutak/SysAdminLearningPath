@@ -2,6 +2,7 @@
 // winevent: paste a Windows event (XML from Get-WinEvent/wevtutil, or the
 // "Name: Value" text Event Viewer shows) and read every field in plain English,
 // with the details a SOC analyst would flag.
+import { ico } from './icons';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -347,7 +348,7 @@ function winEventExplorer(el: HTMLElement) {
     out.innerHTML = `
       <p class="ex-we-title"><b>${e.id}</b> ${esc(info?.name || 'Event not in this reader\'s list')} <span class="muted">${esc(e.channel)}${e.computer ? ' · ' + esc(e.computer) : ''}${e.time ? ' · ' + esc(e.time) : ''}</span></p>
       ${info ? `<p class="ex-note">${esc(info.what)}</p>` : ''}
-      <ul class="ex-we-flags">${flags.map((f) => `<li class="${f.level}"><b>${f.level === 'bad' ? '✗' : f.level === 'warn' ? '!' : '○'}</b> ${esc(f.text)}</li>`).join('')}</ul>
+      <ul class="ex-we-flags">${flags.map((f) => `<li class="${f.level}"><b>${ico(f.level === 'bad' ? 'close' : f.level === 'warn' ? 'priority' : 'circle')}</b> ${esc(f.text)}</li>`).join('')}</ul>
       <div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody>
       ${rows.map(([k, v, m]) => `<tr><td><code>${esc(k)}</code></td><td class="ex-we-v">${esc(v)}</td><td>${esc(m)}</td></tr>`).join('')}
       </tbody></table></div>`;

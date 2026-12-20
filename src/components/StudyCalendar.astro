@@ -59,6 +59,7 @@ import Icon from './Icon.astro';
 
 
   <script>
+  import { ico } from '../lib/icons';
     import { getState, subscribe, today, setPref } from '../lib/progress-client';
     import { compute, fmtDay, fmtMin, unitName, partLabel, paceText, milestone, shortStep, type Cal, type CalData } from '../lib/calendar-client';
     import { DAY_MS, DEFAULTS, MAX_HOURS, dayFromISO, isoOf, mondayOf, isStudyDay, hoursToReach, doneDay, sessionMinutes, toICS, readSettings, unitDone } from '../lib/schedule';
@@ -255,7 +256,7 @@ import Icon from './Icon.astro';
           const plan = byDay.get(d);
           const mls = msBy.get(d);
           const cls = ['cal-c', inMonth ? '' : 'out', d === cal.t ? 'today' : '', d < cal.t ? 'past' : '', plan ? 'study' : '', d === picked ? 'sel' : '', wsel ? 'wsel' : '', mls ? 'ms' : ''].filter(Boolean).join(' ');
-          const sub = plan ? `${Math.round((plan.learn + plan.review) / 5) * 5}m` : d < cal.t && act.has(d) ? '✓' : '';
+          const sub = plan ? `${Math.round((plan.learn + plan.review) / 5) * 5}m` : d < cal.t && act.has(d) ? ico('check') : '';
           const label = `${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}${plan ? `, ${fmtMin(plan.learn + plan.review)}: ${plan.slots.map((s) => unitName(s.unit)).join(', ')}` : d < cal.t && act.has(d) ? ', studied' : ''}${mls ? `. Milestone: ${mls.join(', ')}` : ''}`;
           cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${esc(label)}"${d === picked ? ' aria-current="date"' : ''}><span class="cal-n">${new Date(d * DAY_MS).getUTCDate()}</span>${sub ? `<span class="cal-s">${sub}</span>` : ''}${plan ? `<span class="cal-t">${esc(unitName(plan.slots[0].unit))}</span>` : ''}${mls ? '<span class="cal-dot" aria-hidden="true"></span>' : ''}</button>`;
         }
@@ -332,9 +333,9 @@ import Icon from './Icon.astro';
         body = `<ul class="cal-slots">${plan.slots
           .map((s) => {
             const done = isToday ? cal.slotDone(s) : 0;
-            return `<li class="${done >= 1 ? 'done' : ''}"><span class="cal-state" aria-hidden="true">${done >= 1 ? '✓' : '○'}</span><a href="${esc(s.unit.url)}">${esc(unitName(s.unit))}</a><span class="muted">${fmtMin(s.m)}${partLabel[s.part] ? ` · ${partLabel[s.part]}` : ''}${s.unit.later ? ' · later' : ''}${isToday && done > 0 && done < 1 ? ` · ${Math.round(done * 100)}% done today` : ''}</span></li>`;
+            return `<li class="${done >= 1 ? 'done' : ''}"><span class="cal-state" aria-hidden="true">${done >= 1 ? ico('check') : ico('circle')}</span><a href="${esc(s.unit.url)}">${esc(unitName(s.unit))}</a><span class="muted">${fmtMin(s.m)}${partLabel[s.part] ? ` · ${partLabel[s.part]}` : ''}${s.unit.later ? ' · later' : ''}${isToday && done > 0 && done < 1 ? ` · ${Math.round(done * 100)}% done today` : ''}</span></li>`;
           })
-          .join('')}<li><span class="cal-state" aria-hidden="true">○</span><a href="/mix/">Mixed review</a><span class="muted">${fmtMin(plan.review)}</span></li></ul>
+          .join('')}<li><span class="cal-state" aria-hidden="true">${ico('circle')}</span><a href="/mix/">Mixed review</a><span class="muted">${fmtMin(plan.review)}</span></li></ul>
           ${isToday || d === cal.from ? `<p class="muted cal-15"><b>Only 15 minutes?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(plan.slots[0].unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</p>` : ''}`;
       } else if (d < cal.t) body = `<p class="muted">${activityDays().has(d) ? 'You studied this day.' : 'Nothing logged this day.'} The calendar only plans from today on.</p>`;
       else if (!isStudyDay(cal.st, d)) body = `<p class="muted">Not a study day. Anything you do today puts you ahead.</p>`;
