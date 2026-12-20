@@ -1,6 +1,6 @@
 ---
 // Renders a track's Obsidian canvas (JSON Canvas) as an interactive map.
-import Base from '../layouts/Base.astro';
+// Shown at the bottom of the home page, one section per track (#roadmap-<id>).
 import Icon from './Icon.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkVault from '../lib/remark-vault.mjs';
@@ -60,21 +60,18 @@ const edges = (canvas.edges || [])
   .filter(Boolean);
 ---
 
-<Base title={tr.id === 'linux' ? 'Visual Roadmap' : `Visual Roadmap: ${tr.name}`} description={`The ${tr.name} roadmap as a map: its spines and the topics under them.`} current={null} wide>
+<section class="roadmap-sec" id={`roadmap-${tr.id}`} data-pagefind-ignore>
   <div class="roadmap-head">
-    <h1>Visual Roadmap</h1>
+    <h2>{tr.name} roadmap</h2>
     <div class="zoom">
-      <button class="icon-btn" data-z="-1" aria-label="Zoom out"><Icon name="remove" /></button>
-      <button class="chip" data-z="0">Fit</button>
-      <button class="icon-btn" data-z="1" aria-label="Zoom in"><Icon name="add" /></button>
+      <button type="button" class="icon-btn" data-z="-1" aria-label="Zoom out"><Icon name="remove" /></button>
+      <button type="button" class="chip" data-z="0">Fit</button>
+      <button type="button" class="icon-btn" data-z="1" aria-label="Zoom in"><Icon name="add" /></button>
     </div>
   </div>
-  <div class="segmented small roadmap-tracks" role="group" aria-label="Track">
-    {TRACKS.map((t) => <a href={t.id === 'linux' ? '/roadmap/' : `/roadmap/${t.id}/`} class="seg-link" aria-selected={String(t.id === tr.id)}>{t.name}</a>)}
-  </div>
-  <p class="muted">The Obsidian canvas, rendered live from <code>content/{tr.canvas}</code>. Click any topic to open it.</p>
-  <div class="canvas-wrap" id="canvas-wrap">
-    <div class="canvas" id="canvas" style={`width:${W}px;height:${H}px`}>
+  <p class="muted">The Obsidian canvas, rendered from <code>content/{tr.canvas}</code>. Click any topic to open it.</p>
+  <div class="canvas-wrap">
+    <div class="canvas" style={`width:${W}px;height:${H}px`}>
       <svg class="edges" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {edges.map((e: any) => <path d={e.d} class={`c${e.color || 0}`} />)}
       </svg>
@@ -96,22 +93,24 @@ const edges = (canvas.edges || [])
       }
     </div>
   </div>
+</section>
 
-  <script>
-    const wrap = document.getElementById('canvas-wrap')!;
-    const canvas = document.getElementById('canvas')!;
+<script>
+  for (const sec of document.querySelectorAll<HTMLElement>('.roadmap-sec')) {
+    const wrap = sec.querySelector<HTMLElement>('.canvas-wrap')!;
+    const canvas = sec.querySelector<HTMLElement>('.canvas')!;
     const baseW = canvas.offsetWidth;
     let z = 1;
     const fit = () => Math.min(1, wrap.clientWidth / baseW);
     const apply = () => ((canvas.style as any).zoom = String(z));
     z = Math.max(fit(), Math.min(1, 0.85));
     apply();
-    document.querySelectorAll<HTMLButtonElement>('[data-z]').forEach((b) =>
+    sec.querySelectorAll<HTMLButtonElement>('[data-z]').forEach((b) =>
       b.addEventListener('click', () => {
         const d = Number(b.dataset.z);
         z = d === 0 ? fit() : Math.max(0.2, Math.min(2, z * (d > 0 ? 1.25 : 0.8)));
         apply();
       }),
     );
-  </script>
-</Base>
+  }
+</script>

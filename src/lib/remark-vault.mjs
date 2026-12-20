@@ -32,9 +32,9 @@ function wikiNode(embed, inner) {
   } else {
     const title = resolveTitle(target);
     if (title === '__CANVAS__') {
-      // each track's canvas has its own map page
+      // each track's canvas is drawn at the bottom of the home page
       const tr = TRACKS.find((t) => t.canvas.toLowerCase() === String(target).trim().toLowerCase());
-      url = tr && tr.id !== 'linux' ? `/roadmap/${tr.id}/` : '/roadmap/';
+      url = `/#roadmap-${tr ? tr.id : 'linux'}`;
     } else if (title) {
       url = urlFor(title) + (heading ? '#' + new GithubSlugger().slug(heading.trim()) : '');
     } else {

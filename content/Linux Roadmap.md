@@ -11,15 +11,6 @@ category: Linux Roadmap
 verified: 2026-12-17
 ---
 
-# Linux Roadmap Master Index
-
-**Canvas:** [[Linux-Roadmap.canvas|Visual Roadmap]]
-
-> [!info] Roadmap Overview
-> This index tracks all 22 primary yellow spine nodes from the **Linux Roadmap** (`roadmap.sh/linux`), organized in sequential flow from basic terminal navigation through processes, storage, networking and containers, up to security, automation, monitoring, backups and the cloud.
-
----
-
 ## Spine Progression (Sequential Learning Path)
 
 1. [[01 - Navigation Basics]] — `pwd`, `ls`, `cd`, `mkdir`, `rm`, `cp`, `mv`, and the Linux Filesystem Hierarchy Standard (`FHS`)
