@@ -73,30 +73,6 @@ import TerminalPanel from '../components/TerminalPanel.astro';
       <button class="icon-btn only-mobile" id="nav-toggle" aria-label="Toggle navigation"><Icon name="menu" /></button>
       <a class="brand" href="/"><span class="logo">$_</span><span>SysAdmin<b>Path</b></span></a>
       <nav class="topnav">
-        <div class="mega">
-          <button class="mega-btn" id="mega-btn" aria-expanded="false" aria-controls="mega-panel">Spines <Icon name="expand" size={20} /></button>
-          <div class="mega-panel" id="mega-panel" hidden>
-            {
-              navSpines.map((s: any) => {
-                if (s.header)
-                  return (
-                    <a class="mega-track" href={s.header.note?.url || '/'}>
-                      {s.header.name} track
-                    </a>
-                  );
-                const p = spineParts(s.title);
-                const count = subtree(s.title).length;
-                return (
-                  <a href={s.url} class:list={['mega-item', { active: s.title === currentSpine, 'is-planned': s.planned }]}>
-                    <span class="num">{p.num}</span>
-                    <span class="name">{p.name}</span>
-                    <span class="count" data-spine-count={s.slug}>{count}</span>
-                  </a>
-                );
-              })
-            }
-          </div>
-        </div>
         <a href="/mix/" class:list={[{ active: path.startsWith('/mix') }]}>Mixed review</a>
         <a href="/review/" class:list={[{ active: path.startsWith('/review') }]}>Flashcards <span class="badge" data-due-badge hidden></span></a>
         <a href="/drill/" class:list={[{ active: path.startsWith('/drill') }]}>Drill</a>
@@ -317,21 +293,6 @@ import TerminalPanel from '../components/TerminalPanel.astro';
       document.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         if (document.body.classList.contains('nav-open') && !t.closest('#sidebar') && !t.closest('#nav-toggle') && !t.closest('#bb-notes')) document.body.classList.remove('nav-open');
-      });
-
-      // mega menu
-      const megaBtn = document.getElementById('mega-btn')!;
-      const megaPanel = document.getElementById('mega-panel')!;
-      const setMega = (open: boolean) => {
-        megaPanel.hidden = !open;
-        megaBtn.setAttribute('aria-expanded', String(open));
-      };
-      megaBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setMega(megaPanel.hidden);
-      });
-      document.addEventListener('click', (e) => {
-        if (!megaPanel.contains(e.target as Node)) setMega(false);
       });
 
       // search (Pagefind UI, loaded on demand)
