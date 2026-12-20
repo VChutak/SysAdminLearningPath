@@ -23,6 +23,14 @@ phone), and sign in with the same account: <https://tailscale.com/download>.
 In the Tailscale admin console, under **DNS**, turn on **MagicDNS** and
 **HTTPS certificates**. `tailscale serve` needs both.
 
+**Fedora** (Workstation 41 or newer):
+
+    sudo dnf config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
+    sudo dnf install -y tailscale
+    sudo systemctl enable --now tailscaled
+    sudo tailscale up
+    sudo tailscale set --operator=$USER     # run tailscale serve without sudo
+
 ## 2. ttyd and tmux
 
 Run these where the `lab` command runs.
@@ -66,6 +74,13 @@ Press Ctrl+` and you are in. The address syncs to your other devices; on your
 phone, open the terminal from the button in the top bar.
 
 ## Keep it running
+
+On a laptop, also stop it from sleeping while plugged in: GNOME Settings,
+Power, turn off Automatic Suspend. To keep it awake with the lid closed on
+power, add `HandleLidSwitchExternalPower=ignore` under `[Login]` in
+`/etc/systemd/logind.conf.d/lid.conf` and restart `systemd-logind` (this logs
+you out of the desktop). No firewalld or SELinux change is needed: ttyd
+listens on localhost and Tailscale connects to it from the same machine.
 
 On Linux, a user service starts it at login:
 
