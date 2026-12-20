@@ -63,7 +63,7 @@
           Source Network Address: 91.92.240.11
     4624  An account was successfully logged on   02:45:09
           Logon Type: 10   Account Name: j.novak   Source Network Address: 91.92.240.11
-    4672  Special privileges assigned to new logon   02:45:09   (none: standard user)
+    (no 4672 follows: j.novak is a standard user, not an admin)
   verdict: malicious
   actions: [contain, escalate]
   tells:

@@ -460,7 +460,8 @@ function findExplorer(el: HTMLElement) {
 import { SHELL_WIDGETS } from './ex-ui-shell.ts';
 import { SYS_WIDGETS } from './ex-ui-sys.ts';
 import { OPS_WIDGETS } from './ex-ui-ops.ts';
-const MORE: Record<string, (el: HTMLElement, args: string[], data: string) => void> = { ...SHELL_WIDGETS, ...SYS_WIDGETS, ...OPS_WIDGETS };
+import { SEC_WIDGETS } from './ex-ui-sec.ts';
+const MORE: Record<string, (el: HTMLElement, args: string[], data: string) => void> = { ...SHELL_WIDGETS, ...SYS_WIDGETS, ...OPS_WIDGETS, ...SEC_WIDGETS };
 for (const el of document.querySelectorAll<HTMLElement>('.explore[data-explore]')) {
   const [name, ...args] = (el.dataset.explore || '').split(/\s+/);
   const data = el.querySelector('.explore-data')?.textContent || '';

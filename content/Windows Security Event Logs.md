@@ -89,6 +89,11 @@ The main logs, in `C:\Windows\System32\winevt\Logs\*.evtx`:
 
 **Failure codes** in 4625 (the `SubStatus` field): `0xC000006A` wrong password for a real account, `0xC0000064` no such user, `0xC0000072` account disabled, `0xC0000234` account locked out, `0xC0000071` password expired. "Wrong password for a real account" thousands of times is guessing that knows the username.
 
+Try it: pick a sample or paste an event from your own Event Viewer (Details tab, XML View) and see what each field means and what an analyst would flag.
+
+```explore winevent
+```
+
 ---
 
 ## 3. Lab: Real Windows Logs on Linux

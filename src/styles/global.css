@@ -1933,9 +1933,12 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 
 /* Alert triage */
 .tri-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0; color: var(--md-on-surface-variant); font-size: var(--fs-sm); }
-.tri-card { background: var(--md-surface-container); border-radius: var(--shape-l); padding: var(--space-5); margin-bottom: var(--space-5); min-width: 0; }
+.tri-card { background: var(--md-surface-container); border-radius: var(--shape-l); padding: var(--space-6); margin-bottom: var(--space-5); min-width: 0; }
 .tri-head { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-sm); }
 .tri-timer { margin-left: auto; font-variant-numeric: tabular-nums; }
+.tri-new { margin-right: calc(-1 * var(--space-3)); }
+.tri-actions { margin-top: var(--space-6); }
+@media (max-width: 600px) { .tri-card { padding: var(--space-4); } }
 .tri-sev { text-transform: uppercase; font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .04em; padding: var(--space-1) var(--space-2); border-radius: var(--shape-s); background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .tri-sev[data-sev='high'], .tri-sev[data-sev='critical'] { background: color-mix(in srgb, var(--md-error) 22%, transparent); color: var(--md-error); }
 .tri-title { margin: var(--space-3) 0 var(--space-2); }
@@ -1943,7 +1946,7 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .tri-ctx { color: var(--md-on-surface-variant); }
 .tri-ev { overflow-x: auto; font-size: var(--fs-xs); margin: var(--space-4) 0; max-width: 100%; }
 .tri-ev code { white-space: pre; }
-.tri-q { font-weight: var(--fw-bold); margin: var(--space-4) 0 var(--space-2); }
+.tri-q { font-weight: var(--fw-bold); margin: var(--space-5) 0 var(--space-2); }
 .tri-seg { max-width: 520px; }
 .tri-seg button { flex: 1; }
 .tri-verdict { padding: var(--space-3) var(--space-4); border-radius: var(--shape-m); background: var(--md-surface-high); }
@@ -1951,3 +1954,17 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .tri-verdict.bad b:first-child { color: var(--md-error); }
 .tri-result h3 { margin-top: var(--space-4); }
 .tri-help { margin-top: var(--space-4); }
+
+/* Windows event reader */
+.ex-we-in { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: var(--fs-xs); background: var(--md-surface-low); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant); border-radius: var(--shape-s); padding: var(--space-2) var(--space-3); resize: vertical; }
+.ex-we-title { margin: var(--space-3) 0 0; }
+.ex-we-flags { list-style: none; padding: 0; margin: var(--space-3) 0 !important; font-size: var(--fs-sm); }
+.ex-we-flags li { padding: var(--space-1) 0; overflow-wrap: anywhere; }
+.ex-we-flags li b { display: inline-block; width: 1.4em; }
+.ex-we-flags .bad b { color: var(--md-error); }
+.ex-we-flags .warn b { color: var(--md-tertiary); }
+.ex-we-flags .ok b { color: var(--md-primary); }
+.ex-we-wrap { overflow-x: auto; }
+.ex-we-tab { width: 100%; font-size: var(--fs-xs); border-collapse: collapse; }
+.ex-we-tab th, .ex-we-tab td { text-align: left; vertical-align: top; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--md-outline-variant); }
+.ex-we-v { font-family: var(--mono); overflow-wrap: anywhere; max-width: 22em; }

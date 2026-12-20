@@ -18,6 +18,7 @@ const LABELS = {
   promql: 'PromQL rate() explorer',
   k8sres: 'Requests, limits and QoS',
   slo: 'Error budget calculator',
+  winevent: 'Windows event reader',
 };
 
 /** Heading text as Astro renders it (inline markdown stripped), for the anchor id. */
@@ -46,6 +47,7 @@ const DESC = {
   promql: 'Slide through a counter and see exactly how rate(), increase() and irate() are computed, resets and extrapolation included.',
   k8sres: 'Set CPU and memory requests and limits and see the QoS class, scheduling, throttling, OOMKilled and what the HPA decides.',
   slo: 'Pick an SLO and an error rate and see the error budget, allowed downtime, burn rate and which burn-rate alerts would fire.',
+  winevent: 'Paste a Windows event (XML or Event Viewer text) and read every field in plain English: logon types, failure codes, Kerberos ciphers, group SIDs, decoded -enc commands, and what to flag.',
   text: 'Run the command on sample data, toggle its options and see the output change as you type.',
 };
 const TEXT_DESC = {
@@ -54,7 +56,7 @@ const TEXT_DESC = {
   grep: 'Type a pattern, toggle -i, -v, -c and other flags, and see which sample lines match.',
   uniq: 'See why uniq only removes neighbouring duplicates, and how -c, -d and sort change that.',
 };
-const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress' };
+const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search' };
 
 let cache = null;
 export function widgetList(site) {

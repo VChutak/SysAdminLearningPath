@@ -47,6 +47,7 @@ const alerts = raw.map((a: any) => {
       <span class="tri-sev" id="tri-sev"></span>
       <span class="muted" id="tri-src"></span>
       <span class="tri-timer muted" id="tri-timer"></span>
+      <button type="button" class="btn-text tri-new" id="tri-new" title="Show a different alert"><Icon name="restart" size={18} /> New alert</button>
     </header>
     <h2 class="tri-title" id="tri-title"></h2>
     <p class="tri-host"><b>Asset:</b> <span id="tri-host"></span></p>
@@ -66,9 +67,8 @@ const alerts = raw.map((a: any) => {
         <button type="button" role="radio" data-v="escalate">Escalate</button>
         <button type="button" role="radio" data-v="contain">Contain now</button>
       </div>
-      <div class="row-btns">
+      <div class="row-btns tri-actions">
         <button type="submit" class="btn-filled" id="tri-submit" disabled><Icon name="check" size={18} /> Submit</button>
-        <button type="button" class="btn-text" id="tri-skip">Skip</button>
       </div>
     </form>
 
@@ -215,7 +215,13 @@ const alerts = raw.map((a: any) => {
     });
 
     $('tri-next').addEventListener('click', show);
-    $('tri-skip').addEventListener('click', () => { if (cur) queue.push(cur); show(); });
+    // a different alert now: put this one at the back; when nothing else is queued, draw from all alerts
+    $('tri-new').addEventListener('click', () => {
+      const was = cur;
+      if (!queue.length) build(true);
+      if (was) { queue = queue.filter((a) => a.id !== was.id); queue.push(was); }
+      show();
+    });
     $('tri-more').addEventListener('click', () => { build(true); show(); });
     subscribe(stats);
     build();
