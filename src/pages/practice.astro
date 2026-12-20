@@ -73,6 +73,9 @@ const realCount = fs.readdirSync('lab/breakfix').filter((f) => f.endsWith('.sh')
   <h2 class="section-title">Break-fix on real machines</h2>
   <p class="muted exam-intro">{realCount} of the <a href="/breakfix/">break-fix scenarios</a> can break a lab machine for real (marked "Real lab"). Open one, follow "Practice it on a real machine", and record your time and the hints you needed. Do each one again a week later: the time should drop.</p>
 
+  <h2 class="section-title">Security: alert triage</h2>
+  <p class="muted exam-intro">For the security track, the <a href="/triage/">alert triage queue</a> gives you SOC alerts with real log evidence (Suricata, Zeek, Windows and Sysmon events, auth.log, Entra sign-ins). Decide malicious, benign or false positive and what to do; the ones you miss come back the next day.</p>
+
   <script>
     import { getState, subscribe } from '../lib/progress-client';
     type T = { id: string; t: string };

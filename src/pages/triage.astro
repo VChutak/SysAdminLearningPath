@@ -1,0 +1,224 @@
+---
+// Alert triage queue: SOC-style alerts with real log evidence. Pick a verdict
+// and an action, then see the clues that decide it. Alerts you get wrong come
+// back sooner (meta key tri:<id> = { n: days until next showing, d: day answered }).
+// Alerts live in src/data/alerts.yaml.
+import fs from 'node:fs';
+import YAML from 'yaml';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite } from '../lib/site.mjs';
+import { resolveTitle } from '../lib/vault.mjs';
+
+const site = getSite();
+const VERDICTS = ['malicious', 'benign', 'false-positive'];
+const ACTIONS = ['close', 'escalate', 'contain'];
+const raw = YAML.parse(fs.readFileSync('src/data/alerts.yaml', 'utf8')) || [];
+const seen = new Set<string>();
+const alerts = raw.map((a: any) => {
+  for (const k of ['id', 'title', 'source', 'severity', 'host', 'evidence', 'verdict', 'actions', 'tells', 'why']) if (!a[k]) throw new Error(`alerts.yaml: ${a.id || a.title} needs ${k}`);
+  if (seen.has(a.id)) throw new Error(`alerts.yaml: duplicate id ${a.id}`);
+  seen.add(a.id);
+  if (!VERDICTS.includes(a.verdict)) throw new Error(`alerts.yaml: ${a.id} has verdict ${a.verdict}`);
+  for (const x of a.actions) if (!ACTIONS.includes(x)) throw new Error(`alerts.yaml: ${a.id} has action ${x}`);
+  const notes = (a.notes || []).map((t: string) => {
+    const n = site.byTitle.get(resolveTitle(t));
+    if (!n) throw new Error(`alerts.yaml: ${a.id} links a missing note "${t}"`);
+    return { t: n.title, u: n.url };
+  });
+  return { ...a, evidence: a.evidence.trimEnd(), notes };
+});
+---
+
+<Base title="Alert triage" description="Practise SOC triage: read the evidence, decide malicious, benign or false positive, and choose what to do." indexable={false}>
+  <div class="page-head">
+    <h1>Alert triage</h1>
+    <p class="muted sync-status" data-sync-status></p>
+  </div>
+  <p class="muted exam-intro">
+    The first job in a SOC is deciding, fast and with reasons, what an alert means. Each alert comes with the evidence an analyst would have.
+    Decide whether it is <b>malicious</b>, <b>benign</b> (it happened, but it is authorised or harmless) or a <b>false positive</b> (the rule
+    misfired), and what to do next. Alerts you get wrong come back the next day; the ones you get right come back later and later.
+  </p>
+  <div class="tri-stats" id="tri-stats"></div>
+
+  <section class="tri-card" id="tri-card" aria-live="polite">
+    <header class="tri-head">
+      <span class="tri-sev" id="tri-sev"></span>
+      <span class="muted" id="tri-src"></span>
+      <span class="tri-timer muted" id="tri-timer"></span>
+    </header>
+    <h2 class="tri-title" id="tri-title"></h2>
+    <p class="tri-host"><b>Asset:</b> <span id="tri-host"></span></p>
+    <p class="tri-ctx" id="tri-ctx"></p>
+    <pre class="tri-ev"><code id="tri-ev"></code></pre>
+
+    <form id="tri-form">
+      <p class="tri-q" id="tri-vl">Verdict</p>
+      <div class="segmented tri-seg" id="tri-verdict" role="radiogroup" aria-labelledby="tri-vl">
+        <button type="button" role="radio" data-v="malicious">Malicious</button>
+        <button type="button" role="radio" data-v="benign">Benign</button>
+        <button type="button" role="radio" data-v="false-positive">False positive</button>
+      </div>
+      <p class="tri-q" id="tri-al">Action</p>
+      <div class="segmented tri-seg" id="tri-action" role="radiogroup" aria-labelledby="tri-al">
+        <button type="button" role="radio" data-v="close">Close</button>
+        <button type="button" role="radio" data-v="escalate">Escalate</button>
+        <button type="button" role="radio" data-v="contain">Contain now</button>
+      </div>
+      <div class="row-btns">
+        <button type="submit" class="btn-filled" id="tri-submit" disabled><Icon name="check" size={18} /> Submit</button>
+        <button type="button" class="btn-text" id="tri-skip">Skip</button>
+      </div>
+    </form>
+
+    <section class="tri-result" id="tri-result" hidden>
+      <p class="tri-verdict" id="tri-out"></p>
+      <h3>What decides it</h3>
+      <ul id="tri-tells"></ul>
+      <p id="tri-why"></p>
+      <p class="drill-links" id="tri-notes"></p>
+      <div class="row-btns">
+        <button type="button" class="btn-filled" id="tri-next">Next alert <Icon name="arrow" size={18} /></button>
+      </div>
+    </section>
+  </section>
+
+  <section class="tri-card tri-done" id="tri-done" hidden>
+    <h2>Queue empty</h2>
+    <p class="muted" id="tri-done-msg"></p>
+    <div class="row-btns"><button type="button" class="btn-tonal" id="tri-more">Practise anyway</button></div>
+  </section>
+
+  <details class="tri-help">
+    <summary>The three actions</summary>
+    <p><b>Close</b>: nothing more to do. Note why, and tune the rule if it fires too often. <b>Escalate</b>: it needs an incident responder or a deeper investigation, but nothing is actively getting worse by the minute. <b>Contain now</b>: an attacker is active; isolate the host, disable the account or block the address first, then escalate. Some alerts accept more than one action; the best one is shown first.</p>
+  </details>
+
+  <script type="application/json" id="tri-data" set:html={JSON.stringify(alerts)} />
+
+  <script>
+    import { getState, subscribe, update, today, now, logActivity } from '../lib/progress-client';
+    type A = { id: string; title: string; source: string; severity: string; host: string; context?: string; evidence: string; verdict: string; actions: string[]; tells: string[]; why: string; notes: { t: string; u: string }[] };
+    const alerts: A[] = JSON.parse(document.getElementById('tri-data')!.textContent || '[]');
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const VL: Record<string, string> = { malicious: 'Malicious', benign: 'Benign', 'false-positive': 'False positive' };
+    const AL: Record<string, string> = { close: 'Close', escalate: 'Escalate', contain: 'Contain now' };
+
+    const rec = (id: string) => getState().meta['tri:' + id];
+    const isDue = (id: string) => { const r = rec(id); return !!r && (r.d ?? 0) + r.n <= today(); };
+    let queue: A[] = [];
+    let cur: A | null = null;
+    let pick: { v?: string; a?: string } = {};
+    let started = 0, tick: ReturnType<typeof setInterval> | undefined;
+    let session = { ok: 0, all: 0 };
+
+    function build(all = false) {
+      const due = alerts.filter((a) => isDue(a.id));
+      const fresh = alerts.filter((a) => !rec(a.id));
+      queue = all ? [...alerts].sort(() => Math.random() - 0.5) : [...due, ...fresh.sort(() => Math.random() - 0.5)];
+    }
+
+    function stats() {
+      const s = getState();
+      const tried = alerts.filter((a) => s.meta['tri:' + a.id]);
+      const right = tried.filter((a) => s.meta['tri:' + a.id].n >= 3).length;
+      const due = alerts.filter((a) => isDue(a.id)).length;
+      $('tri-stats').innerHTML =
+        `<span><b>${tried.length}</b> of ${alerts.length} seen</span>` +
+        `<span><b>${right}</b> right last time</span>` +
+        `<span><b>${due}</b> due again</span>` +
+        (session.all ? `<span>This session: <b>${session.ok}/${session.all}</b></span>` : '');
+    }
+
+    function seg(id: string, val: string | undefined) {
+      for (const b of $(id).querySelectorAll<HTMLButtonElement>('button')) {
+        b.setAttribute('aria-checked', String(b.dataset.v === val));
+        b.setAttribute('aria-selected', String(b.dataset.v === val));
+      }
+    }
+
+    function show() {
+      stats();
+      cur = queue.shift() || null;
+      $('tri-card').hidden = !cur;
+      $('tri-done').hidden = !!cur;
+      if (tick) clearInterval(tick);
+      if (!cur) {
+        const next = alerts.map((a) => rec(a.id)).filter(Boolean).map((r) => (r!.d ?? 0) + r!.n - today()).sort((x, y) => x - y)[0];
+        $('tri-done-msg').textContent = `Nothing due right now. ${next ? `The next alert comes back in ${next} day${next === 1 ? '' : 's'}.` : ''} You can still go through all ${alerts.length} again.`;
+        return;
+      }
+      const a = cur;
+      $('tri-sev').textContent = a.severity;
+      $('tri-sev').dataset.sev = a.severity;
+      $('tri-src').textContent = a.source;
+      $('tri-title').textContent = a.title;
+      $('tri-host').textContent = a.host;
+      $('tri-ctx').textContent = a.context || '';
+      $('tri-ctx').hidden = !a.context;
+      $('tri-ev').textContent = a.evidence;
+      pick = {};
+      seg('tri-verdict', undefined);
+      seg('tri-action', undefined);
+      ($('tri-submit') as HTMLButtonElement).disabled = true;
+      $('tri-form').hidden = false;
+      $('tri-result').hidden = true;
+      started = Date.now();
+      const t = () => { const s = Math.round((Date.now() - started) / 1000); $('tri-timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+      t();
+      tick = setInterval(t, 1000);
+    }
+
+    for (const [id, key] of [['tri-verdict', 'v'], ['tri-action', 'a']] as const) {
+      $(id).addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+        if (!b) return;
+        pick[key] = b.dataset.v;
+        seg(id, b.dataset.v);
+        ($('tri-submit') as HTMLButtonElement).disabled = !(pick.v && pick.a);
+      });
+    }
+
+    $('tri-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!cur || !pick.v || !pick.a) return;
+      if (tick) clearInterval(tick);
+      const a = cur;
+      const vOk = pick.v === a.verdict;
+      const aOk = a.actions.includes(pick.a);
+      const ok = vOk && aOk;
+      const secs = Math.round((Date.now() - started) / 1000);
+      session.all++;
+      if (ok) session.ok++;
+      update((s) => {
+        const prev = s.meta['tri:' + a.id];
+        const n = ok ? (prev && prev.n >= 3 ? Math.min(120, Math.round(prev.n * 2.5)) : 3) : 1;
+        s.meta['tri:' + a.id] = { n, d: today(), u: now() };
+        logActivity(s);
+      });
+      if (!ok) queue.push(a); // once more this session, after the others
+      const best = a.actions[0];
+      $('tri-out').className = 'tri-verdict ' + (ok ? 'ok' : 'bad');
+      $('tri-out').innerHTML =
+        `<b>${ok ? '✓ Right' : '✗ Not quite'}</b> <span class="muted">in ${secs} s</span><br>` +
+        `Verdict: <b>${VL[a.verdict]}</b>${vOk ? '' : ` (you said ${VL[pick.v]})`}. ` +
+        `Action: <b>${AL[best]}</b>${a.actions.length > 1 ? ` (also fine: ${a.actions.slice(1).map((x) => AL[x]).join(', ')})` : ''}${aOk ? '' : ` (you said ${AL[pick.a]})`}.`;
+      $('tri-tells').innerHTML = a.tells.map((t) => `<li>${esc(t)}</li>`).join('');
+      $('tri-why').textContent = a.why;
+      $('tri-notes').innerHTML = a.notes.length ? 'Read more: ' + a.notes.map((n) => `<a href="${n.u}">${esc(n.t)}</a>`).join(' · ') : '';
+      $('tri-form').hidden = true;
+      $('tri-result').hidden = false;
+      stats();
+      ($('tri-next') as HTMLButtonElement).focus();
+    });
+
+    $('tri-next').addEventListener('click', show);
+    $('tri-skip').addEventListener('click', () => { if (cur) queue.push(cur); show(); });
+    $('tri-more').addEventListener('click', () => { build(true); show(); });
+    subscribe(stats);
+    build();
+    show();
+  </script>
+</Base>
