@@ -1928,3 +1928,5 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
   .term-head { padding-left: var(--space-4); }
   .term-btn .lbl { display: none; }
 }
+.term-size { display: flex; align-items: center; gap: 2px; }
+.term-size-v { min-width: 2ch; text-align: center; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--md-on-surface-variant); }

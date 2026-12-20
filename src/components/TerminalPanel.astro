@@ -16,7 +16,11 @@ import Icon from './Icon.astro';
     <span class="muted term-status" id="term-status" aria-live="polite">Not connected</span>
     <span class="term-sp"></span>
     <button class="btn-text term-btn" id="term-connect" type="button"><Icon name="restart" size={18} /> <span class="lbl">Reconnect</span></button>
-    <a class="icon-btn" href="#settings" title="Terminal settings" aria-label="Terminal settings"><Icon name="settings" size={20} /></a>
+    <div class="term-size" role="group" aria-label="Text size">
+      <button class="icon-btn" id="term-smaller" type="button" title="Smaller text (Ctrl+-)" aria-label="Smaller text"><Icon name="remove" size={20} /></button>
+      <span class="term-size-v" id="term-size-v" aria-live="polite">14</span>
+      <button class="icon-btn" id="term-bigger" type="button" title="Bigger text (Ctrl+=)" aria-label="Bigger text"><Icon name="add" size={20} /></button>
+    </div>
     <button class="icon-btn" id="term-close" type="button" title="Close (Ctrl+`)" aria-label="Close the terminal"><Icon name="close" size={20} /></button>
   </div>
   <div class="term-body">
@@ -43,6 +47,19 @@ import Icon from './Icon.astro';
   const dot = $('term-dot');
   const OPEN_KEY = 'term-open'; // per tab: reopen after you follow a link
   const H_KEY = 'term-height';
+  const SIZE_KEY = 'term-font';
+  let fontSize = Math.max(10, Math.min(24, Number(localStorage.getItem(SIZE_KEY)) || 14));
+  function setFont(n: number) {
+    fontSize = Math.max(10, Math.min(24, n));
+    localStorage.setItem(SIZE_KEY, String(fontSize));
+    $('term-size-v').textContent = String(fontSize);
+    ($('term-smaller') as HTMLButtonElement).disabled = fontSize <= 10;
+    ($('term-bigger') as HTMLButtonElement).disabled = fontSize >= 24;
+    if (term) {
+      term.options.fontSize = fontSize;
+      fit?.fit(); // fewer or more columns: ttyd hears the new size
+    }
+  }
 
   type XTerm = import('@xterm/xterm').Terminal;
   let term: XTerm | null = null;
@@ -74,7 +91,7 @@ import Icon from './Icon.astro';
   const ensureTerm = () => (making ??= makeTerm());
   async function makeTerm() {
     const [{ Terminal }, { FitAddon }] = await Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit'), import('@xterm/xterm/css/xterm.css')]);
-    term = new Terminal({ cursorBlink: true, fontFamily: "'Roboto Mono Variable', ui-monospace, monospace", fontSize: 14, scrollback: 5000, theme: theme(), allowProposedApi: false });
+    term = new Terminal({ cursorBlink: true, fontFamily: "'Roboto Mono Variable', ui-monospace, monospace", fontSize, scrollback: 5000, theme: theme(), allowProposedApi: false });
     const f = new FitAddon();
     term.loadAddon(f);
     fit = f;
@@ -212,6 +229,18 @@ import Icon from './Icon.astro';
     if ((e.target as HTMLElement).closest('[data-term-toggle]')) toggle();
   });
   $('term-close').addEventListener('click', close);
+  $('term-smaller').addEventListener('click', () => setFont(fontSize - 1));
+  $('term-bigger').addEventListener('click', () => setFont(fontSize + 1));
+  // Ctrl+- / Ctrl+= while typing in the terminal change its text, not the page zoom
+  panel.addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === '-' || e.key === '=' || e.key === '+') {
+      e.preventDefault();
+      e.stopPropagation();
+      setFont(fontSize + (e.key === '-' ? -1 : 1));
+    }
+  }, true);
+  setFont(fontSize);
   $('term-connect').addEventListener('click', () => {
     retry = 0;
     wanted = true;
