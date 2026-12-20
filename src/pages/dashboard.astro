@@ -119,7 +119,7 @@ const freshCount = checked.length - stale.length;
   <h2 class="section-title">Exam readiness</h2>
   <div class="meters" id="exams"></div>
   <p class="row-btns dash-links">
-    <a class="btn-text" href="/progress/"><Icon name="progress" size={18} /> Progress per spine</a>
+    <a class="btn-text" href="/#progress"><Icon name="progress" size={18} /> Progress per spine</a>
     <a class="btn-text" href="/exams/"><Icon name="exam" size={18} /> Exam coverage</a>
   </p>
 
@@ -374,7 +374,7 @@ const freshCount = checked.length - stale.length;
       } else if (track !== 'linux' && !learnable.some((n) => !n.isSpine)) {
         const tr = tracks.find((x) => x.id === track);
         items.push({ icon: 'book', title: `No ${tr?.name || track} notes to read yet`, sub: 'Write the first topic notes under one of its spines (D01 Git is open now), or switch back to the Linux track.', href: tr?.url || '/', cta: 'Roadmap' });
-      } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/progress/', cta: 'Progress', done: true });
+      } else items.push({ icon: 'book', title: 'Every note is marked Learned', sub: 'Keep the knowledge fresh with flashcards and runbooks.', href: '/#progress', cta: 'Progress', done: true });
       }
 
       // 3. hands-on: a runbook or a break-fix scenario, whichever you did longer ago
@@ -496,11 +496,11 @@ const freshCount = checked.length - stale.length;
       const kpi = (label: string, value: string, p: number, sub: string, href: string) =>
         `<a class="kpi kpi-link" href="${href}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${p >= 0 ? `<span class="pbar"><i style="width:${p}%"></i></span>` : ''}<div class="muted">${sub}</div></a>`;
       $('totals').innerHTML = [
-        kpi('Topics learned', `${learned}<small> / ${topics.length}</small>`, pct(learned, topics.length), `${learning} in progress`, '/progress/'),
-        kpi('Tasks done', `${Math.min(tasks, taskTotal)}<small> / ${taskTotal}</small>`, pct(tasks, taskTotal), 'checklist items in the notes', '/progress/'),
+        kpi('Topics learned', `${learned}<small> / ${topics.length}</small>`, pct(learned, topics.length), `${learning} in progress`, '/#progress'),
+        kpi('Tasks done', `${Math.min(tasks, taskTotal)}<small> / ${taskTotal}</small>`, pct(tasks, taskTotal), 'checklist items in the notes', '/#progress'),
         kpi('Cards mastered', `${mastered}<small> / ${cardTotal}</small>`, pct(mastered, cardTotal), `${Object.keys(s.cards).length} seen, ${Object.values(s.cards).filter((c) => c.due <= t).length} due`, '/review/'),
         kpi('Drill items practised', `${drilled.length}`, -1, `${drillStrong} mastered (${MASTERED_DAYS}+ day interval)`, '/drill/'),
-        kpi('Notes explained', `${explained.length}`, -1, explained.length ? `average score ${Math.round(explained.reduce((a, r) => a + r.n, 0) / explained.length)}%, ${explained.filter((r) => r.n >= 70).length} at 70% or more` : 'use Explain it back on a note', '/progress/'),
+        kpi('Notes explained', `${explained.length}`, -1, explained.length ? `average score ${Math.round(explained.reduce((a, r) => a + r.n, 0) / explained.length)}%, ${explained.filter((r) => r.n >= 70).length} at 70% or more` : 'use Explain it back on a note', '/#progress'),
         kpi('Runbooks practised', `${ran}<small> / ${rbs.length}</small>`, pct(ran, rbs.length), `${plural(runs, 'run')} in total`, '/runbooks/'),
       ].join('');
     }

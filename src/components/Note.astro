@@ -15,6 +15,7 @@ import Verify from './Verify.astro';
 import Checkpoint from './Checkpoint.astro';
 import Ready from './Ready.astro';
 import RoadmapCanvas from './RoadmapCanvas.astro';
+import SpineProgress from './SpineProgress.astro';
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -202,6 +203,7 @@ const label = (t: string) => (site.isSpine(t) ? `${spineParts(t).num} · ${spine
             </a>
           ))}
         </nav>
+        <SpineProgress />
         </>
       )
     }

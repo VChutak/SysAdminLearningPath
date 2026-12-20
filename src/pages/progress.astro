@@ -1,143 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+// Progress by spine now lives on the home page.
 ---
 
-<Base title="Progress by spine" description="Notes learned, hands-on tasks done and flashcards mastered, per spine." indexable={false} wide>
-  <div class="page-head">
-    <h1>Progress by spine</h1>
-    <div class="row-btns">
-      <span class="muted sync-status" data-sync-status></span>
-      <button class="chip" id="sync-now"><Icon name="sync" size={18} /> Sync now</button>
-    </div>
-  </div>
-
-  <p class="muted exam-intro" id="kpis">Loading…</p>
-
-  <div class="spine-progress" id="spines"></div>
-
-  <h2 class="section-title">Learning right now</h2>
-  <div class="card-grid" id="learning"></div>
-
-  <h2 class="section-title">Backup</h2>
-  <p class="muted">
-    Progress is saved in this browser and, when editing is unlocked, synced to the <code>progress-data</code> branch of your GitHub repo, so it follows you across devices. You can also keep a file copy.
-  </p>
-  <div class="row-btns">
-    <button class="chip" id="export"><Icon name="download" size={18} /> Export</button>
-    <label class="chip file-chip"><Icon name="upload" size={18} /> Import<input type="file" id="import" accept="application/json" hidden /></label>
-  </div>
-
-  <script>
-    import { getState, subscribe, sync, update, today } from '../lib/progress-client';
-    import { merge } from '../lib/progress-merge.mjs';
-
-    import { readiness } from '../lib/tracks';
-    type N = { slug: string; title: string; url: string; spine: string | null; isSpine: boolean; runbook?: boolean; cards: number; checks: number; isIndex?: boolean; planned?: boolean; track?: string };
-    type Sp = { title: string; url: string; slug: string; track: string; planned: boolean; requires: string[] };
-    type Card = { id: string; slug: string; spine: string | null };
-    const $ = (id: string) => document.getElementById(id)!;
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    let notes: N[] = [];
-    let spines: Sp[] = [];
-    let tracks: { id: string; name: string; url: string }[] = [];
-    let cards: Card[] = [];
-
-    const bar = (v: number, max: number, cls = '') =>
-      `<span class="pbar ${cls}"><i style="width:${max ? Math.round((v / max) * 100) : 0}%"></i></span>`;
-
-    function render() {
-      if (!notes.length) return;
-      const s = getState();
-      const t = today();
-      const topics = notes.filter((n) => !n.isSpine && !n.runbook && !n.isIndex && !n.planned);
-      const learned = topics.filter((n) => s.notes[n.slug]?.s === 'learned').length;
-      const learning = topics.filter((n) => ['learning', 'practised'].includes(s.notes[n.slug]?.s as string));
-      const checksTotal = notes.reduce((a, n) => a + n.checks, 0);
-      const doneBy = (slug: string, max: number) =>
-        Math.min(max, Object.entries(s.checks).filter(([k, v]) => v.d && k.startsWith(slug + ':')).length);
-      const checksDone = notes.reduce((a, n) => a + doneBy(n.slug, n.checks), 0);
-      const seen = cards.filter((c) => s.cards[c.id]).length;
-      const mastered = cards.filter((c) => (s.cards[c.id]?.ivl || 0) >= 21).length;
-      const due = cards.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).length;
-
-      // the totals, streak and today's plan live on the dashboard; this page is the detail per spine
-      $('kpis').innerHTML =
-        `${learned} of ${topics.length} topics learned (${learning.length} in progress), ${checksDone} of ${checksTotal} hands-on tasks done, ${mastered} of ${cards.length} flashcards mastered (${seen} seen). ` +
-        `Today's plan, your streak and exam readiness are on the <a href="/dashboard/">dashboard</a>${due ? `; ${due} card${due === 1 ? ' is' : 's are'} due in a <a href="/mix/">mixed review</a>` : ''}.`;
-
-      const row = (sp: Sp) => {
-          if (sp.planned) {
-            const r = readiness(s, sp.requires);
-            const [num, name] = sp.title.split(' - ');
-            return `<a class="sp-row is-planned" href="${sp.url}">
-            <span class="num">${esc(num)}</span><span class="sp-name">${esc(name || sp.title)} <span class="planned-tag">Planned</span></span>
-            <span class="sp-metric"><span class="muted">Ready</span> ${r.done}/${r.total} ${bar(r.done, r.total)}</span>
-          </a>`;
-          }
-          return spineRow(sp);
-        };
-      $('spines').innerHTML = tracks
-        .map((t, i) => {
-          const list = spines.filter((sp) => sp.track === t.id);
-          if (!list.length) return '';
-          return (i ? `<h3 class="track-head"><a href="${t.url}">${esc(t.name)} track</a></h3>` : '') + list.map(row).join('');
-        })
-        .join('');
-      function spineRow(sp: Sp) {
-        {
-          const ns = topics.filter((n) => n.spine === sp.title);
-          const l = ns.filter((n) => s.notes[n.slug]?.s === 'learned').length;
-          const all = notes.filter((n) => n.spine === sp.title);
-          const ct = all.reduce((a, n) => a + n.checks, 0);
-          const cd = all.reduce((a, n) => a + doneBy(n.slug, n.checks), 0);
-          const cs = cards.filter((c) => c.spine === sp.title);
-          const cm = cs.filter((c) => (s.cards[c.id]?.ivl || 0) >= 21).length;
-          const [num, name] = sp.title.split(' - ');
-          return `<a class="sp-row" href="${sp.url}">
-            <span class="num">${esc(num)}</span><span class="sp-name">${esc(name || sp.title)}</span>
-            <span class="sp-metric"><span class="muted">Topics</span> ${l}/${ns.length} ${bar(l, ns.length)}</span>
-            <span class="sp-metric"><span class="muted">Tasks</span> ${cd}/${ct} ${bar(cd, ct, 'tertiary')}</span>
-            <span class="sp-metric"><span class="muted">Cards</span> ${cm}/${cs.length} ${bar(cm, cs.length, 'secondary')}</span>
-          </a>`;
-        }
-      }
-
-      $('learning').innerHTML = learning.length
-        ? learning.map((n) => `<a class="card" href="${n.url}"><span class="card-title">${esc(n.title)}</span><span class="muted">${esc(n.spine || '')}${s.notes[n.slug]?.s === 'practised' ? ' · Practised: recall left' : ''}</span></a>`).join('')
-        : '<p class="muted">Nothing yet. Tick a hands-on task in a note, or answer one of its flashcards.</p>';
-    }
-
-    subscribe(() => {
-      render();
-    });
-    $('sync-now').addEventListener('click', () => sync());
-
-    $('export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(getState(), null, 1)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `study-progress-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    });
-    ($('import') as HTMLInputElement).addEventListener('change', async (e) => {
-      const f = (e.target as HTMLInputElement).files?.[0];
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        update((s) => Object.assign(s, merge(s, data)));
-        alert('Imported and merged with your current progress.');
-      } catch {
-        alert('That file is not a progress export.');
-      }
-    });
-
-    Promise.all([fetch('/data/study.json').then((r) => r.json()), fetch('/data/cards.json').then((r) => r.json())]).then(([st, cs]) => {
-      notes = st.notes;
-      spines = st.spines;
-      tracks = st.tracks;
-      cards = cs;
-      render();
-    });
-  </script>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=/#progress" />
+    <link rel="canonical" href="/#progress" />
+    <title>Progress by spine</title>
+  </head>
+  <body>
+    <p>Progress by spine is on the <a href="/#progress">home page</a>.</p>
+  </body>
+</html>

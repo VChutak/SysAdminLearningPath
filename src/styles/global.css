@@ -424,6 +424,8 @@ figure.yt figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); colo
 .roadmap-head { display: flex; align-items: center; justify-content: space-between; }
 .roadmap-head h2 { margin: var(--space-2) 0; }
 .roadmap-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
+.spine-progress-sec { margin: 0 0 var(--space-10); scroll-margin-top: calc(var(--space-16) + var(--space-4)); }
+.spine-progress-sec .page-head h2 { margin: 0; padding: 0; border: 0; }
 .roadmaps { margin-top: var(--space-10); }
 .roadmap-sec { margin-bottom: var(--space-10); scroll-margin-top: calc(var(--space-16) + var(--space-4)); }
 .zoom { display: flex; gap: var(--space-2); }
