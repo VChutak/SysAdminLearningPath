@@ -16,6 +16,8 @@ export const TRACKS = [
   { id: 'linux', name: 'Linux Sysadmin', index: 'Linux Roadmap', canvas: 'Linux-Roadmap.canvas', spineRe: /^\d{2} - / },
   { id: 'devops', name: 'DevOps', index: 'DevOps Roadmap', canvas: 'DevOps-Roadmap.canvas', spineRe: /^D\d{2} - / },
   { id: 'security', name: 'Security', index: 'Security Roadmap', canvas: 'Security-Roadmap.canvas', spineRe: /^S\d{2} - / },
+  // a mini track: shown on the home page like the others, but never part of the study plan or calendar
+  { id: 'network', name: 'Networking', index: 'Networking Roadmap', canvas: 'Networking-Roadmap.canvas', spineRe: /^N\d{2} - /, mini: true },
 ];
 /** Sub-folder of the vault that holds runbooks (step-by-step procedures). */
 export const RUNBOOK_DIR = 'Runbooks';

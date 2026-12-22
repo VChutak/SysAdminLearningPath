@@ -1,0 +1,65 @@
+# Routing lab: four FRRouting routers. r1, r2 and r3 form a triangle running OSPF
+# (area 0) inside "our" network, AS 65001. r4 is an internet provider, AS 65002,
+# connected to r1 with eBGP. Each router has a LAN behind it. Nothing leaves your
+# computer: every link is a Docker network.
+#
+#            lan1 192.168.1.0/24          lan4 203.0.113.0/24 (the provider's)
+#                  |                           |
+#      10.0.14.0/30 r1 ------- eBGP ------- r4
+#                 /    \
+#     10.0.12.0/24       10.0.13.0/24
+#               /        \
+#             r2 -------- r3        OSPF: r1, r2, r3; cost on r2-r3 set to 50
+#             |  10.0.23.0/24 |
+#   lan2 192.168.2.0/24   lan3 192.168.3.0/24
+x-router: &router
+  image: frrouting/frr:latest
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: 1
+  restart: "no"
+services:
+  r1:
+    <<: *router
+    hostname: r1
+    volumes: [./frr/daemons:/etc/frr/daemons:ro, ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro, ./frr/r1.conf:/etc/frr/frr.conf:ro]
+    networks:
+      n12: {ipv4_address: 10.0.12.1, interface_name: to-r2}
+      n13: {ipv4_address: 10.0.13.1, interface_name: to-r3}
+      n14: {ipv4_address: 10.0.14.1, interface_name: to-r4}
+      lan1: {ipv4_address: 192.168.1.1, interface_name: lan}
+  r2:
+    <<: *router
+    hostname: r2
+    volumes: [./frr/daemons:/etc/frr/daemons:ro, ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro, ./frr/r2.conf:/etc/frr/frr.conf:ro]
+    networks:
+      n12: {ipv4_address: 10.0.12.2, interface_name: to-r1}
+      n23: {ipv4_address: 10.0.23.2, interface_name: to-r3}
+      lan2: {ipv4_address: 192.168.2.1, interface_name: lan}
+  r3:
+    <<: *router
+    hostname: r3
+    volumes: [./frr/daemons:/etc/frr/daemons:ro, ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro, ./frr/r3.conf:/etc/frr/frr.conf:ro]
+    networks:
+      n13: {ipv4_address: 10.0.13.3, interface_name: to-r1}
+      n23: {ipv4_address: 10.0.23.3, interface_name: to-r2}
+      lan3: {ipv4_address: 192.168.3.1, interface_name: lan}
+  r4:
+    <<: *router
+    hostname: r4
+    volumes: [./frr/daemons:/etc/frr/daemons:ro, ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro, ./frr/r4.conf:/etc/frr/frr.conf:ro]
+    networks:
+      n14: {ipv4_address: 10.0.14.2, interface_name: to-r1}
+      lan4: {ipv4_address: 203.0.113.1, interface_name: lan}
+# routed: Docker normally NATs container traffic and drops packets addressed to a
+# container that arrive from another Docker network. Routers forward exactly such
+# packets with their real addresses, so this lab turns both off for its own networks.
+networks:
+  n12:  {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 10.0.12.0/24, gateway: 10.0.12.254}]}}
+  n13:  {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 10.0.13.0/24, gateway: 10.0.13.254}]}}
+  n23:  {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 10.0.23.0/24, gateway: 10.0.23.254}]}}
+  n14:  {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 10.0.14.0/29, gateway: 10.0.14.6}]}}
+  lan1: {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 192.168.1.0/24, gateway: 192.168.1.254}]}}
+  lan2: {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 192.168.2.0/24, gateway: 192.168.2.254}]}}
+  lan3: {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 192.168.3.0/24, gateway: 192.168.3.254}]}}
+  lan4: {driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: routed}, ipam: {config: [{subnet: 203.0.113.0/24, gateway: 203.0.113.254}]}}

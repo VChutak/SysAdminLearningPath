@@ -1,0 +1,132 @@
+{
+ "nodes": [
+  {
+   "id": "linux",
+   "type": "text",
+   "text": "**Linux networking first**\n[[13 - Networking]]: addressing, routing tables, ARP, tcpdump",
+   "x": 0,
+   "y": -200,
+   "width": 460,
+   "height": 80,
+   "color": "4"
+  },
+  {
+   "id": "g0",
+   "type": "group",
+   "label": "1 \u00b7 Layer 2 and 3",
+   "x": -20,
+   "y": 0,
+   "width": 760,
+   "height": 180
+  },
+  {
+   "id": "n01",
+   "type": "text",
+   "text": "[[N01 - Switching & VLANs|N01 \u00b7 Switching & VLANs]]",
+   "x": 20,
+   "y": 50,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "n02",
+   "type": "text",
+   "text": "[[N02 - Routing Protocols|N02 \u00b7 Routing Protocols]]",
+   "x": 380,
+   "y": 50,
+   "width": 320,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "g1",
+   "type": "group",
+   "label": "2 \u00b7 Secure and wireless",
+   "x": -20,
+   "y": 240,
+   "width": 760,
+   "height": 180
+  },
+  {
+   "id": "n03",
+   "type": "text",
+   "text": "[[N03 - Network Device Security|N03 \u00b7 Network Device Security]]",
+   "x": 380,
+   "y": 290,
+   "width": 320,
+   "height": 70
+  },
+  {
+   "id": "n04",
+   "type": "text",
+   "text": "[[N04 - Wi-Fi for Admins|N04 \u00b7 Wi-Fi for Admins]]",
+   "x": 20,
+   "y": 290,
+   "width": 320,
+   "height": 70
+  },
+  {
+   "id": "g2",
+   "type": "group",
+   "label": "3 \u00b7 On the job",
+   "x": -20,
+   "y": 480,
+   "width": 760,
+   "height": 180
+  },
+  {
+   "id": "n05",
+   "type": "text",
+   "text": "[[N05 - Reading Network Device Configs|N05 \u00b7 Reading Network Device Configs]]",
+   "x": 380,
+   "y": 530,
+   "width": 320,
+   "height": 70
+  }
+ ],
+ "edges": [
+  {
+   "id": "elinuxn01",
+   "fromNode": "linux",
+   "fromSide": "bottom",
+   "toNode": "n01",
+   "toSide": "top"
+  },
+  {
+   "id": "en01n02",
+   "fromNode": "n01",
+   "fromSide": "right",
+   "toNode": "n02",
+   "toSide": "left"
+  },
+  {
+   "id": "en01n03",
+   "fromNode": "n01",
+   "fromSide": "right",
+   "toNode": "n03",
+   "toSide": "left"
+  },
+  {
+   "id": "en01n04",
+   "fromNode": "n01",
+   "fromSide": "bottom",
+   "toNode": "n04",
+   "toSide": "top"
+  },
+  {
+   "id": "en02n05",
+   "fromNode": "n02",
+   "fromSide": "right",
+   "toNode": "n05",
+   "toSide": "right"
+  },
+  {
+   "id": "en03n05",
+   "fromNode": "n03",
+   "fromSide": "bottom",
+   "toNode": "n05",
+   "toSide": "top"
+  }
+ ]
+}
