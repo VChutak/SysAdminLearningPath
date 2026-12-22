@@ -1,0 +1,3 @@
+{"_why": "hand-written: rundll32 opening a Control Panel applet, a normal use", "EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational",
+ "Image": "C:\\Windows\\System32\\rundll32.exe", "ParentImage": "C:\\Windows\\explorer.exe",
+ "CommandLine": "\"C:\\Windows\\system32\\rundll32.exe\" shell32.dll,Control_RunDLL desk.cpl"}

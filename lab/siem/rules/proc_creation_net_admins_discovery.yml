@@ -1,0 +1,26 @@
+title: Local Administrators Group Listed
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a07
+status: test
+description: net or net1 lists the local Administrators group. Normal for admins, so on its own this is a low-severity signal that adds risk to the host rather than an alert.
+references:
+  - https://attack.mitre.org/techniques/T1069/001/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1069.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\net.exe'
+      - '\net1.exe'
+    CommandLine|contains|all:
+      - 'localgroup'
+      - 'administrators'
+  condition: selection
+falsepositives:
+  - Administrators and inventory scripts
+level: low

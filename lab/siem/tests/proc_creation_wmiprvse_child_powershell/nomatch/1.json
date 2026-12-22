@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-20T16:17:03.998Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION6.theshire.local",
+  "Image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+  "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+  "CommandLine": "C:\\windows\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+  "dataset": "empire_psexec_dcerpc_tcp_svcctl"
+}

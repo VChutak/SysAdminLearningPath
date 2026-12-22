@@ -1,0 +1,27 @@
+title: Kerberos TGT Requested With RC4 for a User Account
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a10
+status: test
+description: Event 4768 shows a ticket-granting ticket issued with RC4 (0x17) to a user. Modern Windows clients ask for AES; tools that turn a stolen NTLM hash into a ticket (Rubeus asktgt, Mimikatz pass-the-key, "overpass-the-hash") often ask for RC4 because the NT hash is the RC4 key.
+references:
+  - https://attack.mitre.org/techniques/T1550/002/
+  - https://attack.mitre.org/techniques/T1558/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.lateral-movement
+  - attack.t1550.002
+  - attack.credential-access
+  - attack.t1558
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    TicketEncryptionType: '0x17'
+  filter_machine_accounts:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Old devices and service accounts still set to RC4. Find them with this rule, move them to AES, then allow-list what is left with an expiry date.
+level: medium

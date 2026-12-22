@@ -1,0 +1,9 @@
+{
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5",
+  "TargetImage": "C:\\windows\\system32\\lsass.exe",
+  "SourceImage": "C:\\Users\\wardog\\Desktop\\Outflank-Dumpert.exe",
+  "GrantedAccess": "0x1fffff",
+  "dataset": "cmd_lsass_memory_dumpert_syscalls"
+}

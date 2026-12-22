@@ -1,0 +1,33 @@
+title: PowerShell With Encoded Command and Hidden Window
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a03
+status: test
+description: PowerShell started with a Base64 encoded command and a hidden window, the pattern of most PowerShell stagers (Empire, Cobalt Strike, many loaders).
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.stealth
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith: '\powershell.exe'
+  selection_enc:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -e '
+      - ' -encodedcommand '
+  selection_hidden:
+    CommandLine|contains:
+      - ' -w 1 '
+      - ' -w hidden '
+      - ' -windowstyle hidden '
+  condition: all of selection_*
+falsepositives:
+  - Some management tools (SCCM, RMM agents) run encoded commands. Filter them by parent process, not by command line.
+level: high

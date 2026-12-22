@@ -1,0 +1,9 @@
+{
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5",
+  "TargetImage": "C:\\windows\\system32\\lsass.exe",
+  "SourceImage": "C:\\Windows\\System32\\rundll32.exe",
+  "GrantedAccess": "0x1fffff",
+  "dataset": "psh_lsass_memory_dump_comsvcs"
+}

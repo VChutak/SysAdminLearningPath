@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-20T16:17:19.261Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION6.theshire.local",
+  "Image": "C:\\Windows\\System32\\whoami.exe",
+  "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "CommandLine": "\"C:\\windows\\system32\\whoami.exe\"",
+  "dataset": "empire_psexec_dcerpc_tcp_svcctl"
+}

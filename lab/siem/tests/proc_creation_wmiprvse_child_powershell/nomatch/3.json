@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-04T20:45:18.940Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "Image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+  "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+  "CommandLine": "C:\\windows\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+  "dataset": "empire_wmi_local_event_subscriptions_elevated_user"
+}

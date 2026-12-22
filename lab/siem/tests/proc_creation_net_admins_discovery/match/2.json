@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-21T23:18:52.389Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "Image": "C:\\Windows\\System32\\net1.exe",
+  "ParentImage": "C:\\Windows\\System32\\net.exe",
+  "CommandLine": "C:\\windows\\system32\\net1 localgroup Administrators",
+  "dataset": "empire_shell_net_localgroup_administrators"
+}

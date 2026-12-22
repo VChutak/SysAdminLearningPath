@@ -1,0 +1,31 @@
+# Example GitHub Actions workflow for a detection repository. Copy it to
+# .github/workflows/detections.yml in a repository whose root holds rules/,
+# tests/ and test_rules.py. It runs on every pull request: a rule that does not
+# parse, has no tests, misses its attack, fires on a known false positive or
+# carries an expired exception cannot be merged.
+name: detections
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install sigma-cli pysigma-backend-sqlite pysigma-backend-splunk pysigma-pipeline-sysmon pysigma-pipeline-windows
+      - run: sigma check --fail-on-error --fail-on-issues rules/
+      - run: python test_rules.py
+      - name: Convert for the SIEM (the deploy job would push these)
+        run: |
+          mkdir -p out
+          for r in rules/*.yml; do
+            sigma convert -t splunk -p splunk_windows -p sysmon "$r" > "out/$(basename "$r" .yml).spl"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: splunk-searches
+          path: out/

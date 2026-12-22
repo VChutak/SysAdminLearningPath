@@ -1,0 +1,26 @@
+title: Directory Replication Requested by a User Account (DCSync)
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a08
+status: test
+description: Event 4662 shows a request for the "Replicating Directory Changes All" right. Domain controllers do this to each other; a user account doing it is copying password hashes out of Active Directory.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+  filter_machine_accounts:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Azure AD Connect (Entra Connect) sync account. Filter it by name.
+level: critical

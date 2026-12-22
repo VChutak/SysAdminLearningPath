@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-22T02:39:14.736Z",
+  "EventID": 4768,
+  "Channel": "Security",
+  "Hostname": "MORDORDC.theshire.local",
+  "TargetUserName": "pgustavo",
+  "TicketEncryptionType": "0x17",
+  "ServiceName": "krbtgt",
+  "dataset": "empire_shell_rubeus_asktgt_ptt"
+}

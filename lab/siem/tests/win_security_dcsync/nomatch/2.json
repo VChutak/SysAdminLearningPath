@@ -1,0 +1,9 @@
+{
+  "@timestamp": "2020-09-04T20:45:11.937Z",
+  "EventID": 4662,
+  "Channel": "security",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "Properties": "-",
+  "SubjectUserName": "LOCAL SERVICE",
+  "dataset": "empire_wmi_local_event_subscriptions_elevated_user"
+}

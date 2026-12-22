@@ -1,0 +1,9 @@
+{
+  "@timestamp": "2020-08-05T06:10:03.798Z",
+  "EventID": 4662,
+  "Channel": "Security",
+  "Hostname": "MORDORDC.theshire.local",
+  "Properties": "%%7688\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n",
+  "SubjectUserName": "pgustavo",
+  "dataset": "covenant_dcsync_dcerpc_drsuapi_DsGetNCChanges"
+}

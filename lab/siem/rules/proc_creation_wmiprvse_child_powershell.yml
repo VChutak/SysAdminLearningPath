@@ -1,0 +1,28 @@
+title: PowerShell Started by the WMI Provider Host
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a04
+status: test
+description: WmiPrvSE.exe started PowerShell or cmd. Seen in remote execution over WMI (wmiexec, Invoke-WmiMethod) and in WMI event subscription persistence.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://attack.mitre.org/techniques/T1546/003/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.t1047
+  - attack.persistence
+  - attack.t1546.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\WmiPrvSE.exe'
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cmd.exe'
+  condition: selection
+falsepositives:
+  - Configuration management that runs scripts over WMI
+level: medium

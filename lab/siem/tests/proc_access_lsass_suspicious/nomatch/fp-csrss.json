@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-04T20:45:11.968Z",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "SourceImage": "C:\\windows\\system32\\csrss.exe",
+  "TargetImage": "C:\\windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1fffff",
+  "dataset": "empire_wmi_local_event_subscriptions_elevated_user"
+}

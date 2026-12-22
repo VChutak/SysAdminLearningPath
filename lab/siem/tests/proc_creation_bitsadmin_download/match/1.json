@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-10-23T02:36:43.547Z",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5",
+  "Image": "C:\\Windows\\System32\\bitsadmin.exe",
+  "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "bitsadmin.exe  /transfer /Download /priority Foreground https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/T1197/T1197.md C:\\Users\\wardog\\AppData\\Local\\Temp\\bitsadmin1_flag.p...(trimmed)",
+  "dataset": "cmd_bitsadmin_download_psh_script"
+}

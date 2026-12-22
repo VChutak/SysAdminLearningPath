@@ -1,0 +1,3 @@
+{"_why": "hand-written: encoded but with a visible window, the way some management agents run. The rule needs both, by design", "EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational",
+ "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "ParentImage": "C:\\Windows\\CCM\\CcmExec.exe",
+ "CommandLine": "powershell.exe -NoLogo -enc RwBlAHQALQBTAGUAcgB2AGkAYwBlAA=="}

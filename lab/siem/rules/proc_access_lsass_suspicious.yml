@@ -1,0 +1,34 @@
+title: Suspicious Access to LSASS Memory
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a01
+status: test
+description: A process opened lsass.exe with rights that allow reading its memory, where Windows keeps credentials. Tools such as Mimikatz, Dumpert and comsvcs MiniDump do this.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_system:              # Windows itself: csrss and wininit start lsass and hold full access
+    SourceImage|startswith:
+      - 'C:\windows\system32\csrss.exe'
+      - 'C:\windows\system32\wininit.exe'
+  filter_azure_agent:         # owner: cloud-team  reason: Azure VM agent log collection  expires: 2027-06-30
+    SourceImage|startswith: 'C:\WindowsAzure\GuestAgent_'
+    SourceImage|endswith: '\CollectGuestLogs.exe'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Backup, EDR and monitoring agents that read process memory. Add each one as a filter with an owner and a review date.
+level: high

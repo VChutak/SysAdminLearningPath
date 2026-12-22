@@ -1,0 +1,3 @@
+{"_why": "hand-written: a scheduled admin script, no encoding", "EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational",
+ "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+ "CommandLine": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Scripts\\backup.ps1"}

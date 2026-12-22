@@ -1,0 +1,23 @@
+title: File Download With bitsadmin
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a06
+status: test
+description: bitsadmin /transfer downloads a file from a URL. Built into Windows and used to fetch payloads.
+references:
+  - https://attack.mitre.org/techniques/T1197/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.stealth
+  - attack.persistence
+  - attack.t1197
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\bitsadmin.exe'
+    CommandLine|contains: '/transfer'
+  condition: selection
+falsepositives:
+  - Old software update scripts
+level: medium

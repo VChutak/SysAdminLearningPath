@@ -1,0 +1,9 @@
+{
+  "@timestamp": "2020-09-20T16:17:01.448Z",
+  "EventID": 4662,
+  "Channel": "security",
+  "Hostname": "WORKSTATION6.theshire.local",
+  "Properties": "-",
+  "SubjectUserName": "LOCAL SERVICE",
+  "dataset": "empire_psexec_dcerpc_tcp_svcctl"
+}

@@ -1,0 +1,15 @@
+title: Encoded PowerShell Stager Launched Through WMI
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9b01
+status: test
+description: Both base rules fire on the same host within five minutes. Each alone has false positives; together they describe remote or persistent execution of a stager.
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+correlation:
+  type: temporal
+  rules:
+    - 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a03   # PowerShell With Encoded Command and Hidden Window
+    - 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a04   # PowerShell Started by the WMI Provider Host
+  group-by:
+    - Hostname
+  timespan: 5m
+level: high

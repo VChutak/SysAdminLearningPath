@@ -1,0 +1,22 @@
+# A one-node SIEM for the lab: OpenSearch (the search engine under Wazuh, Graylog and
+# AWS Security Lake) and OpenSearch Dashboards. Security is switched off because it
+# only listens on localhost; never expose this to a network.
+services:
+  opensearch:
+    image: opensearchproject/opensearch:3
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: [osdata:/usr/share/opensearch/data]
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:3
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on: [opensearch]
+volumes:
+  osdata:

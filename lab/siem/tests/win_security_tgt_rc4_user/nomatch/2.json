@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-09-04T20:44:32.801Z",
+  "EventID": 4768,
+  "Channel": "Security",
+  "Hostname": "MORDORDC.theshire.local",
+  "TargetUserName": "WORKSTATION5$",
+  "TicketEncryptionType": "0x12",
+  "ServiceName": "krbtgt",
+  "dataset": "empire_wmi_local_event_subscriptions_elevated_user"
+}

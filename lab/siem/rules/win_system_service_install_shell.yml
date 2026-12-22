@@ -1,0 +1,27 @@
+title: Service Installed That Runs a Shell
+id: 5b0c7a1e-3c55-4d6e-9a4e-2f1d7c0b9a09
+status: test
+description: Event 7045 shows a new service whose command runs cmd or PowerShell. PsExec-style lateral movement (Impacket, Empire, Cobalt Strike) creates such a service on the target.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+author: SysAdmin Learning Path lab
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.t1569.002
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains:
+      - 'COMSPEC'
+      - 'cmd.exe'
+      - 'powershell'
+  condition: selection
+falsepositives:
+  - Badly written installers
+level: high

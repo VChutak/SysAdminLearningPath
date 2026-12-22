@@ -1,0 +1,10 @@
+{
+  "@timestamp": "2020-08-07T14:32:57.589Z",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Hostname": "WORKSTATION5.theshire.local",
+  "TargetImage": "C:\\windows\\system32\\lsass.exe",
+  "SourceImage": "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "GrantedAccess": "0x1010",
+  "dataset": "empire_mimikatz_logonpasswords"
+}

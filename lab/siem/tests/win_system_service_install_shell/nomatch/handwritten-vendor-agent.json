@@ -1,0 +1,2 @@
+{"_why": "hand-written: a normal service install", "EventID": 7045, "Channel": "System", "ServiceName": "VendorAgent",
+ "ImagePath": "\"C:\\Program Files\\Vendor\\agent.exe\" --service"}
