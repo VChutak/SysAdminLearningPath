@@ -1,0 +1,5 @@
+indicator,type,source,confidence,tlp,first_seen,expires,description
+10.10.10.5,ip,internal IR case 2020-0812,high,TLP:AMBER,2020-08-12,2021-08-12,Empire C2 server seen in an earlier incident
+/news.php,uri_path,public report on PowerShell Empire defaults,medium,TLP:CLEAR,2019-01-01,,Default Empire HTTP listener path
+Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko,user_agent,public report on PowerShell Empire defaults,low,TLP:CLEAR,2019-01-01,,Default Empire user agent; also real IE11 traffic
+Updater,service_name,none,low,TLP:CLEAR,,,Generic name: not an indicator on its own

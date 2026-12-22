@@ -1,0 +1,4 @@
+host,ip,os,role,owner,criticality,notes
+MORDORDC,172.18.38.5,Windows Server 2019,Domain controller,it-infra,critical,Tier 0: any admin logon here is high severity
+WORKSTATION5,172.18.39.5,Windows 10,Finance workstation,pgustavo,high,Finance team; handles payments
+WORKSTATION6,172.18.39.6,Windows 10,Finance workstation,unassigned,medium,Shared desk; nobody should log on remotely

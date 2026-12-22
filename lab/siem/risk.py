@@ -4,9 +4,10 @@ Instead of one alert per rule hit, every hit becomes a risk event: it adds point
 its host. Points come from the rule's level. A host whose points within 24 hours
 reach the threshold, or that shows three or more ATT&CK tactics, becomes ONE alert
 with its story attached. The rules keep firing; the analyst queue gets the hosts.
+--json prints the alerts as JSON instead (used by lab/soc/playbook.py).
 Run detect.sh first to see the rules work. Needs: OpenSearch with logs-windows loaded,
 sigma-cli with the opensearch and sysmon plugins."""
-import json, re, subprocess, urllib.request
+import json, re, subprocess, sys, urllib.request
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -53,6 +54,12 @@ for host, events in risk.items():
             else:
                 alerts.append((host, win[0][0], score, tactics, win))
 
+if "--json" in sys.argv:  # for lab/soc/playbook.py: the alerts as data
+    json.dump([{"host": h, "first": win[0][0].isoformat(), "last": win[-1][0].isoformat(), "score": score,
+                "tactics": sorted(tactics),
+                "hits": [{"time": e[0].isoformat(), "points": e[1], "rule": e[2]} for e in win]}
+               for h, first, score, tactics, win in alerts], sys.stdout, indent=1)
+    sys.exit()
 print(f"{raw} rule hits on {len(risk)} hosts -> {len(alerts)} risk alerts\n")
 for host, first, score, tactics, win in alerts:
     print(f"{host}  score {score}  from {first:%Y-%m-%d %H:%M}  tactics: {', '.join(sorted(tactics))}")

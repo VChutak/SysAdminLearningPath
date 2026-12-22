@@ -1,0 +1,19 @@
+case,rule,severity,first_event,alerted,acknowledged,contained,closed,verdict,analyst,escalated
+C-101,Suspicious Access to LSASS Memory,high,2026-11-02 03:10,2026-11-02 03:12,2026-11-02 03:40,,2026-11-02 04:05,false positive,carol,no
+C-102,PowerShell With Encoded Command and Hidden Window,medium,2026-11-02 09:01,2026-11-02 09:03,2026-11-02 09:09,,2026-11-02 09:30,benign true positive,dave,no
+C-103,Suspicious Access to LSASS Memory,high,2026-11-03 02:55,2026-11-03 02:57,2026-11-03 03:51,,2026-11-03 04:10,false positive,carol,no
+C-104,File Download With bitsadmin,medium,2026-11-04 14:20,2026-11-04 14:22,2026-11-04 14:31,,2026-11-04 15:02,benign true positive,erin,no
+C-105,Phishing reported by user,medium,2026-11-05 08:02,2026-11-05 08:47,2026-11-05 08:55,2026-11-05 09:20,2026-11-05 11:00,true positive,dave,no
+C-106,Suspicious Access to LSASS Memory,high,2026-11-06 03:05,2026-11-06 03:07,2026-11-06 04:02,,2026-11-06 04:15,false positive,carol,no
+C-107,Kerberos TGT Requested With RC4 for a User Account,medium,2026-11-07 10:11,2026-11-07 10:13,2026-11-07 10:20,,2026-11-07 10:41,benign true positive,erin,no
+C-108,Service Installed That Runs a Shell,high,2026-11-08 22:40,2026-11-09 06:10,2026-11-09 06:25,2026-11-09 07:05,2026-11-10 16:00,true positive,dave,yes
+C-109,Suspicious Access to LSASS Memory,high,2026-11-09 03:01,2026-11-09 03:03,2026-11-09 03:58,,2026-11-09 04:20,false positive,carol,no
+C-110,Local Administrators Group Listed,low,2026-11-10 11:30,2026-11-10 11:31,2026-11-10 13:10,,2026-11-10 13:15,benign true positive,erin,no
+C-111,Phishing reported by user,medium,2026-11-12 13:44,2026-11-12 14:30,2026-11-12 14:41,,2026-11-12 15:10,false positive,dave,no
+C-112,Suspicious Access to LSASS Memory,high,2026-11-13 03:02,2026-11-13 03:04,2026-11-13 03:49,,2026-11-13 04:00,false positive,carol,no
+C-113,Directory Replication Requested by a User Account (DCSync),critical,2026-11-15 01:12,2026-11-15 01:14,2026-11-15 01:19,2026-11-15 01:52,2026-11-17 18:00,true positive,carol,yes
+C-114,PowerShell With Encoded Command and Hidden Window,medium,2026-11-16 09:05,2026-11-16 09:07,2026-11-16 09:15,,2026-11-16 09:40,benign true positive,dave,no
+C-115,Suspicious Access to LSASS Memory,high,2026-11-20 03:06,2026-11-20 03:08,2026-11-20 04:11,,2026-11-20 04:20,false positive,carol,no
+C-116,Scheduled Task Created to Run Hidden PowerShell,high,2026-11-22 16:30,2026-11-22 16:32,2026-11-22 16:38,2026-11-22 17:01,2026-11-23 12:00,true positive,erin,yes
+C-117,Suspicious Access to LSASS Memory,high,2026-11-27 03:04,2026-11-27 03:06,2026-11-27 04:00,,2026-11-27 04:12,false positive,carol,no
+C-118,Phishing reported by user,medium,2026-11-28 07:50,2026-11-28 08:41,2026-11-28 08:44,,2026-11-28 09:05,benign true positive,dave,no

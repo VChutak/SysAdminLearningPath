@@ -1,0 +1,3 @@
+user,name,department,title,admin,mfa,manager,notes
+pgustavo,P. Gustavo,Finance,Accountant,local admin on WORKSTATION5,yes,alice,No IT duties: remote admin to other machines is unexpected
+wardog,Wardog,IT,Lab administrator,domain admin,yes,bob,Runs the lab

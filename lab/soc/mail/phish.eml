@@ -1,0 +1,60 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=mailer.example;
+ i=@mailer.example; q=dns/txt; s=m1; t=1797980235; h=from : to :
+ subject : date : message-id;
+ bh=Evdf+XGZaHtHVT4aDNVbrfxydAiHqy08zwVK+pDbxRc=;
+ b=EX+9XSYqG6IVWxx2gYrxnadUnSjHJbuTxFhqycxHdAaQIwtxIPLm4CAmrpDC8fMWi0F+X
+ FdZnknzFTZVkr7ubGXDmRcLgD2H+psFKLSp6oHsb9CWGca3ltVHA+z6LixC87wq/pE8VDdC
+ kQnZZXVsmdjcF8Ap8EUwgiNTDPFeR+bEpe8VQyc7E+y8oQEKFHywsmtKPcKp8RBrtXE5h4K
+ 2yqfARopo6EgOQiG6e7lCtVM37GAFTpK4HZ1JE+E2bW+xoLN4kEivp1XE+nekaHoVu1I704
+ 2/kZhpcYF/q6nHoCA+GIzqLtPBRs16a/rbyGNoxroh7RQOxqUuKT5vq+Cbeg==
+Return-Path: <bounce-7731@mailer.example>
+Received: from bulk7.mailer.example (bulk7.mailer.example [203.0.113.23]) by
+ mx.northwind.example with ESMTPS; Mon, 21 Dec 2026 08:13:58 +0000
+From: "Northwind IT Service Desk" <it-support@n0rthwind.example>
+To: alice@northwind.example
+Subject: Action required: password expires in 2 hours
+Reply-To: helpdesk.northwind@freemail.example
+Date: Mon, 21 Dec 2026 08:14:00 +0000
+Message-ID: <3650295375191798753@mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============1640269289371782404=="
+
+--===============1640269289371782404==
+Content-Type: multipart/alternative;
+ boundary="===============0478418089830944699=="
+
+--===============0478418089830944699==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Your password expires in 2 hours. Keep it: https://portal.northwind.example/k=
+eep
+
+--===============0478418089830944699==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Your Northwind password expires in <b>2 hours</b>.</p><p><a href=3D"http:/=
+/198.51.100.23/n/keep.php?u=3Dalice@northwind.example">https://portal.northwi=
+nd.example/keep</a></p><p>See the attached invoice for the licence renewal.</=
+p>
+
+--===============0478418089830944699==--
+
+--===============1640269289371782404==
+Content-Type: text/html
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.html"
+MIME-Version: 1.0
+
+PGh0bWw+PGJvZHk+PHNjcmlwdD4KLyogSFRNTCBzbXVnZ2xpbmcgc2FtcGxlOiBidWlsZHMgYSBm
+aWxlIGluIHRoZSBicm93c2VyIHNvIHRoZSBtYWlsIGdhdGV3YXkgbmV2ZXIgc2VlcyBpdC4KICAg
+VGhlICJwYXlsb2FkIiBoZXJlIGlzIGhhcm1sZXNzIHRleHQuICovCnZhciBkID0gYXRvYignVkdo
+cGN5QnBjeUJoSUdoaGNtMXNaWE56SUd4aFlpQnpZVzF3YkdVdScpOwp2YXIgYiA9IG5ldyBCbG9i
+KFtkXSwge3R5cGU6ICdhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW0nfSk7CnZhciBhID0gZG9jdW1l
+bnQuY3JlYXRlRWxlbWVudCgnYScpOyBhLmhyZWYgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKGIpOwph
+LmRvd25sb2FkID0gJ0ludm9pY2VfNDQ3MS5pc28nOyBhLmNsaWNrKCk7Cjwvc2NyaXB0PjxwPkxv
+YWRpbmcgeW91ciBkb2N1bWVudC4uLjwvcD48L2JvZHk+PC9odG1sPg==
+
+--===============1640269289371782404==--

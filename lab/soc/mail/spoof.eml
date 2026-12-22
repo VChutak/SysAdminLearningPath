@@ -1,0 +1,28 @@
+Return-Path: <payroll@northwind.example>
+Received: from vps-4410.hosting.example (vps-4410.hosting.example
+ [198.51.100.66]) by mx.northwind.example with ESMTP; Mon, 21 Dec 2026
+ 08:20:11 +0000
+From: "Northwind Payroll" <payroll@northwind.example>
+To: alice@northwind.example
+Subject: Updated bank details for your salary
+Date: Mon, 21 Dec 2026 08:14:00 +0000
+Message-ID: <162942294547389656@northwind.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3900639739169715482=="
+
+--===============3900639739169715482==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Please confirm your bank details today: https://hr.northwind.example/bank
+
+--===============3900639739169715482==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Please <a href=3D"http://hr-northwind.hosting.example/bank">confirm your b=
+ank details</a> today.</p>
+
+--===============3900639739169715482==--

@@ -1,0 +1,36 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=northwind.example;
+ i=@northwind.example; q=dns/txt; s=s2026; t=1797980235; h=from : to :
+ subject : date : message-id;
+ bh=EH32Qcum1L1P2XgS7coHHPNFg3TWCVQVRRoE/UwrFCQ=;
+ b=O4GdX6CLLm7gMcPZXPjIMI9liMkzzRstVZC8oIAz6pix1lfTumCoZq8DwvzkCoRy1gamB
+ Coqnda4D8kV9hMuFvAtgZGZTcU5XccRnb+xTG5M3GcpI0oUgl/MsGTFtoqx2LeePGLgVVZj
+ cT8BFrHc2n7UaLxLusAChiLozVh4FvWPS38BePOPfxpngSnuVAVu6rK4q8wL+Y5zEwjuemi
+ AjKhID9M8Je2FZlWajFHeZ3henBwntzIU4AgTmbfT5wGZZwdGtJB9N3wA25FVbxMip2+ItK
+ N+ul4v6P/Jhd13BzFitq74l96dVU5YwbucCHzMfWmolryr5j5+bgCy6X8AxA==
+Return-Path: <payroll@northwind.example>
+Received: from mail.northwind.example (mail.northwind.example [192.0.2.25]) by
+ mx.northwind.example with ESMTPS; Mon, 21 Dec 2026 08:14:03 +0000
+From: "Northwind Payroll" <payroll@northwind.example>
+To: alice@northwind.example
+Subject: Your December payslip is ready
+Date: Mon, 21 Dec 2026 08:14:00 +0000
+Message-ID: <1984840247766719826@northwind.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============1940263304257973849=="
+
+--===============1940263304257973849==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Your payslip is in the HR portal: https://hr.northwind.example/payslips
+
+--===============1940263304257973849==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Your payslip is in the <a href=3D"https://hr.northwind.example/payslips">H=
+R portal</a>.</p>
+
+--===============1940263304257973849==--

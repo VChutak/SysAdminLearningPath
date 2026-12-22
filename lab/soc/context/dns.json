@@ -1,0 +1,37 @@
+{
+ "northwind.example": {
+  "TXT": [
+   "v=spf1 ip4:192.0.2.25 include:_spf.mailer.example -all"
+  ]
+ },
+ "_dmarc.northwind.example": {
+  "TXT": [
+   "v=DMARC1; p=reject; rua=mailto:dmarc@northwind.example"
+  ]
+ },
+ "s2026._domainkey.northwind.example": {
+  "TXT": [
+   "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsXDkpnron2HzOkPkdlLR2V/B+is7cPMsGscM43Dboh++Dircyfs+SxeRVwIQo5pwuHvsNxjvB9KBRslc48yLgrNfXmkJOg6koeGDvAXt8cgNEFAaqVR2vcDYQUBKLXUtxoha8qKOqQKklxXBsorNCtqggolfv0H/aLMQjB6xNMfGsVPUrooqFDNEFAsDyb4u+Kq/9VyWbH/DTBKBXLRzN7P/hTgYNDe8wz01G/A8mjnRrRQEgbr8+ie4QSifgQJJoJ4E1qIsfsK9VwE0DTRviWh+CgY7JO0Cd0owrH4/NHUtmE2a44/rN5UxcLZuX0Jnn6aHtOFjN3F0GC80KdhLuQIDAQAB"
+  ]
+ },
+ "_spf.mailer.example": {
+  "TXT": [
+   "v=spf1 ip4:203.0.113.0/24 -all"
+  ]
+ },
+ "n0rthwind.example": {
+  "TXT": [
+   "v=spf1 ip4:198.51.100.77 ~all"
+  ]
+ },
+ "mailer.example": {
+  "TXT": [
+   "v=spf1 include:_spf.mailer.example -all"
+  ]
+ },
+ "m1._domainkey.mailer.example": {
+  "TXT": [
+   "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyY0nbKkAjURgVsvfVqd6eFxyGPAsRmVChgo4Ztb9EtyR1T2kvadz6ufM3YwNRz1JH99jfgRdlV2QKL9sEPWcvANm2dxqJjEjixnLoOA27SH0L08ed5cuudd290cDMkynclEWeI+z2V650WHKTSePJdFqoFsq4bVQY2Ba3FnAI4Ts99TU/aZqJdsRb6e2FNi8vpwYOUi3SqE/3SQbV/eD65C45hwAaOKHzCt6yAgwc496lkdRpp1WbHF784Fz+aog3fQS1Gyhb1td2KDqW2uUUCysELVAvUPaGTrZZ8cLLa1RVDzD5UPjmuQgtTFLnJI2SwEz2QVwytUghedSaaWWzQIDAQAB"
+  ]
+ }
+}
