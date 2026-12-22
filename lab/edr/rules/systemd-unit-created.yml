@@ -1,0 +1,12 @@
+title: systemd unit created in /etc/systemd/system
+id: edr-lnx-102
+description: Units in /etc/systemd/system are written by administrators, not packages. A new one that is enabled starts at every boot.
+attack: [T1543.002]
+level: medium
+logsource: file
+detection:
+  selection:
+    path|re: '^/etc/systemd/system/[^/]+\.(service|timer)$'
+    action: CREATED
+  condition: selection
+falsepositives: [Administrators and configuration management creating units]

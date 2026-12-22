@@ -1,0 +1,13 @@
+title: Program started from a temporary or hidden directory
+id: edr-lnx-002
+description: Software is installed under /usr or /opt. Programs started from /tmp, /var/tmp or /dev/shm, or from any hidden directory, are usually downloaded tools.
+attack: [T1564.001, T1059.004]
+level: medium
+logsource: exec
+detection:
+  selection:
+    exe|re: '^/(tmp|var/tmp|dev/shm)/|/\.[^/]+/'
+  filter:
+    exe|startswith: /tmp/tmp.
+  condition: selection and not filter
+falsepositives: [Installers and build tools that unpack into /tmp]

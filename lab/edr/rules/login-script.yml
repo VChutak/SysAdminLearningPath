@@ -1,0 +1,12 @@
+title: Login script created
+id: edr-lnx-105
+description: Scripts in /etc/profile.d and shell start-up files run whenever someone logs in.
+attack: [T1546.004]
+level: medium
+logsource: file
+detection:
+  selection:
+    path|re: '^/etc/profile\.d/|^/etc/(profile|bash\.bashrc)$|/\.(bashrc|bash_profile|profile)$'
+    action: [CREATED, UPDATED, MOVED_TO]
+  condition: selection
+falsepositives: [Package installs]

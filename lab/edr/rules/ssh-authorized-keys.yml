@@ -1,0 +1,12 @@
+title: SSH authorized_keys created or changed
+id: edr-lnx-103
+description: A key added to authorized_keys lets its owner log in without a password, and survives password resets.
+attack: [T1098.004]
+level: high
+logsource: file
+detection:
+  selection:
+    path|endswith: /.ssh/authorized_keys
+    action: [CREATED, UPDATED, MOVED_TO]
+  condition: selection
+falsepositives: [Configuration management deploying keys]

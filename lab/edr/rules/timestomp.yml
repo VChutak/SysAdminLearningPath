@@ -1,0 +1,12 @@
+title: File times copied or set by hand
+id: edr-lnx-006
+description: touch -r copies another file's times and touch -t or -d sets them; attackers use it to make new files look old. The change time (ctime) still shows when it happened.
+attack: [T1070.006]
+level: medium
+logsource: exec
+detection:
+  selection:
+    exe|endswith: /touch
+    cmdline|re: '\s-(r|t|d)\s|--reference|--date'
+  condition: selection
+falsepositives: [Build and packaging tools]

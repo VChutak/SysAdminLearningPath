@@ -1,0 +1,9 @@
+-- SSH password failures and successes from the systemd journal, with the source address.
+SELECT * FROM foreach(
+  row={ SELECT OSPath FROM glob(globs="/var/log/journal/*/*.journal") },
+  query={
+    SELECT System.Timestamp AS Time, EventData.MESSAGE AS Message
+    FROM parse_journald(filename=OSPath)
+    WHERE EventData.SYSLOG_IDENTIFIER = "sshd"
+      AND EventData.MESSAGE =~ "Failed password|Accepted password|Accepted publickey"
+  })

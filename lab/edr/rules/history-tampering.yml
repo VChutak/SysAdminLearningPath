@@ -1,0 +1,11 @@
+title: Shell history deleted or redirected
+id: edr-lnx-005
+description: Attackers remove or link shell history to /dev/null so their commands are not saved. Shell builtins such as "history -c" and "unset HISTFILE" start no program, so process telemetry cannot see them.
+attack: [T1070.003]
+level: medium
+logsource: exec
+detection:
+  selection:
+    cmdline|re: '(rm|ln|shred|truncate).*\.(bash|zsh)_history'
+  condition: selection
+falsepositives: [Account clean-up scripts]

@@ -1,0 +1,11 @@
+[Unit]
+Description=Lab EDR sensor (eBPF process and connection telemetry)
+After=local-fs.target
+
+[Service]
+Environment=BPFTRACE_MAX_STRLEN=128
+ExecStart=/usr/local/sbin/edr-sensor
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

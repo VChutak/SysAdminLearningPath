@@ -1,0 +1,12 @@
+title: SUID or SGID bit set with chmod
+id: edr-lnx-004
+description: A SUID program runs with its owner's rights. Setting the bit on a copy of a shell or an interpreter gives anyone root.
+attack: [T1548.001]
+level: high
+logsource: exec
+detection:
+  selection:
+    exe|endswith: /chmod
+    cmdline|re: '\s[0-7]?[4267][0-7]{3}\s|[ugoa]*\+[rwx]*s'
+  condition: selection
+falsepositives: [Package installation scripts]

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""edr-sensor: the user-space half of the lab's EDR sensor. Starts bpftrace with
+sensor.bt, keeps the program starts that succeeded, adds a timestamp and the host
+name, and appends one JSON object per event to /var/log/edr/events.jsonl, the way a
+real agent queues telemetry before sending it to its cloud."""
+import json, os, socket, subprocess
+from datetime import datetime, timezone
+
+OUT = "/var/log/edr/events.jsonl"
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+host = socket.gethostname()
+pidns = str(os.stat("/proc/1/ns/pid").st_ino)       # only this machine's (container's) processes
+p = subprocess.Popen(["bpftrace", "-q", "/usr/local/lib/edr/sensor.bt", pidns], stdout=subprocess.PIPE,
+                     stderr=subprocess.DEVNULL, text=True, bufsize=1)
+me = {os.getpid(), p.pid}
+pending = {}                                          # thread id -> exec event waiting for its result
+now = lambda: datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+with open(OUT, "a", buffering=1) as out:
+    for line in p.stdout:
+        f = line.rstrip("\n").split("|", 7)
+        if f[0] == "ARG" and len(f) >= 4:
+            if f[1] in pending:
+                pending[f[1]]["argv"].append("|".join(f[3:]))
+            continue
+        if f[0] == "RET" and len(f) == 3:
+            ev = pending.pop(f[1], None)
+            if ev and f[2] == "0":
+                ev["cmdline"] = " ".join(ev.pop("argv"))
+                out.write(json.dumps(ev) + "\n")
+            continue
+        if f[0] not in ("EXEC", "CONN") or len(f) < 8:
+            continue
+        pid, ppid, uid = int(f[2]), int(f[3]), int(f[4])
+        if pid in me or ppid in me:
+            continue
+        ev = {"ts": now(), "host": host, "pid": pid, "ppid": ppid, "uid": uid, "comm": f[5]}
+        if f[0] == "EXEC":
+            ev.update(type="exec", exe=f[6], argv=[f[7]])
+            pending[f[1]] = ev
+        else:
+            ev.update(type="connect", dst=f[6], dport=int(f[7]))
+            out.write(json.dumps(ev) + "\n")

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "prebuild": "rm -f .astro/data-store.json node_modules/.astro/data-store.json && tar -czf public/lab-kit.tar.gz --exclude=lab/siem/data --exclude=lab/nsm/out --exclude=lab/siem/coverage-layer.json --exclude=lab/soc/cases --exclude=lab/soc/alerts.json lab",
+    "prebuild": "rm -f .astro/data-store.json node_modules/.astro/data-store.json && tar -czf public/lab-kit.tar.gz --exclude=lab/siem/data --exclude=lab/nsm/out --exclude=lab/siem/coverage-layer.json --exclude=lab/soc/cases --exclude=lab/soc/alerts.json --exclude=lab/edr/tools --exclude=lab/edr/out lab",
     "dev": "astro dev",
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",

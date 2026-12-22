@@ -1,0 +1,3 @@
+-- Processes whose program file was deleted, or whose name pretends to be a kernel thread.
+SELECT Pid, Ppid, Name, Exe, CommandLine FROM pslist()
+WHERE Exe =~ "deleted" OR CommandLine =~ "^\\["

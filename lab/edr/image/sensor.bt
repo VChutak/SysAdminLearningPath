@@ -1,0 +1,34 @@
+// sensor.bt: the kernel half of the lab's EDR sensor. eBPF sees every process on the
+// machine, so the probes keep only processes in this container's PID namespace ($1)
+// and report PIDs as the container sees them (namespace level 1).
+//
+// Program starts: print the file name and arguments when execve() is called, then the
+// result when it returns. edr-sensor keeps only the calls that succeeded, so failed
+// attempts (a shell trying each directory in PATH, a noexec mount) are left out.
+tracepoint:syscalls:sys_enter_execve
+/curtask->nsproxy->pid_ns_for_children->ns.inum == $1/
+{
+  $pp = curtask->real_parent->thread_pid->level >= 1 ? curtask->real_parent->thread_pid->numbers[1].nr : 0;
+  // Every line carries the thread id, because lines from other CPUs can arrive in
+  // between: edr-sensor puts each program start back together. The first sixteen
+  // arguments are enough for this lab; a real sensor copies them all.
+  printf("EXEC|%d|%d|%d|%d|%s|%s|%s\n", tid, curtask->thread_pid->numbers[1].nr, $pp, uid, comm,
+         str(args->filename), str(args->argv[0]));
+  $v = uptr(args->argv);   // argv is an array of pointers in the program's memory, ending with NULL
+  if (*($v + 1) != 0) { printf("ARG|%d|1|%s\n", tid, str(*($v + 1))); if (*($v + 2) != 0) { printf("ARG|%d|2|%s\n", tid, str(*($v + 2))); if (*($v + 3) != 0) { printf("ARG|%d|3|%s\n", tid, str(*($v + 3))); if (*($v + 4) != 0) { printf("ARG|%d|4|%s\n", tid, str(*($v + 4))); if (*($v + 5) != 0) { printf("ARG|%d|5|%s\n", tid, str(*($v + 5))); if (*($v + 6) != 0) { printf("ARG|%d|6|%s\n", tid, str(*($v + 6))); if (*($v + 7) != 0) { printf("ARG|%d|7|%s\n", tid, str(*($v + 7))); if (*($v + 8) != 0) { printf("ARG|%d|8|%s\n", tid, str(*($v + 8))); if (*($v + 9) != 0) { printf("ARG|%d|9|%s\n", tid, str(*($v + 9))); if (*($v + 10) != 0) { printf("ARG|%d|10|%s\n", tid, str(*($v + 10))); if (*($v + 11) != 0) { printf("ARG|%d|11|%s\n", tid, str(*($v + 11))); if (*($v + 12) != 0) { printf("ARG|%d|12|%s\n", tid, str(*($v + 12))); if (*($v + 13) != 0) { printf("ARG|%d|13|%s\n", tid, str(*($v + 13))); if (*($v + 14) != 0) { printf("ARG|%d|14|%s\n", tid, str(*($v + 14))); if (*($v + 15) != 0) { printf("ARG|%d|15|%s\n", tid, str(*($v + 15))); } } } } } } } } } } } } } } }
+  @watch[tid] = 1;
+}
+tracepoint:syscalls:sys_exit_execve
+/@watch[tid]/
+{
+  printf("RET|%d|%d\n", tid, args->ret);
+  delete(@watch[tid]);
+}
+// Outgoing TCP connections: state 2 is TCP_SYN_SENT, the first packet of a connection.
+tracepoint:sock:inet_sock_set_state
+/args->newstate == 2 && args->family == 2 && curtask->nsproxy->pid_ns_for_children->ns.inum == $1/
+{
+  $pp = curtask->real_parent->thread_pid->level >= 1 ? curtask->real_parent->thread_pid->numbers[1].nr : 0;
+  printf("CONN|%d|%d|%d|%d|%s|%s|%d\n", tid, curtask->thread_pid->numbers[1].nr, $pp, uid, comm,
+         ntop(args->daddr), args->dport);
+}

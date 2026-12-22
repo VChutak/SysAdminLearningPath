@@ -1,0 +1,11 @@
+title: Program renamed to look like a kernel thread
+id: edr-lnx-001
+description: Kernel threads are shown in brackets, such as [kworker/0:1]. They are started by the kernel, never with execve(), so a program start whose name begins with [ is a program hiding as one.
+attack: [T1036.004]
+level: high
+logsource: exec
+detection:
+  selection:
+    cmdline|startswith: '['
+  condition: selection
+falsepositives: [None known]

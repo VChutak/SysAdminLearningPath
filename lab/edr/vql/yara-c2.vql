@@ -1,0 +1,16 @@
+-- Scan the memory of every process, and every file under /var/tmp, /tmp and /etc, for
+-- the command-and-control address found in the investigation (a YARA rule).
+LET rule = '''
+rule lab_c2_address {
+  meta: description = "C2 address seen in the web01 intrusion"
+  strings: $ip = "203.0.113.50" ascii wide
+  condition: $ip
+}
+'''
+LET memory = SELECT * FROM foreach(
+  row={ SELECT Pid, Name, CommandLine FROM pslist() WHERE Name != "velociraptor" },
+  query={ SELECT "memory" AS Found, Pid, Name, CommandLine AS Detail, Rule FROM proc_yara(pid=Pid, rules=rule) GROUP BY Rule })
+LET files = SELECT * FROM foreach(
+  row={ SELECT OSPath FROM glob(globs=["/var/tmp/**", "/tmp/**", "/etc/**"]) WHERE NOT IsDir },
+  query={ SELECT "file" AS Found, 0 AS Pid, "" AS Name, OSPath AS Detail, Rule FROM yara(files=OSPath, rules=rule) GROUP BY Rule })
+SELECT * FROM chain(a=memory, b=files)

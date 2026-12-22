@@ -1,0 +1,11 @@
+title: /etc/ld.so.preload written
+id: edr-lnx-104
+description: Every dynamically linked program loads the libraries listed here first. Rootkits use it to hide files, processes and connections.
+attack: [T1574.006]
+level: critical
+logsource: file
+detection:
+  selection:
+    path: /etc/ld.so.preload
+  condition: selection
+falsepositives: [Rare; some security and profiling tools]

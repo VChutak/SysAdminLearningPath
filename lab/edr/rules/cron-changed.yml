@@ -1,0 +1,12 @@
+title: Cron file created or changed
+id: edr-lnx-101
+description: A new system cron file or user crontab runs a command on a schedule or at every boot.
+attack: [T1053.003]
+level: medium
+logsource: file
+detection:
+  selection:
+    path|re: '^/etc/cron\.(d|hourly|daily|weekly|monthly)/|^/etc/crontab$|^/var/spool/cron/crontabs/[^/]+$'
+    action: [CREATED, UPDATED, MOVED_TO]
+  condition: selection
+falsepositives: [Package installs, configuration management]
