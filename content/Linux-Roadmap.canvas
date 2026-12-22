@@ -1186,7 +1186,7 @@
 		{
 			"id": "n-identity",
 			"type": "text",
-			"text": "[[Identity_LDAP_SSSD|Central Identity: LDAP, SSSD, FreeIPA]]",
+			"text": "[[Central Login - LDAP, SSSD & Active Directory|Central Login: LDAP, SSSD & AD]]",
 			"x": 798,
 			"y": 2438,
 			"width": 290,
@@ -1396,7 +1396,7 @@
 		{
 			"id": "n-quota",
 			"type": "text",
-			"text": "[[Disk_Quotas|Disk Quotas]]",
+			"text": "[[Managing Permissions#5.4 Disk quotas: limiting how much space a user or group may use|Disk Quotas]]",
 			"x": 798,
 			"y": 3662,
 			"width": 290,

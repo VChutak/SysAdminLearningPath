@@ -29,7 +29,7 @@ export function passwordRejected() {
   if (!isUnlocked()) return;
   localStorage.removeItem('editPassword');
   document.documentElement.classList.remove('can-edit');
-  toast('Your saved password no longer works (was it changed in Vercel?). Unlock again with the lock icon.', 8000);
+  toast('Your saved password no longer works (was it changed in Vercel?). Unlock again from Settings.', 8000);
 }
 
 // any [data-unlock] button opens the dialog, with its data-unlock text as the reason

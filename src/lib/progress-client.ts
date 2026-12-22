@@ -207,7 +207,7 @@ addEventListener('online', () => {
 if (hasPassword()) sync();
 
 export function statusText(s: SyncStatus = status) {
-  if (s.kind === 'local') return 'Saved on this device only. Unlock (lock icon) to sync across devices.';
+  if (s.kind === 'local') return 'Saved on this device only. Unlock editing in Settings to sync across devices.';
   if (s.kind === 'syncing') return 'Syncing…';
   if (s.kind === 'error' && s.message === 'offline') return 'Offline. Your progress is saved on this device and syncs when you are back online.';
   if (s.kind === 'error') return `Sync error: ${s.message}. Your progress is safe on this device.`;

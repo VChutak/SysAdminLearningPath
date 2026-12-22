@@ -115,6 +115,9 @@ import TerminalPanel from '../components/TerminalPanel.astro';
         <p class="muted sheet-note">The address <code>tailscale serve</code> gives you, ending in /ws. Open the terminal with Ctrl+` or the terminal button.</p>
       </div>
       <hr />
+      <h3 class="sheet-h">Editing</h3>
+      <button type="button" class="sheet-row" id="edit-toggle"><span class="locked"><Icon name="lock" size={18} /></span><span class="unlocked"><Icon name="lockOpen" size={18} /></span><span class="locked">Unlock editing</span><span class="unlocked">Lock editing</span></button>
+      <hr />
       <a href="/styleguide/"><Icon name="palette" size={18} /> Style guide</a>
     </aside>
 
@@ -249,6 +252,8 @@ import TerminalPanel from '../components/TerminalPanel.astro';
         if (o) (document.getElementById('settings-close') as HTMLElement).focus();
       };
       document.getElementById('settings-close')!.addEventListener('click', () => { setMenu(false); sBtn.focus(); });
+      // editing lives in the sheet; the FAB only shows while unlocked, as a reminder and a quick lock
+      document.getElementById('edit-toggle')!.addEventListener('click', () => { setMenu(false); document.getElementById('lock-btn')!.click(); });
       // open from a link anywhere: <a href="#settings">
       document.addEventListener('click', (e) => {
         const a = (e.target as HTMLElement).closest('a[href="#settings"]');

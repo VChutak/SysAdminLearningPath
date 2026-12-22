@@ -69,6 +69,7 @@ if (body && slug) {
     if (k > 1) id += `-${k}`;
     input.disabled = false;
     input.dataset.check = id;
+    if (!input.hasAttribute('aria-label')) input.setAttribute('aria-label', text.length > 120 ? text.slice(0, 117) + '…' : text);
     input.addEventListener('change', () => {
       update((s) => {
         s.checks[id] = { d: input.checked ? 1 : 0, u: now() };

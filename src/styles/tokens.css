@@ -167,6 +167,7 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-20: 80px;
+  --tap-min: 40px;     /* smallest touch target on phones (with spacing, meets the 48px guidance) */
 
   /* ---------- 6. Shape (corner radius) ---------- */
   --shape-xs: 4px;

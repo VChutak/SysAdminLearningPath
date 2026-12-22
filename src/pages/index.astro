@@ -36,8 +36,8 @@ const panels = await Promise.all(
     {
       panels.map(({ t, count, written }, i) => (
         <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={String(i === 0)} data-tab={t.id}>
-          <span class="home-tab-name">{t.name}</span>
-          <span class="home-tab-sub">{written === count ? `${count} spines` : `${written} of ${count} spines written`}</span>
+          <span class="home-tab-name"><span class="tab-long">{t.name}</span><span class="tab-short">{t.name.split(' ')[0]}</span></span>
+          <span class="home-tab-sub"><span class="tab-long">{written === count ? `${count} spines` : `${written} of ${count} spines written`}</span><span class="tab-short">{written === count ? `${count} spines` : `${written} of ${count}`}</span></span>
         </button>
       ))
     }
