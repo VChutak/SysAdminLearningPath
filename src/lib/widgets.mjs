@@ -5,7 +5,7 @@ import GithubSlugger from 'github-slugger';
 const LABELS = {
   chmod: 'chmod calculator',
   umask: 'umask explorer',
-  cron: 'Cron schedule explorer',
+  cron: 'Cron and systemd timer explorer',
   cidr: 'Subnet calculator',
   find: 'find tester',
   regex: 'Regex tester',
@@ -44,7 +44,7 @@ function plain(text) {
 const DESC = {
   chmod: 'Click permission bits or type a mode like 750 or u+x, and see the octal, the ls -l string and what each bit allows.',
   umask: 'Pick a umask and see the permissions new files and directories get, bit by bit.',
-  cron: 'Type a five-field schedule and read it in plain English, with the next times it will run.',
+  cron: 'Type a crontab schedule or a systemd OnCalendar= value: read it in plain English, see the next runs, and get the same schedule as a timer unit or a crontab line.',
   cidr: 'Type an address with a prefix and get the network, broadcast, host range and mask.',
   find: 'Fill in -name, -size, -mtime, -perm and other tests, and watch which files in a sample tree match.',
   regex: 'Type a pattern and watch matches light up in a log, switch between grep, grep -E and grep -P, and read what each token means.',

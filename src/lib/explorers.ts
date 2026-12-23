@@ -306,15 +306,144 @@ export function cronNext(expr: string, from: Date, n: number): Date[] | null {
   }
   return out;
 }
+
+/* ---------- systemd OnCalendar: parse, next runs, convert from and to cron ---------- */
+const SD_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SD_SHORT: Record<string, string> = { minutely: '*-*-* *:*:00', hourly: '*-*-* *:00:00', daily: '*-*-* 00:00:00', weekly: 'Mon *-*-* 00:00:00', monthly: '*-*-01 00:00:00', yearly: '*-01-01 00:00:00', annually: '*-01-01 00:00:00', quarterly: '*-01,04,07,10-01 00:00:00', semiannually: '*-01,07-01 00:00:00' };
+type SdCal = { dow: Set<number> | null; year: Set<number> | null; mon: Set<number>; day: Set<number>; hour: Set<number>; min: Set<number>; sec: Set<number>; norm: string; tz: string };
+function sdField(src: string, lo: number, hi: number, wide = false): Set<number> | null {
+  if (src === '*') return new Set(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
+  const out = new Set<number>();
+  for (const part of src.split(',')) {
+    const m = part.match(/^(\*|\d+)(?:\.\.(\d+))?(?:\/(\d+))?$/);
+    if (!m) return null;
+    const a = m[1] === '*' ? lo : Number(m[1]);
+    const b = m[2] !== undefined ? Number(m[2]) : m[3] ? hi : a;
+    const step = m[3] ? Number(m[3]) : 1;
+    if ((!wide && (a < lo || b > hi)) || a > b || step < 1) return null;
+    for (let i = a; i <= Math.min(b, hi); i += step) out.add(i);
+  }
+  return out;
+}
+const pad2 = (s: string) => s.replace(/(^|[,.])(\d)(?=$|[,./])/g, '$10$2'); // 5 -> 05, but a /6 step stays as written
+export function sdParse(raw: string): SdCal | string {
+  let t = raw.trim().replace(/\s+/g, ' ');
+  if (!t) return 'Empty.';
+  const low = t.toLowerCase();
+  if (SD_SHORT[low]) t = SD_SHORT[low];
+  const tok = t.split(' ');
+  let dowTok = '', dateTok = '*-*-*', timeTok = '00:00:00', tz = '';
+  let i = 0;
+  if (tok[i] && /^[A-Za-z]/.test(tok[i]) && !/\//.test(tok[i]) && /^(mon|tue|wed|thu|fri|sat|sun)/i.test(tok[i])) dowTok = tok[i++];
+  if (tok[i] && tok[i].includes('-')) dateTok = tok[i++];
+  if (tok[i] && tok[i].includes(':')) timeTok = tok[i++];
+  if (tok[i] && (/^UTC$/i.test(tok[i]) || /^[A-Z][A-Za-z_]+\/[A-Za-z_]+$/.test(tok[i]))) tz = tok[i++];
+  if (i < tok.length) return `Did not understand "${tok.slice(i).join(' ')}". The form is [weekday] [year-month-day] [hour:minute[:second]] [time zone].`;
+  let dow: Set<number> | null = null;
+  if (dowTok) {
+    dow = new Set();
+    for (const part of dowTok.split(',')) {
+      const m = part.match(/^([A-Za-z]{3})[a-z]*(?:\.\.([A-Za-z]{3})[a-z]*)?$/);
+      if (!m) return `Did not understand the weekday "${part}". Use Mon, Mon..Fri or Sat,Sun.`;
+      const a = SD_DOW.findIndex((d) => d.toLowerCase() === m[1].toLowerCase()), b = m[2] ? SD_DOW.findIndex((d) => d.toLowerCase() === m[2].toLowerCase()) : a;
+      if (a < 0 || b < 0) return `Unknown weekday in "${part}".`;
+      for (let d = a; ; d = (d + 1) % 7) { dow.add(d); if (d === b) break; }
+    }
+  }
+  const dp = dateTok.split('-');
+  if (dp.length === 2) dp.unshift('*');
+  if (dp.length !== 3) return `The date part "${dateTok}" should look like *-*-*, *-*-01 or 2027-01-15.`;
+  const tp = timeTok.split(':');
+  if (tp.length === 2) tp.push('00');
+  if (tp.length !== 3) return `The time part "${timeTok}" should look like 02:30 or 02:30:00.`;
+  const year = dp[0] === '*' ? null : sdField(dp[0], 1970, 2199);
+  const mon = sdField(dp[1], 1, 12), day = sdField(dp[2], 1, 31), hour = sdField(tp[0], 0, 23), min = sdField(tp[1], 0, 59), sec = sdField(tp[2], 0, 59);
+  if ((dp[0] !== '*' && !year) || !mon || !day || !hour || !min || !sec) return 'One of the values is out of range or not in the form 5, 1..5, 1,3 or 0/15.';
+  const dowNorm = dowTok ? dowTok.replace(/([A-Za-z]{3})[a-z]*/g, (_, d: string) => d[0].toUpperCase() + d.slice(1, 3).toLowerCase()) + ' ' : '';
+  const norm = `${dowNorm}${dp[0]}-${pad2(dp[1])}-${pad2(dp[2])} ${pad2(tp[0])}:${pad2(tp[1])}:${pad2(tp[2])}${tz ? ' ' + tz : ''}`;
+  return { dow, year, mon, day, hour, min, sec, norm, tz };
+}
+export function sdNext(c: SdCal, from: Date, n: number): Date[] {
+  const out: Date[] = [];
+  const t = new Date(from.getTime()); t.setSeconds(0, 0); t.setMinutes(t.getMinutes() + 1);
+  const firstSec = Math.min(...c.sec);
+  for (let guard = 0; guard < 2000000 && out.length < n; guard++) {
+    if ((c.year && !c.year.has(t.getFullYear())) || !c.mon.has(t.getMonth() + 1) || !c.day.has(t.getDate()) || (c.dow && !c.dow.has(t.getDay()))) {
+      if (c.year && t.getFullYear() > Math.max(...c.year)) break;
+      t.setDate(t.getDate() + 1); t.setHours(0, 0, 0, 0); continue;
+    }
+    if (!c.hour.has(t.getHours())) { t.setHours(t.getHours() + 1, 0, 0, 0); continue; }
+    if (c.min.has(t.getMinutes())) { const d = new Date(t.getTime()); d.setSeconds(firstSec); out.push(d); }
+    t.setMinutes(t.getMinutes() + 1);
+  }
+  return out;
+}
+/** cron field to an OnCalendar component: 1-5 -> 1..5, *\/15 -> 0/15 (a range with a step is listed out). */
+function cronToSdField(f: string, lo: number, hi: number, names?: string[]): string {
+  if (f === '*') return '*';
+  const set = cronField(f, lo, hi);
+  if (!set) return '?';
+  const m = f.match(/^\*\/(\d+)$/);
+  if (m && !names) return `${String(lo).padStart(2, '0')}/${m[1]}`;
+  const v = [...set].sort((a, b) => a - b);
+  // compress into ranges
+  const parts: string[] = [];
+  for (let i = 0; i < v.length; ) {
+    let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++;
+    const a = names ? names[v[i]] : String(v[i]).padStart(2, '0'), b = names ? names[v[j]] : String(v[j]).padStart(2, '0');
+    parts.push(j - i >= 2 ? `${a}..${b}` : j > i ? `${a},${b}` : a);
+    i = j + 1;
+  }
+  return parts.join(',');
+}
+export function cronToOnCalendar(raw: string): { lines: string[]; notes: string[] } | null {
+  const r = raw.trim();
+  if (r === '@reboot') return { lines: [], notes: ['@reboot has no OnCalendar= form: a timer uses OnBootSec=1min (time after boot) instead.'] };
+  const f = (MACROS[r] || r).split(/\s+/);
+  if (f.length !== 5 || !cronNext(r, new Date(), 1)) return null;
+  const [mi, ho, dm, mo, dw] = f;
+  const time = `${cronToSdField(ho, 0, 23)}:${cronToSdField(mi, 0, 59)}:00`;
+  const date = (d: string) => `*-${cronToSdField(mo, 1, 12)}-${cronToSdField(d, 1, 31)}`;
+  const wd = dw === '*' ? '' : cronToSdField(dw, 0, 7, SD_DOW) + ' ';
+  const notes: string[] = [];
+  let lines: string[];
+  if (!dm.startsWith('*') && !dw.startsWith('*')) {
+    lines = [`${date(dm)} ${time}`, `${wd}${date('*')} ${time}`];
+    notes.push('Both day fields are set. cron runs when either matches; inside one OnCalendar= line both must match, so the timer needs two OnCalendar= lines.');
+  } else lines = [`${dw.startsWith('*') ? '' : wd}${date(dm)} ${time}`];
+  if (r === '@weekly') notes.push('Careful: cron\'s @weekly is Sunday at midnight, but systemd\'s "weekly" means Monday at midnight. The line above keeps Sunday.');
+  if (MACROS[r] && r !== '@weekly') notes.push(`systemd also has a short form: OnCalendar=${r.slice(1) === 'midnight' ? 'daily' : r.slice(1) === 'annually' ? 'yearly' : r.slice(1)}.`);
+  return { lines, notes };
+}
+export function onCalendarToCron(c: SdCal): string | null {
+  if (c.year || c.sec.size !== 1 || !c.sec.has(0)) return null;
+  const f = (set: Set<number>, lo: number, hi: number) => {
+    if (set.size === hi - lo + 1) return '*';
+    const v = [...set].sort((a, b) => a - b);
+    const parts: string[] = [];
+    for (let i = 0; i < v.length; ) { let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; parts.push(j - i >= 2 ? `${v[i]}-${v[j]}` : j > i ? `${v[i]},${v[j]}` : String(v[i])); i = j + 1; }
+    return parts.join(',');
+  };
+  if (c.dow && c.day.size !== 31) return null; // cron would OR the two day fields
+  return [f(c.min, 0, 59), f(c.hour, 0, 23), f(c.day, 1, 31), f(c.mon, 1, 12), c.dow ? f(c.dow, 0, 6) : '*'].join(' ');
+}
+
 function cronExplorer(el: HTMLElement) {
+  let mode: 'cron' | 'sd' = 'cron';
+  const CRON_EX = ['*/15 * * * *', '0 3 * * 0', '30 2 * * 1-5', '0 0 1 * *', '0 9,17 * * *', '@weekly', '0 4 1 * 1'];
+  const SD_EX = ['Mon..Fri 02:30', '*-*-01 00:00:00', 'Sat,Sun 10:00', '*:0/15', 'weekly', '*-*-* 03:00:00 Europe/Berlin', '2027-01-15 09:00'];
   el.innerHTML = `
-    <div class="ex-head">cron explorer <span class="muted">type a schedule (5 fields or @daily)</span></div>
-    <div class="ex-row"><label class="ex-field">schedule <input type="text" class="ex-cron" value="30 2 * * 1-5" spellcheck="false" aria-label="cron schedule"></label></div>
-    <div class="ex-seg ex-presets" role="group" aria-label="Examples">${['*/15 * * * *', '0 3 * * 0', '30 2 * * 1-5', '0 0 1 * *', '0 9,17 * * *', '@hourly'].map((p) => `<button type="button" data-c="${p}">${p}</button>`).join('')}</div>
-    <table class="ex-grid ex-cronf"><thead><tr><th>minute</th><th>hour</th><th>day of month</th><th>month</th><th>day of week</th></tr></thead><tbody><tr></tr></tbody></table>
-    <p class="ex-say"></p><div class="ex-cap">Next runs (your time zone)</div><pre class="ex-out"></pre>`;
+    <div class="ex-head">cron and timer explorer <span class="muted">type a crontab schedule or an OnCalendar= value</span></div>
+    <div class="ex-seg ex-cron-mode" role="group" aria-label="Format"><button type="button" data-m="cron">crontab</button><button type="button" data-m="sd">systemd OnCalendar=</button></div>
+    <div class="ex-row"><label class="ex-field">schedule <input type="text" class="ex-cron" value="30 2 * * 1-5" spellcheck="false" aria-label="schedule"></label></div>
+    <div class="ex-seg ex-presets" role="group" aria-label="Examples"></div>
+    <table class="ex-grid ex-cronf"><thead></thead><tbody><tr></tr></tbody></table>
+    <p class="ex-say"></p><div class="ex-cap">Next runs (your time zone)</div><pre class="ex-out"></pre>
+    <div class="ex-cap ex-cron-other-h"></div><pre class="ex-out ex-cron-other"></pre><ul class="ex-explain ex-cron-notes"></ul>`;
   const input = el.querySelector<HTMLInputElement>('.ex-cron')!;
+  const presets = el.querySelector<HTMLElement>('.ex-presets')!;
   const list = (set: Set<number>, names?: string[]) => { const a = [...set].sort((x, y) => x - y); return a.map((v) => (names ? names[v] : String(v))).join(', '); };
+  const fmt = (d: Date, sec = false) => d.toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...(sec ? { second: '2-digit' } : {}), hour12: false });
   function say(f: string[]) {
     const [mi, ho, dm, mo, dw] = f;
     const mS = cronField(mi, 0, 59)!, hS = cronField(ho, 0, 23)!;
@@ -330,20 +459,62 @@ function cronExplorer(el: HTMLElement) {
     if (mo !== '*') parts.push(`in ${list(cronField(mo, 1, 12)!, ['', ...MON])}`);
     return parts.join(', ') + '.';
   }
+  const timerUnit = (lines: string[]) => `# /etc/systemd/system/backup.timer  (backup.service does the work)\n[Unit]\nDescription=Run backup.service on a schedule\n\n[Timer]\n${lines.map((l) => `OnCalendar=${l}`).join('\n')}\nPersistent=true\nRandomizedDelaySec=5min\n\n[Install]\nWantedBy=timers.target\n\n# check it, then turn it on\nsystemd-analyze calendar '${lines[0]}'\nsystemctl enable --now backup.timer\nsystemctl list-timers backup.timer`;
+  const TIMER_NOTES = ['<code>Persistent=true</code>: if the machine was off at the scheduled time, the job runs once at the next boot. cron simply skips it (anacron exists for that).', '<code>RandomizedDelaySec=</code> spreads many machines over a few minutes so they do not all hit the backup server at once. Leave it out when the exact minute matters.', 'Output and exit codes land in the journal: <code>journalctl -u backup.service</code>, not in a mail to root.'];
+  function renderPresets() {
+    el.querySelectorAll<HTMLButtonElement>('.ex-cron-mode button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
+    presets.innerHTML = (mode === 'cron' ? CRON_EX : SD_EX).map((p) => `<button type="button" data-c="${esc(p)}">${esc(p)}</button>`).join('');
+    presets.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.c!; render(); }));
+    el.querySelector('.ex-cronf thead')!.innerHTML = mode === 'cron' ? '<tr><th>minute</th><th>hour</th><th>day of month</th><th>month</th><th>day of week</th></tr>' : '<tr><th>weekday</th><th>year</th><th>month</th><th>day</th><th>hour</th><th>minute</th><th>second</th></tr>';
+  }
   function render() {
     const raw = input.value.trim();
-    const expr = MACROS[raw] || raw;
-    const f = expr.split(/\s+/);
-    const next = cronNext(raw, new Date(), 5);
-    input.classList.toggle('bad', !next);
-    el.querySelectorAll<HTMLElement>('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === raw));
-    if (!next) { el.querySelector('.ex-say')!.textContent = 'Not a valid schedule: five fields, minute hour day-of-month month day-of-week.'; el.querySelector('.ex-out')!.textContent = ''; return; }
-    el.querySelector('.ex-cronf tbody tr')!.innerHTML = f.map((x) => `<td><code>${esc(x)}</code></td>`).join('');
-    el.querySelector('.ex-say')!.innerHTML = `<b>Runs ${esc(say(f))}</b>${!f[2].startsWith('*') && !f[4].startsWith('*') ? ' <span class="ex-warn">Both day fields are set, so cron runs when <i>either</i> matches, not both.</span>' : ''}`;
-    el.querySelector('.ex-out')!.textContent = next.map((d) => d.toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })).join('\n');
+    presets.querySelectorAll<HTMLElement>('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === raw));
+    const other = el.querySelector<HTMLElement>('.ex-cron-other')!, otherH = el.querySelector<HTMLElement>('.ex-cron-other-h')!, notes = el.querySelector<HTMLElement>('.ex-cron-notes')!;
+    const fail = (msg: string) => { input.classList.add('bad'); el.querySelector('.ex-say')!.textContent = msg; el.querySelector('.ex-out')!.textContent = ''; other.textContent = ''; otherH.textContent = ''; notes.innerHTML = ''; el.querySelector('.ex-cronf tbody tr')!.innerHTML = ''; };
+    if (mode === 'cron') {
+      if (raw === '@reboot') {
+        input.classList.remove('bad');
+        el.querySelector('.ex-cronf tbody tr')!.innerHTML = '<td colspan="5"><code>@reboot</code></td>';
+        el.querySelector('.ex-say')!.innerHTML = '<b>Runs once, when the cron daemon starts after a boot.</b>';
+        el.querySelector('.ex-out')!.textContent = '(at the next boot)';
+        otherH.textContent = 'As a systemd timer';
+        other.textContent = '[Timer]\nOnBootSec=1min\n\n[Install]\nWantedBy=timers.target';
+        notes.innerHTML = '<li>A timer can also wait for the network or another service first, through the service\'s <code>After=</code> and <code>Wants=</code>.</li>';
+        return;
+      }
+      const expr = MACROS[raw] || raw;
+      const f = expr.split(/\s+/);
+      const next = cronNext(raw, new Date(), 5);
+      if (!next) return fail('Not a valid schedule: five fields, minute hour day-of-month month day-of-week.');
+      input.classList.remove('bad');
+      el.querySelector('.ex-cronf tbody tr')!.innerHTML = f.map((x) => `<td><code>${esc(x)}</code></td>`).join('');
+      el.querySelector('.ex-say')!.innerHTML = `<b>Runs ${esc(say(f))}</b>${!f[2].startsWith('*') && !f[4].startsWith('*') ? ' <span class="ex-warn">Both day fields are set, so cron runs when <i>either</i> matches, not both.</span>' : ''}`;
+      el.querySelector('.ex-out')!.textContent = next.map((d) => fmt(d)).join('\n');
+      const conv = cronToOnCalendar(raw)!;
+      otherH.textContent = 'The same schedule as a systemd timer';
+      other.textContent = timerUnit(conv.lines);
+      notes.innerHTML = [...conv.notes.map((n) => esc(n)), ...TIMER_NOTES].map((n) => `<li>${n}</li>`).join('');
+    } else {
+      const c = sdParse(raw);
+      if (typeof c === 'string') return fail(c);
+      input.classList.remove('bad');
+      const shown = (set: Set<number> | null, lo: number, hi: number, names?: string[]) => (!set || set.size === hi - lo + 1 ? '*' : list(set, names));
+      const n = c.norm.split(' ');
+      el.querySelector('.ex-cronf tbody tr')!.innerHTML = [shown(c.dow, 0, 6, SD_DOW), c.year ? list(c.year) : '*', shown(c.mon, 1, 12), shown(c.day, 1, 31), shown(c.hour, 0, 23), shown(c.min, 0, 59), shown(c.sec, 0, 59)].map((x) => `<td><code>${esc(x)}</code></td>`).join('');
+      void n;
+      const next = sdNext(c, new Date(), 5);
+      el.querySelector('.ex-say')!.innerHTML = `<b>Normalized form: <code>${esc(c.norm)}</code></b> <span class="muted">(what <code>systemd-analyze calendar</code> prints)</span>${c.dow && c.day.size !== 31 ? ` <span class="ex-warn">Weekday and day are both set: in OnCalendar= both must match (in cron, either).${c.dow.size === 1 && c.day.size === 7 && Math.min(...c.day) % 7 === 1 ? ` Here that means: the ${['first', 'second', 'third', 'fourth', 'fifth'][Math.floor(Math.min(...c.day) / 7)]} ${DOW[[...c.dow][0]]} of the month.` : ''}</span>` : ''}${c.tz ? ` <span class="muted">Times are in ${esc(c.tz)}; the list below uses your time zone's clock for simplicity.</span>` : ''}`;
+      el.querySelector('.ex-out')!.textContent = next.length ? next.map((d) => fmt(d, c.sec.size !== 1 || !c.sec.has(0))).join('\n') : '(never again: the year is in the past)';
+      const cron = onCalendarToCron(c);
+      otherH.textContent = 'As a crontab line';
+      other.textContent = cron ? `${cron}  /usr/local/bin/backup.sh` : (c.year ? 'No crontab equivalent: cron has no year field. For a one-off job use at, for example: echo /usr/local/bin/backup.sh | at 09:00 2027-01-15' : c.dow && c.day.size !== 31 ? 'No single crontab line: with both day fields set, cron runs when either matches, not both.' : 'No crontab equivalent: cron works in whole minutes, so it cannot start at a given second.');
+      notes.innerHTML = [`Check any value the same way on a real system: <code>systemd-analyze calendar '${esc(raw)}' --iterations=5</code>.`, ...TIMER_NOTES].map((x) => `<li>${x}</li>`).join('');
+    }
   }
+  el.querySelectorAll<HTMLButtonElement>('.ex-cron-mode button').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m as 'cron' | 'sd'; input.value = mode === 'cron' ? '30 2 * * 1-5' : 'Mon..Fri 02:30'; renderPresets(); render(); }));
   input.addEventListener('input', render);
-  el.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.c!; render(); }));
+  renderPresets();
   render();
 }
 
