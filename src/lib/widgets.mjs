@@ -28,6 +28,7 @@ const LABELS = {
   acl: 'ACL evaluator',
   fwrules: 'Firewall rule-order tester',
   ospf: 'OSPF path chooser',
+  wifiplan: 'Wi-Fi coverage and channel planner',
 };
 
 /** Heading text as Astro renders it (inline markdown stripped), for the anchor id. */
@@ -61,6 +62,7 @@ const DESC = {
   authlog: 'Paste lines from auth.log, secure or journalctl and read each in plain English, with failed logins per source, guessing followed by a success, sudo denials and new admin accounts flagged.',
   detect: 'Edit a Sigma-style rule and watch it run against labelled process events: alerts, false positives and misses update as you type.',
   cvss: 'Build a CVSS 4.0 vector with FIRST\'s scoring, add EPSS, KEV, exposure and asset value, and see the tier and deadline, and why a critical score is not always first.',
+  wifiplan: 'Drag access points around an office floor plan with walls: signal heatmap per band, coverage against the -67 dBm target, co-channel and overlapping channels, channel width and DFS.',
   ospf: 'Five routers, link bandwidths and costs: watch SPF settle each router step by step, see the chosen path and route, equal-cost paths, link failures and the reference bandwidth trap.',
   fwrules: 'Edit and reorder one rule list and see it as nftables, MikroTik and pfSense config, with a test matrix of packets, shadowed rules, default policies and how each platform handles replies.',
   acl: 'Paste a Cisco IOS ACL and describe a packet: see which line decides and why each line above it did not, the implicit deny, shadowed rules, and wildcard masks bit by bit.',
@@ -74,7 +76,7 @@ const TEXT_DESC = {
   grep: 'Type a pattern, toggle -i, -v, -c and other flags, and see which sample lines match.',
   uniq: 'See why uniq only removes neighbouring duplicates, and how -c, -d and sort change that.',
 };
-const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search', mailhdr: 'send', authlog: 'lock', detect: 'focus', cvss: 'fire', timeline: 'calendar', vlantrace: 'map', acl: 'lock', fwrules: 'lock', ospf: 'map' };
+const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search', mailhdr: 'send', authlog: 'lock', detect: 'focus', cvss: 'fire', timeline: 'calendar', vlantrace: 'map', acl: 'lock', fwrules: 'lock', ospf: 'map', wifiplan: 'map' };
 
 let cache = null;
 export function widgetList(site) {

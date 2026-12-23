@@ -2006,6 +2006,30 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .explore[data-explore="ospf"] .ex-field { max-width: 100%; min-width: 0; }
 .explore[data-explore="ospf"] .ex-field select { max-width: 100%; min-width: 0; }
 .ex-os-steps li { margin: var(--space-1) 0; }
+/* Wi-Fi planner */
+.ex-wf-svg { width: 100%; height: auto; display: block; margin: var(--space-2) 0; border-radius: var(--shape-s); touch-action: none; cursor: crosshair; }
+.ex-wf-svg .wf-floor { fill: var(--md-surface-lowest); }
+.ex-wf-svg rect { shape-rendering: crispEdges; }
+.ex-wf-aps.ex-vt-cfg select { width: auto; }
+.ex-wf-svg .wf-l4, .ex-wf-legend .wf-l4 { fill: color-mix(in srgb, var(--md-primary) 85%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-primary) 85%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-l3, .ex-wf-legend .wf-l3 { fill: color-mix(in srgb, var(--md-primary) 55%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-primary) 55%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-l2, .ex-wf-legend .wf-l2 { fill: color-mix(in srgb, var(--md-primary) 30%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-primary) 30%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-l1, .ex-wf-legend .wf-l1 { fill: color-mix(in srgb, var(--md-primary) 12%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-primary) 12%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-l0, .ex-wf-legend .wf-l0 { fill: color-mix(in srgb, var(--md-error) 30%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-error) 30%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-clean, .ex-wf-legend .wf-clean { fill: color-mix(in srgb, var(--md-primary) 35%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-primary) 35%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-co, .ex-wf-legend .wf-co { fill: color-mix(in srgb, var(--md-tertiary) 60%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-tertiary) 60%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-ov, .ex-wf-legend .wf-ov { fill: color-mix(in srgb, var(--md-error) 75%, var(--md-surface-lowest)); background: color-mix(in srgb, var(--md-error) 75%, var(--md-surface-lowest)); }
+.ex-wf-svg .wf-wall { stroke: var(--md-on-surface-variant); stroke-width: 3; }
+.ex-wf-svg .wf-concrete { stroke: var(--md-on-surface); stroke-width: 6; }
+.ex-wf-svg .wf-ap { cursor: grab; }
+.ex-wf-svg .wf-ap circle.wf-hit { fill: transparent; stroke: none; }
+.ex-wf-svg .wf-ap circle { fill: var(--md-surface-highest); stroke: var(--md-on-surface); stroke-width: 2; }
+.ex-wf-svg .wf-ap.wf-off circle { stroke-dasharray: 3 3; opacity: 0.6; }
+.ex-wf-svg .wf-ap:focus-visible circle { stroke: var(--md-primary); stroke-width: 4; }
+.ex-wf-svg .wf-ap text { fill: var(--md-on-surface); text-anchor: middle; font-family: var(--mono); font-size: var(--fs-2xs); paint-order: stroke; stroke: var(--md-surface-lowest); stroke-width: 3; }
+.ex-wf-svg .wf-probe { fill: none; stroke: var(--md-on-surface); stroke-width: 2; }
+.ex-wf-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--fs-xs); color: var(--md-on-surface-variant); }
+.ex-wf-legend i { display: inline-block; width: 0.9em; height: 0.9em; border-radius: var(--shape-xs); margin-right: var(--space-1); vertical-align: -0.1em; }
 /* VLAN frame tracer */
 .ex-vt-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: var(--space-2) 0; }
 .ex-vt-svg line { stroke: var(--md-outline-variant); stroke-width: 2; }
