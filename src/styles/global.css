@@ -1528,8 +1528,8 @@ figure.yt figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); colo
 .dg-l3 { fill: color-mix(in srgb, var(--md-primary) var(--tint-hover), var(--md-surface-highest)); }
 .dg-l4, .dg-l5 { fill: var(--md-surface-highest); }
 .dg-label { fill: var(--md-on-surface); font-size: var(--fs-sm); font-weight: var(--fw-medium); text-anchor: middle; }
-.dg-sub { fill: var(--md-on-surface-variant); font-size: var(--fs-2xs); text-anchor: middle; font-family: var(--mono); }
-.dg-edge { fill: var(--md-primary); font-size: var(--fs-2xs); text-anchor: middle; font-family: var(--mono); }
+.dg-sub { fill: var(--md-on-surface-variant); font-size: var(--fs-2xs); text-anchor: middle; font-family: var(--mono); font-size: var(--fs-2xs); }
+.dg-edge { fill: var(--md-primary); font-size: var(--fs-2xs); text-anchor: middle; font-family: var(--mono); font-size: var(--fs-2xs); }
 .dg-edge-v { text-anchor: start; }
 .dg-line { stroke: var(--md-primary); stroke-width: 1.6; }
 .dg-headfill { fill: var(--md-primary); }
@@ -1983,6 +1983,19 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .ex-cv-ctx { flex-wrap: wrap; gap: var(--space-3); font-size: var(--fs-sm); }
 .ex-cv-ctx select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
 .note-body .explore .ex-cv-ctx input[type=number] { width: 5em; }
+/* VLAN frame tracer */
+.ex-vt-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: var(--space-2) 0; }
+.ex-vt-svg line { stroke: var(--md-outline-variant); stroke-width: 2; }
+.ex-vt-svg line.vt-on { stroke: var(--md-primary); stroke-width: 4; }
+.ex-vt-svg rect { fill: var(--md-surface-high); stroke: var(--md-outline); }
+.ex-vt-svg .vt-sw rect { fill: var(--md-secondary-container); }
+.ex-vt-svg text { fill: var(--md-on-surface); text-anchor: middle; font-family: var(--mono); font-size: var(--fs-2xs); }
+.ex-vt-svg .vt-sub { font-size: calc(var(--fs-2xs) * 0.75); fill: var(--md-on-surface-variant); }
+.ex-vt-svg .vt-tag { fill: var(--md-primary); font-size: calc(var(--fs-2xs) * 0.92); font-weight: var(--fw-medium); }
+.ex-vt-cfg input, .ex-vt-cfg select { font: inherit; width: 5em; padding: var(--space-0-5) var(--space-1); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
+.ex-vt-cfg input:disabled { opacity: 0.4; }
+.ex-vt-cfg code { white-space: nowrap; }
+.ex-vt-steps { list-style: none; }
 .ex-tl-zones { flex-wrap: wrap; gap: var(--space-3); }
 .ex-tl-zones select, .explore .ex-row select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
 

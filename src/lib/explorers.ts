@@ -462,7 +462,8 @@ import { SYS_WIDGETS } from './ex-ui-sys.ts';
 import { OPS_WIDGETS } from './ex-ui-ops.ts';
 import { SEC_WIDGETS } from './ex-ui-sec.ts';
 import { SEC2_WIDGETS } from './ex-ui-sec2.ts';
-const MORE: Record<string, (el: HTMLElement, args: string[], data: string) => void> = { ...SHELL_WIDGETS, ...SYS_WIDGETS, ...OPS_WIDGETS, ...SEC_WIDGETS, ...SEC2_WIDGETS };
+import { NET_WIDGETS } from './ex-ui-net.ts';
+const MORE: Record<string, (el: HTMLElement, args: string[], data: string) => void> = { ...SHELL_WIDGETS, ...SYS_WIDGETS, ...OPS_WIDGETS, ...SEC_WIDGETS, ...SEC2_WIDGETS, ...NET_WIDGETS };
 for (const el of document.querySelectorAll<HTMLElement>('.explore[data-explore]')) {
   const [name, ...args] = (el.dataset.explore || '').split(/\s+/);
   const data = el.querySelector('.explore-data')?.textContent || '';

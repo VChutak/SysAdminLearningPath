@@ -24,6 +24,7 @@ const LABELS = {
   detect: 'Detection rule tester',
   cvss: 'CVSS 4.0 and EPSS prioritiser',
   timeline: 'Incident timeline builder',
+  vlantrace: 'VLAN frame tracer',
 };
 
 /** Heading text as Astro renders it (inline markdown stripped), for the anchor id. */
@@ -57,6 +58,7 @@ const DESC = {
   authlog: 'Paste lines from auth.log, secure or journalctl and read each in plain English, with failed logins per source, guessing followed by a success, sudo denials and new admin accounts flagged.',
   detect: 'Edit a Sigma-style rule and watch it run against labelled process events: alerts, false positives and misses update as you type.',
   cvss: 'Build a CVSS 4.0 vector with FIRST\'s scoring, add EPSS, KEV, exposure and asset value, and see the tier and deadline, and why a critical score is not always first.',
+  vlantrace: 'Follow one frame through access ports, a trunk and a router on a stick, with its 802.1Q tag on every link; break the allowed list or the native VLAN and see where it goes wrong.',
   timeline: 'Paste lines from web, syslog, firewall, cloud and Windows logs in different time zones, and see them in one UTC order with gaps and an indicator highlighted.',
   text: 'Run the command on sample data, toggle its options and see the output change as you type.',
 };
@@ -66,7 +68,7 @@ const TEXT_DESC = {
   grep: 'Type a pattern, toggle -i, -v, -c and other flags, and see which sample lines match.',
   uniq: 'See why uniq only removes neighbouring duplicates, and how -c, -d and sort change that.',
 };
-const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search', mailhdr: 'send', authlog: 'lock', detect: 'focus', cvss: 'fire', timeline: 'calendar' };
+const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search', mailhdr: 'send', authlog: 'lock', detect: 'focus', cvss: 'fire', timeline: 'calendar', vlantrace: 'map' };
 
 let cache = null;
 export function widgetList(site) {

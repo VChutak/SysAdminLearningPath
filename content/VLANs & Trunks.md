@@ -110,6 +110,11 @@ interface GigabitEthernet1/0/48
  switchport nonegotiate
 ```
 
+Follow a frame yourself. The tracer below has two switches, a trunk between them and a router on a stick. Start with the scenarios, then change ports in the table: remove a VLAN from the allowed list, make the native VLANs differ, move a PC to another VLAN, and see where the frame is tagged, untagged or dropped.
+
+```explore vlantrace
+```
+
 **Practice:**
 - [ ] On your Fedora laptop, run `sudo ./switching.sh up`, then `vlan`, and show that `h1` reaches `h3` (both VLAN 10) but not `h2` (VLAN 20)
 - [ ] Read `bridge vlan show` and mark each port as access or trunk
