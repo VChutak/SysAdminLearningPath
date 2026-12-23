@@ -18,6 +18,7 @@ import Icon from '../components/Icon.astro';
     Everything that is due, shuffled together: flashcards, commands, options, config blanks and error messages, plus a few new ones from the notes you are learning. Switching between kinds is harder than doing one kind at a time, and that is exactly why it sticks better.
   </p>
 
+  <p class="muted" id="mix-heavy" hidden></p>
   <section class="weak-panel" id="weak-panel" hidden></section>
 
   <div class="review-controls">
@@ -161,6 +162,7 @@ import Icon from '../components/Icon.astro';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { syncStatus } from '../lib/mastery';
+    import { NEW_LIMITS, HEAVY_DUE_MIN, SECONDS_PER } from '../lib/limits';
     import { weakness, modeSwitch } from '../lib/weak';
     import { addCopyButton } from '../lib/study-ui';
     import { snapshot, restore, undoButton, type Snap } from '../lib/undo';
@@ -198,11 +200,11 @@ import Icon from '../components/Icon.astro';
     const count = (k: string, n: number) => `${n} ${NAMES[k as Kind][n === 1 ? 0 : 1]}`;
     // new items per session, and the daily counters and limits they share with their own pages
     const NEW: Record<string, { per: number; key: string; limit: () => number }> = {
-      card: { per: 4, key: 'new', limit: () => Number(localStorage.getItem('fc-new-limit') || 20) },
-      cmd: { per: 2, key: 'dnew', limit: () => Number(localStorage.getItem('drill-new-limit-cmd') || localStorage.getItem('drill-new-limit') || 15) },
-      opt: { per: 1, key: 'onew', limit: () => Number(localStorage.getItem('drill-new-limit-opt') || 15) },
-      fill: { per: 2, key: 'fnew', limit: () => Number(localStorage.getItem('drill-new-limit-fill') || 10) },
-      err: { per: 1, key: 'enew', limit: () => Number(localStorage.getItem('drill-new-limit-err') || 5) },
+      card: { per: 4, key: 'new', limit: () => Number(localStorage.getItem('fc-new-limit') || NEW_LIMITS.card) },
+      cmd: { per: 2, key: 'dnew', limit: () => Number(localStorage.getItem('drill-new-limit-cmd') || localStorage.getItem('drill-new-limit') || NEW_LIMITS.cmd) },
+      opt: { per: 1, key: 'onew', limit: () => Number(localStorage.getItem('drill-new-limit-opt') || NEW_LIMITS.opt) },
+      fill: { per: 2, key: 'fnew', limit: () => Number(localStorage.getItem('drill-new-limit-fill') || NEW_LIMITS.fill) },
+      err: { per: 1, key: 'enew', limit: () => Number(localStorage.getItem('drill-new-limit-err') || NEW_LIMITS.err) },
     };
 
     let cards: CardItem[] = [];
@@ -313,8 +315,16 @@ import Icon from '../components/Icon.astro';
       const tnow = Date.now();
       const freshTasks = tasks.filter((x) => { const c = s.checks[x.tid]; return c && c.d && tnow - c.u >= FIRST_RETURN && !s.drill[x.id]; });
       byKind.task = [...due(tasks), ...freshTasks.sort(() => Math.random() - 0.5)].slice(0, TASKS_PER_SESSION);
-      // then a few new ones from the notes you are learning, within today's limits
-      for (const [k, cfg] of Object.entries(NEW)) {
+      // then a few new ones from the notes you are learning, within today's limits,
+      // unless what is already due fills a session on its own
+      const dueMin = Object.entries(byKind).reduce((a, [k, l]) => a + (l.length * (SECONDS_PER[k as keyof typeof SECONDS_PER] || 12)) / 60, 0);
+      const heavy = dueMin > HEAVY_DUE_MIN;
+      const hv = document.getElementById('mix-heavy');
+      if (hv) {
+        hv.hidden = !heavy;
+        hv.textContent = heavy ? `About ${Math.round(dueMin)} minutes of reviews are due, so no new items today: this session catches up first. New items come back once the reviews fit in about ${HEAVY_DUE_MIN} minutes.` : '';
+      }
+      for (const [k, cfg] of heavy ? [] : Object.entries(NEW)) {
         const left = Math.min(cfg.per, cfg.limit() - (s.meta[`${cfg.key}:${t}`]?.n || 0));
         if (left <= 0) continue;
         const list = k === 'card' ? cards : pools[k as keyof typeof pools];

@@ -81,7 +81,7 @@ export const isoOf = (d: number) => new Date(d * DAY_MS).toISOString().slice(0, 
 
 /* ---------- settings ---------- */
 
-export const DEFAULTS = { start: '2026-12-21', hours: '12', days: '0,1,2,3,4', goal: 'job', pause: '', devops: '1', time: '19:00' };
+export const DEFAULTS = { start: '2026-12-21', hours: '12', days: '0,1,2,3,5', goal: 'job', pause: '', devops: '1', time: '19:00' };
 
 /** Settings from string values (synced prefs), with defaults for anything missing or broken. */
 export function readSettings(get: (k: string) => string | null | undefined): Settings {

@@ -113,6 +113,7 @@ const site = getSite();
 
   <script>
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName, onLeave } from '../lib/progress-client';
+    import { NEW_LIMITS, DRILL_OPT_LIMIT } from '../lib/limits';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
@@ -135,7 +136,7 @@ const site = getSite();
       err: 'A real error message. Say (or write) what causes it and how you would confirm and fix it, then compare and grade yourself honestly.',
       fill: 'A config file from your notes (systemd units, sshd_config, crontabs, yaml, sudoers...) with one part blanked out. Type what goes in the blank: usually the directive name.',
     };
-    const NEW_DEFAULT: Record<Mode, number> = { cmd: 15, opt: 15, err: 5, fill: 10 };
+    const NEW_DEFAULT: Record<Mode, number> = { cmd: NEW_LIMITS.cmd, opt: DRILL_OPT_LIMIT, err: NEW_LIMITS.err, fill: NEW_LIMITS.fill };
     const NEW_KEY: Record<Mode, string> = { cmd: 'dnew', opt: 'onew', err: 'enew', fill: 'fnew' };
 
     let mode: Mode = (MODES.includes(params.get('mode') || '') ? params.get('mode') : localStorage.getItem('drill-mode') || 'cmd') as Mode;

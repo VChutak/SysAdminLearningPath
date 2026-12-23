@@ -72,6 +72,7 @@ const site = getSite();
 
   <script>
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName } from '../lib/progress-client';
+    import { NEW_LIMITS } from '../lib/limits';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { syncStatus } from '../lib/mastery';
@@ -96,7 +97,7 @@ const site = getSite();
     deckSel.value = localStorage.getItem('fc-deck') || '';
     const kindSel = $('kind') as HTMLSelectElement;
     kindSel.value = params.get('kind') || localStorage.getItem('fc-kind') || '';
-    limitIn.value = localStorage.getItem('fc-new-limit') || '20';
+    limitIn.value = localStorage.getItem('fc-new-limit') || String(NEW_LIMITS.card);
 
     let all: C[] = [];
     let queue: C[] = [];
