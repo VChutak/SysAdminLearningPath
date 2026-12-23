@@ -82,7 +82,7 @@ Every note under this spine, in roadmap order. Work through them top to bottom; 
 > A small company runs one domain, `corp.lab`, set up years ago. A penetration tester's summary says: "Domain Admin in 40 minutes: password spray, Kerberoasted service account, GPO write access." Management asks you to reproduce the findings in a lab, fix them, and show that the same attack would now be blocked or seen.
 
 - [ ] A Samba AD DC (or a Windows Server evaluation DC) with users, groups, a service account with an SPN and a helpdesk group, as in [[Active Directory Fundamentals]]
-- [ ] The weaknesses reproduced: no lockout, a weak RC4 service account password you crack offline, and a helpdesk user with a reset-password or write right on an admin-relevant object
+- [ ] The weaknesses reproduced: no lockout, a weak RC4 service account password you crack offline, and a helpdesk user with a reset-password or write right on an admin-relevant object. A Windows DC with the 2026 updates issues AES-only tickets by default, so there the RC4 weakness exists only if RC4 is allowed on that account (`msDS-SupportedEncryptionTypes`): set it on purpose and note it as the finding
 - [ ] Audit logging on (Samba JSON audit or Windows advanced audit policy), and each attack step found in the logs with a `jq` or KQL query you saved
 - [ ] Fixes applied: password and lockout policy, AES-only and a long password (or gMSA on Windows) for the service account, the unneeded ACL removed, admins in Protected Users and tested
 - [ ] The attack repeated after the fixes, with what now fails and what now alerts written down

@@ -86,7 +86,7 @@ if [ -n "$rel" ]; then
   grep -qE 'build-push-action|docker (buildx )?build' "$rel" || probs+=("does not build an image")
   grep -qE 'sha-' "$rel" || probs+=("no sha- tag")
   grep -qE 'environment:' "$rel" || probs+=("no environment")
-  grep -qE 'attest-build-provenance|provenance:' "$rel" || probs+=("no provenance or attestation")
+  grep -qE 'attest-build-provenance|actions/attest@|provenance:' "$rel" || probs+=("no provenance or attestation")
 else probs+=("no workflow triggered by v* tags"); fi
 if [ ${#probs[@]} -eq 0 ]; then pass 6 "release on v* tags: tests, image with version and sha- tags, environment, provenance"
 else fail 6 "release workflow" "$(IFS=';'; echo "${probs[*]}")"; fi

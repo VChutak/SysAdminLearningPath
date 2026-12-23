@@ -193,8 +193,8 @@ probs = []
 if not re.search(r"cosign\s+sign\b", wftext): probs.append("no cosign sign step")
 elif not re.search(r"cosign\s+sign\b[^\n]*(@sha256:|@\$\{\{|@\$[A-Z_]*DIGEST|digest)", wftext, re.I):
     probs.append("cosign signs a tag, not a digest")
-if not re.search(r"cosign\s+attest\b|attest-build-provenance|--provenance|slsa-github-generator", wftext):
-    probs.append("no attestation or provenance (cosign attest, --provenance, attest-build-provenance)")
+if not re.search(r"cosign\s+attest\b|attest-build-provenance|actions/attest@|--provenance|slsa-github-generator", wftext):
+    probs.append("no attestation or provenance (cosign attest, --provenance, actions/attest)")
 alltext = "\n".join(t for _, t in texts)
 ver = re.search(r"cosign\s+verify\b", alltext) or re.search(r"verifyImages", alltext)
 if not ver: probs.append("nothing verifies signatures (cosign verify or Kyverno verifyImages)")

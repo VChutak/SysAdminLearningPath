@@ -74,7 +74,7 @@ Use a test VM.
 
 - [ ] Make the journal persistent (`Storage=persistent`, or create `/var/log/journal`), restart `systemd-journald`, reboot, and check that `journalctl --list-boots` shows more than one boot
 - [ ] Show only errors and worse from `sshd` (RHEL) or `ssh` (Ubuntu) since yesterday: `journalctl -u <unit> -p err --since yesterday`
-- [ ] Send a test message with `logger -p local0.warning "capstone test"` and find it in the journal and in the rsyslog file
+- [ ] Send a test message with `logger -p local0.warning "capstone test"` and find it in the journal and in the rsyslog file (Debian 12+ and Fedora have no rsyslog by default: install it first with `apt install rsyslog` or `dnf install rsyslog`, then `systemctl enable --now rsyslog`)
 - [ ] Add an rsyslog rule that writes `local0.*` to `/var/log/capstone.log`, check it with `rsyslogd -N1`, and restart rsyslog
 - [ ] Write a logrotate rule for `/var/log/capstone.log`: weekly, 4 rotations, compressed; test it with `logrotate -d`, then force one rotation with `logrotate -f`
 - [ ] Cap the journal at 200 MB with `SystemMaxUse=` and check the usage with `journalctl --disk-usage`

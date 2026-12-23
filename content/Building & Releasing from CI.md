@@ -226,7 +226,7 @@ What each part buys you:
 - **Tests run again on the tag**, so a tag on an untested commit cannot be released.
 - **`cache-from/cache-to: type=gha`** stores BuildKit layer cache in the Actions cache: a release that changes one line of code rebuilds in seconds.
 - **`provenance` and `sbom`** attach build metadata and a software bill of materials to the image (see [[SBOMs, Scanning & Signing Images]]).
-- **The attestation** is a signed statement, made with the job's OIDC identity, that this digest was built by this workflow from this commit. Anyone can check it:
+- **The attestation** is a signed statement (since v4, `attest-build-provenance` is a thin wrapper around `actions/attest`, which GitHub recommends for new workflows; the pinned v2 above keeps working), made with the job's OIDC identity, that this digest was built by this workflow from this commit. Anyone can check it:
 
 ```bash
 gh attestation verify oci://ghcr.io/my-org/ci-demo:1.4.0 --owner my-org

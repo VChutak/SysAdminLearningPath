@@ -99,6 +99,8 @@ Nothing to roll back: the change is the new password. If the relabel was interru
 - Forgetting `touch /.autorelabel` (or `restorecon`): the password is right but every login fails, because `/etc/shadow` has the wrong SELinux label.
 - Running `passwd` before `chroot /sysroot`: you change the password of the initramfs, which is thrown away.
 - Forgetting `mount -o remount,rw /sysroot`: `passwd` fails with "Authentication token manipulation error".
+- The `rd.break` shell never appears, or the screen stays blank: cloud and KVM images often have `console=ttyS0` on the `linux` line, which sends the shell to the serial console. Remove the `console=` options together with `rhgb quiet` and boot again.
+- `rd.break` asks for the root password: some RHEL 9 and 10 installs protect the initramfs emergency shell. Use `init=/bin/bash` instead: `mount -o remount,rw /`, `passwd root`, `touch /.autorelabel`, then `exec /sbin/init`.
 - Editing the rescue kernel entry: it works, but you are now booting a different kernel than the one the system normally uses.
 - On the exam, type the password slowly: the keyboard layout on the console can differ from your own.
 

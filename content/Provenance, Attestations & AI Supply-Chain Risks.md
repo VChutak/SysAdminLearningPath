@@ -222,7 +222,7 @@ It records the Dockerfile path, the build arguments, the Git commit (`"vcs:revis
 | **L2** | Provenance is signed by a hosted build platform | Tampering after the build |
 | **L3** | The build platform is hardened: builds isolated from each other, the signing key out of reach of the build steps | Tampering during the build, even by the project's own workflow |
 
-Self-generated provenance on a developer laptop is L1. GitHub's `actions/attest-build-provenance` in a hosted runner reaches L2; the SLSA GitHub generator's reusable workflows aim at L3 because the provenance is created in a separate job the build cannot touch.
+Self-generated provenance on a developer laptop is L1. GitHub's `actions/attest` (or the older `actions/attest-build-provenance`, now a wrapper around it) in a hosted runner reaches L2; the SLSA GitHub generator's reusable workflows aim at L3 because the provenance is created in a separate job the build cannot touch.
 
 **Practice:**
 
