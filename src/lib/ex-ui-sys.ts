@@ -61,18 +61,24 @@ default via 192.168.2.1 dev wlan0 proto dhcp src 192.168.2.31 metric 600
 10.20.5.0/24 via 10.20.0.1 dev wg0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.50 metric 100
 192.168.2.0/24 dev wlan0 proto kernel scope link src 192.168.2.31 metric 600
-blackhole 10.66.0.0/16`;
+blackhole 10.66.0.0/16
+# ip -6 route
+2001:db8:acad:10::/64 dev eth0 proto ra metric 100 pref medium
+2001:db8:acad:99::/64 via 2001:db8:acad:10::fe dev eth0 metric 1024 pref medium
+fd3a:91c2:7e04::/48 dev wg0 proto kernel metric 256 pref medium
+fe80::/64 dev eth0 proto kernel metric 1024 pref medium
+default via fe80::1 dev eth0 proto ra metric 100 expires 1795sec pref medium`;
 function routeExplorer(el: HTMLElement, _args: string[], data: string) {
-  const DESTS = ['8.8.8.8', '192.168.1.77', '10.20.5.9', '10.20.9.1', '10.5.5.5', '10.66.1.1', '192.168.2.10'];
+  const DESTS = ['8.8.8.8', '192.168.1.77', '10.20.5.9', '10.20.9.1', '10.5.5.5', '10.66.1.1', '192.168.2.10', '2001:4860:4860::8888', '2001:db8:acad:10::25', '2001:db8:acad:99::7', 'fd3a:91c2:7e04:20::1'];
   el.innerHTML = `
-    <div class="ex-head">Routing decision explorer <span class="muted">which route does the kernel pick?</span></div>
+    <div class="ex-head">Routing decision explorer <span class="muted">which route does the kernel pick, for IPv4 and IPv6?</span></div>
     <div class="ex-row"><label class="ex-field">ip route get <input type="text" class="ex-dst" value="${DESTS[2]}" spellcheck="false" aria-label="Destination address"></label></div>
     <div class="ex-seg ex-presets" role="group" aria-label="Destinations">${DESTS.map((d) => `<button type="button">${d}</button>`).join('')}</div>
     <div class="ex-cap ex-cmd"></div><pre class="ex-out ex-get"></pre>
     <p class="ex-say ex-why"></p>
-    <div class="ex-find-wrap"><table class="ex-grid ex-find ex-routes"><thead><tr><th>route (ip route show)</th><th>prefix</th><th>metric</th><th>matches?</th></tr></thead><tbody></tbody></table></div>
+    <div class="ex-find-wrap"><table class="ex-grid ex-find ex-routes"><thead><tr><th>route (ip route and ip -6 route)</th><th>prefix</th><th>metric</th><th>matches?</th></tr></thead><tbody></tbody></table></div>
     <ul class="ex-explain ex-errs"></ul>
-    <details class="ex-more"><summary>Edit the routing table</summary><textarea class="ex-data" rows="9" spellcheck="false" aria-label="Routing table"></textarea></details>`;
+    <details class="ex-more"><summary>Edit the routing table</summary><textarea class="ex-data" rows="15" spellcheck="false" aria-label="Routing table"></textarea></details>`;
   const dst = el.querySelector<HTMLInputElement>('.ex-dst')!;
   const ta = el.querySelector<HTMLTextAreaElement>('.ex-data')!;
   ta.value = data.trim() || ROUTES;
@@ -80,8 +86,8 @@ function routeExplorer(el: HTMLElement, _args: string[], data: string) {
     const { routes, errors } = parseRoutes(ta.value);
     const g = routeGet(routes, dst.value.trim());
     el.querySelectorAll<HTMLElement>('.ex-presets button').forEach((b) => b.classList.toggle('on', b.textContent === dst.value.trim()));
-    dst.classList.toggle('bad', !/^\d+\.\d+\.\d+\.\d+$/.test(dst.value.trim()));
-    el.querySelector('.ex-cmd')!.textContent = `$ ip route get ${dst.value.trim()}`;
+    dst.classList.toggle('bad', !/^\d+\.\d+\.\d+\.\d+$/.test(dst.value.trim()) && !/^[0-9a-fA-F:.]+$/.test(dst.value.trim()));
+    el.querySelector('.ex-cmd')!.textContent = `$ ip ${dst.value.includes(':') ? '-6 ' : ''}route get ${dst.value.trim()}`;
     const get = el.querySelector<HTMLElement>('.ex-get')!;
     get.textContent = g.line;
     get.classList.toggle('ex-bad', !g.ok);
@@ -89,6 +95,8 @@ function routeExplorer(el: HTMLElement, _args: string[], data: string) {
     el.querySelector('.ex-routes tbody')!.innerHTML = routes
       .map((r) => {
         const m = g.matches.includes(r);
+        const fam6 = dst.value.includes(':');
+        if ((r.fam === 6) !== fam6) return `<tr class="ex-dim"><td><code>${esc(r.raw)}</code></td><td>/${r.plen}</td><td>${r.metric}</td><td>other family</td></tr>`;
         const win = g.winner === r;
         return `<tr class="${win ? 'hit' : m ? 'maybe' : ''}"><td><code>${esc(r.raw)}</code></td><td>/${r.plen}</td><td>${r.metric}</td><td>${win ? 'chosen' : m ? (g.winner && r.plen === g.winner.plen ? 'matches, higher metric' : 'matches, less specific') : 'no'}</td></tr>`;
       })

@@ -45,7 +45,7 @@ const DESC = {
   chmod: 'Click permission bits or type a mode like 750 or u+x, and see the octal, the ls -l string and what each bit allows.',
   umask: 'Pick a umask and see the permissions new files and directories get, bit by bit.',
   cron: 'Type a crontab schedule or a systemd OnCalendar= value: read it in plain English, see the next runs, and get the same schedule as a timer unit or a crontab line.',
-  cidr: 'Type an address with a prefix and get the network, broadcast, host range and mask.',
+  cidr: 'Type an IPv4 or IPv6 address with a prefix: network, range and host count for IPv4; compressed and expanded form, /64 count, address type and EUI-64 for IPv6.',
   find: 'Fill in -name, -size, -mtime, -perm and other tests, and watch which files in a sample tree match.',
   regex: 'Type a pattern and watch matches light up in a log, switch between grep, grep -E and grep -P, and read what each token means.',
   script: 'Edit sed and awk programs against a sample access log; the output updates as you type. Checked against GNU sed and gawk.',

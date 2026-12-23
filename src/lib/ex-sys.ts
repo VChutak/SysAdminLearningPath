@@ -1,5 +1,6 @@
 // Models for system administration widgets: systemd dependencies, the
 // routing decision, and an LVM console. Logic first (testable), UI below.
+import { ip6Parse, ip6Str } from './ip6.ts';
 
 /* ======================= systemd ======================= */
 export type SdOpts = { wants: boolean; requires: boolean; after: boolean; appEnabled: boolean; dbEnabled: boolean; dbFails: boolean; action: 'boot' | 'start' };
@@ -39,17 +40,20 @@ export function systemdModel(o: SdOpts): { rows: SdRow[]; order: string; notes: 
   return { rows: [db, app], order, notes };
 }
 
-/* ======================= routing ======================= */
-export type Route = { raw: string; type: 'unicast' | 'blackhole' | 'unreachable' | 'prohibit'; net: number; plen: number; via?: string; dev?: string; src?: string; metric: number; scope?: string };
-const ip2n = (s: string): number | null => {
+/* ======================= routing (IPv4 and IPv6) ======================= */
+export type Route = { raw: string; fam: 4 | 6; type: 'unicast' | 'blackhole' | 'unreachable' | 'prohibit'; net: bigint; plen: number; via?: string; dev?: string; src?: string; proto?: string; metric: number; scope?: string };
+const ip2n = (s: string): bigint | null => {
   const m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (!m) return null;
   const o = m.slice(1).map(Number);
   if (o.some((x) => x > 255)) return null;
-  return ((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3];
+  return BigInt(((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]);
 };
-const n2ip = (n: number) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
-const maskOf = (p: number) => (p === 0 ? 0 : (0xffffffff << (32 - p)) >>> 0);
+const n2ip = (n: bigint) => [24n, 16n, 8n, 0n].map((s) => (n >> s) & 255n).join('.');
+const bitsOf = (fam: 4 | 6) => (fam === 4 ? 32 : 128);
+const maskOf = (p: number, fam: 4 | 6) => { const w = BigInt(bitsOf(fam)); const all = (1n << w) - 1n; return p === 0 ? 0n : (all << (w - BigInt(p))) & all; };
+const parseAddr = (s: string): [bigint, 4 | 6] | null => { if (s.includes(':')) { const n = ip6Parse(s); return n === null ? null : [n, 6]; } const n = ip2n(s); return n === null ? null : [n, 4]; };
+const showNet = (n: bigint, fam: 4 | 6) => (fam === 4 ? n2ip(n) : ip6Str(n));
 
 export function parseRoutes(text: string): { routes: Route[]; errors: string[] } {
   const routes: Route[] = [];
@@ -61,22 +65,24 @@ export function parseRoutes(text: string): { routes: Route[]; errors: string[] }
     let type: Route['type'] = 'unicast';
     if (['blackhole', 'unreachable', 'prohibit'].includes(w[0])) type = w.shift() as Route['type'];
     const dst = w.shift() || '';
-    let net: number | null, plen: number;
-    if (dst === 'default') (net = 0), (plen = 0);
-    else {
+    let net: bigint, plen: number, fam: 4 | 6;
+    if (dst === 'default') {
+      const via = w[w.indexOf('via') + 1];
+      fam = w.includes('via') && via && via.includes(':') ? 6 : 4;
+      (net = 0n), (plen = 0);
+    } else {
       const [a, b] = dst.split('/');
-      net = ip2n(a);
-      plen = b === undefined ? 32 : Number(b);
-      if (net === null || !(plen >= 0 && plen <= 32)) {
-        errors.push(`Cannot read "${raw}"`);
-        continue;
-      }
-      if ((net & maskOf(plen)) >>> 0 !== net) {
-        errors.push(`"${dst}" has host bits set: ip route would refuse it (Invalid prefix for given prefix length). Use ${n2ip((net & maskOf(plen)) >>> 0)}/${plen}.`);
+      const pa = parseAddr(a);
+      if (!pa) { errors.push(`Cannot read "${raw}"`); continue; }
+      [net, fam] = pa;
+      plen = b === undefined ? bitsOf(fam) : Number(b);
+      if (!(plen >= 0 && plen <= bitsOf(fam))) { errors.push(`Cannot read "${raw}"`); continue; }
+      if ((net & maskOf(plen, fam)) !== net) {
+        errors.push(`"${dst}" has host bits set: ip route would refuse it (Invalid prefix for given prefix length). Use ${showNet(net & maskOf(plen, fam), fam)}/${plen}.`);
         continue;
       }
     }
-    const r: Route = { raw, type, net, plen, metric: 0 };
+    const r: Route = { raw, fam, type, net, plen, metric: 0 };
     for (let i = 0; i < w.length; i++) {
       const k = w[i], v = w[i + 1];
       if (k === 'via') (r.via = v), i++;
@@ -84,7 +90,8 @@ export function parseRoutes(text: string): { routes: Route[]; errors: string[] }
       else if (k === 'src') (r.src = v), i++;
       else if (k === 'metric') (r.metric = Number(v) || 0), i++;
       else if (k === 'scope') (r.scope = v), i++;
-      else if (k === 'proto' || k === 'table' || k === 'onlink') i += k === 'onlink' ? 0 : 1;
+      else if (k === 'proto') (r.proto = v), i++;
+      else if (k === 'table' || k === 'pref' || k === 'expires' || k === 'mtu' || k === 'hoplimit') i++;
     }
     if (type === 'unicast' && !r.dev && !r.via) {
       errors.push(`"${raw}" needs a "via" gateway or a "dev" interface`);
@@ -96,10 +103,12 @@ export function parseRoutes(text: string): { routes: Route[]; errors: string[] }
 }
 
 export function routeGet(routes: Route[], dst: string): { ok: boolean; line: string; winner?: Route; matches: Route[]; why: string } {
-  const d = ip2n(dst);
-  if (d === null) return { ok: false, line: 'Error: any valid prefix is expected rather than "' + dst + '".', matches: [], why: '' };
-  const matches = routes.filter((r) => ((d & maskOf(r.plen)) >>> 0) === r.net);
-  if (!matches.length) return { ok: false, line: 'RTNETLINK answers: Network is unreachable', matches, why: 'No route matches, not even a default route.' };
+  const pd = parseAddr(dst);
+  if (pd === null) return { ok: false, line: 'Error: any valid prefix is expected rather than "' + dst + '".', matches: [], why: '' };
+  const [d, fam] = pd;
+  const matches = routes.filter((r) => r.fam === fam && (d & maskOf(r.plen, fam)) === r.net);
+  const other = fam === 6 ? 'IPv4' : 'IPv6';
+  if (!matches.length) return { ok: false, line: 'RTNETLINK answers: Network is unreachable', matches, why: `No ${fam === 6 ? 'IPv6' : 'IPv4'} route matches, not even a default route.${routes.some((r) => r.fam !== fam) ? ` ${other} routes never count: each family has its own table (ip ${fam === 6 ? '-6 ' : ''}route).` : ''}` };
   const best = Math.max(...matches.map((r) => r.plen));
   const longest = matches.filter((r) => r.plen === best);
   const winner = longest.reduce((a, b) => (b.metric < a.metric ? b : a));
@@ -111,9 +120,12 @@ export function routeGet(routes: Route[], dst: string): { ok: boolean; line: str
     return { ok: false, line: `RTNETLINK answers: ${msg}`, winner, matches, why: why + ` It is a ${winner.type} route, so the packet is dropped.` };
   }
   let src = winner.src;
-  if (!src && winner.dev) src = routes.find((r) => r.dev === winner.dev && r.src)?.src;
-  const line = `${dst}${winner.via ? ' via ' + winner.via : ''}${winner.dev ? ' dev ' + winner.dev : ''}${src ? ' src ' + src : ''} uid 1000`;
+  if (!src && winner.dev) src = routes.find((r) => r.fam === fam && r.dev === winner.dev && r.src)?.src;
+  const line = fam === 4
+    ? `${dst}${winner.via ? ' via ' + winner.via : ''}${winner.dev ? ' dev ' + winner.dev : ''}${src ? ' src ' + src : ''} uid 1000`
+    : `${dst} from ::${winner.via ? ' via ' + winner.via : ''}${winner.dev ? ' dev ' + winner.dev : ''}${winner.proto ? ' proto ' + winner.proto : ''}${src ? ' src ' + src : ''} metric ${winner.metric} pref medium`;
   if (!winner.via) why += ' It has no "via": the destination is on that link, so the packet goes straight to it.';
+  if (fam === 6 && winner.via?.toLowerCase().startsWith('fe80:')) why += ` The gateway is a link-local address (fe80::): IPv6 routers announce themselves with router advertisements${winner.proto === 'ra' ? ' (proto ra)' : ''}, and a link-local next hop only makes sense together with its interface, ${winner.dev}.`;
   return { ok: true, line, winner, matches, why };
 }
 

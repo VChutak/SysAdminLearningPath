@@ -2085,3 +2085,4 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
   .task-list-item input[type='checkbox'] { width: 22px; height: 22px; }
   .search-page .pagefind-ui__result-link { display: inline-block; padding-block: var(--space-1-5); }
 }
+.ex-routes tr.ex-dim td { opacity: 0.45; }

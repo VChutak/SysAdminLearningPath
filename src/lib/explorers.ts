@@ -518,6 +518,33 @@ function cronExplorer(el: HTMLElement) {
   render();
 }
 
+
+/* ---------- IPv6: address type and prefix info (parsing lives in ip6.ts) ---------- */
+export function ip6Type(n: bigint): [string, string] {
+  const in6 = (net: string, p: number) => (n & ip6Mask(p)) === (ip6Parse(net)! & ip6Mask(p));
+  if (n === 0n) return ['unspecified', 'the "no address yet" value, like 0.0.0.0'];
+  if (n === 1n) return ['loopback', 'this host itself, like 127.0.0.1'];
+  if (in6('::ffff:0:0', 96)) return ['IPv4-mapped', 'an IPv4 address written as IPv6; Windows logs show ::ffff:10.20.6.31 for plain IPv4 clients'];
+  if (in6('2001:db8::', 32)) return ['documentation', 'reserved for examples and books, never routed'];
+  if (in6('fe80::', 10)) return ['link-local', 'every interface has one; valid only on its own link, so routes and pings need the interface, as in fe80::1%eth0'];
+  if (in6('fc00::', 7)) return ['unique local (ULA)', 'private addressing like 10.0.0.0/8, not routed on the internet; use fd00::/8 with a random 40-bit global ID'];
+  if (in6('ff00::', 8)) return ['multicast', 'one-to-many; IPv6 has no broadcast, ff02::1 reaches all nodes on the link'];
+  if (in6('2000::', 3)) return ['global unicast', 'a public, routable address'];
+  return ['reserved', 'not assigned for normal use'];
+}
+export function cidr6Info(v: string) {
+  const m = v.trim().match(/^([0-9a-fA-F:.]+)(?:%\S+)?\/(\d{1,3})$/);
+  if (!m) return null;
+  const ip = ip6Parse(m[1]); const p = Number(m[2]);
+  if (ip === null || p > 128) return null;
+  const mask = ip6Mask(p); const net = ip & mask; const last = net | (~mask & M128);
+  const iid = ip & ((1n << 64n) - 1n);
+  const ig = ip6Groups(iid << 64n).slice(0, 4);
+  const eui = (ig[1] & 0xff) === 0xff && (ig[2] >> 8) === 0xfe;
+  const mac = eui ? [ig[0] >> 8 ^ 0x02, ig[0] & 0xff, ig[1] >> 8, ig[2] & 0xff, ig[3] >> 8, ig[3] & 0xff].map((x) => x.toString(16).padStart(2, '0')).join(':') : '';
+  return { ip, p, net, last, type: ip6Type(ip), mac };
+}
+
 /* ---------- CIDR: network, broadcast, usable range ---------- */
 export function cidrInfo(v: string) {
   const m = v.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
@@ -535,18 +562,23 @@ export function cidrInfo(v: string) {
   return { ip: s(ip), p, mask: s(mask), net: s(net), bc: s(bc), first: s(p >= 31 ? net : net + 1), last: s(p >= 31 ? bc : bc - 1), hosts, bip: bin(ip), bmask: bin(mask) };
 }
 function cidrExplorer(el: HTMLElement) {
+  const EX = ['192.168.10.37/26', '10.0.0.1/31', '2001:db8:acad:10::37/64', '2001:db8:acad::/48', 'fd3a:91c2:7e04:20::1/64', 'fe80::a00:27ff:fe4e:66a1/64'];
   el.innerHTML = `
-    <div class="ex-head">Subnet explorer <span class="muted">type an address with a prefix</span></div>
-    <div class="ex-row"><label class="ex-field">address <input type="text" class="ex-cidr" value="192.168.10.37/26" spellcheck="false" aria-label="IPv4 address with prefix"></label>
+    <div class="ex-head">Subnet explorer <span class="muted">type an IPv4 or IPv6 address with a prefix</span></div>
+    <div class="ex-row"><label class="ex-field">address <input type="text" class="ex-cidr" value="192.168.10.37/26" spellcheck="false" aria-label="IPv4 or IPv6 address with prefix"></label>
     <label class="ex-field">prefix <input type="range" min="8" max="32" class="ex-pfx" aria-label="Prefix length"></label></div>
+    <div class="ex-seg ex-presets" role="group" aria-label="Examples">${EX.map((x) => `<button type="button" data-x="${x}">${x}</button>`).join('')}</div>
     <pre class="ex-out"></pre><ul class="ex-explain"></ul>`;
   const input = el.querySelector<HTMLInputElement>('.ex-cidr')!;
   const range = el.querySelector<HTMLInputElement>('.ex-pfx')!;
+  const pow2 = (e: number) => (e <= 40 ? (2 ** e).toLocaleString('en') : `2^${e}`);
   function render() {
+    el.querySelectorAll<HTMLElement>('[data-x]').forEach((b) => b.classList.toggle('on', b.dataset.x === input.value.trim()));
+    if (input.value.includes(':')) return render6();
     const r = cidrInfo(input.value);
     input.classList.toggle('bad', !r);
     if (!r) return;
-    range.value = String(r.p);
+    range.min = '8'; range.max = '32'; range.value = String(r.p);
     const cut = r.p + Math.floor(r.p / 8);
     const split = (b: string) => `${b.slice(0, cut)}|${b.slice(cut)}`;
     el.querySelector('.ex-out')!.textContent =
@@ -558,8 +590,35 @@ function cidrExplorer(el: HTMLElement) {
       `<li>Two machines talk directly only if they are in the same network; otherwise traffic goes to the default gateway.</li>`,
     ].join('');
   }
+  function render6() {
+    const r = cidr6Info(input.value);
+    input.classList.toggle('bad', !r);
+    if (!r) { el.querySelector('.ex-out')!.textContent = 'Type an IPv6 address with a prefix, for example 2001:db8:acad:10::37/64.'; el.querySelector('.ex-explain')!.innerHTML = ''; return; }
+    range.min = '16'; range.max = '128'; range.value = String(r.p);
+    // hex digits of the prefix, with a | after the last full or partial nibble of the network part
+    const full = ip6Full(r.ip); let cutAt = 0, nib = 0;
+    for (let i = 0; i < full.length && nib < Math.ceil(r.p / 4); i++) { if (full[i] !== ':') nib++; cutAt = i + 1; }
+    const marked = full.slice(0, cutAt) + '|' + full.slice(cutAt);
+    const sub64 = r.p <= 64 ? `\n/64 LANs   ${pow2(64 - r.p)}` : '';
+    el.querySelector('.ex-out')!.textContent =
+      `address    ${ip6Str(r.ip)}\nexpanded   ${marked}\n` +
+      `prefix     ${ip6Str(r.net)}/${r.p}\nrange      ${ip6Str(r.net)} - ${ip6Str(r.last)}\naddresses  ${pow2(128 - r.p)}${sub64}\ntype       ${r.type[0]}`;
+    const lis = [
+      `<li>The first <b>${r.p}</b> bits are the prefix (left of <code>|</code>; each hex digit is 4 bits${r.p % 4 ? `, so /${r.p} ends inside a digit` : ''}). IPv6 has <b>no broadcast</b> and no "usable host" count: every address in the range can be used.</li>`,
+      `<li>${esc(r.type[0][0].toUpperCase() + r.type[0].slice(1))}: ${esc(r.type[1])}.</li>`,
+      r.p < 64 ? `<li>A /${r.p} is what a site or ISP customer gets. It splits into ${pow2(64 - r.p)} /64 networks: ${[0, 1, 2].map((i) => `<code>${ip6Str(r.net | (BigInt(i) << 64n))}/64</code>`).join(', ')}, ...${r.p <= 56 ? ' Plan on nibble boundaries (/48, /52, /56, /60) so prefixes stay readable.' : ''}</li>`
+        : r.p === 64 ? '<li>/64 is the standard size for every LAN: SLAAC, where hosts pick their own address from the router\'s prefix, only works with a /64.</li>'
+        : r.p === 127 ? '<li>/127 is used for point-to-point links between routers (RFC 6164), like /31 in IPv4.</li>'
+        : r.p === 128 ? '<li>/128 is a single address: a loopback or a host route.</li>'
+        : `<li>Prefixes longer than /64 break SLAAC; use them only for point-to-point links (/127) or with static or DHCPv6 addressing.</li>`,
+      r.mac ? `<li>The interface ID contains <code>ff:fe</code> in the middle: it was built from the MAC address <code>${r.mac}</code> (EUI-64, with one bit flipped). That makes a device trackable, so clients now use random or stable-private interface IDs instead.</li>` : '',
+      `<li>Write it the short way: leading zeros dropped, the longest run of zero groups replaced by <code>::</code> once (RFC 5952). <code>ip -6 addr</code> and <code>ip -6 route</code> show IPv6.</li>`,
+    ];
+    el.querySelector('.ex-explain')!.innerHTML = lis.join('');
+  }
   input.addEventListener('input', render);
   range.addEventListener('input', () => { input.value = input.value.replace(/\/\d*$/, '') + '/' + range.value; render(); });
+  el.querySelectorAll<HTMLButtonElement>('[data-x]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.x!; render(); }));
   render();
 }
 
@@ -629,6 +688,8 @@ function findExplorer(el: HTMLElement) {
 
 /* ---------- wire up ---------- */
 import { SHELL_WIDGETS } from './ex-ui-shell.ts';
+import { ip6Parse, ip6Full, ip6Str, ip6Mask, ip6Groups, M128 } from './ip6.ts';
+export { ip6Parse, ip6Str };
 import { SYS_WIDGETS } from './ex-ui-sys.ts';
 import { OPS_WIDGETS } from './ex-ui-ops.ts';
 import { SEC_WIDGETS } from './ex-ui-sec.ts';
