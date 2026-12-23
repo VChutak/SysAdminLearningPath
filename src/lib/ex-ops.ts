@@ -78,7 +78,9 @@ export function histQuantile(q: number, les: number[], cum: number[]): { value: 
 }
 
 /* ======================= Kubernetes resources ======================= */
-export type K8sIn = { cpuReq: number | null; cpuLim: number | null; memReq: number | null; memLim: number | null; cpuUse: number; memUse: number; replicas: number; target: number };
+export type K8sIn = { cpuReq: number | null; cpuLim: number | null; memReq: number | null; memLim: number | null; cpuUse: number; memUse: number; replicas: number; target: number; sidecar?: boolean };
+/** A native sidecar (init container with restartPolicy: Always): a log shipper with requests but no limits. */
+export const SIDECAR = { cpuReq: 50, memReq: 64, cpuUse: 20 };
 export const NODE = { cpu: 4000, mem: 8192, otherCpu: 1500, otherMem: 3072 };
 
 export function k8sModel(i: K8sIn) {
@@ -96,16 +98,21 @@ export function k8sModel(i: K8sIn) {
   const errors: string[] = [];
   if (cpuReq !== null && cpuLim !== null && cpuReq > cpuLim) errors.push(`spec.containers[0].resources.requests: Invalid value: "${cpuReq}m": must be less than or equal to cpu limit of ${cpuLim}m`);
   if (memReq !== null && memLim !== null && memReq > memLim) errors.push(`spec.containers[0].resources.requests: Invalid value: "${memReq}Mi": must be less than or equal to memory limit of ${memLim}Mi`);
-  const none = cpuReq === null && memReq === null && cpuLim === null && memLim === null;
-  const guaranteed = cpuReq !== null && memReq !== null && cpuLim !== null && memLim !== null && cpuReq === cpuLim && memReq === memLim;
+  const sc = !!i.sidecar;
+  const none = cpuReq === null && memReq === null && cpuLim === null && memLim === null && !sc;
+  const appGuaranteed = cpuReq !== null && memReq !== null && cpuLim !== null && memLim !== null && cpuReq === cpuLim && memReq === memLim;
+  const guaranteed = appGuaranteed && !sc; // every container counts, and the sidecar has no limits
   const qos = none ? 'BestEffort' : guaranteed ? 'Guaranteed' : 'Burstable';
+  if (sc && appGuaranteed) notes.push('The app container alone would be Guaranteed, but QoS is decided for the whole pod: the sidecar has requests without limits, so the pod is only Burstable. Give the sidecar limits equal to its requests to keep Guaranteed.');
+  if (sc) notes.push(`The sidecar is a native sidecar: an init container with restartPolicy: Always (stable since Kubernetes 1.33). It starts before the app, runs beside it, and is stopped after it. Its requests (${SIDECAR.cpuReq}m, ${SIDECAR.memReq}Mi) are added to the app's for scheduling.`);
   const qosWhy =
     qos === 'BestEffort' ? 'no requests or limits at all: first to be evicted when the node runs short of memory' : qos === 'Guaranteed' ? 'requests equal limits for both CPU and memory: last to be evicted' : 'some requests or limits are set, but not equal for both: evicted after BestEffort pods, starting with those furthest over their memory request';
   const freeCpu = NODE.cpu - NODE.otherCpu;
   const freeMem = NODE.mem - NODE.otherMem;
-  const short = [(cpuReq || 0) > freeCpu && 'cpu', (memReq || 0) > freeMem && 'memory'].filter(Boolean) as string[];
+  const podCpu = (cpuReq || 0) + (sc ? SIDECAR.cpuReq : 0), podMem = (memReq || 0) + (sc ? SIDECAR.memReq : 0);
+  const short = [podCpu > freeCpu && 'cpu', podMem > freeMem && 'memory'].filter(Boolean) as string[];
   const sched = short.length ? `Pending. Event: 0/1 nodes are available: 1 Insufficient ${short.join(', 1 Insufficient ')}.` : 'Scheduled: the node has room for the requests.';
-  const fit = Math.min(cpuReq ? Math.floor(freeCpu / cpuReq) : 110, memReq ? Math.floor(freeMem / memReq) : 110, 110);
+  const fit = Math.min(podCpu ? Math.floor(freeCpu / podCpu) : 110, podMem ? Math.floor(freeMem / podMem) : 110, 110);
   let cpuRun: string, memRun: string;
   let cpuState: 'ok' | 'throttled' = 'ok';
   let memState: 'ok' | 'over-request' | 'oom' = 'ok';
@@ -124,7 +131,7 @@ export function k8sModel(i: K8sIn) {
   let desired = i.replicas;
   if (!cpuReq) hpa = 'The HPA cannot work: "failed to get cpu utilization: missing request for cpu". Utilization is measured against the request.';
   else {
-    const util = (100 * Math.min(i.cpuUse, cpuLim ?? Infinity)) / cpuReq;
+    const util = (100 * (Math.min(i.cpuUse, cpuLim ?? Infinity) + (sc ? SIDECAR.cpuUse : 0))) / (cpuReq + (sc ? SIDECAR.cpuReq : 0));
     const ratio = util / i.target;
     if (Math.abs(ratio - 1) <= 0.1) hpa = `Average utilization ${Math.round(util)}% against a ${i.target}% target: within the 10% tolerance, so it stays at ${i.replicas} replicas.`;
     else {
@@ -132,6 +139,16 @@ export function k8sModel(i: K8sIn) {
       hpa = `Average utilization ${Math.round(util)}% against a ${i.target}% target: desired = ceil(${i.replicas} × ${Math.round(util)} / ${i.target}) = ${desired} replicas.`;
     }
     if (cpuState === 'throttled') hpa += ' Utilization is capped by the limit, so a throttled pod looks less busy than it is.';
+    if (sc) hpa += ' The Resource metric adds up every container, the quiet sidecar included, which dilutes the number; a ContainerResource metric on the app container measures only the app.';
+  }
+  if (!errors.length && (cpuState === 'throttled' || memState !== 'ok') && cpuLim !== null) {
+    const newCpu = cpuState === 'throttled' ? Math.ceil((i.cpuUse * 1.2) / 50) * 50 : null;
+    const newMem = memState === 'oom' ? Math.ceil((i.memUse * 1.25) / 64) * 64 : null;
+    if (newCpu || newMem) {
+      const lim = [newCpu && `"cpu":"${newCpu}m"`, newMem && `"memory":"${newMem}Mi"`].filter(Boolean).join(',');
+      const req = [newCpu && cpuReq !== null && cpuReq === cpuLim && `"cpu":"${newCpu}m"`, newMem && memReq !== null && memReq === memLim && `"memory":"${newMem}Mi"`].filter(Boolean).join(',');
+      notes.push(`Quick fix without a rollout (in-place pod resize, stable since Kubernetes 1.35): kubectl patch pod web-7d4b9c --subresource resize --patch '{"spec":{"containers":[{"name":"web","resources":{${req ? `"requests":{${req}},` : ''}"limits":{${lim}}}}]}}'. CPU changes apply without a restart${newMem ? '; a memory change restarts the container only if its resizePolicy says RestartContainer' : ''}. ${newMem ? ' For a real leak a bigger limit only buys time until the next kill.' : ''} A resize can never change the QoS class, and it is lost when the pod is replaced: put the new values in the Deployment too.`);
+    }
   }
   return { cpuReq, memReq, qos, qosWhy, sched, fit, cpuRun, memRun, cpuState, memState, hpa, desired, notes, errors };
 }

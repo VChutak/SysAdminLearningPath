@@ -1,6 +1,6 @@
 // Interactive widgets: PromQL rate()/histogram_quantile(), Kubernetes
 // requests and limits, SLO error budget.
-import { sampleCounter, promRate, promIrate, histQuantile, k8sModel, NODE, sloModel, fmtDuration, BURN_RULES, type K8sIn, type Sample } from './ex-ops.ts';
+import { sampleCounter, promRate, promIrate, histQuantile, k8sModel, NODE, SIDECAR, sloModel, fmtDuration, BURN_RULES, type K8sIn, type Sample } from './ex-ops.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (v: number, d = 2) => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(d)).replace(/\.0+$/, '');
@@ -206,14 +206,15 @@ function promqlExplorer(el: HTMLElement, args: string[]) {
 
 /* ---------- Kubernetes requests and limits ---------- */
 function k8sExplorer(el: HTMLElement) {
-  const i: K8sIn = { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 300, memUse: 300, replicas: 3, target: 70 };
+  const i: K8sIn = { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 300, memUse: 300, replicas: 3, target: 70, sidecar: false };
   const PRESETS: [string, Partial<K8sIn>][] = [
-    ['Burstable (typical)', { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 300, memUse: 300 }],
-    ['Guaranteed', { cpuReq: 500, cpuLim: 500, memReq: 512, memLim: 512, cpuUse: 300, memUse: 300 }],
-    ['BestEffort', { cpuReq: null, cpuLim: null, memReq: null, memLim: null, cpuUse: 300, memUse: 300 }],
-    ['Memory leak', { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 200, memUse: 600 }],
-    ['CPU-starved', { cpuReq: 100, cpuLim: 200, memReq: 256, memLim: 512, cpuUse: 700, memUse: 300 }],
-    ['Asks for too much', { cpuReq: 3000, cpuLim: 3000, memReq: 1024, memLim: 1024, cpuUse: 300, memUse: 300 }],
+    ['Burstable (typical)', { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 300, memUse: 300, sidecar: false }],
+    ['Guaranteed', { cpuReq: 500, cpuLim: 500, memReq: 512, memLim: 512, cpuUse: 300, memUse: 300, sidecar: false }],
+    ['Guaranteed + sidecar', { cpuReq: 500, cpuLim: 500, memReq: 512, memLim: 512, cpuUse: 300, memUse: 300, sidecar: true }],
+    ['BestEffort', { cpuReq: null, cpuLim: null, memReq: null, memLim: null, cpuUse: 300, memUse: 300, sidecar: false }],
+    ['Memory leak', { cpuReq: 250, cpuLim: 500, memReq: 256, memLim: 512, cpuUse: 200, memUse: 600, sidecar: false }],
+    ['CPU-starved', { cpuReq: 100, cpuLim: 200, memReq: 256, memLim: 512, cpuUse: 700, memUse: 300, sidecar: false }],
+    ['Asks for too much', { cpuReq: 3000, cpuLim: 3000, memReq: 1024, memLim: 1024, cpuUse: 300, memUse: 300, sidecar: false }],
   ];
   const field = (k: keyof K8sIn, label: string, unit: string) => `<label class="ex-field">${label} <input type="number" min="0" step="${unit === 'm' ? 50 : 64}" data-k="${k}" placeholder="unset" aria-label="${label}"> ${unit}</label>`;
   el.innerHTML = `
@@ -221,9 +222,10 @@ function k8sExplorer(el: HTMLElement) {
     <div class="ex-opts">${field('cpuReq', 'cpu request', 'm')}${field('cpuLim', 'cpu limit', 'm')}${field('memReq', 'memory request', 'Mi')}${field('memLim', 'memory limit', 'Mi')}</div>
     <div class="ex-row"><label class="ex-field">CPU it wants <input type="range" min="0" max="1500" step="25" data-u="cpuUse" aria-label="CPU usage"></label><span class="ex-cap ex-cu"></span>
     <label class="ex-field">memory it needs <input type="range" min="0" max="1200" step="16" data-u="memUse" aria-label="Memory usage"></label><span class="ex-cap ex-mu"></span></div>
+    <label class="ex-field"><input type="checkbox" class="ex-sidecar"> add a log-shipping sidecar (requests ${SIDECAR.cpuReq}m and ${SIDECAR.memReq}Mi, no limits)</label>
     <div class="ex-seg ex-presets" role="group" aria-label="Examples">${PRESETS.map(([l], k) => `<button type="button" data-p="${k}">${esc(l)}</button>`).join('')}</div>
     <div class="ex-k8s"></div>
-    <div class="ex-cols"><div><div class="ex-cap">resources: in the pod spec</div><pre class="ex-out ex-yaml"></pre></div><div class="ex-k8sres"></div></div>
+    <div class="ex-cols"><div><div class="ex-cap">the pod spec</div><pre class="ex-out ex-yaml"></pre></div><div class="ex-k8sres"></div></div>
     <ul class="ex-explain ex-knotes"></ul>`;
   const bar = (label: string, use: number, req: number | null, lim: number | null, unit: string, bad: boolean) => {
     const max = Math.max(use, req || 0, lim || 0, 1) * 1.15;
@@ -244,7 +246,10 @@ function k8sExplorer(el: HTMLElement) {
     if (i.cpuReq !== null || i.memReq !== null) yaml.push('  requests:', ...(i.cpuReq !== null ? [`    cpu: ${i.cpuReq}m`] : []), ...(i.memReq !== null ? [`    memory: ${i.memReq}Mi`] : []));
     if (i.cpuLim !== null || i.memLim !== null) yaml.push('  limits:', ...(i.cpuLim !== null ? [`    cpu: ${i.cpuLim}m`] : []), ...(i.memLim !== null ? [`    memory: ${i.memLim}Mi`] : []));
     if (yaml.length === 1) yaml[0] = 'resources: {}';
-    el.querySelector('.ex-yaml')!.textContent = yaml.join('\n');
+    const body = ['containers:', '- name: web', ...yaml.map((l) => '  ' + l)];
+    if (i.sidecar) body.unshift('initContainers:', '- name: log-shipper', '  restartPolicy: Always   # native sidecar', '  resources:', '    requests:', `      cpu: ${SIDECAR.cpuReq}m`, `      memory: ${SIDECAR.memReq}Mi`);
+    el.querySelector('.ex-yaml')!.textContent = body.join('\n');
+    el.querySelector<HTMLInputElement>('.ex-sidecar')!.checked = !!i.sidecar;
     el.querySelector('.ex-k8s')!.innerHTML = m.errors.length ? '' : bar('CPU', i.cpuUse, m.cpuReq, i.cpuLim, 'm', m.cpuState !== 'ok') + bar('Memory', i.memUse, m.memReq, i.memLim, 'Mi', m.memState === 'oom');
     el.querySelector('.ex-k8sres')!.innerHTML = m.errors.length
       ? `<div class="ex-cap">kubectl apply</div><p class="ex-warn">The Deployment "web" is invalid: ${esc(m.errors.join('; '))}</p>`
@@ -259,6 +264,7 @@ function k8sExplorer(el: HTMLElement) {
   );
   el.querySelectorAll<HTMLInputElement>('[data-u]').forEach((inp) => inp.addEventListener('input', () => (((i as any)[inp.dataset.u!] = Number(inp.value)), render())));
   el.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) => b.addEventListener('click', () => (Object.assign(i, PRESETS[Number(b.dataset.p)][1]), render())));
+  el.querySelector<HTMLInputElement>('.ex-sidecar')!.addEventListener('change', (e) => { i.sidecar = (e.target as HTMLInputElement).checked; render(); });
   render();
 }
 
