@@ -1,5 +1,5 @@
 host,port,product,version,cve,severity,fixed_version,source
-www,80,Apache httpd,2.4.49,CVE-2021-41773,CRITICAL,2.4.51,banner match (Apache httpd security page)
+www,80,Apache httpd,2.4.49,CVE-2021-41773,CRITICAL,2.4.50,banner match (Apache httpd security page)
 www,80,Apache httpd,2.4.49,CVE-2021-42013,CRITICAL,2.4.51,banner match (Apache httpd security page)
-cache,6379,Redis,6.0.5,CVE-2021-32675,HIGH,6.0.14,banner match (Redis release notes)
+cache,6379,Redis,6.0.5,CVE-2021-32675,HIGH,6.0.16,banner match (Redis release notes)
 cache,6379,Redis,6.0.5,CVE-2022-0543,CRITICAL,n/a,banner match: Debian-packaged Redis only
