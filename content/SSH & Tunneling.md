@@ -10,7 +10,7 @@ aliases:
   - "SSH Tunneling"
 tags: [devops, linux, rhcsa, linux-plus, ssh, sshd, ssh-keygen, port-forwarding, proxyjump, bastion, security, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # SSH & Tunneling (`sshd` Hardening, `ed25519` Keys, `ProxyJump` Bastions & Port Forwarding)

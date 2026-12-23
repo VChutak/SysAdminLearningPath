@@ -10,7 +10,7 @@ aliases:
   - "fail2ban"
 tags: [devops, linux, security, fail2ban, brute-force, ssh, firewall, hardening]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # fail2ban & Brute-Force Defence

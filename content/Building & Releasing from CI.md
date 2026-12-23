@@ -12,7 +12,7 @@ aliases:
   - "Promotion"
 tags: [devops, ci-cd, release, semver, containers, provenance]
 category: DevOps Roadmap
-verified: 2026-12-15
+verified: 2026-12-23
 ---
 
 # Building & Releasing from CI

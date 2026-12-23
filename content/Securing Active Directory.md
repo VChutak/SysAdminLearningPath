@@ -13,7 +13,7 @@ aliases:
   - "krbtgt reset"
 tags: [security, active-directory, hardening, identity, windows]
 category: Security Roadmap
-verified: 2026-12-18
+verified: 2026-12-23
 ---
 
 # Securing Active Directory

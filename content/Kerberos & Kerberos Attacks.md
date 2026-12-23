@@ -13,7 +13,7 @@ aliases:
   - "krbtgt"
 tags: [security, active-directory, kerberos, attacks, detection]
 category: Security Roadmap
-verified: 2026-12-18
+verified: 2026-12-23
 ---
 
 # Kerberos & Kerberos Attacks

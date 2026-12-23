@@ -13,7 +13,7 @@ aliases:
   - "MCP server security"
 tags: [devops, security, supply-chain, slsa, cosign, ai]
 category: DevOps Roadmap
-verified: 2026-12-17
+verified: 2026-12-23
 ---
 
 # Provenance, Attestations & AI Supply-Chain Risks

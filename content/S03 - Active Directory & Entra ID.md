@@ -8,7 +8,7 @@ requires:
   - "[[S02 - Windows Endpoint & Server Security]]"
 tags: [security, roadmap, active-directory, identity]
 category: Security Roadmap
-verified: 2026-12-18
+verified: 2026-12-23
 difficulty: hard
 outcome: "Explain how a company's identity system works on-premises and in the cloud, follow an attacker's path through it in real logs, and set the controls that cut those paths."
 ---

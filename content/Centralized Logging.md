@@ -6,7 +6,7 @@ difficulty: hard
 priority: later
 tags: [devops, linux, logging, loki, promtail, vector, fluent-bit, elk, opensearch, observability, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # Centralized Logging (`Vector`, `Fluent Bit`, `Promtail` → `Grafana Loki` & `OpenSearch/ELK`)

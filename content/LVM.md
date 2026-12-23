@@ -10,7 +10,7 @@ aliases:
   - "Logical Volume Manager"
 tags: [devops, linux, rhcsa, linux-plus, lvm, pvcreate, vgcreate, lvcreate, lvextend, storage, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # LVM — Logical Volume Manager (`PV` → `VG` → `LV`, Online Resize & Snapshots)

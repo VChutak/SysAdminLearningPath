@@ -12,7 +12,7 @@ aliases:
   - "Constrained Language Mode"
 tags: [security, windows, powershell, sysmon, logs]
 category: Security Roadmap
-verified: 2026-12-18
+verified: 2026-12-23
 ---
 
 # PowerShell & Sysmon Logging
