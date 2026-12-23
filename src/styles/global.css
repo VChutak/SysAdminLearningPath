@@ -1983,6 +1983,11 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .ex-cv-ctx { flex-wrap: wrap; gap: var(--space-3); font-size: var(--fs-sm); }
 .ex-cv-ctx select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
 .note-body .explore .ex-cv-ctx input[type=number] { width: 5em; }
+/* ACL evaluator */
+.ex-acl-pkt select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
+.note-body .explore .ex-acl-pkt input[type=text] { width: 9em; }
+.note-body .explore .ex-acl-pkt input[type=number] { width: 6.5em; }
+.ex-acl-pkt [hidden] { display: none; }
 /* VLAN frame tracer */
 .ex-vt-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: var(--space-2) 0; }
 .ex-vt-svg line { stroke: var(--md-outline-variant); stroke-width: 2; }

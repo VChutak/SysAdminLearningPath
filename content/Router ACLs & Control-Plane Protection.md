@@ -84,6 +84,11 @@ interface GigabitEthernet0/1
 
 The sequence numbers (10, 20, 30) let you insert a rule later (`15 permit ...`) without retyping the list. `show access-lists` prints a match count per line, the Cisco version of the nftables counters below.
 
+Try the rules on packets. The evaluator below reads a Cisco IOS ACL top to bottom like the router does: for each line it says why the packet did or did not match, marks shadowed lines, and shows the wildcard check bit by bit. Start with the samples, then type your own lines and packets.
+
+```explore acl
+```
+
 **Practice:**
 - [ ] Write the wildcard mask for 10.20.8.0/21 and for a single host
 - [ ] Translate rule 20 above into plain English

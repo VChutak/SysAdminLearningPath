@@ -190,6 +190,227 @@ function vlanTraceExplorer(el: HTMLElement) {
   load(0);
 }
 
+/* =====================================================================
+   acl: Cisco IOS ACL evaluator, first match, wildcards, shadowed lines
+   ===================================================================== */
+
+const PORTS: Record<string, number> = { ftp: 21, ssh: 22, telnet: 23, smtp: 25, domain: 53, bootps: 67, bootpc: 68, tftp: 69, www: 80, http: 80, pop3: 110, ntp: 123, snmp: 161, bgp: 179, ldap: 389, https: 443, isakmp: 500, syslog: 514, 'non500-isakmp': 4500 };
+const PROTO_NUM: Record<string, number> = { icmp: 1, tcp: 6, udp: 17, gre: 47, esp: 50, ospf: 89 };
+const ICMP_TYPES: Record<string, number> = { 'echo-reply': 0, unreachable: 3, echo: 8, 'time-exceeded': 11 };
+type Range = [number, number];
+type Addr = { a: number; w: number; text: string };
+type Ace = { seq: string; raw: string; action: 'permit' | 'deny'; proto: string; src: Addr; sport: Range; dst: Addr; dport: Range; icmp: number | null; established: boolean; log: boolean; standard: boolean };
+type Pkt = { proto: string; src: number; dst: number; sport: number; dport: number; icmp: number; ack: boolean };
+
+const ip2n = (s: string) => { const m = s.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/); if (!m) return NaN; const o = m.slice(1).map(Number); if (o.some((x) => x > 255)) return NaN; return ((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]; };
+const n2ip = (n: number) => [24, 16, 8, 0].map((b) => (n >>> b) & 255).join('.');
+const ANY: Range = [0, 65535];
+
+function parseAcl(text: string) {
+  const aces: Ace[] = [];
+  const errors: string[] = [];
+  let standard = false;
+  let name = '';
+  text.split('\n').forEach((line, ln) => {
+    let t = line.trim().replace(/\s+/g, ' ');
+    if (!t || t.startsWith('!')) return;
+    let m = t.match(/^ip access-list (standard|extended) (\S+)$/i);
+    if (m) { standard = m[1].toLowerCase() === 'standard'; name = m[2]; return; }
+    let seq = '';
+    m = t.match(/^access-list (\d+) (.*)$/i);
+    if (m) { const n = Number(m[1]); standard = n < 100 || (n >= 1300 && n < 2000); name = m[1]; t = m[2]; }
+    m = t.match(/^(\d+) (.*)$/);
+    if (m) { seq = m[1]; t = m[2]; }
+    if (/^remark\b/i.test(t)) return;
+    const w = t.toLowerCase().split(' ');
+    let i = 0;
+    const fail = (why: string) => errors.push(`line ${ln + 1}: ${why}`);
+    const action = w[i++];
+    if (action !== 'permit' && action !== 'deny') return fail(`expected permit, deny or remark, found "${action}"`);
+    const addr = (): Addr | null => {
+      const x = w[i];
+      if (x === 'any') { i++; return { a: 0, w: 0xffffffff, text: 'any' }; }
+      if (x === 'host') { const a = ip2n(w[i + 1] || ''); i += 2; return isNaN(a) ? null : { a, w: 0, text: `host ${n2ip(a)}` }; }
+      const a = ip2n(x || '');
+      if (isNaN(a)) return null;
+      i++;
+      const wm = ip2n(w[i] || '');
+      if (!isNaN(wm)) { i++; return { a: (a & ~wm) >>> 0, w: wm >>> 0, text: `${n2ip(a)} ${n2ip(wm)}` }; }
+      return standard ? { a, w: 0, text: n2ip(a) } : null;
+    };
+    const port = (): Range | null => {
+      const op = w[i];
+      const pv = (v: string) => (/^\d+$/.test(v) ? Number(v) : PORTS[v] ?? NaN);
+      if (op === 'eq' || op === 'neq' || op === 'lt' || op === 'gt') {
+        const v = pv(w[i + 1] || ''); i += 2;
+        if (isNaN(v)) return null;
+        return op === 'eq' ? [v, v] : op === 'lt' ? [0, v - 1] : op === 'gt' ? [v + 1, 65535] : [-v - 1, -v - 1]; // neq encoded as negative
+      }
+      if (op === 'range') { const a = pv(w[i + 1] || ''), b = pv(w[i + 2] || ''); i += 3; return isNaN(a) || isNaN(b) ? null : [a, b]; }
+      return ANY;
+    };
+    let proto = 'ip';
+    if (!standard) { proto = w[i++]; if (proto !== 'ip' && PROTO_NUM[proto] === undefined && !/^\d+$/.test(proto)) return fail(`unknown protocol "${proto}"`); }
+    const src = addr(); if (!src) return fail('could not read the source address (any, host A.B.C.D, or address and wildcard)');
+    let sport = ANY, dport = ANY, dst: Addr = { a: 0, w: 0xffffffff, text: 'any' }, icmp: number | null = null, established = false, log = false;
+    if (!standard) {
+      if (proto === 'tcp' || proto === 'udp') { const p = port(); if (!p) return fail('could not read the source port'); sport = p; }
+      const d = addr(); if (!d) return fail('could not read the destination address'); dst = d;
+      if (proto === 'tcp' || proto === 'udp') { const p = port(); if (!p) return fail('could not read the destination port'); dport = p; }
+      if (proto === 'icmp' && w[i] && ICMP_TYPES[w[i]] !== undefined) icmp = ICMP_TYPES[w[i++]];
+    }
+    while (i < w.length) {
+      if (w[i] === 'established' && proto === 'tcp') established = true;
+      else if (w[i] === 'log' || w[i] === 'log-input') log = true;
+      else return fail(`did not understand "${w.slice(i).join(' ')}"`);
+      i++;
+    }
+    aces.push({ seq, raw: t, action, proto, src, sport, dst, dport, icmp, established, log, standard });
+  });
+  return { aces, errors, name, standard };
+}
+const inAddr = (x: Addr, n: number) => ((x.a ^ n) & ~x.w) >>> 0 === 0;
+const inPort = (r: Range, p: number) => (r[0] < 0 ? p !== -r[0] - 1 : p >= r[0] && p <= r[1]);
+const portTxt = (r: Range) => (r[0] < 0 ? `not ${-r[0] - 1}` : r[0] === r[1] ? `${r[0]}` : r[0] === 0 && r[1] === 65535 ? 'any' : `${r[0]}-${r[1]}`);
+function addrRange(x: Addr) {
+  if (x.w === 0xffffffff) return 'any address';
+  if (x.w === 0) return `only ${n2ip(x.a)}`;
+  const contiguous = ((x.w + 1) & x.w) === 0;
+  let count = 1; for (let b = 0; b < 32; b++) if (x.w & (1 << b)) count *= 2;
+  return contiguous ? `${n2ip(x.a)} - ${n2ip((x.a | x.w) >>> 0)} (/${32 - Math.log2(x.w + 1)}, ${count.toLocaleString('en')} addresses)` : `${count.toLocaleString('en')} addresses, not one block: the 1 bits of ${n2ip(x.w)} are not all at the end`;
+}
+function why(e: Ace, p: Pkt): string | null {
+  if (e.proto !== 'ip') {
+    const num = PROTO_NUM[e.proto] ?? Number(e.proto);
+    if (PROTO_NUM[p.proto] !== num) return `protocol is ${p.proto}, the line wants ${e.proto}`;
+  }
+  if (!inAddr(e.src, p.src)) return `source ${n2ip(p.src)} is outside ${e.src.text}`;
+  if (e.standard) return null;
+  if ((e.proto === 'tcp' || e.proto === 'udp') && !inPort(e.sport, p.sport)) return `source port ${p.sport} is not ${portTxt(e.sport)}`;
+  if (!inAddr(e.dst, p.dst)) return `destination ${n2ip(p.dst)} is outside ${e.dst.text}`;
+  if ((e.proto === 'tcp' || e.proto === 'udp') && !inPort(e.dport, p.dport)) return `destination port ${p.dport} is not ${portTxt(e.dport)}`;
+  if (e.icmp !== null && p.icmp !== e.icmp) return `ICMP type ${p.icmp}, the line wants ${e.icmp}`;
+  if (e.established && !p.ack) return 'established matches only packets with ACK or RST set (replies); this one starts a connection';
+  return null;
+}
+// Does an earlier line match every packet a later one could match?
+const covers = (x: Addr, y: Addr) => ((~x.w & y.w) >>> 0) === 0 && (((x.a ^ y.a) & ~x.w) >>> 0) === 0;
+const coversPort = (r: Range, q: Range) => r[0] >= 0 && q[0] >= 0 && r[0] <= q[0] && r[1] >= q[1];
+function shadowOf(list: Ace[], j: number) {
+  const b = list[j];
+  for (let k = 0; k < j; k++) {
+    const a = list[k];
+    if (a.proto !== 'ip' && a.proto !== b.proto) continue;
+    if (!covers(a.src, b.src) || !covers(a.dst, b.dst)) continue;
+    if (a.proto === b.proto && (a.proto === 'tcp' || a.proto === 'udp') && (!coversPort(a.sport, b.sport) || !coversPort(a.dport, b.dport))) continue;
+    if (a.proto === 'tcp' && b.proto === 'tcp' && a.established && !b.established) continue;
+    if (a.icmp !== null && a.icmp !== b.icmp) continue;
+    return k;
+  }
+  return -1;
+}
+const bits = (n: number) => [24, 16, 8, 0].map((b) => ((n >>> b) & 255).toString(2).padStart(8, '0')).join('.');
+
+const ACL_PRESETS: { label: string; acl: string; pkt: Partial<Record<string, string | boolean>>; say: string }[] = [
+  { label: 'Users to the web server', say: 'The note\'s USERS-IN list, applied inbound on the users\' interface. A user opens the intranet site.',
+    acl: `ip access-list extended USERS-IN
+ 10 permit tcp 10.20.10.0 0.0.0.255 host 10.20.20.10 eq 80
+ 20 deny   ip  10.20.10.0 0.0.0.255 10.20.20.0 0.0.0.255 log
+ 30 permit udp 10.20.10.0 0.0.0.255 any eq 53`,
+    pkt: { proto: 'tcp', src: '10.20.10.55', sport: '51544', dst: '10.20.20.10', dport: '80', ack: false } },
+  { label: 'A shadowed rule', say: 'The first attempt from the lab: the broad deny was written above the web rule.',
+    acl: `ip access-list extended USERS-IN
+ 10 deny   ip  10.20.10.0 0.0.0.255 10.20.20.0 0.0.0.255 log
+ 20 permit tcp 10.20.10.0 0.0.0.255 host 10.20.20.10 eq 80
+ 30 permit udp 10.20.10.0 0.0.0.255 any eq 53`,
+    pkt: { proto: 'tcp', src: '10.20.10.55', sport: '51544', dst: '10.20.20.10', dport: '80', ack: false } },
+  { label: 'Replies and established', say: 'WAN-IN from the branch router: a reply from a web server on the internet comes back to a user. Untick "reply" to see a new connection from outside.',
+    acl: `ip access-list extended WAN-IN
+ 10 permit udp host 203.0.113.1 host 198.51.100.10 eq isakmp
+ 20 permit udp host 203.0.113.1 host 198.51.100.10 eq non500-isakmp
+ 30 permit esp host 203.0.113.1 host 198.51.100.10
+ 35 permit tcp any host 198.51.100.10 established
+ 40 permit icmp any host 198.51.100.10 echo-reply
+ 50 deny ip any any`,
+    pkt: { proto: 'tcp', src: '93.184.215.14', sport: '443', dst: '198.51.100.10', dport: '51544', ack: true } },
+  { label: 'Standard ACL on vty', say: 'A standard ACL checks only the source. Here it decides who may SSH to the router (line vty access-class).',
+    acl: `access-list 10 remark management networks only
+access-list 10 permit 10.10.99.0 0.0.0.255
+access-list 10 permit host 10.20.99.5`,
+    pkt: { proto: 'tcp', src: '10.20.10.77', sport: '50122', dst: '10.20.99.1', dport: '22', ack: false } },
+  { label: 'Odd wildcards', say: 'Wildcards need not be one block. 0.0.254.255 ignores every bit of the third octet except the lowest, so it matches every even third octet.',
+    acl: `ip access-list extended EVEN-SUBNETS
+ 10 permit ip 10.20.0.0 0.0.254.255 any
+ 20 permit ip 10.30.8.0 0.0.3.255 any
+ 30 deny ip any any log`,
+    pkt: { proto: 'udp', src: '10.20.3.7', sport: '40000', dst: '192.0.2.8', dport: '53', ack: false } },
+];
+
+function aclExplorer(el: HTMLElement) {
+  el.innerHTML = `
+    <div class="ex-head">ACL evaluator <span class="muted">paste a Cisco IOS ACL, describe a packet, and see which line decides</span></div>
+    <div class="ex-seg ex-presets" role="group" aria-label="Samples">${ACL_PRESETS.map((p, i) => `<button type="button" data-i="${i}">${esc(p.label)}</button>`).join('')}</div>
+    <p class="ex-note ex-acl-say"></p>
+    <textarea class="ex-we-in" rows="8" spellcheck="false" aria-label="ACL lines"></textarea>
+    <div class="ex-row ex-acl-pkt">
+      <label class="ex-field">protocol <select data-p="proto">${['tcp', 'udp', 'icmp', 'esp', 'gre', 'ospf'].map((x) => `<option>${x}</option>`).join('')}</select></label>
+      <label class="ex-field">source <input type="text" data-p="src" spellcheck="false"></label>
+      <label class="ex-field ex-acl-l4">port <input type="number" data-p="sport" min="0" max="65535"></label>
+      <label class="ex-field">destination <input type="text" data-p="dst" spellcheck="false"></label>
+      <label class="ex-field ex-acl-l4">port <input type="number" data-p="dport" min="0" max="65535"></label>
+      <label class="ex-field ex-acl-icmp">ICMP type <select data-p="icmp"><option value="8">echo (8)</option><option value="0">echo-reply (0)</option><option value="3">unreachable (3)</option><option value="11">time-exceeded (11)</option></select></label>
+      <label class="ex-acl-tcp"><input type="checkbox" data-p="ack"> reply (ACK set)</label>
+    </div>
+    <div class="ex-acl-out" aria-live="polite"></div>`;
+  const ta = el.querySelector<HTMLTextAreaElement>('textarea')!;
+  const f = (k: string) => el.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-p="${k}"]`)!;
+  const out = el.querySelector<HTMLElement>('.ex-acl-out')!;
+  const btns = [...el.querySelectorAll<HTMLButtonElement>('.ex-presets [data-i]')];
+  function render() {
+    const proto = f('proto').value;
+    el.querySelectorAll<HTMLElement>('.ex-acl-l4').forEach((x) => (x.hidden = proto !== 'tcp' && proto !== 'udp'));
+    el.querySelector<HTMLElement>('.ex-acl-icmp')!.hidden = proto !== 'icmp';
+    el.querySelector<HTMLElement>('.ex-acl-tcp')!.hidden = proto !== 'tcp';
+    const src = ip2n(f('src').value), dst = ip2n(f('dst').value);
+    f('src').classList.toggle('bad', isNaN(src)); f('dst').classList.toggle('bad', isNaN(dst));
+    const { aces, errors } = parseAcl(ta.value);
+    const flags: { level: string; text: string }[] = errors.map((e) => ({ level: 'bad', text: esc(e) }));
+    if (isNaN(src) || isNaN(dst)) { out.innerHTML = `<ul class="ex-we-flags"><li class="warn"><b>${ico('priority')}</b> Type the source and destination as IPv4 addresses.</li></ul>`; return; }
+    const p: Pkt = { proto, src, dst, sport: Number(f('sport').value) || 0, dport: Number(f('dport').value) || 0, icmp: Number(f('icmp').value), ack: (f('ack') as HTMLInputElement).checked };
+    let hit = -1;
+    const reasons = aces.map((e, k) => { const r = why(e, p); if (r === null && hit < 0) hit = k; return r; });
+    const verdict = hit >= 0 ? aces[hit].action : 'deny';
+    flags.unshift({ level: verdict === 'permit' ? 'ok' : 'bad', text: hit >= 0
+      ? `<b>${verdict === 'permit' ? 'Permitted' : 'Denied'}</b> by line ${esc(aces[hit].seq || String(hit + 1))}: <code>${esc(aces[hit].raw)}</code>.${aces[hit].log ? ' The router also logs it (log keyword).' : ''} ${aces.length - hit - 1 ? `The ${aces.length - hit - 1} line(s) below it are never read for this packet.` : ''}`
+      : `<b>Denied</b> by the implicit <code>deny ip any any</code> at the end: no line matched. It does not show in the config, and its drops are not counted or logged unless you write it out with <code>log</code>.` });
+    const shadows = aces.map((_, j) => shadowOf(aces, j));
+    shadows.forEach((k, j) => { if (k >= 0) flags.push({ level: 'warn', text: `Line ${esc(aces[j].seq || String(j + 1))} can never match: line ${esc(aces[k].seq || String(k + 1))} above it catches every packet it would (a shadowed rule). Its counter will stay at 0.${aces[k].action !== aces[j].action ? ' And the two do opposite things, so the list does not do what it says.' : ''}` }); });
+    if (proto === 'tcp' && !p.ack && aces.some((e) => e.established)) flags.push({ level: 'ok', text: 'This packet starts a connection (no ACK), so <code>established</code> lines skip it. Stateless ACLs use <code>established</code> to let replies in without allowing new connections from outside.' });
+    const d = hit >= 0 ? aces[hit] : aces[0];
+    const bitView = d ? `<p class="ex-we-title"><b>Source check, bit by bit</b> <span class="muted">line ${esc(d.seq || String((hit >= 0 ? hit : 0) + 1))}: 0 in the wildcard = must match, 1 = ignore</span></p>
+      <pre class="ex-out">packet   ${bits(src)}  ${n2ip(src)}\nrule     ${bits(d.src.a)}  ${n2ip(d.src.a)}\nwildcard ${bits(d.src.w)}  ${n2ip(d.src.w)}\nresult   ${inAddr(d.src, src) ? 'every must-match bit agrees: match' : 'a must-match bit differs: no match'}</pre>` : '';
+    out.innerHTML = `<ul class="ex-we-flags">${flags.map((x) => `<li class="${x.level}"><b>${ico(x.level === 'bad' ? 'close' : x.level === 'warn' ? 'priority' : 'circle')}</b> ${x.text}</li>`).join('')}</ul>
+      <div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Line</th><th>Rule</th><th>For this packet</th><th>Source matches</th></tr></thead><tbody>
+      ${aces.map((e, k) => `<tr class="ex-lv-${k === hit ? (e.action === 'permit' ? 'ok' : 'bad') : shadows[k] >= 0 ? 'warn' : 'none'}"><td>${esc(e.seq || String(k + 1))}</td><td class="ex-we-v">${esc(e.raw)}</td><td>${k === hit ? `<b>match: ${e.action}</b>` : hit >= 0 && k > hit ? '<span class="muted">not read</span>' : esc(reasons[k] || '')}</td><td>${esc(addrRange(e.src))}</td></tr>`).join('')}
+      <tr class="ex-lv-${hit < 0 ? 'bad' : 'none'}"><td>-</td><td class="ex-we-v muted">deny ip any any (implicit)</td><td>${hit < 0 ? '<b>match: deny</b>' : '<span class="muted">not read</span>'}</td><td>any address</td></tr>
+      </tbody></table></div>${bitView}`;
+  }
+  const load = (i: number) => {
+    const pr = ACL_PRESETS[i];
+    ta.value = pr.acl;
+    for (const [k, v] of Object.entries(pr.pkt)) { const x = f(k); if (x instanceof HTMLInputElement && x.type === 'checkbox') x.checked = !!v; else x.value = String(v); }
+    btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+    el.querySelector('.ex-acl-say')!.textContent = pr.say;
+    render();
+  };
+  btns.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.i))));
+  const touched = () => { btns.forEach((b) => b.classList.remove('on')); el.querySelector('.ex-acl-say')!.textContent = ''; render(); };
+  ta.addEventListener('input', touched);
+  el.querySelectorAll('[data-p]').forEach((x) => x.addEventListener('input', touched));
+  load(0);
+}
+
 export const NET_WIDGETS: Record<string, (el: HTMLElement, args: string[], data: string) => void> = {
   vlantrace: vlanTraceExplorer,
+  acl: aclExplorer,
 };
