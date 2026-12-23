@@ -1,0 +1,13 @@
+# One container: Ollama serving the lab's local model on 127.0.0.1:11434. Nothing in
+# this lab sends data to a cloud service; the model runs on your CPU (or GPU if you
+# have one and pass it through).
+name: aisoc
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aisoc-ollama
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: ["./models:/models:ro", "ollama-data:/root/.ollama"]
+    environment: {OLLAMA_KEEP_ALIVE: "30m"}
+volumes:
+  ollama-data:

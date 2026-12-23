@@ -1,0 +1,6 @@
+models/*.gguf
+models/*.part
+models/LICENSE
+out/
+__pycache__/
+data/attack.tsv

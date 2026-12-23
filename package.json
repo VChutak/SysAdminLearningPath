@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "prebuild": "rm -f .astro/data-store.json node_modules/.astro/data-store.json && tar -czf public/lab-kit.tar.gz --exclude=lab/siem/data --exclude=lab/nsm/out --exclude=lab/siem/coverage-layer.json --exclude=lab/soc/cases --exclude=lab/soc/alerts.json --exclude=lab/ir/logs --exclude=lab/ir/evidence --exclude=lab/ir/tools --exclude=lab/webcloud/logs --exclude=lab/webcloud/cloudtrail --exclude=lab/vuln/tools --exclude=lab/vuln/out --exclude=lab/vuln/intel --exclude=lab/edr/tools --exclude=lab/edr/out lab",
+    "prebuild": "rm -f .astro/data-store.json node_modules/.astro/data-store.json && tar -czf public/lab-kit.tar.gz --exclude=lab/siem/data --exclude=lab/nsm/out --exclude=lab/siem/coverage-layer.json --exclude=lab/soc/cases --exclude=lab/soc/alerts.json --exclude=lab/ir/logs --exclude=lab/ir/evidence --exclude=lab/ir/tools --exclude=lab/webcloud/logs --exclude=lab/webcloud/cloudtrail --exclude=lab/vuln/tools --exclude=lab/vuln/out --exclude=lab/vuln/intel --exclude=lab/edr/tools --exclude=lab/edr/out --exclude=lab/aisoc/models --exclude=lab/aisoc/out --exclude=lab/aisoc/data/attack.tsv --exclude=lab/aisoc/__pycache__ lab",
     "dev": "astro dev",
     "build": "astro build && node scripts/pagefind.mjs",
     "preview": "astro preview",
