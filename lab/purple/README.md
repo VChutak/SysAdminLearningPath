@@ -30,7 +30,8 @@ privileged (systemd and eBPF): use a lab machine or VM.
 | `privesc-audit.sh` | read-only audit of the paths from a local account to root, with fixes |
 | `harden.sh` | applies the fixes |
 | `atomics/*.yml`, `purple.py` | nine harmless tests mapped to ATT&CK, graded against the S07 rules and `rules/` |
-| `rules/` | the detections you add after the first purple run |
+| `rules/` | the detections you add after the first purple run (empty at first) |
+| `solutions/` | two worked rules for the first gaps; copy them to `rules/` after trying yourself |
 | `osq-seen.sh` | which osquery sources saw a path: for "rule silent: rule or telemetry?" |
 
 ## Run

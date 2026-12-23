@@ -106,7 +106,7 @@ Every miss belongs to one of four classes, and each has a different fix:
 
 | Miss | Lab example | Fix |
 | :--- | :--- | :--- |
-| **No rule** | P05 local account, P07 decoded command | Write one: `rules/account-created.yml`, `rules/base64-decode.yml` |
+| **No rule** | P05 local account, P07 decoded command | Write one in `rules/` (worked answers in `solutions/`) |
 | **Wrong rule** | (a rule that looks at the wrong field or path) | Fix and re-test; S07's "break a rule on purpose" exercise |
 | **Telemetry gap** | P04 SSH key: rule `edr-lnx-103` exists and is right | Fix the data source, not the rule |
 | **Accepted gap** | P01, P02 discovery commands | Document it; cover with hunting and correlation instead |
@@ -185,7 +185,7 @@ Real output from the `lab/purple/` lab. Work out what it means, then open the ex
 > > [!note]- What it means
 > > Four techniques detected, each naming the rule that fired. The misses are different in kind: P05 and P07 have no rule at all; P01 and P02 are everyday commands no sensible rule alerts on alone; P04 is the surprise, because a rule for authorized_keys exists. Also note P08 was caught only because of its port (8443), not because downloads are detected.
 
-> [!output] `python3 purple.py`: after adding `rules/account-created.yml` and `rules/base64-decode.yml`
+> [!output] `python3 purple.py`: after copying `solutions/account-created.yml` and `solutions/base64-decode.yml` into `rules/`
 > ```text
 > P01  T1082      MISSED    System information discovery
 > P02  T1087.001  MISSED    Local account discovery
