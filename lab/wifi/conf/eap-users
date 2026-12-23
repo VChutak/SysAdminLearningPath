@@ -1,0 +1,6 @@
+# Users of hostapd's built-in EAP server (a RADIUS server does this in production).
+# Phase 1: which outer method each identity may use.
+"alice-laptop.lab.example"	TLS
+"bob"	PEAP
+# Phase 2: the password check inside the PEAP tunnel.
+"bob"	MSCHAPV2	"Lab-Only-Peap-3"	[2]

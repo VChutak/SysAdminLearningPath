@@ -1,0 +1,17 @@
+# Routing between the Wi-Fi VLANs: staff (10) and devices (30) are internal,
+# guests (50) may use DHCP from the gateway and nothing internal.
+table inet wlan
+delete table inet wlan
+table inet wlan {
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    ct state established,related accept
+    iifname "br50" oifname { "br10", "br30" } counter drop comment "guests never reach internal VLANs"
+  }
+  chain input {
+    type filter hook input priority filter; policy accept;
+    iifname "br50" udp dport 67 accept
+    iifname "br50" icmp type echo-request accept
+    iifname "br50" counter drop comment "guests may not manage the gateway"
+  }
+}

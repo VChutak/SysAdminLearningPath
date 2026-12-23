@@ -1,0 +1,11 @@
+#!/bin/sh
+# Minimal script for busybox udhcpc: apply the lease and print it.
+case "$1" in
+  bound|renew)
+    ip addr flush dev "$interface"
+    ip addr add "$ip/${mask:-24}" dev "$interface"
+    [ -n "$router" ] && ip route replace default via "$router" dev "$interface"
+    echo "bound $ip/${mask:-24} on $interface, gateway $router, lease $lease s" ;;
+  deconfig) ip addr flush dev "$interface" ;;
+  leasefail) echo "no DHCP answer on $interface" ;;
+esac
