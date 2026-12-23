@@ -265,6 +265,16 @@ Dec 23 10:30:00 web1 su: (to root) alice on pts/0
 Dec 23 10:30:00 web1 su: pam_unix(su:session): session opened for user root(uid=0) by alice(uid=1001)`,
   },
   {
+    label: 'OpenSSH 9.8+ penalties',
+    text: `2026-12-23T02:10:01.402115+01:00 web1 sshd-session[5120]: Invalid user ubuntu from 198.51.100.23 port 41288
+2026-12-23T02:10:03.118934+01:00 web1 sshd-session[5120]: Failed password for invalid user ubuntu from 198.51.100.23 port 41288 ssh2
+2026-12-23T02:10:05.552301+01:00 web1 sshd-session[5124]: Failed password for root from 198.51.100.23 port 41302 ssh2
+2026-12-23T02:10:06.020417+01:00 web1 sshd[812]: drop connection #0 from [198.51.100.23]:41316 on [192.0.2.10]:22 penalty: failed authentication
+2026-12-23T02:10:09.733805+01:00 web1 sshd[812]: drop connection #0 from [198.51.100.23]:41330 on [192.0.2.10]:22 penalty: failed authentication
+2026-12-23T02:11:40.290144+01:00 web1 sshd[812]: drop connection #0 from [203.0.113.80]:55102 on [192.0.2.10]:22 penalty: connections without attempting authentication
+2026-12-23T02:12:15.004781+01:00 web1 sshd[812]: drop connection #1 from [198.51.100.41]:60212 on [192.0.2.10]:22 past MaxStartups`,
+  },
+  {
     label: 'A normal morning',
     text: `2026-12-23T08:00:01.120843+01:00 web1 CRON[1201]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
 2026-12-23T08:00:01.204411+01:00 web1 CRON[1201]: pam_unix(cron:session): session closed for user root
@@ -329,6 +339,10 @@ function parseAuthLine(line: string): AuthEv | null {
     Object.assign(ev, { user: x[1], level: '', what: `The password of ${x[1]} was changed.` });
   } else if ((x = msg.match(/FAILED SU \(to (\S+)\) (\S+)/)) || (x = msg.match(/pam_unix\(su:auth\): authentication failure/))) {
     Object.assign(ev, { kind: 'authfail', level: 'warn', what: 'A wrong password for su.' });
+  } else if ((x = msg.match(/^drop connection #\d+ from \[([^\]]+)\]:\d+ on \[[^\]]+\]:\d+ (?:penalty: (.+)|past MaxStartups)$/))) {
+    Object.assign(ev, x[2]
+      ? { kind: 'penalty', ip: x[1], level: 'ok', what: `sshd refused a new connection from ${x[1]} before it could try anything: the address is serving a penalty for ${x[2]} (PerSourcePenalties, on by default since OpenSSH 9.8). The listener, sshd, logs this; the per-connection process is sshd-session.` }
+      : { kind: 'maxstartups', ip: x[1], level: 'warn', what: `sshd dropped a connection from ${x[1]} because too many connections were waiting to log in at once (MaxStartups). A flood of half-open logins, or a burst of genuine ones after an outage.` });
   } else if (/^Server listening on/.test(msg)) {
     Object.assign(ev, { what: 'sshd started and is accepting connections.' });
   }
@@ -347,10 +361,11 @@ function authLogExplorer(el: HTMLElement) {
     const evs = ta.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => parseAuthLine(l));
     const ok = evs.filter(Boolean) as AuthEv[];
     if (!ok.length) { out.innerHTML = '<p class="muted">Paste syslog lines ("Dec 23 03:12:01 host sshd[2101]: ...") or journalctl -o short-iso output.</p>'; return; }
-    const byIp: Record<string, { fail: number; users: Set<string>; accept: string[]; invalid: number }> = {};
+    const byIp: Record<string, { fail: number; users: Set<string>; accept: string[]; invalid: number; penalty: number }> = {};
     for (const e of ok) {
       if (!e.ip) continue;
-      const s = (byIp[e.ip] ||= { fail: 0, users: new Set(), accept: [], invalid: 0 });
+      const s = (byIp[e.ip] ||= { fail: 0, users: new Set(), accept: [], invalid: 0, penalty: 0 });
+      if (e.kind === 'penalty') s.penalty++;
       if (e.kind === 'fail' || e.kind === 'pamfail') { s.fail++; if (e.user) s.users.add(e.user); }
       if (e.kind === 'invalid') { s.invalid++; if (e.user) s.users.add(e.user); }
       if (e.kind === 'accept') s.accept.push(e.user || '?');
@@ -359,8 +374,10 @@ function authLogExplorer(el: HTMLElement) {
     for (const [ip, s] of Object.entries(byIp)) {
       if (s.fail && s.accept.length) flags.push({ level: 'bad', text: `<code>${esc(ip)}</code> failed ${s.fail} time(s) and then <b>logged in as ${esc([...new Set(s.accept)].join(', '))}</b>. Treat the account as compromised: lock it, end its sessions, and look at what it did next (sudo lines, <code>last</code>, its <code>~/.ssh/authorized_keys</code>, new cron jobs).` });
       else if (s.fail >= 5) flags.push({ level: 'warn', text: `<code>${esc(ip)}</code>: ${s.fail} failed logins, no success. Password guessing. fail2ban or sshd's PerSourcePenalties slow it down; turning off password logins ends it.` });
+      if (s.penalty) flags.push({ level: 'ok', text: `<code>${esc(ip)}</code>: sshd's built-in penalties already turned away ${s.penalty} connection(s). Good, but it only slows scanners and guessers down; keys-only logins end guessing for good. Trusted addresses that trip it (monitoring, jump hosts) go in PerSourcePenaltyExemptList.` });
       if (s.users.size >= 3) flags.push({ level: 'warn', text: `<code>${esc(ip)}</code> tried ${s.users.size} different user names (${esc([...s.users].slice(0, 6).join(', '))}). Guessing names as well as passwords: an automated scan, not a user with a typo.` });
     }
+    if (ok.some((e) => e.kind === 'maxstartups')) flags.push({ level: 'warn', text: 'sshd hit MaxStartups: so many unauthenticated connections at once that it began dropping new ones, which can lock out real users too. Usually a scan or flood; check how many addresses are involved.' });
     if (ok.some((e) => e.kind === 'accept' && e.user === 'root')) flags.push({ level: 'bad', text: 'Someone logged in as root over SSH. Log in as yourself and use sudo, so every action has a name.' });
     if (ok.some((e) => e.kind === 'accept' && /password/.test(e.what))) flags.push({ level: 'warn', text: 'Password logins are allowed on this server. With keys only (PasswordAuthentication no), guessing cannot succeed.' });
     if (ok.some((e) => e.kind === 'sudodeny')) flags.push({ level: 'bad', text: 'A user without sudo rights tried to use it. Harmless curiosity or the first step of someone who just got in: find out which.' });
@@ -370,11 +387,11 @@ function authLogExplorer(el: HTMLElement) {
     if (ok.some((e) => e.kind === 'sudo' && SHELLS.test(e.what))) flags.push({ level: 'warn', text: 'A root shell was opened with sudo. The log ends there; what happened inside it is only in auditd or session recordings, if you have them.' });
     const known = ok.filter((e) => e.level !== '' || !/^Not a line/.test(e.what)).length;
     if (!flags.length) flags.push({ level: 'ok', text: 'Nothing here stands out: key logins, routine sudo, cron. Compare with the account\'s usual hours and source addresses.' });
-    const ipRows = Object.entries(byIp).filter(([, s]) => s.fail || s.accept.length || s.invalid).map(([ip, s]) =>
-      `<tr><td><code>${esc(ip)}</code></td><td>${s.fail}</td><td>${s.invalid}</td><td>${esc([...s.users].join(', '))}</td><td>${esc([...new Set(s.accept)].join(', ') || '-')}</td></tr>`).join('');
+    const ipRows = Object.entries(byIp).filter(([, s]) => s.fail || s.accept.length || s.invalid || s.penalty).map(([ip, s]) =>
+      `<tr><td><code>${esc(ip)}</code></td><td>${s.fail}</td><td>${s.invalid}</td><td>${esc([...s.users].join(', '))}</td><td>${s.penalty}</td><td>${esc([...new Set(s.accept)].join(', ') || '-')}</td></tr>`).join('');
     out.innerHTML = `
       ${flagList(flags)}
-      ${ipRows ? `<div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Source</th><th>Failed</th><th>Unknown users</th><th>Names tried</th><th>Logged in as</th></tr></thead><tbody>${ipRows}</tbody></table></div>` : ''}
+      ${ipRows ? `<div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Source</th><th>Failed</th><th>Unknown users</th><th>Names tried</th><th>Refused by penalty</th><th>Logged in as</th></tr></thead><tbody>${ipRows}</tbody></table></div>` : ''}
       <div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Time</th><th>Program</th><th>What it means</th></tr></thead><tbody>
       ${evs.map((e, i) => e ? `<tr class="ex-lv-${e.level || 'none'}"><td><code>${esc(e.time.replace(/\.\d+/, ''))}</code></td><td><code>${esc(e.prog)}</code></td><td>${esc(e.what)}</td></tr>` : `<tr class="ex-lv-none"><td colspan="3" class="muted">line ${i + 1}: not a syslog or journal line</td></tr>`).join('')}
       </tbody></table></div>
