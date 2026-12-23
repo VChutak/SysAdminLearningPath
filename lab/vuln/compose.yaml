@@ -1,0 +1,53 @@
+# The estate: six servers on one network. inventory.csv lists five of them.
+name: vuln
+networks:
+  corp:
+    ipam:
+      config: [{ subnet: 10.77.0.0/24 }]
+# the "scan agent": Trivy and its database, read-only, used by scan.sh with docker exec
+x-agent: &agent ./tools:/opt/scan:ro
+services:
+  www:
+    image: ${WWW_IMAGE:-httpd:2.4.49}   # remediation: WWW_IMAGE=httpd:2.4
+    hostname: www
+    volumes: [*agent, ./hosts/www/htdocs:/usr/local/apache2/htdocs:ro]
+    networks: { corp: { ipv4_address: 10.77.0.10 } }
+  bastion:
+    build: hosts/bastion
+    image: vuln-bastion:lab
+    hostname: bastion
+    volumes: [*agent]
+    networks: { corp: { ipv4_address: 10.77.0.11 } }
+  app:
+    image: python:3.8.5-slim
+    hostname: app
+    working_dir: /srv/app
+    command: python -m http.server 8080
+    volumes: [*agent, ./hosts/app:/srv/app:ro]
+    networks: { corp: { ipv4_address: 10.77.0.20 } }
+  cache:
+    image: redis:6.0.5
+    hostname: cache
+    volumes: [*agent]
+    networks: { corp: { ipv4_address: 10.77.0.21 } }
+  db:
+    image: postgres:12.2
+    hostname: db
+    environment: { POSTGRES_PASSWORD: lab-only-password }
+    volumes: [*agent]
+    networks: { corp: { ipv4_address: 10.77.0.22 } }
+  # nobody remembers this one: a test box from a migration two years ago
+  oldtest:
+    image: python:3.8.5-slim
+    hostname: oldtest
+    working_dir: /srv
+    command: python -m http.server 8000
+    volumes: [./hosts/oldtest:/srv:ro]
+    networks: { corp: { ipv4_address: 10.77.0.50 } }
+  scanner:
+    build: hosts/scanner
+    image: vuln-scanner:lab
+    hostname: scanner
+    command: sleep infinity
+    volumes: [./tools:/opt/scan:ro, ./out:/out]
+    networks: { corp: { ipv4_address: 10.77.0.5 } }

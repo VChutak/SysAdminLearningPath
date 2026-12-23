@@ -1,0 +1,2 @@
+host,cve,status,reason,approved_by,expires
+cache,CVE-2022-0543,not_affected,Redis built from source in the official image; the bug is in Debian's Lua packaging only,orders-team lead,2027-06-30

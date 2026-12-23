@@ -1,0 +1,6 @@
+host,ip,role,owner,criticality,internet_facing,expected_ports
+www,10.77.0.10,public website (Apache),web-team,high,yes,80
+bastion,10.77.0.11,SSH jump host,platform-team,high,yes,22
+app,10.77.0.20,orders API,orders-team,high,no,8080
+cache,10.77.0.21,Redis cache for the orders API,orders-team,medium,no,6379
+db,10.77.0.22,PostgreSQL for orders and customers,platform-team,critical,no,5432
