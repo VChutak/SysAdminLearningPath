@@ -1,0 +1,4 @@
+logs/
+out/
+cloudtrail/
+__pycache__/

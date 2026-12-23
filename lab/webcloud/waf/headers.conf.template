@@ -1,0 +1,11 @@
+# Security headers and cookie flags added at the proxy, for an app that sets none.
+# more_set_headers (headers-more module) applies to every response, unlike add_header,
+# which is dropped in any location that sets its own headers.
+more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+more_set_headers "X-Content-Type-Options: nosniff";
+more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+more_set_headers "Permissions-Policy: camera=(), microphone=(), geolocation=()";
+# HSTS only means something over HTTPS; in production the TLS listener sends it.
+more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains";
+# Every cookie from the app gets Secure, HttpOnly and SameSite=Lax.
+proxy_cookie_flags ~ secure httponly samesite=lax;

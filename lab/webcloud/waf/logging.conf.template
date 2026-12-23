@@ -1,0 +1,6 @@
+# Lab log format: client (from X-Forwarded-For, set by the load balancer), Host header,
+# request, status, size, user agent, and the request time.
+log_format lab '$remote_addr "$host" [$time_iso8601] "$request" $status $body_bytes_sent '
+               '"$http_user_agent" $request_time';
+access_log ${ACCESSLOG} lab;
+error_log ${ERRORLOG} ${LOGLEVEL};

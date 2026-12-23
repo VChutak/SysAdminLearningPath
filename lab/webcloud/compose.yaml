@@ -1,0 +1,40 @@
+# The web half of the S09 lab: client -> waf (nginx + ModSecurity + OWASP CRS) -> app.
+# The replay container plays the internet and the cloud load balancer: it adds the
+# X-Forwarded-For header that the WAF trusts from this network only.
+name: webcloud
+networks:
+  edge:
+    ipam:
+      config: [{ subnet: 10.78.0.0/24 }]
+services:
+  app:
+    image: python:3.13-alpine
+    command: python /srv/app.py
+    volumes: [./app/app.py:/srv/app.py:ro, ./logs:/var/log/app]
+    networks: [edge]
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine@sha256:1975f5078f8758c757e9bd5ec246a53f1583eb6199bc9f8da4003a354239abdc
+    depends_on: [app]
+    environment:
+      BACKEND: http://app:8000
+      BLOCKING_PARANOIA: ${PARANOIA:-1}
+      MODSEC_RULE_ENGINE: ${RULE_ENGINE:-On}       # DetectionOnly to log without blocking
+      MODSEC_AUDIT_LOG: /var/log/waf/audit.json
+      MODSEC_AUDIT_ENGINE: RelevantOnly
+      ACCESSLOG: /var/log/waf/access.log
+      ERRORLOG: /var/log/waf/error.log
+      REAL_IP_HEADER: X-Forwarded-For
+      SET_REAL_IP_FROM: 10.78.0.0/24
+      SERVER_HEADER: ""
+    volumes:
+      - ./waf/logging.conf.template:/etc/nginx/templates/conf.d/logging.conf.template:ro
+      - ./waf/${TUNING:-tuning-off}.conf:/opt/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      - ./waf/${HEADERS:-headers-off}.conf.template:/etc/nginx/templates/conf.d/zz-headers.conf.template:ro
+      - ./logs:/var/log/waf
+    networks: { edge: { ipv4_address: 10.78.0.10 } }
+    ports: ["127.0.0.1:8080:8080"]
+  replay:
+    image: python:3.13-alpine
+    command: sleep infinity
+    volumes: [./replay.py:/srv/replay.py:ro]
+    networks: { edge: { ipv4_address: 10.78.0.5 } }
