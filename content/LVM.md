@@ -218,7 +218,7 @@ sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
 >
 > - [ ] Lab `lvm-extend` passed
 
-Try it: run the commands from this section on three virtual disks and watch the extents get allocated. Try growing a volume without `-r` and see the filesystem stay behind.
+Try it: run the commands from this section on the virtual disks and watch the extents get allocated. Try growing a volume without `-r` and see the filesystem stay behind. The fourth disk, `/dev/sde`, comes from another server: `pvs` cannot see it until you add it to the devices file (`vgimportdevices vgold`), and its volume needs `vgchange -ay` before it mounts.
 
 ```explore lvm
 ```

@@ -132,11 +132,18 @@ export function routeGet(routes: Route[], dst: string): { ok: boolean; line: str
 /* ======================= LVM ======================= */
 type Seg = { lv: string; start: number; len: number };
 type PV = { dev: string; mib: number; vg?: string; pe?: number; segs: Seg[] };
-type LV = { name: string; vg: string; extents: number; fs?: 'xfs' | 'ext4'; fsExtents?: number; mount?: string };
+type LV = { name: string; vg: string; extents: number; fs?: 'xfs' | 'ext4'; fsExtents?: number; mount?: string; inactive?: boolean };
 type VG = { name: string; pe: number; pvs: string[] };
-export type LvmState = { disks: Record<string, number>; pvs: Record<string, PV>; vgs: Record<string, VG>; lvs: LV[] };
+export type LvmState = { disks: Record<string, number>; pvs: Record<string, PV>; vgs: Record<string, VG>; lvs: LV[]; devfile: string[]; foreign: { pv: PV; vg: VG; lvs: LV[] } | null };
 
-export const lvmInit = (): LvmState => ({ disks: { '/dev/sdb': 10240, '/dev/sdc': 10240, '/dev/sdd': 20480 }, pvs: {}, vgs: {}, lvs: [] });
+/** Three empty disks, and /dev/sde moved from an old server: it holds VG vgold with LV archive, but it is not in
+ *  this machine's devices file (/etc/lvm/devices/system.devices, used by default on RHEL 9 and 10), so LVM ignores it. */
+export const lvmInit = (): LvmState => ({
+  disks: { '/dev/sdb': 10240, '/dev/sdc': 10240, '/dev/sdd': 20480, '/dev/sde': 8192 },
+  pvs: {}, vgs: {}, lvs: [], devfile: [],
+  foreign: { pv: { dev: '/dev/sde', mib: 8192, vg: 'vgold', pe: 2047, segs: [{ lv: 'vgold/archive', start: 0, len: 1536 }] }, vg: { name: 'vgold', pe: 4, pvs: ['/dev/sde'] }, lvs: [{ name: 'archive', vg: 'vgold', extents: 1536, fs: 'xfs', fsExtents: 1536, inactive: true }] },
+});
+const pvid = (d: string) => { let h = 0; let out = ''; for (let i = 0; i < 32; i++) { h = (h * 31 + d.charCodeAt(i % d.length) + i * 7) % 2147483647; out += 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789'[h % 58]; } return out; };
 
 export function fmtSize(mib: number): string {
   if (mib === 0) return '0 ';
@@ -214,9 +221,19 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
   const err = (s: string) => ({ out: s, ok: false });
   const pvcreate = (d: string): string | null => {
     if (!(d in st.disks)) return `  No device found for ${d}.`;
+    if (st.foreign && st.foreign.pv.dev === d) return `  (lab) ${d} is not in the devices file, so LVM does not look at it. It already holds volume group ${st.foreign.vg.name} from another server: import it with vgimportdevices ${st.foreign.vg.name}, never pvcreate over it.`;
     if (st.pvs[d]) return null;
     st.pvs[d] = { dev: d, mib: st.disks[d], segs: [] };
+    if (!st.devfile.includes(d)) st.devfile.push(d);
     return `  Physical volume "${d}" successfully created.`;
+  };
+  const importForeign = () => {
+    const f = st.foreign!;
+    st.pvs[f.pv.dev] = f.pv;
+    if (st.vgs[f.vg.name]) f.vg.name = f.vg.name + '_imported';
+    st.vgs[f.vg.name] = f.vg;
+    st.lvs.push(...f.lvs);
+    st.foreign = null;
   };
   const addToVg = (vg: VG, d: string) => {
     const pv = st.pvs[d];
@@ -227,7 +244,7 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
   switch (cmd) {
     case 'reset':
       Object.assign(st, lvmInit());
-      return { out: 'Lab reset: three empty disks.', ok: true };
+      return { out: 'Lab reset: three empty disks, and /dev/sde with the old server\'s data.', ok: true };
     case 'lsblk': {
       const h = (mib: number) => {
         const g = mib / 1024;
@@ -242,7 +259,7 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
     case 'pvcreate': {
       if (!args.length) return err('  Please enter a physical volume path.');
       const out = args.map((d) => pvcreate(d) ?? `  Physical volume "${d}" is already a PV.`);
-      return { out: out.join('\n'), ok: !out.some((x) => x.includes('No device')) };
+      return { out: out.join('\n'), ok: !out.some((x) => x.includes('No device') || x.includes('(lab)')) };
     }
     case 'vgcreate': {
       const s = flag('-s');
@@ -255,7 +272,7 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
       for (const d of devs) {
         if (st.pvs[d]?.vg) return err(`  Physical volume '${d}' is already in volume group '${st.pvs[d].vg}'.`);
         const r = pvcreate(d);
-        if (r && r.includes('No device')) return err(r);
+        if (r && (r.includes('No device') || r.includes('(lab)'))) return err(r);
         if (r) out.push(r);
       }
       const vg: VG = { name, pe, pvs: [] };
@@ -272,7 +289,7 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
       for (const d of devs) {
         if (st.pvs[d]?.vg) return err(`  Physical volume '${d}' is already in volume group '${st.pvs[d].vg}'.`);
         const r = pvcreate(d);
-        if (r && r.includes('No device')) return err(r);
+        if (r && (r.includes('No device') || r.includes('(lab)'))) return err(r);
         if (r) out.push(r);
         addToVg(vg, d);
       }
@@ -394,6 +411,7 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
       const [dev, dir] = args;
       const lv = lvPath(dev || '');
       if (!lv || !dir) return err('  usage here: mount /dev/<vg>/<lv> /mount/point');
+      if (lv.inactive) return err(`  mount: ${dir}: special device ${dev} does not exist.\n  (lab) ${lv.vg}/${lv.name} is not active yet. Activate it with vgchange -ay ${lv.vg}.`);
       if (!lv.fs) return err(`  mount: ${dir}: wrong fs type, bad option, bad superblock on ${dev}.`);
       if (lv.mount) return err(`  mount: ${dir}: ${dev} already mounted on ${lv.mount}.`);
       lv.mount = dir;
@@ -432,15 +450,45 @@ export function lvmRun(st: LvmState, line: string): { out: string; ok: boolean }
       return { out: rows.length ? '  VG     #PV #LV #SN Attr   VSize   VFree\n' + rows.join('\n') : '  (no volume groups yet)', ok: true };
     }
     case 'lvs': {
-      const rows = st.lvs.map((l) => `  ${l.name.padEnd(6)} ${l.vg.padEnd(6)} -wi-${l.mount ? 'ao' : 'a-'}---- ${fmtSize(l.extents * st.vgs[l.vg].pe).padStart(7)}`);
-      return { out: rows.length ? '  LV     VG     Attr       LSize\n' + rows.join('\n') : '  (no logical volumes yet)', ok: true };
+      const rows = st.lvs.map((l) => `  ${l.name.padEnd(8)} ${l.vg.padEnd(6)} -wi-${l.inactive ? '--' : l.mount ? 'ao' : 'a-'}---- ${fmtSize(l.extents * st.vgs[l.vg].pe).padStart(7)}`);
+      return { out: rows.length ? '  LV       VG     Attr       LSize\n' + rows.join('\n') : '  (no logical volumes yet)', ok: true };
     }
     case 'df': {
       const rows = st.lvs.filter((l) => l.mount).map((l) => `/dev/mapper/${l.vg}-${l.name}`.padEnd(26) + (l.fs || '').padEnd(6) + fmtSize(l.fsExtents! * st.vgs[l.vg].pe).replace('<', '').replace(/\.00/, '').toUpperCase().padStart(7) + '  ' + l.mount);
       return { out: 'Filesystem                Type     Size  Mounted on\n' + (rows.join('\n') || '(nothing mounted)'), ok: true };
     }
+    case 'lvmdevices': {
+      const add = flag('--adddev');
+      if (add !== undefined) {
+        if (!(add in st.disks)) return err(`  Device ${add} not found.`);
+        if (!st.devfile.includes(add)) st.devfile.push(add);
+        if (st.foreign && st.foreign.pv.dev === add) importForeign();
+        return { out: '', ok: true };
+      }
+      if (!st.devfile.length) return { out: '  (the devices file is empty: pvcreate adds each new PV to it)', ok: true };
+      return { out: st.devfile.map((d) => `  Device ${d} IDTYPE=devname IDNAME=${d} DEVNAME=${d} PVID=${pvid(d)}`).join('\n'), ok: true };
+    }
+    case 'vgchange': {
+      if (!has('-ay') && !(has('-a') && has('y'))) return err('  usage here: vgchange -ay <vg>');
+      const name = args[0];
+      const lvs = st.lvs.filter((l) => !name || l.vg === name);
+      if (name && !st.vgs[name]) return err(`  Volume group "${name}" not found`);
+      lvs.forEach((l) => delete l.inactive);
+      const by = [...new Set(lvs.map((l) => l.vg))];
+      return { out: by.map((v) => `  ${st.lvs.filter((l) => l.vg === v).length} logical volume(s) in volume group "${v}" now active`).join('\n'), ok: true };
+    }
+    case 'vgimportdevices': {
+      const all = has('-a') || has('--all');
+      const name = args[0];
+      if (!all && !name) return err('  Specify a VG name, or -a for all.');
+      if (!all && st.vgs[name]) return { out: `  Added 0 devices to devices file.`, ok: true };
+      if (!st.foreign || (!all && name !== st.foreign.vg.name)) return err(all ? '  Added 0 devices to devices file.' : `  Volume group "${name}" not found`);
+      st.devfile.push(st.foreign.pv.dev);
+      importForeign();
+      return { out: '  Added 1 devices to devices file.', ok: true };
+    }
     case 'help':
-      return { out: 'Commands: pvcreate vgcreate vgextend lvcreate lvextend lvreduce lvremove mkfs.xfs mkfs.ext4 mount umount xfs_growfs resize2fs pvs vgs lvs lsblk df reset', ok: true };
+      return { out: 'Commands: pvcreate vgcreate vgextend lvcreate lvextend lvreduce lvremove mkfs.xfs mkfs.ext4 mount umount xfs_growfs resize2fs pvs vgs lvs lsblk df lvmdevices vgimportdevices vgchange reset', ok: true };
   }
   return err(`  ${cmd}: command not found in this lab (type help)`);
 }

@@ -111,11 +111,11 @@ function routeExplorer(el: HTMLElement, _args: string[], data: string) {
 
 /* ---------- LVM ---------- */
 function lvmExplorer(el: HTMLElement) {
-  const GUIDE = ['pvcreate /dev/sdb /dev/sdc', 'vgcreate vgdata /dev/sdb /dev/sdc', 'lvcreate -n web -L 6G vgdata', 'mkfs.xfs /dev/vgdata/web', 'mount /dev/vgdata/web /srv/web', 'lvextend -L +3G /dev/vgdata/web', 'df', 'xfs_growfs /srv/web', 'lvcreate -n logs -l 100%FREE vgdata', 'vgextend vgdata /dev/sdd', 'lvextend -r -L +2G /dev/vgdata/logs', 'lvreduce -r -L -1G /dev/vgdata/web', 'pvs', 'vgs', 'lvs', 'reset'];
+  const GUIDE = ['pvcreate /dev/sdb /dev/sdc', 'vgcreate vgdata /dev/sdb /dev/sdc', 'lvcreate -n web -L 6G vgdata', 'mkfs.xfs /dev/vgdata/web', 'mount /dev/vgdata/web /srv/web', 'lvextend -L +3G /dev/vgdata/web', 'df', 'xfs_growfs /srv/web', 'lvcreate -n logs -l 100%FREE vgdata', 'vgextend vgdata /dev/sdd', 'lvextend -r -L +2G /dev/vgdata/logs', 'lvreduce -r -L -1G /dev/vgdata/web', 'pvs', 'vgs', 'lvs', 'lvmdevices', 'vgimportdevices vgold', 'vgchange -ay vgold', 'mount /dev/vgold/archive /srv/archive', 'reset'];
   const st: LvmState = lvmInit();
-  const hist: string[] = ['# Three empty disks: /dev/sdb (10G), /dev/sdc (10G), /dev/sdd (20G). Type help for the commands.'];
+  const hist: string[] = ['# Three empty disks: /dev/sdb (10G), /dev/sdc (10G), /dev/sdd (20G). /dev/sde (8G) came from an old server with its data. Type help for the commands.'];
   el.innerHTML = `
-    <div class="ex-head">LVM lab <span class="muted">run real LVM commands on three virtual disks and watch the extents</span></div>
+    <div class="ex-head">LVM lab <span class="muted">run real LVM commands on four virtual disks and watch the extents</span></div>
     <div class="ex-lvm"></div>
     <div class="ex-cap">Try these in order (click to run)</div>
     <div class="ex-seg ex-presets" role="group" aria-label="Commands">${GUIDE.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div>
@@ -143,7 +143,8 @@ function lvmExplorer(el: HTMLElement) {
       const pv = st.pvs[d];
       const total = pv?.pe || 1;
       let bar = '';
-      if (!pv) bar = `<div class="ex-seg-raw">raw disk</div>`;
+      if (!pv && st.foreign?.pv.dev === d) bar = `<div class="ex-seg-raw">LVM data (VG ${esc(st.foreign.vg.name)}) from another server. Not in the devices file, so pvs, vgs and lvs do not show it</div>`;
+      else if (!pv) bar = `<div class="ex-seg-raw">raw disk</div>`;
       else if (!pv.vg) bar = `<div class="ex-seg-raw pv">PV, not in a volume group yet</div>`;
       else {
         const segs = [...pv.segs].sort((a, b) => a.start - b.start);
