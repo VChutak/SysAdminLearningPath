@@ -1,0 +1,24 @@
+# acl-v2.nft: the corrected access list, plus anti-spoofing and a control-plane
+# list (the input chain: traffic addressed to r1 itself).
+flush ruleset
+table inet acl {
+	chain forward {
+		type filter hook forward priority 0; policy drop;
+		ct state established,related counter accept comment "replies to allowed traffic"
+		iifname "users" ip saddr != 10.20.10.0/24 counter drop comment "5 anti-spoofing: users LAN sources only"
+		iifname "mgmt" counter accept comment "10 management network to anything"
+		iifname "users" ip daddr 10.20.20.10 tcp dport 80 counter accept comment "20 users to the web server"
+		iifname "users" ip daddr 10.20.20.0/24 counter drop comment "30 users may not reach the rest of the server network"
+		counter drop comment "999 deny everything else"
+	}
+	chain input {
+		type filter hook input priority 0; policy drop;
+		ct state established,related counter accept comment "replies to r1's own connections"
+		iif "lo" accept
+		iifname "users" udp dport 67 counter accept comment "DHCP requests from the users LAN"
+		iifname "mgmt" tcp dport 22 counter accept comment "SSH to r1 from management only"
+		iifname "mgmt" udp dport 161 counter accept comment "SNMP to r1 from management only"
+		icmp type echo-request limit rate 10/second counter accept comment "ping, rate limited"
+		counter drop comment "999 deny everything else to r1"
+	}
+}

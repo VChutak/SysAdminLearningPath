@@ -1,0 +1,14 @@
+# acl-v1.nft: r1's first access list for traffic it routes (the forward chain).
+# Like a router ACL it is read top to bottom and the first matching rule wins.
+# Something in this version is wrong: find it with reach.sh and the counters.
+flush ruleset
+table inet acl {
+	chain forward {
+		type filter hook forward priority 0; policy drop;
+		ct state established,related counter accept comment "replies to allowed traffic"
+		iifname "mgmt" counter accept comment "10 management network to anything"
+		iifname "users" ip daddr 10.20.20.0/24 counter drop comment "20 users may not reach the server network"
+		iifname "users" ip daddr 10.20.20.10 tcp dport 80 counter accept comment "30 users to the web server"
+		counter drop comment "999 deny everything else"
+	}
+}

@@ -1,0 +1,13 @@
+# 802.1X users: an employee account, sent to VLAN 10 when accepted.
+alice	Cleartext-Password := "Lab-Only-Dot1x-1"
+	Tunnel-Type = VLAN,
+	Tunnel-Medium-Type = IEEE-802,
+	Tunnel-Private-Group-Id = "10"
+
+# MAC Authentication Bypass: the printer cannot do 802.1X, so the switch sends its
+# MAC address as user name and password. Accepted only into the printer VLAN.
+020000000050	Cleartext-Password := "020000000050"
+	Tunnel-Type = VLAN,
+	Tunnel-Medium-Type = IEEE-802,
+	Tunnel-Private-Group-Id = "30"
+
