@@ -6,7 +6,7 @@ status: core-concept
 difficulty: medium
 tags: [devops, linux, users, groups, permissions, sudoers, security, iam]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 outcome: "Create and manage users, groups and sudo rights following least privilege, and lock down accounts that should not log in."
 ---
 
@@ -104,11 +104,11 @@ sudo visudo -cf /etc/sudoers.d/deploy-service-restarts
 When standard Owner/Group/Others (`rwx`) permissions aren't granular enough (e.g., granting *two* different service users read access to one directory without adding them to the same primary group), use **POSIX Access Control Lists (`setfacl` / `getfacl`)**:
 
 ```bash
-# Grant user 'promtail' read access, plus traverse on directories only (capital X), recursively
-sudo setfacl -R -m u:promtail:rX /var/log/nginx
+# Grant user 'alloy' read access, plus traverse on directories only (capital X), recursively
+sudo setfacl -R -m u:alloy:rX /var/log/nginx
 
 # Set default ACL (-d) so newly rotated log files automatically inherit read access
-sudo setfacl -R -d -m u:promtail:rx /var/log/nginx
+sudo setfacl -R -d -m u:alloy:rx /var/log/nginx
 
 # Inspect active ACLs on a directory
 getfacl /var/log/nginx

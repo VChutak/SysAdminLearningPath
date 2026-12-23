@@ -5,7 +5,7 @@ status: sub-node
 difficulty: medium
 tags: [devops, linux, permissions, sudoers, acl, pam, limits, capabilities, security, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # Managing Permissions (User-Level Access Control: `sudoers`, ACLs, Resource Limits & PAM)
@@ -217,9 +217,9 @@ getfacl /srv/orders/data
 ### 3.2 A log shipper needs to read logs it doesn't own
 
 ```bash
-# Promtail / Fluent Bit / Vector running as its own user needs to read nginx logs
-sudo setfacl -R -m u:promtail:rX /var/log/nginx           # existing files + traverse dirs
-sudo setfacl -d -m u:promtail:r  /var/log/nginx           # files created later (logrotate)
+# Alloy / Fluent Bit / Vector running as its own user needs to read nginx logs
+sudo setfacl -R -m u:alloy:rX /var/log/nginx           # existing files + traverse dirs
+sudo setfacl -d -m u:alloy:r  /var/log/nginx           # files created later (logrotate)
 ```
 Alternatives that are often simpler:
 - **Ubuntu:** nginx logs are `www-data:adm 640`, so just add the shipper to the **`adm`** group

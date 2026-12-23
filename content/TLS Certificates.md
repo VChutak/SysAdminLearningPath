@@ -7,7 +7,7 @@ aliases:
   - "TLS Certificates (openssl, certbot)"
 tags: [devops, linux, security, tls, ssl, openssl, certbot, pki, certificates]
 category: Linux Roadmap
-verified: 2026-12-14
+verified: 2026-12-23
 ---
 
 # TLS Certificates (openssl, certbot)
@@ -256,7 +256,7 @@ This is also exactly why a certificate alone being "valid" doesn't guarantee a s
 > It sets SNI, the name the client asks for. Without it, the server returns its default certificate, which may belong to another site.
 
 > [!question]- How do Let's Encrypt certificates stay valid, and how do you confirm renewal works?
-> They last 90 days, and certbot's timer (or cron job) renews them about 30 days before expiry. `certbot renew --dry-run` tests the whole process; `systemctl list-timers | grep certbot` shows the timer.
+> They last 90 days for now (Let's Encrypt has announced 45-day certificates by 2028), and certbot's timer (or cron job) renews them well before expiry, so the renewal must be automatic, never a calendar reminder. `certbot renew --dry-run` tests the whole process; `systemctl list-timers | grep certbot` shows the timer.
 
 > [!question]- Which file permissions should a private key have, and who should own it?
 > `0600` (or `0640` with the service's group), owned by root. A world-readable key means every local user can impersonate the service.

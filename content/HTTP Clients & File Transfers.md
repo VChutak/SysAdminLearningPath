@@ -10,7 +10,7 @@ aliases:
   - "HTTP Clients & File Transfers (curl, wget, rsync, scp & sftp)"
 tags: [devops, linux, rhcsa, linux-plus, curl, wget, rsync, scp, sftp, http, tls, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-15
+verified: 2026-12-23
 ---
 
 # HTTP Clients & File Transfers (`curl`, `wget`, `rsync`, `scp` & `sftp`)
@@ -515,7 +515,7 @@ The scope's `-avzP` is the "normal" sync, and the full-fidelity form for a *back
 | :--- | :--- | :--- |
 | **`-a`** | Recursive, symlinks, permissions, times, group, owner, device nodes | The baseline |
 | **`-H`** | **Hard links** | Without it, every hardlinked path becomes a full copy (a `node_modules` tree or a `git` object store can explode from MBs to GBs) |
-| **`-A`** | **POSIX ACLs** | Without it, an ACL entry like `user:promtail:r-x` is silently dropped, and the service that needed it fails |
+| **`-A`** | **POSIX ACLs** | Without it, an ACL entry like `user:alloy:r-x` is silently dropped, and the service that needed it fails |
 | **`-X`** | **Extended attributes** | Without it, `setcap` capabilities, SELinux contexts, and user xattrs are lost — a binary with `cap_net_bind_service` loses it and cannot bind port 80 |
 | **`--numeric-ids`** | The raw UID/GID, no name mapping | For backups, the numeric IDs are the truth; the names are a host-local opinion (see [[Copying and Renaming]] §3) |
 | **`-S` / `--sparse`** | Sparse file holes | A 20 GB sparse VM image copied without it becomes a 20 GB dense file (see [[Creating & Deleting Files / Dirs]] §1) |

@@ -7,7 +7,7 @@ aliases:
   - "File Permissions (chmod, chown, umask, Special Bits & ACLs)"
 tags: [devops, linux, permissions, chmod, chown, umask, acl, capabilities, selinux, apparmor, sysadmin]
 category: Linux Roadmap
-verified: 2026-12-17
+verified: 2026-12-23
 ---
 
 # File Permissions (`chmod`, `chown`, `umask`, Special Bits & ACLs)
@@ -227,9 +227,9 @@ POSIX ACLs have a **default ACL** that applies to new files created in a directo
 
 ```bash
 # New files in /srv/shared inherit this ACL:
-sudo setfacl -d -m u:promtail:rx /srv/shared
+sudo setfacl -d -m u:alloy:rx /srv/shared
 sudo getfacl /srv/shared | grep '^default:'
-# default:user:promtail:r-x
+# default:user:alloy:r-x
 # default:group::r-x
 # default:other::---
 ```
@@ -379,7 +379,7 @@ The `noexec` on `/tmp` caveat: some legitimate software (`pip install` with a bu
    - **Cause 2 — Immutable Attribute (`chattr +i`):** Even `root` gets `Operation not permitted` when modifying a file locked with `chattr +i /etc/resolv.conf`. Inspect extended attributes with **`lsattr <file>`** and unlock with **`sudo chattr -i <file>`**.
    - **Cause 3 — Read-Only Mount or Root Squash (`NFS`):** Check `mount | grep <path>` for `ro` mounts or NFS `root_squash` (which maps remote `root` UID `0` to unprivileged `nobody`).
 2. **POSIX ACLs (`+` sign in `ls -l`, e.g., `-rw-r-----+`):**
-   - When you see a trailing `+` in `ls -l`, extended Access Control Lists are active. Inspect them with **`getfacl <file>`** and modify them with **`setfacl -m u:promtail:rx /var/log/nginx`**.
+   - When you see a trailing `+` in `ls -l`, extended Access Control Lists are active. Inspect them with **`getfacl <file>`** and modify them with **`setfacl -m u:alloy:rx /var/log/nginx`**.
 3. **Modern Linux Capabilities (`getcap` / `setcap`):**
    - Instead of making binaries full `SUID root` (`4755`), modern Linux grants granular kernel capabilities—for example, allowing a non-root binary to bind privileged ports `< 1024` (`CAP_NET_BIND_SERVICE`):
      ```bash
@@ -440,31 +440,31 @@ getfacl /var/log/nginx/access.log
 # # owner: root
 # # group: adm
 # user::rw-
-# user:promtail:r--       <- a named user entry (promtail can read)
+# user:alloy:r--          <- a named user entry (alloy can read)
 # group::r--
 # mask::r--               <- the upper bound on the group class
 # other::---
 # (any entry not shown is inherited from a default ACL on the parent, or absent)
 
 # Grant a specific user read access (without changing the file's group):
-sudo setfacl -m u:promtail:r-- /var/log/nginx/access.log
+sudo setfacl -m u:alloy:r-- /var/log/nginx/access.log
 
 # Grant a specific group read+execute on a directory (recursively):
 sudo setfacl -R -m g:observability:r-x /var/log/nginx
 
 # Remove a specific entry:
-sudo setfacl -x u:promtail /var/log/nginx/access.log
+sudo setfacl -x u:alloy /var/log/nginx/access.log
 
 # Remove all ACL entries (back to the plain three-class DAC):
 sudo setfacl -b /var/log/nginx/access.log
 
 # Set a default ACL for a directory (new files inherit):
-sudo setfacl -d -m u:promtail:r-- /var/log/nginx
+sudo setfacl -d -m u:alloy:r-- /var/log/nginx
 ```
 
-The **mask** is the field that surprises people. It is an **upper bound on the effective permissions of the group class** (including all named user and named group entries). A named user entry of `rwx` with a `mask::r--` is effectively `r--` — the mask strips the `w` and `x`. The `getfacl` output shows the entry as `user:promtail:rwx  #effective:r--` when this happens, and the `ls -l` shows the group bits as the mask value (which is why `ls -l` can show `rw-r-----+` for a file whose group entry is `r--` with a `mask::rw-` — the display is the mask, not the group entry).
+The **mask** is the field that surprises people. It is an **upper bound on the effective permissions of the group class** (including all named user and named group entries). A named user entry of `rwx` with a `mask::r--` is effectively `r--` — the mask strips the `w` and `x`. The `getfacl` output shows the entry as `user:alloy:rwx  #effective:r--` when this happens, and the `ls -l` shows the group bits as the mask value (which is why `ls -l` can show `rw-r-----+` for a file whose group entry is `r--` with a `mask::rw-` — the display is the mask, not the group entry).
 
-The **default ACL** (set with `setfacl -d`) is inherited by new files and directories created in the directory. It is the ACL equivalent of the SGID group inheritance, and the two are the complementary tools: SGID inherits the *group ownership*, default ACL inherits the *permission entries*. For "new files in this directory should be readable by `promtail`, regardless of who creates them," the default ACL is the correct tool.
+The **default ACL** (set with `setfacl -d`) is inherited by new files and directories created in the directory. It is the ACL equivalent of the SGID group inheritance, and the two are the complementary tools: SGID inherits the *group ownership*, default ACL inherits the *permission entries*. For "new files in this directory should be readable by `alloy`, regardless of who creates them," the default ACL is the correct tool.
 
 ### Linux Capabilities, in Detail
 Capabilities split `root`'s privilege into ~40 distinct grants, and the four relevant ones for a non-`root` binary are:
@@ -580,7 +580,7 @@ ACLs and containers interact because a container's filesystem is usually an over
 - [ ] On a `nosuid` mount (`/tmp` on most modern systems), copy a SUID binary into `/tmp` and run it as an unprivileged user; confirm the effective UID is the caller's (the SUID bit was ignored); then run the same binary from `/usr/local/bin` and confirm the effective UID is the owner's
 - [ ] Set `chattr +a /tmp/append-only.log`; `echo more >> /tmp/append-only.log` succeeds, `> /tmp/append-only.log` fails (`Operation not permitted`), `rm /tmp/append-only.log` fails; explain why `logrotate` needs `chattr -a` before it can rotate
 - [ ] Demonstrate the owner-bits-beat-group-bits rule: `chown deploy:www-data /tmp/owner-test; chmod 0604 /tmp/owner-test`; as `deploy` (owner), read succeeds, write succeeds; as a `www-data` member, read fails (group bits are `---`, other bits are `r--`, and the group match short-circuits before the other check)
-- [ ] Use `getfacl --all-effective` and `getfacl -e` to see the *effective* permissions when a mask is in play; explain why a `user:promtail:rwx` entry with `mask::r--` is effectively `r--`
+- [ ] Use `getfacl --all-effective` and `getfacl -e` to see the *effective* permissions when a mask is in play; explain why a `user:alloy:rwx` entry with `mask::r--` is effectively `r--`
 - [ ] On a host with `/proc` mounted `hidepid=2`, try `cat /proc/<another-users-pid>/environ` as an unprivileged user and confirm it is denied; then on a host with default `hidepid=0`, confirm it is readable — and explain why the environment-variable secret pattern from [[Environment Variables]] §4.1 is a leak
 - [ ] Compare `stat -c '%a %U:%G %n'` and `ls -l` on a file with an ACL; explain which mode the `ls -l` group bits show (the mask, not the group entry)
 
@@ -619,7 +619,7 @@ ACLs and containers interact because a container's filesystem is usually an over
 > `chgrp devs /srv/team`, `chmod 2770 /srv/team` (SGID so new files get the `devs` group), and a umask of `002` for the members or a default ACL such as `setfacl -d -m g:devs:rwX /srv/team`.
 
 > [!question]- 11. What does the `+` at the end of `-rw-r-----+` mean, and how do you read and change it?
-> The file has a POSIX ACL. `getfacl FILE` shows it; `setfacl -m u:promtail:r FILE` adds an entry; `setfacl -x u:promtail FILE` removes it.
+> The file has a POSIX ACL. `getfacl FILE` shows it; `setfacl -m u:alloy:r FILE` adds an entry; `setfacl -x u:alloy FILE` removes it.
 
 > [!question]- 12. In an ACL, what does the `mask` entry do?
 > It caps the effective rights of every named user, named group and the owning group. A `group::rw-` entry with `mask::r--` is effectively read-only.

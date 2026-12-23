@@ -577,7 +577,7 @@ A centralized logging system that answers the first two well and the third poorl
 > Produce: does it log where the agent looks, at the expected level? Collect: is that file, unit or pod in the agent's config, and did a rotation or inotify limit lose it? Ship: the agent's own metrics and logs for errors, backend 429s or expired certificates.
 
 > [!question]- 3. Which lightweight shippers would you consider, and what replaced Promtail?
-> Vector, Fluent Bit, and Grafana Alloy, which replaces the deprecated Promtail for Loki.
+> Vector, Fluent Bit, and Grafana Alloy, which replaced Promtail for Loki (Promtail has been end of life since March 2026).
 
 > [!question]- 4. How do Loki and Elasticsearch/OpenSearch differ in what they index?
 > Loki indexes only a small set of labels and scans the raw chunks at query time, so storage is cheap and label choice matters. Elasticsearch indexes the full text, so searches are fast and flexible but storage and indexing cost much more.
