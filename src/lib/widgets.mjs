@@ -62,7 +62,7 @@ const DESC = {
   authlog: 'Paste lines from auth.log, secure or journalctl and read each in plain English, with failed logins per source, guessing followed by a success, sudo denials and new admin accounts flagged.',
   detect: 'Edit a Sigma-style rule and watch it run against labelled process events: alerts, false positives and misses update as you type.',
   cvss: 'Build a CVSS 4.0 vector with FIRST\'s scoring, add EPSS, KEV, exposure and asset value, and see the tier and deadline, and why a critical score is not always first.',
-  wifiplan: 'Drag access points around an office floor plan with walls: signal heatmap per band, coverage against the -67 dBm target, co-channel and overlapping channels, channel width and DFS.',
+  wifiplan: 'Drag access points around an office floor plan with walls: signal heatmap on 2.4, 5 and 6 GHz, coverage against the -67 dBm target, channel conflicts and width up to 320 MHz, DFS, and estimated speed for Wi-Fi 5, 6, 6E and 7 clients, including MLO.',
   ospf: 'Five routers, link bandwidths and costs: watch SPF settle each router step by step, see the chosen path and route, equal-cost paths, link failures and the reference bandwidth trap.',
   fwrules: 'Edit and reorder one rule list and see it as nftables, MikroTik and pfSense config, with a test matrix of packets, shadowed rules, default policies and how each platform handles replies.',
   acl: 'Paste a Cisco IOS ACL and describe a packet: see which line decides and why each line above it did not, the implicit deny, shadowed rules, and wildcard masks bit by bit.',

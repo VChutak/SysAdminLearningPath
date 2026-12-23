@@ -140,7 +140,7 @@ In logs, `HT` means Wi-Fi 4, `VHT` Wi-Fi 5, `HE` Wi-Fi 6 and `EHT` Wi-Fi 7. Old 
 - Lower transmit power instead of raising it: a loud AP pulls distant clients that then use slow rates; balanced power helps clients roam
 - Verify with a survey after installation, and again after the furniture arrives
 
-Try the rules on a model office before you plan the lab's channels. Drag the access points, switch bands, change channels, width and power, and watch both the signal map and the channel conflicts. The numbers come from a simple path-loss formula, not your building, so treat them as a first sketch that a survey corrects.
+Try the rules on a model office before you plan the lab's channels. Drag the access points, switch bands, change channels, width and power, and watch both the signal map and the channel conflicts. Each AP has a standard (Wi-Fi 5, 6, 6E or 7) and so does the client: click a spot to see the speed the slower of the two reaches there, why 4096-QAM only helps next to the AP, and what MLO adds. The numbers come from a simple path-loss formula, not your building, so treat them as a first sketch that a survey corrects.
 
 ```explore wifiplan
 ```

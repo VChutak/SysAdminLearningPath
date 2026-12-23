@@ -752,48 +752,63 @@ function ospfExplorer(el: HTMLElement) {
 }
 
 /* =====================================================================
-   wifiplan: floor plan, APs, walls, signal heatmap, channel conflicts
+   wifiplan: floor plan, APs, walls, signal heatmap, channel conflicts,
+   Wi-Fi 5/6/6E/7, 6 GHz, wide channels, rate estimate, MLO
    ===================================================================== */
 
+type Band = '2.4' | '5' | '6';
+type Gen = 5 | 6 | 66 | 7; // 66 = Wi-Fi 6E
 type Radio = { on: boolean; ch: number; width: number; power: number };
-type WAp = { name: string; x: number; y: number; r24: Radio; r5: Radio };
+type WAp = { name: string; x: number; y: number; gen: Gen; r24: Radio; r5: Radio; r6: Radio };
 type Wall = { x1: number; y1: number; x2: number; y2: number; loss: number; kind: string };
 const FW = 40, FH = 20, SC = 14; // metres, svg units per metre
+const GEN_NAME: Record<Gen, string> = { 5: 'Wi-Fi 5', 6: 'Wi-Fi 6', 66: 'Wi-Fi 6E', 7: 'Wi-Fi 7' };
+const RK: Record<Band, 'r24' | 'r5' | 'r6'> = { '2.4': 'r24', '5': 'r5', '6': 'r6' };
 const R24 = (ch: number, power = 14, on = true): Radio => ({ on, ch, width: 20, power });
 const R5 = (ch: number, width = 20, power = 17, on = true): Radio => ({ on, ch, width, power });
-const AP = (name: string, x: number, y: number, r24: Radio, r5: Radio): WAp => ({ name, x, y, r24, r5 });
+const R6 = (ch: number, width = 80, power = 17, on = true): Radio => ({ on, ch, width, power });
+const AP = (name: string, x: number, y: number, r24: Radio, r5: Radio, gen: Gen = 6, r6: Radio = R6(37, 80, 17, false)): WAp => ({ name, x, y, gen, r24, r5, r6 });
 const OFFICE_WALLS = (): Wall[] => [
   { x1: 14, y1: 0, x2: 14, y2: 8, loss: 5, kind: 'drywall' }, { x1: 14, y1: 12, x2: 14, y2: 20, loss: 5, kind: 'drywall' },
   { x1: 26, y1: 0, x2: 26, y2: 8, loss: 5, kind: 'drywall' }, { x1: 26, y1: 12, x2: 26, y2: 20, loss: 5, kind: 'drywall' },
 ];
 const CONCRETE = (): Wall[] => [{ x1: 20, y1: 0, x2: 20, y2: 15, loss: 15, kind: 'concrete' }, { x1: 20, y1: 15, x2: 20, y2: 17, loss: 4, kind: 'drywall' }, { x1: 20, y1: 17, x2: 20, y2: 20, loss: 15, kind: 'concrete' }];
-const WIFI_PRESETS: { label: string; band: '2.4' | '5'; aps: () => WAp[]; walls: () => Wall[]; say: string }[] = [
-  { label: 'One AP in the corner', band: '5', walls: OFFICE_WALLS, aps: () => [AP('ap1', 3, 3, R24(1, 20), R5(36, 20, 23))],
-    say: 'One consumer-style AP at full power, placed where the internet line comes in. Strong near it, too weak at the far end of a 40 m office.' },
-  { label: 'Three APs on channel 6', band: '2.4', walls: OFFICE_WALLS, aps: () => [AP('ap1', 7, 10, R24(6), R5(36)), AP('ap2', 20, 10, R24(6), R5(44)), AP('ap3', 33, 10, R24(6), R5(149))],
+const WIFI_PRESETS: { label: string; band: Band; client: Gen; aps: () => WAp[]; walls: () => Wall[]; say: string }[] = [
+  { label: 'One AP in the corner', band: '5', client: 6, walls: OFFICE_WALLS, aps: () => [AP('ap1', 3, 3, R24(1, 20), R5(36, 20, 23), 5)],
+    say: 'One older Wi-Fi 5 AP at full power, placed where the internet line comes in. Strong near it, too weak at the far end of a 40 m office.' },
+  { label: 'Three APs on channel 6', band: '2.4', client: 6, walls: OFFICE_WALLS, aps: () => [AP('ap1', 7, 10, R24(6), R5(36)), AP('ap2', 20, 10, R24(6), R5(44)), AP('ap3', 33, 10, R24(6), R5(149))],
     say: 'Coverage is fine, but all three 2.4 GHz radios use channel 6 and hear each other: they take turns, so the office gets the airtime of one AP.' },
-  { label: 'A 1, 6, 11 plan', band: '2.4', walls: OFFICE_WALLS, aps: () => [AP('ap1', 7, 10, R24(1), R5(36)), AP('ap2', 20, 10, R24(6), R5(44)), AP('ap3', 33, 10, R24(11), R5(149))],
+  { label: 'A 1, 6, 11 plan', band: '2.4', client: 6, walls: OFFICE_WALLS, aps: () => [AP('ap1', 7, 10, R24(1), R5(36)), AP('ap2', 20, 10, R24(6), R5(44)), AP('ap3', 33, 10, R24(11), R5(149))],
     say: 'Neighbours on 1, 6 and 11, the only non-overlapping 2.4 GHz channels, and different non-DFS 5 GHz channels. Try channel 3 on ap2 to see overlap.' },
-  { label: 'Wide 5 GHz channels', band: '5', walls: OFFICE_WALLS, aps: () => [AP('ap1', 5, 5, R24(1), R5(36, 80)), AP('ap2', 5, 15, R24(6), R5(44, 80)), AP('ap3', 35, 5, R24(11), R5(149, 80)), AP('ap4', 35, 15, R24(1), R5(157, 80))],
+  { label: 'Wide 5 GHz channels', band: '5', client: 6, walls: OFFICE_WALLS, aps: () => [AP('ap1', 5, 5, R24(1), R5(36, 80)), AP('ap2', 5, 15, R24(6), R5(44, 80)), AP('ap3', 35, 5, R24(11), R5(149, 80)), AP('ap4', 35, 15, R24(1), R5(157, 80))],
     say: 'Four APs at 80 MHz. Channels 36 and 44 look different but sit in the same 80 MHz block (36-48), and so do 149 and 157. Narrow them to 40 or 20 MHz.' },
-  { label: 'A concrete wall', band: '5', walls: CONCRETE, aps: () => [AP('ap1', 10, 10, R24(1), R5(36)), AP('ap2', 30, 10, R24(6, 14, false), R5(36))],
+  { label: 'A concrete wall', band: '5', client: 6, walls: CONCRETE, aps: () => [AP('ap1', 10, 10, R24(1), R5(36)), AP('ap2', 30, 10, R24(6, 14, false), R5(36))],
     say: 'A concrete wall costs about 15 dB, so APs on its two sides barely hear each other: the same 5 GHz channel is fine here, with some overlap only near the door. ap2 also has 2.4 GHz off, as is common in dense areas.' },
+  { label: 'Wi-Fi 7 at 320 MHz', band: '6', client: 7, walls: OFFICE_WALLS, aps: () => [AP('ap1', 7, 10, R24(1), R5(36, 40), 7, R6(1, 320)), AP('ap2', 20, 10, R24(6), R5(44, 40), 7, R6(33, 320)), AP('ap3', 33, 10, R24(11), R5(149, 40), 7, R6(65, 320))],
+    say: 'Three Wi-Fi 7 APs at 320 MHz on 6 GHz. ap1 and ap2 share the only 320 MHz block Europe has (channels 1 to 93), and ap3 sits above 93, which only the US allows. Try 80 MHz on channels 5, 21 and 37, then click next to an AP and far from it to compare speeds.' },
+  { label: 'Old client, new AP', band: '5', client: 5, walls: OFFICE_WALLS, aps: () => [AP('ap1', 10, 10, R24(1), R5(36, 80), 7, R6(5, 160)), AP('ap2', 30, 10, R24(6), R5(149, 80), 7, R6(37, 160))],
+    say: 'Wi-Fi 7 APs, but the client is a Wi-Fi 5 laptop: it cannot see 6 GHz and stops at 256-QAM. Click the plan, then switch the client to Wi-Fi 7 and click again.' },
 ];
 
 const DFS = (ch: number) => ch >= 52 && ch <= 144;
 const CH5 = [36, 40, 44, 48, 52, 56, 60, 64, 100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 140, 149, 153, 157, 161, 165];
-const block5 = (ch: number, width: number): [number, number] => {
-  if (width === 20) return [ch, ch];
-  const base = ch >= 149 ? 149 : 36; // a 20 MHz channel is 4 channel numbers wide
-  const span = (width / 20) * 4; const start = base + Math.floor((ch - base) / span) * span;
+const CH6 = Array.from({ length: 59 }, (_, i) => 1 + i * 4); // 1, 5, ... 233
+const PSC = (ch: number) => (ch - 5) % 16 === 0; // preferred scanning channels
+const block = (band: Band, ch: number, width: number): [number, number] => {
+  if (width === 20 || band === '2.4') return [ch, ch];
+  const span = (width / 20) * 4; // a 20 MHz channel is 4 channel numbers wide
+  const base = band === '6' ? 1 : ch >= 149 ? 149 : 36;
+  const start = base + Math.floor((ch - base) / span) * span;
   return [start, start + span - 4];
 };
-const overlap = (band: '2.4' | '5', a: Radio, b: Radio) => {
+const overlap = (band: Band, a: Radio, b: Radio) => {
   if (band === '2.4') return Math.abs(a.ch - b.ch) < 5 ? (a.ch === b.ch ? 'same' : 'overlap') : '';
-  const [a1, a2] = block5(a.ch, a.width), [b1, b2] = block5(b.ch, b.width);
+  const [a1, a2] = block(band, a.ch, a.width), [b1, b2] = block(band, b.ch, b.width);
   if (a1 > b2 || b1 > a2) return '';
-  return a.ch === b.ch && a.width === b.width ? 'same' : 'overlap';
+  return a1 === b1 && a2 === b2 && a.ch === b.ch ? 'same' : 'overlap'; // same block but another primary channel still interferes
 };
+const maxWidth = (gen: Gen, band: Band) => (band === '2.4' ? 20 : band === '5' ? 160 : gen === 7 ? 320 : 160);
+const hasBand = (gen: Gen, band: Band) => band !== '6' || gen === 66 || gen === 7;
 function segCross(ax: number, ay: number, bx: number, by: number, w: Wall) {
   const d = (bx - ax) * (w.y2 - w.y1) - (by - ay) * (w.x2 - w.x1);
   if (d === 0) return false;
@@ -801,51 +816,87 @@ function segCross(ax: number, ay: number, bx: number, by: number, w: Wall) {
   const u = ((w.x1 - ax) * (by - ay) - (w.y1 - ay) * (bx - ax)) / d;
   return t > 0 && t < 1 && u >= 0 && u <= 1;
 }
-function rssi(ap: WAp, band: '2.4' | '5', x: number, y: number, walls: Wall[]) {
-  const r = band === '2.4' ? ap.r24 : ap.r5;
+const PL1: Record<Band, number> = { '2.4': 40, '5': 46.4, '6': 48 }; // free-space loss at 1 m
+const WALLX: Record<Band, number> = { '2.4': 1, '5': 1.3, '6': 1.45 };
+function rssi(ap: WAp, band: Band, x: number, y: number, walls: Wall[]) {
+  const r = ap[RK[band]];
   const d = Math.max(1, Math.hypot(x - ap.x, y - ap.y));
-  const pl1 = band === '2.4' ? 40 : 46.4; // free-space loss at 1 m
-  const n = 3; // indoor path-loss exponent
-  const wl = walls.reduce((s, w) => s + (segCross(ap.x, ap.y, x, y, w) ? (band === '5' ? w.loss * 1.3 : w.loss) : 0), 0);
-  return r.power + 3 - pl1 - 10 * n * Math.log10(d) - wl; // 3 dBi antenna
+  const wl = walls.reduce((s, w) => s + (segCross(ap.x, ap.y, x, y, w) ? w.loss * WALLX[band] : 0), 0);
+  return r.power + 3 - PL1[band] - 30 * Math.log10(d) - wl; // 3 dBi antenna, indoor exponent 3
 }
+const live = (a: WAp, band: Band) => a[RK[band]].on && hasBand(a.gen, band);
 const HEAR = -82; // a radio defers to any same-channel signal above roughly this
+// Data rate per spatial stream at 20 MHz, 0.8 us guard interval (802.11ax/be), and the SNR each MCS needs (approximate)
+const MCS = [
+  { q: 'BPSK 1/2', r: 8.6, snr: 5 }, { q: 'QPSK 1/2', r: 17.2, snr: 8 }, { q: 'QPSK 3/4', r: 25.8, snr: 11 }, { q: '16-QAM 1/2', r: 34.4, snr: 14 },
+  { q: '16-QAM 3/4', r: 51.6, snr: 17 }, { q: '64-QAM 2/3', r: 68.8, snr: 21 }, { q: '64-QAM 3/4', r: 77.4, snr: 23 }, { q: '64-QAM 5/6', r: 86.0, snr: 25 },
+  { q: '256-QAM 3/4', r: 103.2, snr: 29 }, { q: '256-QAM 5/6', r: 114.7, snr: 31 }, { q: '1024-QAM 3/4', r: 129.0, snr: 34 }, { q: '1024-QAM 5/6', r: 143.4, snr: 36 },
+  { q: '4096-QAM 3/4', r: 154.9, snr: 39 }, { q: '4096-QAM 5/6', r: 172.1, snr: 41 },
+];
+const WIDTH_X: Record<number, number> = { 20: 1, 40: 2, 80: 4.19, 160: 8.38, 320: 16.75 };
+const maxMcs = (g: Gen) => (g === 5 ? 9 : g === 7 ? 13 : 11);
+const minGen = (a: Gen, b: Gen): Gen => { const o: Gen[] = [5, 6, 66, 7]; return o[Math.min(o.indexOf(a), o.indexOf(b))]; };
+function rateAt(sig: number, band: Band, width: number, gen: Gen) {
+  const noise = -95 + 10 * Math.log10(width / 20) + (band === '2.4' ? 5 : 0); // wider channel, more noise; 2.4 GHz is busier
+  const snr = sig - noise;
+  let m = -1;
+  for (let i = 0; i <= maxMcs(gen); i++) if (snr >= MCS[i].snr) m = i;
+  const tones = gen === 5 ? 0.9 : 1; // Wi-Fi 5 carries fewer data subcarriers: 867 instead of 961 Mbit/s at 80 MHz
+  return { noise: Math.round(noise), snr: Math.round(snr), mcs: m, mbps: m < 0 ? 0 : Math.round(MCS[m].r * WIDTH_X[width] * 2 * tones) };
+}
 
 function wifiExplorer(el: HTMLElement) {
-  let aps: WAp[] = []; let walls: Wall[] = []; let band: '2.4' | '5' = '5'; let view: 'signal' | 'conflict' = 'signal'; let probe: [number, number] | null = null;
+  let aps: WAp[] = []; let walls: Wall[] = []; let band: Band = '5'; let client: Gen = 6;
+  let view: 'signal' | 'conflict' = 'signal'; let probe: [number, number] | null = null;
   el.innerHTML = `
-    <div class="ex-head">Wi-Fi coverage and channel planner <span class="muted">drag the access points, change channels and power, read the map</span></div>
+    <div class="ex-head">Wi-Fi coverage and channel planner <span class="muted">drag the access points, change channels, width and power, read the map</span></div>
     <div class="ex-seg ex-presets" role="group" aria-label="Scenarios">${WIFI_PRESETS.map((p, i) => `<button type="button" data-i="${i}">${esc(p.label)}</button>`).join('')}</div>
     <p class="ex-note ex-wf-say"></p>
     <div class="ex-row">
-      <div class="ex-seg ex-wf-band" role="group" aria-label="Band"><button type="button" data-b="2.4">2.4 GHz</button><button type="button" data-b="5">5 GHz</button></div>
+      <div class="ex-seg ex-wf-band" role="group" aria-label="Band"><button type="button" data-b="2.4">2.4 GHz</button><button type="button" data-b="5">5 GHz</button><button type="button" data-b="6">6 GHz</button></div>
       <div class="ex-seg ex-wf-view" role="group" aria-label="View"><button type="button" data-v="signal">signal</button><button type="button" data-v="conflict">channel conflicts</button></div>
+      <label class="ex-field">client <select class="ex-wf-client">${([5, 6, 66, 7] as Gen[]).map((g) => `<option value="${g}">${GEN_NAME[g]} laptop</option>`).join('')}</select></label>
     </div>
     <svg class="ex-wf-svg" viewBox="0 0 ${FW * SC} ${FH * SC}" role="img" aria-label="Office floor plan, ${FW} by ${FH} metres, with signal strength"></svg>
     <div class="ex-wf-legend"></div>
     <div class="ex-wf-out" aria-live="polite"></div>
-    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg ex-wf-aps"><thead><tr><th>AP</th><th>2.4 GHz</th><th>channel</th><th>power</th><th>5 GHz</th><th>channel</th><th>width</th><th>power</th></tr></thead><tbody></tbody></table></div>
-    <p class="ex-note muted">A rough model: ${FW} x ${FH} m office, signal = power + 3 dBi antenna - path loss (exponent 3) - walls (drywall about 5 dB, concrete about 15 dB, more at 5 GHz). Click the plan to read one spot. Real buildings differ, so a site survey after installation has the last word.</p>`;
+    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg ex-wf-aps"><thead><tr><th>AP</th><th>standard</th><th>2.4 GHz</th><th>channel</th><th>power</th><th>5 GHz</th><th>channel</th><th>width</th><th>power</th><th>6 GHz</th><th>channel</th><th>width</th><th>power</th></tr></thead><tbody></tbody></table></div>
+    <p class="ex-note muted">A rough model: ${FW} x ${FH} m office, signal = power + 3 dBi antenna - path loss (exponent 3) - walls (drywall about 5 dB, concrete about 15 dB, more at higher frequencies). Speeds are PHY rates for 2 spatial streams; real throughput is roughly half. Click the plan to read one spot. Real buildings differ, so a site survey after installation has the last word.</p>`;
   const svg = el.querySelector<SVGSVGElement>('.ex-wf-svg')!;
   const tbody = el.querySelector<HTMLElement>('.ex-wf-aps tbody')!;
+  const clientSel = el.querySelector<HTMLSelectElement>('.ex-wf-client')!;
   const btns = [...el.querySelectorAll<HTMLButtonElement>('.ex-presets [data-i]')];
   const edited = () => { btns.forEach((b) => b.classList.remove('on')); el.querySelector('.ex-wf-say')!.textContent = ''; };
-  const radio = (a: WAp) => (band === '2.4' ? a.r24 : a.r5);
+  const radio = (a: WAp, b: Band = band) => a[RK[b]];
   const level = (v: number) => (v >= -50 ? 4 : v >= -67 ? 3 : v >= -75 ? 2 : v >= -80 ? 1 : 0);
+  const chLabel = (b: Band, r: Radio) => `ch ${r.ch}${b !== '2.4' && r.width > 20 ? '/' + r.width : ''}`;
   function table() {
     const opt = (v: number, list: number[], fmt = (x: number) => String(x)) => list.map((x) => `<option value="${x}"${x === v ? ' selected' : ''}>${fmt(x)}</option>`).join('');
-    tbody.innerHTML = aps.map((a, i) => `<tr data-a="${i}"><td><b>${esc(a.name)}</b></td>
+    tbody.innerHTML = aps.map((a, i) => {
+      const six = hasBand(a.gen, '6');
+      return `<tr data-a="${i}"><td><b>${esc(a.name)}</b></td>
+      <td><select data-k="gen">${([5, 6, 66, 7] as Gen[]).map((g) => `<option value="${g}"${g === a.gen ? ' selected' : ''}>${GEN_NAME[g]}</option>`).join('')}</select></td>
       <td><input type="checkbox" data-k="r24.on" ${a.r24.on ? 'checked' : ''} aria-label="${a.name} 2.4 GHz on"></td>
       <td><select data-k="r24.ch">${opt(a.r24.ch, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}</select></td>
       <td><select data-k="r24.power">${opt(a.r24.power, [5, 8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td>
       <td><input type="checkbox" data-k="r5.on" ${a.r5.on ? 'checked' : ''} aria-label="${a.name} 5 GHz on"></td>
       <td><select data-k="r5.ch">${opt(a.r5.ch, CH5, (x) => x + (DFS(x) ? ' DFS' : ''))}</select></td>
-      <td><select data-k="r5.width">${opt(a.r5.width, [20, 40, 80])}</select></td>
-      <td><select data-k="r5.power">${opt(a.r5.power, [8, 11, 14, 17, 20, 23], (x) => x + ' dBm')}</select></td></tr>`).join('');
+      <td><select data-k="r5.width">${opt(a.r5.width, [20, 40, 80, 160].filter((w) => w <= maxWidth(a.gen, '5')))}</select></td>
+      <td><select data-k="r5.power">${opt(a.r5.power, [8, 11, 14, 17, 20, 23], (x) => x + ' dBm')}</select></td>
+      <td><input type="checkbox" data-k="r6.on" ${a.r6.on && six ? 'checked' : ''} ${six ? '' : 'disabled'} aria-label="${a.name} 6 GHz on"></td>
+      <td><select data-k="r6.ch" ${six ? '' : 'disabled'}>${opt(a.r6.ch, CH6, (x) => x + (x > 93 ? ' US' : PSC(x) ? ' PSC' : ''))}</select></td>
+      <td><select data-k="r6.width" ${six ? '' : 'disabled'}>${opt(a.r6.width, [20, 40, 80, 160, 320].filter((w) => w <= maxWidth(a.gen, '6')))}</select></td>
+      <td><select data-k="r6.power" ${six ? '' : 'disabled'}>${opt(a.r6.power, [8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td></tr>`;
+    }).join('');
     tbody.querySelectorAll<HTMLElement>('tr').forEach((tr) => {
       const a = aps[Number(tr.dataset.a)];
       tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((x) => x.addEventListener('change', () => {
-        const [r, k] = x.dataset.k!.split('.') as ['r24' | 'r5', keyof Radio];
+        if (x.dataset.k === 'gen') {
+          a.gen = Number(x.value) as Gen;
+          a.r5.width = Math.min(a.r5.width, maxWidth(a.gen, '5')); a.r6.width = Math.min(a.r6.width, maxWidth(a.gen, '6'));
+          edited(); table(); render(); return;
+        }
+        const [r, k] = x.dataset.k!.split('.') as ['r24' | 'r5' | 'r6', keyof Radio];
         (a[r] as any)[k] = k === 'on' ? (x as HTMLInputElement).checked : Number(x.value);
         edited(); render();
       }));
@@ -854,11 +905,12 @@ function wifiExplorer(el: HTMLElement) {
   function render() {
     el.querySelectorAll<HTMLButtonElement>('.ex-wf-band button').forEach((b) => b.classList.toggle('on', b.dataset.b === band));
     el.querySelectorAll<HTMLButtonElement>('.ex-wf-view button').forEach((b) => b.classList.toggle('on', b.dataset.v === view));
-    const live = aps.filter((a) => radio(a).on);
+    clientSel.value = String(client);
+    const on = aps.filter((a) => live(a, band));
     const cells: string[] = []; let good = 0, ok = 0, dead = 0, contended = 0; const total = FW * FH;
     for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
       const px = x + 0.5, py = y + 0.5;
-      const sig = live.map((a) => ({ a, v: rssi(a, band, px, py, walls) })).sort((p, q) => q.v - p.v);
+      const sig = on.map((a) => ({ a, v: rssi(a, band, px, py, walls) })).sort((p, q) => q.v - p.v);
       const best = sig[0]?.v ?? -120;
       const others = sig.length ? sig.slice(1).filter((s) => s.v > HEAR && overlap(band, radio(sig[0].a), radio(s.a))) : [];
       if (best >= -67) good++; if (best >= -75) ok++; if (best < -80) dead++; if (others.length && best >= -80) contended++;
@@ -866,15 +918,24 @@ function wifiExplorer(el: HTMLElement) {
       cells.push(`<rect x="${x * SC}" y="${y * SC}" width="${SC + 0.6}" height="${SC + 0.6}" class="${cls}"/>`);
     }
     const wallSvg = walls.map((w) => `<line x1="${w.x1 * SC}" y1="${w.y1 * SC}" x2="${w.x2 * SC}" y2="${w.y2 * SC}" class="wf-wall wf-${w.kind}"/>`).join('');
-    const apSvg = aps.map((a, i) => { const r = radio(a); return `<g class="wf-ap${r.on ? '' : ' wf-off'}" data-a="${i}" tabindex="0" role="button" aria-label="${a.name}, drag to move"><circle cx="${a.x * SC}" cy="${a.y * SC}" r="26" class="wf-hit"/><circle cx="${a.x * SC}" cy="${a.y * SC}" r="11"/><text x="${a.x * SC}" y="${a.y * SC - 15}">${a.name} ${r.on ? `ch ${r.ch}${band === '5' && r.width > 20 ? '/' + r.width : ''}` : 'off'}</text></g>`; }).join('');
+    const apSvg = aps.map((a, i) => { const r = radio(a); const l = live(a, band); return `<g class="wf-ap${l ? '' : ' wf-off'}" data-a="${i}" tabindex="0" role="button" aria-label="${a.name}, drag to move"><circle cx="${a.x * SC}" cy="${a.y * SC}" r="26" class="wf-hit"/><circle cx="${a.x * SC}" cy="${a.y * SC}" r="11"/><text x="${a.x * SC}" y="${a.y * SC - 15}">${a.name} ${l ? chLabel(band, r) : hasBand(a.gen, band) ? 'off' : 'no ' + band + ' GHz'}</text></g>`; }).join('');
     let probeSvg = '', probeTxt = '';
     if (probe) {
-      const [x, y] = probe; const sig = live.map((a) => ({ a, v: rssi(a, band, x, y, walls) })).sort((p, q) => q.v - p.v);
-      const noise = band === '2.4' ? -90 : -95;
+      const [x, y] = probe; const sig = on.map((a) => ({ a, v: rssi(a, band, x, y, walls) })).sort((p, q) => q.v - p.v);
       probeSvg = `<circle cx="${x * SC}" cy="${y * SC}" r="5" class="wf-probe"/>`;
-      if (sig.length) {
-        const snr = Math.round(sig[0].v - noise);
-        probeTxt = `At ${x.toFixed(0)} m, ${y.toFixed(0)} m: ${sig.map((s) => `${s.a.name} <b>${Math.round(s.v)} dBm</b>`).join(', ')}. A client joins ${sig[0].a.name}; with a ${noise} dBm noise floor the SNR is ${snr} dB: ${snr >= 25 ? 'fast rates' : snr >= 15 ? 'medium rates, fine for browsing' : snr >= 10 ? 'slow rates and retries' : 'unreliable'}.`;
+      probeTxt = `At ${x.toFixed(0)} m, ${y.toFixed(0)} m: `;
+      if (!hasBand(client, band)) probeTxt += `a ${GEN_NAME[client]} client cannot use ${band} GHz at all: 6 GHz needs Wi-Fi 6E or 7 on both sides.`;
+      else if (!sig.length) probeTxt += `no AP has ${band} GHz on.`;
+      else {
+        const top = sig[0]; const r = radio(top.a); const g = minGen(top.a.gen, client);
+        const w = Math.min(r.width, maxWidth(client, band));
+        const rt = rateAt(top.v, band, w, g);
+        probeTxt += `${sig.map((s) => `${s.a.name} <b>${Math.round(s.v)} dBm</b>`).join(', ')}. The client joins ${top.a.name} as ${GEN_NAME[g]}${w < r.width ? ` at ${w} MHz (it cannot use ${r.width})` : ` at ${w} MHz`}. Noise floor about ${rt.noise} dBm${w > 20 ? ' (wider channels collect more noise)' : ''}, SNR ${rt.snr} dB: ${rt.mcs < 0 ? 'too low to connect reliably.' : `MCS ${rt.mcs} (${MCS[rt.mcs].q}), about <b>${rt.mbps} Mbit/s</b>.`}`;
+        if (rt.mcs >= 0 && rt.mcs < maxMcs(g)) probeTxt += ` ${MCS[maxMcs(g)].q}, the top rate for ${GEN_NAME[g]}, needs about ${MCS[maxMcs(g)].snr} dB SNR: only close to the AP.`;
+        if (top.a.gen === 7 && client === 7) {
+          const links = (['2.4', '5', '6'] as Band[]).filter((b) => live(top.a, b)).map((b) => { const rr = radio(top.a, b); const v = rssi(top.a, b, x, y, walls); return { b, v, ...rateAt(v, b, rr.width, 7) }; }).filter((l) => l.mcs >= 0);
+          if (links.length > 1) probeTxt += ` With MLO (Wi-Fi 7 on both sides) the client can use ${links.map((l) => `${l.b} GHz (${l.mbps})`).join(' + ')} of ${top.a.name} at once: about <b>${links.reduce((s, l) => s + l.mbps, 0)} Mbit/s</b>, and it stays connected if one band is busy.`;
+        }
       }
     }
     svg.innerHTML = `<rect x="0" y="0" width="${FW * SC}" height="${FH * SC}" class="wf-floor"/>${cells.join('')}${wallSvg}${apSvg}${probeSvg}`;
@@ -883,21 +944,27 @@ function wifiExplorer(el: HTMLElement) {
       : [['clean', 'only one AP on this channel is heard'], ['co', 'another AP on the same channel is heard: shared airtime'], ['ov', 'an overlapping channel is heard: interference'], ['l0', 'no usable signal']].map(([l, t]) => `<span><i class="wf-${l}"></i>${t}</span>`).join('');
     const flags: { level: string; text: string }[] = [];
     const pct = (n: number) => Math.round((n / total) * 100);
-    flags.push({ level: pct(good) >= 95 ? 'ok' : pct(ok) >= 95 ? 'warn' : 'bad', text: `${band} GHz: <b>${pct(good)}%</b> of the floor at -67 dBm or better (the voice and video target), ${pct(ok)}% at -75 or better, ${pct(dead)}% dead spots.` });
-    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
-      const a = live[i], b = live[j]; const kind = overlap(band, radio(a), radio(b));
+    if (!on.length) flags.push({ level: 'bad', text: `No AP has a ${band} GHz radio on${band === '6' ? ': 6 GHz needs Wi-Fi 6E or Wi-Fi 7 APs' : ''}.` });
+    else flags.push({ level: pct(good) >= 95 ? 'ok' : pct(ok) >= 95 ? 'warn' : 'bad', text: `${band} GHz: <b>${pct(good)}%</b> of the floor at -67 dBm or better (the voice and video target), ${pct(ok)}% at -75 or better, ${pct(dead)}% dead spots.` });
+    for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+      const a = on[i], b = on[j]; const kind = overlap(band, radio(a), radio(b));
       if (!kind) continue;
       const heard = Math.round(Math.max(rssi(a, band, b.x, b.y, walls), rssi(b, band, a.x, a.y, walls)));
-      if (heard <= HEAR) { flags.push({ level: 'ok', text: `${a.name} and ${b.name} share ${band === '5' ? 'spectrum' : 'a channel range'}, but hear each other at only ${heard} dBm: far enough apart to reuse it.` }); continue; }
+      if (heard <= HEAR) { flags.push({ level: 'ok', text: `${a.name} and ${b.name} share spectrum, but hear each other at only ${heard} dBm: far enough apart to reuse it.` }); continue; }
       flags.push(kind === 'same'
-        ? { level: 'warn', text: `${a.name} and ${b.name} are both on channel ${radio(a).ch} and hear each other at ${heard} dBm: they take turns (co-channel contention).` }
-        : { level: 'bad', text: `${a.name} (ch ${radio(a).ch}${band === '5' ? '/' + radio(a).width : ''}) and ${b.name} (ch ${radio(b).ch}${band === '5' ? '/' + radio(b).width : ''}) ${band === '5' ? 'use overlapping blocks of spectrum' : 'are on overlapping channels'} and hear each other at ${heard} dBm: they interfere, which is worse than sharing. ${band === '2.4' ? 'Use only 1, 6 and 11.' : 'Narrow the width or pick channels in different blocks.'}` });
+        ? { level: 'warn', text: `${a.name} and ${b.name} are both on ${chLabel(band, radio(a))} and hear each other at ${heard} dBm: they take turns (co-channel contention).` }
+        : { level: 'bad', text: `${a.name} (${chLabel(band, radio(a))}) and ${b.name} (${chLabel(band, radio(b))}) ${band === '2.4' ? 'are on overlapping channels' : 'use overlapping blocks of spectrum'} and hear each other at ${heard} dBm: they interfere, which is worse than sharing. ${band === '2.4' ? 'Use only 1, 6 and 11.' : 'Narrow the width or pick channels in different blocks.'}` });
     }
     if (contended) flags.push({ level: '', text: `${pct(contended)}% of the floor hears more than one AP on the same or overlapping ${band} GHz channel.` });
-    if (band === '5') live.filter((a) => DFS(a.r5.ch)).forEach((a) => flags.push({ level: 'warn', text: `${a.name} uses DFS channel ${a.r5.ch}: often the empty one, but the AP listens for radar for 60 s before using it, must leave if it hears radar, and some clients never see it.` }));
-    if (band === '2.4' && live.length > 3) flags.push({ level: 'warn', text: 'More than three 2.4 GHz radios in one area: with only three clean channels, turn 2.4 GHz off on some APs.' });
-    if (live.some((a) => radio(a).power >= 20) && aps.length > 1) flags.push({ level: 'warn', text: 'An AP at high power pulls distant clients that then use slow rates and do not roam. Balanced, lower power usually works better with several APs.' });
-    el.querySelector('.ex-wf-out')!.innerHTML = `${probeTxt ? `<p class="ex-note">${probeTxt}</p>` : ''}<ul class="ex-we-flags">${flags.map((x) => `<li class="${x.level}"><b>${ico(x.level === 'bad' ? 'close' : x.level === 'warn' ? 'priority' : x.level === 'ok' ? 'check' : 'circle')}</b> <span>${x.text}</span></li>`).join('')}</ul>`;
+    if (band === '5') on.filter((a) => DFS(a.r5.ch) || (a.r5.width === 160 && block('5', a.r5.ch, 160)[1] > 48)).forEach((a) => flags.push({ level: 'warn', text: `${a.name} uses DFS channels (${chLabel('5', a.r5)}): often the empty ones, but the AP listens for radar for 60 s before using them, must leave if it hears radar, and some clients never see them.${a.r5.width === 160 ? ' A 160 MHz channel on 5 GHz always includes DFS channels.' : ''}` }));
+    if (band === '6') {
+      on.filter((a) => block('6', a.r6.ch, a.r6.width)[1] > 93).forEach((a) => flags.push({ level: 'warn', text: `${a.name} (${chLabel('6', a.r6)}) uses 6 GHz channels above 93: allowed in the US, not in Europe, where only 5945 to 6425 MHz (channels 1 to 93) is open. That leaves Europe 24 channels of 20 MHz, 6 of 80, 3 of 160 and one of 320.` }));
+      flags.push({ level: '', text: '6 GHz requires WPA3, and only Wi-Fi 6E and 7 devices see it. It is clean of old devices, but shorter range than 5 GHz. Clients find 6 GHz APs fastest on PSC channels (5, 21, 37, ...).' });
+    }
+    if (band !== '2.4' && on.some((a) => radio(a).width >= 160) && on.length > 1) flags.push({ level: 'warn', text: 'Very wide channels with several APs: fewer separate channels, and each one collects more noise. Offices usually run 20 or 40 MHz on 5 GHz and 80 MHz on 6 GHz; keep 160 and 320 MHz for few APs and few neighbours.' });
+    if (band === '2.4' && on.length > 3) flags.push({ level: 'warn', text: 'More than three 2.4 GHz radios in one area: with only three clean channels, turn 2.4 GHz off on some APs.' });
+    if (on.some((a) => radio(a).power >= 20) && aps.length > 1) flags.push({ level: 'warn', text: 'An AP at high power pulls distant clients that then use slow rates and do not roam. Balanced, lower power usually works better with several APs.' });
+    el.querySelector('.ex-wf-out')!.innerHTML = `${probeTxt ? `<p class="ex-note ex-wf-probe">${probeTxt}</p>` : ''}<ul class="ex-we-flags">${flags.map((x) => `<li class="${x.level}"><b>${ico(x.level === 'bad' ? 'close' : x.level === 'warn' ? 'priority' : x.level === 'ok' ? 'check' : 'circle')}</b> <span>${x.text}</span></li>`).join('')}</ul>`;
   }
   // dragging and probing
   let drag = -1; let moved = false; let raf = 0;
@@ -918,14 +985,15 @@ function wifiExplorer(el: HTMLElement) {
   });
   const load = (i: number) => {
     const pr = WIFI_PRESETS[i];
-    aps = pr.aps(); walls = pr.walls(); band = pr.band; probe = null;
+    aps = pr.aps(); walls = pr.walls(); band = pr.band; client = pr.client; probe = null;
     btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
     el.querySelector('.ex-wf-say')!.textContent = pr.say;
     table(); render();
   };
   btns.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.i))));
-  el.querySelectorAll<HTMLButtonElement>('.ex-wf-band button').forEach((b) => b.addEventListener('click', () => { band = b.dataset.b as '2.4' | '5'; render(); }));
+  el.querySelectorAll<HTMLButtonElement>('.ex-wf-band button').forEach((b) => b.addEventListener('click', () => { band = b.dataset.b as Band; render(); }));
   el.querySelectorAll<HTMLButtonElement>('.ex-wf-view button').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v as 'signal' | 'conflict'; render(); }));
+  clientSel.addEventListener('change', () => { client = Number(clientSel.value) as Gen; render(); });
   load(0);
 }
 
