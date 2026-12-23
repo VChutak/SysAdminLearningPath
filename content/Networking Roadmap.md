@@ -10,13 +10,13 @@ verified: 2026-12-22
 
 
 > [!info] A mini track
-> The network side of the job: switches, VLANs, routing protocols, network device security and Wi-Fi. [[13 - Networking]] taught how a Linux host takes part in a network; this track is about the network itself. It is short and optional, and **it is not part of your study plan or calendar**: read it when job adverts near you ask for networking, or when you want to understand what the network team is talking about. [[N01 - Switching & VLANs]] and [[N02 - Routing Protocols]] are written.
+> The network side of the job: switches, VLANs, routing protocols, network device security and Wi-Fi. [[13 - Networking]] taught how a Linux host takes part in a network; this track is about the network itself. It is short and optional, and **it is not part of your study plan or calendar**: read it when job adverts near you ask for networking, or when you want to understand what the network team is talking about. [[N01 - Switching & VLANs]], [[N02 - Routing Protocols]] and [[N03 - Network Device Security]] are written.
 
 ## How this track works
 
 - **Linux networking first.** Every spine here builds on [[13 - Networking]]: addressing, routing tables, ARP and `tcpdump` are assumed.
 - **Outside the plan.** Notes here never move your calendar, milestones or daily plan. Progress you mark is still saved and shown on this tab.
-- **Real labs, no Cisco licence.** Linux bridges stand in for switches and FRRouting for routers; both live in `lab/netlab/` and run in Docker. FRRouting's CLI is close to Cisco IOS, and each note has a table that maps the commands.
+- **Real labs, no Cisco licence.** Linux bridges stand in for switches and FRRouting or a Linux router for routers; the labs live in `lab/netlab/` and `lab/netsec/` and run in Docker. FRRouting's CLI is close to Cisco IOS, and each note has a table that maps the commands.
 - **For CCNA, if you need it.** The track covers the CCNA topics [[13 - Networking]] does not. It is not a full CCNA course: if adverts ask for the certificate, add a dedicated course and Cisco Packet Tracer.
 
 ## The spines and what they build on
