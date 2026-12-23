@@ -272,7 +272,7 @@ Dec 23 10:30:00 web1 su: pam_unix(su:session): session opened for user root(uid=
 2026-12-23T02:10:06.020417+01:00 web1 sshd[812]: drop connection #0 from [198.51.100.23]:41316 on [192.0.2.10]:22 penalty: failed authentication
 2026-12-23T02:10:09.733805+01:00 web1 sshd[812]: drop connection #0 from [198.51.100.23]:41330 on [192.0.2.10]:22 penalty: failed authentication
 2026-12-23T02:11:40.290144+01:00 web1 sshd[812]: drop connection #0 from [203.0.113.80]:55102 on [192.0.2.10]:22 penalty: connections without attempting authentication
-2026-12-23T02:12:15.004781+01:00 web1 sshd[812]: drop connection #1 from [198.51.100.41]:60212 on [192.0.2.10]:22 past MaxStartups`,
+2026-12-23T02:12:15.004781+01:00 web1 sshd[812]: drop connection #1 from [198.51.100.41]:60212 on [192.0.2.10]:22 MaxStartups`,
   },
   {
     label: 'A normal morning',
@@ -339,9 +339,9 @@ function parseAuthLine(line: string): AuthEv | null {
     Object.assign(ev, { user: x[1], level: '', what: `The password of ${x[1]} was changed.` });
   } else if ((x = msg.match(/FAILED SU \(to (\S+)\) (\S+)/)) || (x = msg.match(/pam_unix\(su:auth\): authentication failure/))) {
     Object.assign(ev, { kind: 'authfail', level: 'warn', what: 'A wrong password for su.' });
-  } else if ((x = msg.match(/^drop connection #\d+ from \[([^\]]+)\]:\d+ on \[[^\]]+\]:\d+ (?:penalty: (.+)|past MaxStartups)$/))) {
-    Object.assign(ev, x[2]
-      ? { kind: 'penalty', ip: x[1], level: 'ok', what: `sshd refused a new connection from ${x[1]} before it could try anything: the address is serving a penalty for ${x[2]} (PerSourcePenalties, on by default since OpenSSH 9.8). The listener, sshd, logs this; the per-connection process is sshd-session.` }
+  } else if ((x = msg.match(/^drop connection #\d+ from \[([^\]]+)\]:\d+ on \[[^\]]+\]:\d+ (?:penalty: (.+)|(too many penalised addresses)|(?:past )?MaxStartups)$/))) {
+    Object.assign(ev, x[2] || x[3]
+      ? { kind: 'penalty', ip: x[1], level: 'ok', what: `sshd refused a new connection from ${x[1]} before it could try anything: ${x[3] ? 'so many addresses are serving penalties that sshd refuses new ones too' : `the address is serving a penalty for ${x[2]}`} (PerSourcePenalties, on by default since OpenSSH 9.8). The listener, sshd, logs this; the per-connection process is sshd-session.` }
       : { kind: 'maxstartups', ip: x[1], level: 'warn', what: `sshd dropped a connection from ${x[1]} because too many connections were waiting to log in at once (MaxStartups). A flood of half-open logins, or a burst of genuine ones after an outage.` });
   } else if (/^Server listening on/.test(msg)) {
     Object.assign(ev, { what: 'sshd started and is accepting connections.' });
