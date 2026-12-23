@@ -39,6 +39,12 @@ export type Goal = 'job' | 'core' | 'order';
  * come up again in Backups and TLS) and databases.
  */
 export const JOB_LATER = new Set(['sort', 'tr', 'uniq', 'wc', 'cut', 'head', 'firewall-and-packet-filtering', 'http-clients-and-file-transfers', 'databases-for-operators']);
+/**
+ * Notes from other tracks that the job plan studies inside the Linux core, right
+ * after a Linux note: many junior jobs are mixed Linux and Windows, so the AD
+ * basics follow the note on joining Linux to a directory.
+ */
+export const JOB_EXTRA: Record<string, string> = { 'active-directory-fundamentals': 'central-login-ldap-sssd-and-active-directory' };
 /** In the job plan only this exam gets a date: one hands-on exam employers know, practised on Fedora/RHEL. */
 export const JOB_EXAM = 'rhcsa';
 /** What follows the Linux track: stored in `cal-devops` as 1 (DevOps), s (Security), b (both), 0 (nothing). */
@@ -149,6 +155,17 @@ export function buildUnits(notes: CalNote[], goal: Goal, after: After): Unit[] {
     for (const sp of linux) out.push(...parts(sp).later);
   } else for (const sp of linux) { const p = parts(sp); out.push(...p.overview, ...p.core, ...p.later, ...p.capstone); }
   for (const sp of other) { const p = parts(sp); out.push(...p.overview, ...p.core, ...p.later, ...p.capstone); }
+  if (goal === 'job')
+    for (const [slug, after] of Object.entries(JOB_EXTRA)) {
+      const n = notes.find((x) => x.slug === slug);
+      if (!n || !learnable(n)) continue;
+      const i = out.findIndex((u) => u.key === slug);
+      if (i >= 0) out.splice(i, 1); // studied here instead of later in its own track
+      const at = out.findIndex((u) => u.key === after);
+      if (at < 0) continue;
+      // planned as part of the host spine, so it counts towards the job-ready core
+      out.splice(at + 1, 0, { ...unit(n, 'note', n.min || 20), spine: out[at].spine, track: 'linux', later: false });
+    }
   return out;
 }
 
