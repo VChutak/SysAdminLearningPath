@@ -1,0 +1,17 @@
+# The purple-team lab: a scanner on a fixed lab network, 10.88.0.0/24. The target is
+# web01 from the S07 lab (../edr), which up.sh attaches to this network as 10.88.0.10
+# so its EDR sensor and detection rules can grade every test.
+name: purple
+services:
+  scanner:
+    build: image
+    image: purple-scanner:lab
+    container_name: purple-scanner
+    hostname: scanner
+    cap_add: [NET_RAW, NET_ADMIN]
+    networks: {lab: {ipv4_address: 10.88.0.5}}
+networks:
+  lab:
+    name: purple-lab
+    internal: true
+    ipam: {config: [{subnet: 10.88.0.0/24, gateway: 10.88.0.1}]}

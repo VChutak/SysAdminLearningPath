@@ -1,0 +1,6 @@
+id: P05
+name: Local account created
+attack: T1136.001
+user: root
+run: useradd -M -s /usr/sbin/nologin purpletest
+cleanup: userdel purpletest

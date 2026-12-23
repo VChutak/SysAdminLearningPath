@@ -1,0 +1,6 @@
+id: P01
+name: System information discovery
+attack: T1082
+user: alice
+run: uname -a; cat /etc/os-release > /dev/null; ip -br addr > /dev/null
+cleanup: ""

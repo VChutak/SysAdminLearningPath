@@ -1,0 +1,7 @@
+id: P04
+name: SSH key added to authorized_keys
+attack: T1098.004
+user: alice
+# a throwaway key whose private half is deleted at once: it can never be used to log in
+run: mkdir -p ~/.ssh && ssh-keygen -q -t ed25519 -N '' -C purple-test -f /tmp/purple-key && cat /tmp/purple-key.pub >> ~/.ssh/authorized_keys && rm -f /tmp/purple-key /tmp/purple-key.pub
+cleanup: sed -i '/purple-test/d' ~/.ssh/authorized_keys

@@ -1,0 +1,7 @@
+id: P07
+name: Base64-decoded command piped to a shell
+attack: T1059.004
+user: alice
+# decodes to: echo purple-test
+run: echo ZWNobyBwdXJwbGUtdGVzdA== | base64 -d | sh
+cleanup: ""

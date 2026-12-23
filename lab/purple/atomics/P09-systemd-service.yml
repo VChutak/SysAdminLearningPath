@@ -1,0 +1,6 @@
+id: P09
+name: Systemd service created
+attack: T1543.002
+user: root
+run: printf '[Unit]\nDescription=purple-team test\n[Service]\nExecStart=/bin/true\n' > /etc/systemd/system/purple-test.service
+cleanup: rm -f /etc/systemd/system/purple-test.service

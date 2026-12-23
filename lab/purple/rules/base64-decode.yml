@@ -1,0 +1,12 @@
+title: Base64 decoding on the command line
+id: purple-lnx-202
+description: Attackers encode commands to get them past filters and casual readers, then decode and run them. Administrators rarely decode base64 on a server by hand.
+attack: [T1140, T1059.004]
+level: low
+logsource: exec
+detection:
+  selection:
+    exe|endswith: /base64
+    cmdline|re: '\s(-d|--decode)\b'
+  condition: selection
+falsepositives: [Scripts that unpack embedded files, certificate handling]

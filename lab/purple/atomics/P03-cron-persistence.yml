@@ -1,0 +1,6 @@
+id: P03
+name: Cron job created
+attack: T1053.003
+user: root
+run: printf '# purple-team test, harmless\n0 3 * * * root /bin/true\n' > /etc/cron.d/purple-test
+cleanup: rm -f /etc/cron.d/purple-test

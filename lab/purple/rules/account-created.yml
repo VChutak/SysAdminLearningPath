@@ -1,0 +1,11 @@
+title: Local account created
+id: purple-lnx-201
+description: A new local account is a way back in that survives the removal of malware. Servers rarely get new accounts outside configuration management.
+attack: [T1136.001]
+level: medium
+logsource: exec
+detection:
+  selection:
+    exe|endswith: [/useradd, /adduser]
+  condition: selection
+falsepositives: [Configuration management, package scripts that create service accounts]

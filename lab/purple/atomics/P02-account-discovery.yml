@@ -1,0 +1,6 @@
+id: P02
+name: Local account discovery
+attack: T1087.001
+user: alice
+run: cat /etc/passwd > /dev/null; id; getent group sudo
+cleanup: ""

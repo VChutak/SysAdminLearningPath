@@ -1,0 +1,11 @@
+# Rules of engagement for the lab test. scan.sh reads this file and refuses anything
+# outside it. In a real engagement this is a signed document; the file is its summary.
+engagement: PT-LAB-2026-12
+authorised_by: lab owner (you), written approval in engagement-approval.txt
+window: 2026-12-01T00:00 2026-12-31T23:59
+in: 10.88.0.0/24
+out: 10.88.0.1      # network gateway: not ours to test
+out: 10.88.0.5      # our own scanner
+forbid_option: --script     # no NSE scripts (vulnerability, brute-force and DoS categories live there)
+forbid_option: --min-rate   # no forced packet rates
+forbid_option: -T5          # no "insane" timing

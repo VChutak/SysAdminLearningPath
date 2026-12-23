@@ -1,0 +1,6 @@
+id: P06
+name: SUID bit set on a copy of a harmless program
+attack: T1548.001
+user: root
+run: cp /bin/true /tmp/purple-true && chmod u+s /tmp/purple-true
+cleanup: rm -f /tmp/purple-true
