@@ -1,0 +1,146 @@
+/* branch-fw01: a Juniper SRX at the second branch. Made-up lab config. */
+system {
+    host-name branch-fw01;
+    time-zone Europe/Berlin;
+    root-authentication {
+        encrypted-password "$6$labonly$notarealhashnotarealhashnotarealhash"; ## SECRET-DATA
+    }
+    login {
+        user netops {
+            class super-user;
+            authentication {
+                ssh-ed25519 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILabOnlyExampleKeyNotReal netops@automation";
+            }
+        }
+    }
+    services {
+        ssh {
+            root-login deny;
+        }
+        netconf {
+            ssh;
+        }
+    }
+    syslog {
+        host 10.10.99.20 {
+            any notice;
+        }
+    }
+    ntp {
+        server 10.10.99.123;
+    }
+}
+interfaces {
+    ge-0/0/0 {
+        description "WAN - ISP circuit 5531-0098";
+        unit 0 {
+            family inet {
+                address 192.0.2.34/29;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "LAN trunk to branch2-sw01";
+        vlan-tagging;
+        unit 10 {
+            description USERS;
+            vlan-id 10;
+            family inet {
+                address 10.30.10.1/24;
+            }
+        }
+        unit 99 {
+            description MGMT;
+            vlan-id 99;
+            family inet {
+                address 10.30.99.1/24;
+            }
+        }
+    }
+}
+routing-options {
+    static {
+        route 0.0.0.0/0 next-hop 192.0.2.33;
+    }
+}
+security {
+    zones {
+        security-zone untrust {
+            interfaces {
+                ge-0/0/0.0 {
+                    host-inbound-traffic {
+                        system-services {
+                            ike;
+                        }
+                    }
+                }
+            }
+        }
+        security-zone trust {
+            interfaces {
+                ge-0/0/1.10 {
+                    host-inbound-traffic {
+                        system-services {
+                            dhcp;
+                            ping;
+                        }
+                    }
+                }
+                ge-0/0/1.99 {
+                    host-inbound-traffic {
+                        system-services {
+                            ssh;
+                            netconf;
+                            ping;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    policies {
+        from-zone trust to-zone untrust {
+            policy allow-web {
+                match {
+                    source-address any;
+                    destination-address any;
+                    application [ junos-http junos-https junos-dns-udp ];
+                }
+                then {
+                    permit;
+                }
+            }
+            policy deny-rest {
+                match {
+                    source-address any;
+                    destination-address any;
+                    application any;
+                }
+                then {
+                    deny;
+                    log {
+                        session-init;
+                    }
+                }
+            }
+        }
+    }
+    nat {
+        source {
+            rule-set trust-to-untrust {
+                from zone trust;
+                to zone untrust;
+                rule snat-all {
+                    match {
+                        source-address 10.30.10.0/24;
+                    }
+                    then {
+                        source-nat {
+                            interface;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

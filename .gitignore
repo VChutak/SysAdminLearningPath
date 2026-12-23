@@ -19,3 +19,4 @@ lab/soc/cases/
 lab/soc/alerts.json
 lab/edr/tools/
 lab/edr/out/
+__pycache__/

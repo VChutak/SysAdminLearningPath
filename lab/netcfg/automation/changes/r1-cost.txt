@@ -1,0 +1,3 @@
+# Change 2026-117: make the r1-r2 link cost explicit at 10 again
+interface eth-r2
+ ip ospf cost 10

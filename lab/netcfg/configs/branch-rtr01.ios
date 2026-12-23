@@ -1,0 +1,127 @@
+! branch-rtr01: the branch office's router (Cisco IOS XE). Made-up lab config.
+version 17.9
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname branch-rtr01
+!
+boot-start-marker
+boot-end-marker
+!
+vrf definition MGMT
+ address-family ipv4
+ exit-address-family
+!
+logging buffered 64000 informational
+logging host 10.10.99.20 vrf MGMT
+enable algorithm-type scrypt secret 9 $9$labonlyexamplehashnotreal$abcdefghijklmnopqrstuvwxyz0123456789ABCDE
+!
+aaa new-model
+aaa authentication login default group tacacs+ local
+aaa authorization exec default group tacacs+ local
+aaa accounting commands 15 default start-stop group tacacs+
+!
+clock timezone CET 1 0
+ip domain name branch.lab.example
+ip name-server 10.10.20.53
+!
+ip dhcp excluded-address 10.20.10.1 10.20.10.99
+ip dhcp pool USERS
+ network 10.20.10.0 255.255.255.0
+ default-router 10.20.10.1
+ dns-server 10.10.20.53
+ lease 0 8
+!
+username breakglass privilege 15 algorithm-type scrypt secret 9 $9$labonlyexamplehashnotreal$ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210zyxwv
+!
+interface GigabitEthernet0/0/0
+ description WAN - ISP circuit 8812-4471
+ ip address 198.51.100.10 255.255.255.248
+ ip access-group WAN-IN in
+ ip nat outside
+ negotiation auto
+!
+interface GigabitEthernet0/0/1
+ description trunk to branch-sw01 Gi1/0/48
+ no ip address
+ negotiation auto
+!
+interface GigabitEthernet0/0/1.10
+ description USERS
+ encapsulation dot1Q 10
+ ip address 10.20.10.1 255.255.255.0
+ ip nat inside
+!
+interface GigabitEthernet0/0/1.20
+ description PRINTERS
+ encapsulation dot1Q 20
+ ip address 10.20.20.1 255.255.255.0
+ ip access-group PRINTERS-IN in
+ ip nat inside
+!
+interface GigabitEthernet0/0/1.99
+ description MGMT
+ encapsulation dot1Q 99
+ vrf forwarding MGMT
+ ip address 10.20.99.1 255.255.255.0
+!
+interface GigabitEthernet0/0/2
+ description spare
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface Tunnel0
+ description IPsec to HQ
+ ip address 172.16.0.2 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf cost 100
+ tunnel source GigabitEthernet0/0/0
+ tunnel destination 203.0.113.1
+ tunnel mode ipsec ipv4
+ tunnel protection ipsec profile HQ-VPN
+!
+router ospf 1
+ router-id 10.255.20.1
+ passive-interface default
+ no passive-interface Tunnel0
+ network 10.20.10.0 0.0.0.255 area 20
+ network 10.20.20.0 0.0.0.255 area 20
+ network 172.16.0.0 0.0.0.3 area 0
+!
+ip nat inside source list NAT-INSIDE interface GigabitEthernet0/0/0 overload
+ip route 0.0.0.0 0.0.0.0 198.51.100.9 name ISP-DEFAULT
+ip route vrf MGMT 0.0.0.0 0.0.0.0 10.20.99.254
+!
+ip access-list standard NAT-INSIDE
+ 10 permit 10.20.10.0 0.0.0.255
+ 20 permit 10.20.20.0 0.0.0.255
+ip access-list standard VTY-MGMT
+ 10 permit 10.10.99.0 0.0.0.255
+ 20 permit 10.20.99.0 0.0.0.255
+ip access-list extended PRINTERS-IN
+ 10 permit udp 10.20.20.0 0.0.0.255 any eq bootps
+ 20 permit tcp 10.20.20.0 0.0.0.255 host 10.10.20.30 eq 445
+ 30 deny ip any any log
+ip access-list extended WAN-IN
+ 10 permit udp host 203.0.113.1 host 198.51.100.10 eq isakmp
+ 20 permit udp host 203.0.113.1 host 198.51.100.10 eq non500-isakmp
+ 30 permit esp host 203.0.113.1 host 198.51.100.10
+ 35 permit tcp any host 198.51.100.10 established
+ 40 permit icmp any host 198.51.100.10 echo-reply
+ 50 deny ip any any
+!
+snmp-server group MONITOR v3 priv
+snmp-server location Branch office, 2nd floor rack
+!
+ntp server vrf MGMT 10.10.99.123
+!
+line con 0
+ exec-timeout 10 0
+line vty 0 4
+ access-class VTY-MGMT in vrf-also
+ exec-timeout 10 0
+ transport input ssh
+!
+end

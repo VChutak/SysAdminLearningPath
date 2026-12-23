@@ -1,0 +1,25 @@
+# ansible-playbook backup.yml: save every router's running config to
+# /var/lab/ansible-backups/ROUTER.conf.
+- name: Back up running configs
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Make sure the backup directory exists
+      ansible.builtin.file:
+        path: /var/lab/ansible-backups
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Read the running config
+      cisco.ios.ios_command:
+        commands: show running-config
+      register: run
+
+    - name: Save it on the automation server
+      ansible.builtin.copy:
+        content: "{{ run.stdout[0] }}\n"
+        dest: "/var/lab/ansible-backups/{{ inventory_hostname }}.conf"
+        mode: "0600"
+      delegate_to: localhost

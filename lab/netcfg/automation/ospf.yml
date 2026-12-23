@@ -1,0 +1,35 @@
+# ansible-playbook ospf.yml --check --diff   what would change, changing nothing
+# ansible-playbook ospf.yml --diff           make it so
+# The OSPF settings each router must have. Ansible compares them with the
+# running config and sends only the lines that differ.
+- name: OSPF settings from the source of truth
+  hosts: routers
+  gather_facts: false
+  vars:
+    ospf_links:
+      r1: { interface: eth-r2, cost: 10 }
+      r2: { interface: eth-r1, cost: 10 }
+  tasks:
+    - name: Cost on the link between the routers
+      cisco.ios.ios_config:
+        parents: "interface {{ ospf_links[inventory_hostname].interface }}"
+        lines: "ip ospf cost {{ ospf_links[inventory_hostname].cost }}"
+      register: cost
+      notify: save
+
+    - name: No OSPF hellos towards the LAN
+      cisco.ios.ios_config:
+        parents: interface eth-lan
+        lines: ip ospf passive
+      register: passive
+      notify: save
+
+    - name: The lines sent (or, with --check, that would be sent)
+      ansible.builtin.debug:
+        msg: "{{ (cost.updates | default([])) + (passive.updates | default([])) }}"
+      when: cost is changed or passive is changed
+
+  handlers:
+    - name: save
+      cisco.ios.ios_command:
+        commands: write memory

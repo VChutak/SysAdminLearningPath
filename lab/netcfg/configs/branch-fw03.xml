@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<!-- branch-fw03: a pfSense firewall at the fourth branch, excerpt of config.xml. Made-up lab config. -->
+<pfsense>
+	<version>23.3</version>
+	<system>
+		<hostname>branch-fw03</hostname>
+		<domain>branch4.lab.example</domain>
+		<timezone>Europe/Bucharest</timezone>
+		<timeservers>10.10.99.123</timeservers>
+		<ssh>
+			<enable>enabled</enable>
+		</ssh>
+		<webgui>
+			<protocol>https</protocol>
+		</webgui>
+	</system>
+	<interfaces>
+		<wan>
+			<enable></enable>
+			<if>igc0</if>
+			<descr><![CDATA[WAN]]></descr>
+			<ipaddr>dhcp</ipaddr>
+			<blockpriv></blockpriv>
+			<blockbogons></blockbogons>
+		</wan>
+		<lan>
+			<enable></enable>
+			<if>igc1</if>
+			<descr><![CDATA[USERS]]></descr>
+			<ipaddr>10.50.10.1</ipaddr>
+			<subnet>24</subnet>
+		</lan>
+		<opt1>
+			<enable></enable>
+			<if>igc2</if>
+			<descr><![CDATA[CAMERAS]]></descr>
+			<ipaddr>10.50.30.1</ipaddr>
+			<subnet>24</subnet>
+		</opt1>
+	</interfaces>
+	<filter>
+		<rule>
+			<type>pass</type>
+			<interface>lan</interface>
+			<ipprotocol>inet</ipprotocol>
+			<protocol>tcp/udp</protocol>
+			<source><network>lan</network></source>
+			<destination><address>10.10.20.53</address><port>53</port></destination>
+			<descr><![CDATA[USERS to HQ DNS]]></descr>
+		</rule>
+		<rule>
+			<type>pass</type>
+			<interface>lan</interface>
+			<ipprotocol>inet</ipprotocol>
+			<source><network>lan</network></source>
+			<destination><any></any></destination>
+			<descr><![CDATA[USERS to anywhere]]></descr>
+		</rule>
+		<rule>
+			<type>pass</type>
+			<interface>opt1</interface>
+			<ipprotocol>inet</ipprotocol>
+			<protocol>tcp</protocol>
+			<source><network>opt1</network></source>
+			<destination><address>10.10.20.40</address><port>554</port></destination>
+			<descr><![CDATA[CAMERAS to HQ video recorder (RTSP)]]></descr>
+		</rule>
+		<rule>
+			<type>block</type>
+			<interface>opt1</interface>
+			<ipprotocol>inet</ipprotocol>
+			<source><network>opt1</network></source>
+			<destination><any></any></destination>
+			<log></log>
+			<descr><![CDATA[CAMERAS nowhere else]]></descr>
+		</rule>
+		<rule>
+			<type>pass</type>
+			<interface>wan</interface>
+			<ipprotocol>inet</ipprotocol>
+			<protocol>tcp</protocol>
+			<source><any></any></source>
+			<destination><network>wanip</network><port>443</port></destination>
+			<descr><![CDATA[temporary: vendor access to web GUI - remove after go-live]]></descr>
+		</rule>
+	</filter>
+	<nat>
+		<outbound>
+			<mode>automatic</mode>
+		</outbound>
+	</nat>
+</pfsense>

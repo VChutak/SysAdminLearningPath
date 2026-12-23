@@ -1,0 +1,2 @@
+# Change 2026-118: remove the leftover static route from the March outage
+no ip route 192.168.10.0/24 10.40.12.1
