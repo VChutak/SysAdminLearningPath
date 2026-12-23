@@ -1,0 +1,2 @@
+# Nightly backup of /srv/share (see /usr/local/sbin/restic-backup)
+15 1 * * * root /usr/local/sbin/restic-backup

@@ -1,0 +1,58 @@
+# A small office: files01 (file server), loghost (central syslog), backup (restic
+# rest-server in append-only mode) and proxy (the only way out). The internet side
+# holds the attacker's server (drop, reachable as sync.example.net). The attacker logs
+# in through the company VPN, so their address is in the VPN pool (10.79.0.200).
+# files01 runs privileged for systemd: a throwaway lab container, never do this for
+# real workloads.
+name: ir
+networks:
+  lan: {internal: true, ipam: {config: [{subnet: 10.79.0.0/24}]}}
+  inet: {internal: true, ipam: {config: [{subnet: 10.80.0.0/24}]}}
+services:
+  files01:
+    build: {context: ., dockerfile: image/Dockerfile}
+    image: ir-files01:lab
+    hostname: files01
+    container_name: files01
+    privileged: true
+    cgroup: host
+    tmpfs: [/run, /run/lock]
+    volumes: ["/sys/fs/cgroup:/sys/fs/cgroup:rw"]
+    networks: {lan: {ipv4_address: 10.79.0.10}}
+  loghost:
+    image: ir-files01:lab
+    hostname: loghost
+    container_name: loghost
+    entrypoint: ["rsyslogd", "-n", "-f", "/etc/rsyslog-loghost.conf"]
+    volumes: ["./conf/loghost.conf:/etc/rsyslog-loghost.conf:ro", "./logs/loghost:/var/log/remote"]
+    networks: {lan: {ipv4_address: 10.79.0.5}}
+  backup:
+    image: restic/rest-server@sha256:5922067eb6f1ed8a632bc56101677ab4968a3b88a28806423e95ebb5eeecdebb
+    hostname: backup
+    container_name: backup
+    entrypoint: ["rest-server", "--path", "/data", "--listen", ":8000", "--append-only", "--no-auth", "--log", "/logs/access.log"]
+    volumes: ["backup-data:/data", "./logs/backup:/logs"]
+    networks: {lan: {ipv4_address: 10.79.0.20}}
+  proxy:
+    image: ubuntu/squid@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029
+    hostname: proxy
+    container_name: proxy
+    entrypoint: ["squid", "-N", "-f", "/etc/squid/lab.conf"]
+    volumes: ["./conf/squid.conf:/etc/squid/lab.conf:ro", "./logs/proxy:/var/log/squid"]
+    networks: {lan: {ipv4_address: 10.79.0.3}, inet: {ipv4_address: 10.80.0.3}}
+  drop:
+    image: python:3.13-alpine
+    container_name: ir-drop
+    profiles: [attacker]
+    command: ["python", "/drop.py"]
+    volumes: ["./conf/drop.py:/drop.py:ro"]
+    networks: {inet: {ipv4_address: 10.80.0.66, aliases: [sync.example.net]}}
+  attacker:
+    image: ir-files01:lab
+    container_name: ir-attacker
+    hostname: laptop
+    profiles: [attacker]
+    entrypoint: ["sleep", "infinity"]
+    networks: {lan: {ipv4_address: 10.79.0.200}}
+volumes:
+  backup-data:

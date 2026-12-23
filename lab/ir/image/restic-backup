@@ -1,0 +1,8 @@
+#!/bin/sh
+# Nightly backup of the file share to the backup server. The backup server runs in
+# append-only mode: this host can add snapshots but cannot delete or overwrite them.
+export RESTIC_REPOSITORY=rest:http://backup:8000/files01
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+out=$(restic backup --quiet --host files01 --tag nightly /srv/share 2>&1); rc=$?
+[ -n "$out" ] && echo "$out" | logger -t restic-backup
+logger -t restic-backup "backup finished with status $rc"
