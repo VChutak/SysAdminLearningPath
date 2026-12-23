@@ -117,7 +117,7 @@ smbclient -L //127.0.0.1 -U 'CORP\bob'   --option='client use kerberos=off'
 | **LDAP signing required** and **LDAP channel binding** on DCs (enforced by default on new Server 2025 DCs) | LDAP relay, and the relay-to-RBCD and shadow credential chains |
 | **Extended Protection for Authentication** and HTTPS only on AD CS web enrolment, or remove web enrolment | ESC8 |
 | **LLMNR and NBT-NS off**, **WPAD** controlled | Responder-style poisoning |
-| **NTLM audited, then restricted** (NTLMv1 off everywhere; Microsoft is removing NTLMv1 and deprecating NTLM) | Pass-the-hash and relay |
+| **NTLM audited, then restricted** (NTLMv1 off everywhere; Windows 11 24H2 and Server 2025 no longer support it, and NTLM as a whole is deprecated) | Pass-the-hash and relay |
 | **RC4 removed** for Kerberos where possible | Fast Kerberoasting, see [[Kerberos & Kerberos Attacks]] |
 | **Print Spooler off on DCs** and servers that do not print | The printer bug coercion |
 | **AD CS templates reviewed** (no ESC1/ESC4; manager approval for sensitive templates) | Certificate abuse |

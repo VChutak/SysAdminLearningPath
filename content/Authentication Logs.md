@@ -323,11 +323,12 @@ sudo ausearch -m AVC -ts recent          # SELinux denials (also: login problems
 
 - **Permissions:** keep `/var/log/secure` (`0600 root:root`) and `/var/log/auth.log` (`0640 syslog:adm`) as the distribution sets them. They contain usernames, IPs, and sometimes **passwords** (users type their password into the username prompt → `Invalid user <password>`).
 - **Rotation:** `logrotate` (`/etc/logrotate.d/rsyslog` on RHEL, `/etc/logrotate.d/rsyslog` on Ubuntu) rotates them weekly with 4 copies by default; the journal is limited by `SystemMaxUse=` in `journald.conf` (see [[Logs Location]]). Compliance often requires keeping auth logs for 90 days to 1 year: that's done centrally, not on the server.
-- **Central logging:** ship to a log server or SIEM (rsyslog forwarding `authpriv.* @@logserver:514` over TLS, Filebeat/Elastic Agent → [[Elastic Stack]], Promtail/Grafana Alloy → [[Loki]], Splunk, Wazuh). An attacker who gains root can delete local logs; logs already shipped elsewhere survive. Scrub or restrict fields that may contain passwords.
+- **Central logging:** ship to a log server or SIEM (rsyslog forwarding `authpriv.* @@logserver:514` over TLS, Filebeat/Elastic Agent → [[Elastic Stack]], Grafana Alloy → [[Loki]] (Promtail is end of life), Splunk, Wazuh). An attacker who gains root can delete local logs; logs already shipped elsewhere survive. Scrub or restrict fields that may contain passwords.
 - **Reduce brute-force noise and risk:**
   - Key-only SSH (`PasswordAuthentication no`, `PermitRootLogin no` or `prohibit-password`), `AllowGroups`, MFA where needed (see [[SSH & Tunneling|SSH]]).
   - Don't expose SSH to the whole internet: VPN, bastion host, cloud security groups limited to office IPs, or identity-aware proxies (AWS SSM Session Manager, Teleport, Tailscale SSH).
   - **fail2ban** (EPEL on RHEL; apt on Ubuntu) or **sshguard**: they read the auth logs/journal and block IPs with firewall rules after repeated failures.
+  - **OpenSSH 9.8 and later penalise bad clients by themselves** (`PerSourcePenalties`, on by default): an address that keeps failing to log in, or connects without authenticating, is refused for a while. You see it in the log as `drop connection #0 from [203.0.113.5]:51234 on [10.0.0.10]:22 penalty: failed authentication`. RHEL 10, Fedora and Ubuntu 25.04+ have it; Ubuntu 24.04 (OpenSSH 9.6) does not. Check with `sudo sshd -T | grep -i penalt`. Behind a large NAT, many users share one address and can block each other: exempt it with `PerSourcePenaltyExemptList`.
   - Changing the SSH port reduces noise, but isn't security (and on RHEL needs `semanage port -a -t ssh_port_t -p tcp 2222` plus a firewall rule).
 
 ---

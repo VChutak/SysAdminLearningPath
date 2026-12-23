@@ -103,7 +103,7 @@ jq -r 'select(.id==4688) | "\(.time[11:19]) \(.NewProcessName)"' psattack-securi
 
 ## 3. Sysmon
 
-**Sysmon** (System Monitor, from Microsoft Sysinternals) is a free driver and service that writes detailed events to `Microsoft-Windows-Sysmon/Operational`. Most SOCs deploy it on servers and many on workstations; Microsoft has announced Sysmon functionality built into Windows 11 and Windows Server 2025 as an optional feature.
+**Sysmon** (System Monitor, from Microsoft Sysinternals) is a free driver and service that writes detailed events to `Microsoft-Windows-Sysmon/Operational`. Most SOCs deploy it on servers and many on workstations; Windows 11 and Windows Server 2025 also have a built-in Sysmon as an optional feature (Settings, Optional features, or `Dism /Online /Enable-Feature /FeatureName:Sysmon`). It writes to the same log with the same event IDs, still needs a configuration, and cannot run alongside the standalone Sysinternals Sysmon, which must be uninstalled first.
 
 | Sysmon ID | Records | Why analysts care |
 | :--- | :--- | :--- |

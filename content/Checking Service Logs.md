@@ -506,7 +506,7 @@ journalctl --since "14:00" --until "14:15" -o short-iso --no-pager
 | `dmesg` after a reboot ("the error is gone") | `journalctl -k -b -1` | The kernel log of earlier boots is preserved |
 | Volatile journal + rsyslog only | Persistent journal (with size limits) **and/or** rsyslog, plus central shipping | Root-cause analysis after reboots |
 | `StandardOutput=syslog` in old units | Default `journal` | Deprecated since systemd 246 |
-| Each app writing its own log files and rotation | stdout → journal → shipper (Promtail/Grafana Alloy → [[Loki]], Fluent Bit/Vector → Elastic/OpenSearch) | One pipeline, structured metadata |
+| Each app writing its own log files and rotation | stdout → journal → shipper (Grafana Alloy → [[Loki]], Fluent Bit/Vector → Elastic/OpenSearch) | One pipeline, structured metadata |
 | Logs only on the server | **Central logging** (rsyslog forwarding, journal shippers, SIEM) | Logs survive server compromise or loss; correlate across hosts; compliance (NIS2/DORA-style retention and monitoring) |
 | Everyone uses `sudo` to read logs | `systemd-journal` / `adm` groups | Least privilege |
 
@@ -601,7 +601,7 @@ In practice, the stronger control is **shipping logs off the host in real time**
 
 - **rsyslog forwarding**: `*.* @@logserver.example.com:514` (TCP; use TLS in production) in `/etc/rsyslog.d/*.conf`. Classic and universal, and SIEMs accept it.
 - **systemd-journal-upload / systemd-journal-remote**: ship native journal entries (with all fields) to a central journal server over HTTPS.
-- **Agents**: Grafana Alloy/Promtail (→ [[Loki]]), Fluent Bit, Vector, Elastic Agent/Filebeat, and the OpenTelemetry Collector read the journal (`journald` input) and files.
+- **Agents**: Grafana Alloy (→ [[Loki]]; it replaced Promtail, end of life since March 2026), Fluent Bit, Vector, Elastic Agent/Filebeat, and the OpenTelemetry Collector read the journal (`journald` input) and files.
 - **Containers**: Podman can log to the journal (`--log-driver=journald`), and you filter with `CONTAINER_NAME=web`. Kubernetes uses per-container files under `/var/log/pods/`.
 - `journalctl -M <container>` / `--machine=` reads the journal of systemd-nspawn containers and VMs registered with `machinectl`.
 

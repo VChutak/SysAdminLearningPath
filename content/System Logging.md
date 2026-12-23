@@ -276,7 +276,7 @@ global(DefaultNetstreamDriver="gtls" DefaultNetstreamDriverCAFile="/etc/pki/rsys
            StreamDriverPermittedPeers="logs.example.com"
            action.resumeRetryCount="-1" queue.type="LinkedList" queue.filename="fwd_tls" queue.saveOnShutdown="on")
 ```
-Use paths appropriate to your distribution (`/etc/pki/...` on RHEL, `/etc/ssl/...` or `/etc/rsyslog.d/` on Ubuntu). Test with `openssl s_client -connect logs.example.com:6514` ([[Network Troubleshooting]]). Many teams today ship logs with an agent (Fluent Bit, Vector, Promtail, Filebeat) instead; see [[Centralized Logging]].
+Use paths appropriate to your distribution (`/etc/pki/...` on RHEL, `/etc/ssl/...` or `/etc/rsyslog.d/` on Ubuntu). Test with `openssl s_client -connect logs.example.com:6514` ([[Network Troubleshooting]]). Many teams today ship logs with an agent (Fluent Bit, Vector, Grafana Alloy, Filebeat) instead; see [[Centralized Logging]].
 
 ---
 
@@ -392,7 +392,7 @@ journalctl -o json-pretty -n 1                        # all fields of one entry
 | `@host:514` (UDP) forwarding | `omfwd` over TCP with queues, or TLS | No silent loss, confidentiality |
 | Old `$ActionQueue...` directives and `$template` | `action(... queue.* ...)` and `template(...)` (RainerScript) | Clearer, supported syntax |
 | Only text files and `grep` | `journalctl` structured queries plus central indexing | Faster, field-aware |
-| Logs scattered per host | Central pipeline: **Fluent Bit / Vector / Promtail → Loki, Elasticsearch/OpenSearch, Splunk, Graylog, CloudWatch** | Search, retention, alerts ([[Centralized Logging]]) |
+| Logs scattered per host | Central pipeline: **Fluent Bit / Vector / Grafana Alloy → Loki, Elasticsearch/OpenSearch, Splunk, Graylog, CloudWatch** | Search, retention, alerts ([[Centralized Logging]]) |
 | `-/var/log/file` leading dash | Plain path (async writing is the default behaviour now) | Obsolete syntax |
 | `logger` used only for testing | `logger` in scripts with tags and `--journald` fields; structured JSON logging in apps | Traceable automation |
 | Custom `local0..local7` conventions for every app | Match by program name, or log JSON to the journal/stdout | Facilities are few and shared |

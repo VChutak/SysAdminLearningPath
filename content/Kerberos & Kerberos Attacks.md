@@ -136,7 +136,7 @@ python3 roast.py $HOME/bob.ccache words.txt
 
 - **Group Managed Service Accounts (gMSA)**, and on Windows Server 2025 **delegated Managed Service Accounts (dMSA)**: AD sets and rotates a 120-character random password. Kerberoasting them is pointless.
 - For accounts that must stay normal users: 25+ random characters, rotated, and no admin rights.
-- Disable RC4 across the domain once nothing needs it (Microsoft is phasing RC4 out of Kerberos in current Windows releases).
+- Disable RC4 across the domain once nothing needs it. Since the 2026 Windows updates (CVE-2026-20833) domain controllers default to AES-only for accounts without explicit encryption types; KDCSVC events 201 and 205 in the System log show what still asks for RC4, and an account that still gets RC4 tickets had it allowed on purpose in `msDS-SupportedEncryptionTypes`.
 
 **Practice:**
 

@@ -537,7 +537,7 @@ Host certificates (`ssh-keygen -s host_ca -h ...` plus `@cert-authority` in `kno
 Review `/var/log/secure|auth.log` for `Accepted`, `Failed`, `Invalid user`; use `last`, `lastb`, `who -a`; `LogLevel VERBOSE` shows the key fingerprint used; forward logs to a central system ([[Centralized Logging]]). Alert on logins from new IPs, root attempts and unusual forwarding.
 
 ### A7. Hardening reference points
-Disable unused features (`X11Forwarding no`, `AllowAgentForwarding no`, `PermitTunnel no`), lower `MaxStartups`, use `AllowUsers`/`AllowGroups`, restrict by source network (firewall plus `Match Address`), keep OpenSSH patched, and benchmark with CIS/STIG profiles (`oscap` on RHEL).
+Disable unused features (`X11Forwarding no`, `AllowAgentForwarding no`, `PermitTunnel no`), lower `MaxStartups`, keep OpenSSH 9.8+'s `PerSourcePenalties` on (the default; exempt big NAT ranges with `PerSourcePenaltyExemptList`), use `AllowUsers`/`AllowGroups`, restrict by source network (firewall plus `Match Address`), keep OpenSSH patched, and benchmark with CIS/STIG profiles (`oscap` on RHEL).
 
 ---
 
