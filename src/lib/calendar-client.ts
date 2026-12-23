@@ -50,7 +50,9 @@ function build(data: CalData, s: State, t: number) {
     const p2 = S.schedule(units, now, { ...st, hours: pace.hoursEq }, t);
     projected = S.milestones(p2, units, data.exams, st.goal);
   }
-  return { st, units, now, plan, ms, pace, t, from, started, todayPlan, slotDone, next, projected, dayStart };
+  // nothing ticked and no note started: a first visit, not a learner who fell behind
+  const fresh = !Object.values(s.checks).some((c) => c.d) && !Object.values(s.notes).some((n) => n.s !== 'none');
+  return { st, units, now, plan, ms, pace, t, from, started, todayPlan, slotDone, next, projected, dayStart, fresh };
 }
 
 /** The calendar for the current progress, cached until progress, settings or the day change. */
@@ -71,6 +73,7 @@ export function paceText(cal: Cal): { short: string; long: string; tone: 'ahead'
     const n = cal.st.start - cal.t;
     return { short: `Starts in ${n} day${n === 1 ? '' : 's'}`, long: `Your calendar starts on ${fmtDay(cal.st.start, { weekday: 'long', day: 'numeric', month: 'long' })}. Anything you do before then puts you ahead.`, tone: 'wait' };
   }
+  if (cal.fresh) return { short: 'Ready to start', long: 'Nothing ticked yet, so the dates assume you start today. Tick the tasks in your first note as you go and your pace shows here.', tone: 'wait' };
   const d = Math.round(p.diffDays);
   const done = `${fmtMin(p.actual)} of new material done since the start, ${fmtMin(p.expected)} planned by today`;
   if (d >= 1) return { short: `${d} study day${d === 1 ? '' : 's'} ahead`, long: `${done}. The plan has moved the rest earlier.`, tone: 'ahead' };

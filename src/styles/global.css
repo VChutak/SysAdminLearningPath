@@ -2086,3 +2086,18 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
   .search-page .pagefind-ui__result-link { display: inline-block; padding-block: var(--space-1-5); }
 }
 .ex-routes tr.ex-dim td { opacity: 0.45; }
+
+/* dashboard: folded calendar sections and the goal under the headline date */
+.cal-fold { margin-top: var(--space-6); }
+.cal-fold > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); list-style-position: outside; }
+.cal-fold > summary .cal-sub { margin: 0; display: inline; }
+.cal-fold > summary .muted { font-size: var(--fs-sm); }
+.cal-fold[open] > summary { margin-bottom: var(--space-3); }
+.cal-fold .cal-mhead { margin-top: 0; }
+.cal-hero-date.late { color: var(--md-tertiary); }
+.cal-hero-main .cal-goal { padding-top: 0; border-top: 0; color: var(--md-on-surface); font-size: var(--fs-md); }
+.cal-hero-main .cal-goal .btn-text { margin-left: 0; }
+.prob-more { margin-top: var(--space-2); }
+.cal-tl-label.multi { align-items: flex-start; text-align: left; }
+.cal-tl-row { display: flex; gap: var(--space-1); align-items: baseline; }
+.cal-tl-row.exam b { color: var(--md-tertiary); }

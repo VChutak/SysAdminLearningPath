@@ -277,7 +277,7 @@ const freshCount = checked.length - stale.length;
     heat.addEventListener('click', (e) => showTip((e.target as HTMLElement).closest('.cell')));
 
     /* ---------- plan ---------- */
-    type Item = { icon: string; title: string; sub: string; href: string; cta: string; done?: boolean; links?: [string, string][] };
+    type Item = { icon: string; title: string; sub: string; href: string; cta: string; done?: boolean; idle?: boolean; links?: [string, string][] };
     const ICONS: Record<string, string> = {};
     document.querySelectorAll<HTMLTemplateElement>('template[data-icon]').forEach((t) => (ICONS[t.dataset.icon!] = t.innerHTML));
 
@@ -315,6 +315,8 @@ const freshCount = checked.length - stale.length;
         href: '/mix/',
         cta: mixDue || rr.length || !studiedToday ? 'Start' : 'Open',
         done: !mixDue && !rr.length && studiedToday,
+        // nothing due and nothing started: a session would be empty, so Continue skips it
+        idle: !mixDue && !rr.length && !studiedToday && !Object.values(s.notes).some((n) => n.s !== 'none'),
         links: [['Flashcards', '/review/'], ['Drill', `/drill/?mode=${(Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(dueBy).sort((a, b) => b[1] - a[1])[0][0] : 'cmd')}`]],
       });
 
@@ -439,7 +441,7 @@ const freshCount = checked.length - stale.length;
     function renderPlan(s: State) {
       const items = plan(s);
       // one button for when you only have a few minutes: the first thing not done yet
-      const first = items.find((i) => !i.done);
+      const first = items.find((i) => !i.done && !i.idle) || items.find((i) => !i.done);
       const go = $('go-next') as HTMLAnchorElement;
       go.hidden = !first;
       if (first) {
@@ -681,24 +683,25 @@ const freshCount = checked.length - stale.length;
         $('problems').innerHTML = '<p class="muted">Nothing stands out yet. Items show up here once you have missed them twice.</p>';
         return;
       }
+      // the top 3 of each list stay visible; the rest fold away so the dashboard stays short
+      const fold = (items: string[], cls: string, what: string) =>
+        `<ul class="${cls}">${items.slice(0, 3).join('')}</ul>${items.length > 3 ? `<details class="heat-table prob-more"><summary>Show ${items.length - 3} more ${what}</summary><ul class="${cls}">${items.slice(3).join('')}</ul></details>` : ''}`;
       $('problems').innerHTML =
         (pn.length
-          ? `<h3 class="wk-h">Notes to revisit</h3><ul class="prob-notes">${pn
+          ? `<h3 class="wk-h">Notes to revisit</h3>${fold(pn
               .map(
                 (x) =>
                   `<li><a href="${esc(x.note.url)}">${esc(x.note.title)}</a><span class="muted">${[x.misses ? plural(x.misses, 'miss').replace('misss', 'misses') : '', x.exp != null ? `explained ${x.exp}%` : ''].filter(Boolean).join(', ')}</span>${x.note.cards ? `<a class="btn-text prob-act" href="/review/?note=${x.note.slug}">Its cards</a>` : ''}</li>`,
-              )
-              .join('')}</ul>`
+              ), 'prob-notes', pn.length - 3 === 1 ? 'note' : 'notes')}`
           : '') +
         (rows.length
-          ? `<h3 class="wk-h">Items you keep missing</h3><ul class="prob-items">${rows
+          ? `<h3 class="wk-h">Items you keep missing</h3>${fold(rows
               .map(
                 (r) =>
                   `<li><span class="prob-kind">${r.label}</span><a class="prob-text" href="${esc(r.url)}">${esc(r.text.length > 160 ? r.text.slice(0, 157) + '...' : r.text)}</a><span class="muted prob-meta">missed ${r.c.lapses}x${r.c.cm ? `, ${r.c.cm} when sure` : ''}${r.note ? ` · ${esc(r.note.title)}` : ''}</span>${
                     r.label === 'Flashcard' && r.note?.file && cardText?.get(r.id) ? `<button type="button" class="btn-text prob-act" data-rewrite="${esc(r.id)}" title="Let the tutor rewrite this card so it is easier to learn">Rewrite</button>` : ''
                   }</li>`,
-              )
-              .join('')}</ul>`
+              ), 'prob-items', rows.length - 3 === 1 ? 'item' : 'items')}`
           : '');
     }
 

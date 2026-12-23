@@ -18,8 +18,9 @@ import Icon from './Icon.astro';
   <section class="cal-hero" id="cal-hero" aria-label="Your progress"><p class="muted">Working out your calendar…</p></section>
   <p class="cal-note" id="cal-note" hidden></p>
 
+  <details class="cal-fold" id="cal-month-d">
+  <summary><h3 class="cal-sub">Month by month</h3><span class="muted">each day's session, and what you did each week</span></summary>
   <div class="dash-head cal-mhead">
-    <h3 class="cal-sub">Month by month</h3>
     <div class="row-btns cal-nav">
       <button class="icon-btn" id="cal-prev" type="button" aria-label="Previous month"><span class="cal-flip"><Icon name="chevronRight" size={22} /></span></button>
       <span class="cal-month" id="cal-month" aria-live="polite"></span>
@@ -30,12 +31,15 @@ import Icon from './Icon.astro';
   <p class="muted cal-hint">Pick a day to see its session, or a week number for that week's plan and what you did.</p>
   <div class="cal-grid" id="cal-grid"></div>
   <div class="cal-day" id="cal-day" aria-live="polite"></div>
+  </details>
 
-  <h3 class="cal-sub">Milestones</h3>
+  <details class="cal-fold" id="cal-ms-d">
+  <summary><h3 class="cal-sub">Milestones</h3><span class="muted" id="cal-ms-next"></span></summary>
   <ol class="cal-ms" id="cal-ms"></ol>
   <details class="heat-table">
     <summary>Spine by spine</summary>
     <ol class="cal-ms small" id="cal-spines"></ol>
+  </details>
   </details>
 
 
@@ -95,15 +99,25 @@ import Icon from './Icon.astro';
       const share = total ? done / total : 0;
       const sess = Math.round(sessionMinutes(cal.st));
       const n = cal.st.days.length;
+      // your goal date is the real target, so its status sits right under the date
+      const gap = Number.isFinite(core.day) && Number.isFinite(target) ? core.day - target : NaN;
+      const span = (days: number) => (days >= 61 ? `${(days / 30.44).toFixed(1)} months` : `${Math.round(days / 7)} week${Math.round(days / 7) === 1 ? '' : 's'}`);
       let goal: string;
-      if (need == null) goal = `<span>${target < cal.from ? 'Pick a goal date after today and the start date.' : `Your goal of ${short(target)} is not reachable even at ${MAX_HOURS} h a week. Pick a later date.`}</span>`;
-      else if (need <= cal.st.hours + 0.05) goal = `<span><b>Goal ${short(target)}: on track.</b> It takes ${hrs(need)} h a week; you plan ${cal.st.hours}.</span>`;
-      else goal = `<span><b>Goal ${short(target)}: needs ${hrs(need)} h a week</b>, about ${Math.round((need * 60) / n)} min a session on your ${n} study day${n === 1 ? '' : 's'}. You plan ${cal.st.hours}.</span><button class="btn-text" type="button" id="cal-use" data-h="${Math.round(need * 10) / 10}">Use ${hrs(need)} h a week</button>`;
+      let late = false;
+      if (need == null) {
+        late = true;
+        goal = target < cal.from ? 'Pick a goal date after today and the start date (Plan settings).' : `<b>Your goal of ${short(target)} is out of reach</b> even at ${MAX_HOURS} h a week. Pick a later date in Plan settings.`;
+      } else if (need <= cal.st.hours + 0.05) goal = `<b>On track for your goal of ${short(target)}</b>${gap < -6 ? `, with ${span(-gap)} to spare` : ''}. It takes ${hrs(need)} h a week; you plan ${cal.st.hours}.`;
+      else {
+        late = true;
+        goal = `<b>${span(Math.max(1, gap))} after your goal of ${short(target)}.</b> To make it: ${hrs(need)} h a week, about ${Math.round((need * 60) / n)} min a session on your ${n} study day${n === 1 ? '' : 's'}. <button class="btn-text" type="button" id="cal-use" data-h="${Math.round(need * 10) / 10}">Use ${hrs(need)} h a week</button>`;
+      }
       $('cal-hero').innerHTML = `
         <div class="cal-hero-top">
           <div class="cal-hero-main">
             <div class="kpi-label">Job-ready core done on</div>
-            <div class="cal-hero-date">${when(core.day)}</div>
+            <div class="cal-hero-date${late ? ' late' : ''}">${when(core.day)}</div>
+            <p class="cal-goal">${goal}</p>
             <div class="muted">${months(cal, core.day)}, at ${cal.st.hours} h a week (${sess} min a session, ${n} day${n === 1 ? '' : 's'} a week)${all ? `. Everything in the plan: ${short(all)}` : ''}.</div>
           </div>
           <div class="cal-pace ${pt.tone}"><span class="kpi-label">Pace</span><b>${esc(pt.short)}</b><span class="muted">${esc(pt.long)}</span></div>
@@ -112,8 +126,7 @@ import Icon from './Icon.astro';
         <div class="cal-done">
           <div class="cal-done-l"><span><b>${Math.round(share * 100)}%</b> of the job-ready core done</span><span class="muted">${Math.round(done / 60)} h of ${Math.round(total / 60)} h of study</span></div>
           <span class="pbar"><i style="width:${pct(share)}"></i></span>
-        </div>
-        <p class="cal-goal">${goal}</p>`;
+        </div>`;
       drawTimeline(cal);
       document.getElementById('cal-use')?.addEventListener('click', (e) => {
         setPref('cal-hours', (e.currentTarget as HTMLElement).dataset.h!);
@@ -150,48 +163,82 @@ import Icon from './Icon.astro';
       const t1 = Math.max(t0 + 1, ...ms.map((m) => m.day));
       const x = (d: number) => ((Math.max(t0, Math.min(t1, d)) - t0) / (t1 - t0)) * W;
       type Item = { d: number; kind: string; label: string; date: string; today?: boolean };
+      // on a phone the date is shortened to month and year, so it still fits under the label
+      const dateOf = (d: number) => (narrow ? fmtDay(d, { month: 'short', year: 'numeric' }) : short(d));
       const items: Item[] = [
-        { d: cal.st.start, kind: 'start', label: 'Start', date: short(cal.st.start) },
-        ...ms.map((m) => ({ d: m.day, kind: m.kind, label: m.label, date: short(m.day) })),
-        { d: cal.t, kind: 'today', label: 'Today', date: short(cal.t), today: true },
+        { d: cal.st.start, kind: 'start', label: 'Start', date: dateOf(cal.st.start) },
+        ...ms.map((m) => ({ d: m.day, kind: m.kind, label: m.label, date: dateOf(m.day) })),
+        { d: cal.t, kind: 'today', label: 'Today', date: dateOf(cal.t), today: true },
       ].sort((a, b) => a.d - b.d);
-      // lanes: 0 is right under the line, 1 right above it, then further out; first that fits wins
-      const LANE_H = narrow ? 22 : 36;
-      const lanes: number[][] = []; // per lane, the [left, right] spans taken
-      const placed = items.map((it) => {
-        const w = Math.ceil(Math.max(textW(it.label, true), narrow ? 0 : textW(it.date, false))) + 12;
-        const left = Math.max(0, Math.min(W - w, x(it.d) - w / 2));
+      // milestones whose dots nearly touch share one label, one line per milestone, because
+      // no lane can give each of them a stem that does not cross the other's label
+      type Group = { x: number; kind: string; today?: boolean; members: Item[] };
+      const groups: Group[] = [];
+      for (const it of items) {
+        const xi = x(it.d);
+        const g = groups[groups.length - 1];
+        if (g && !it.today && !g.today && xi - g.x < (narrow ? 30 : 14)) g.members.push(it);
+        else groups.push({ x: xi, kind: it.kind, today: it.today, members: [it] });
+      }
+      // lanes: 0 is right under the line, 1 right above it, then further out (even lanes below,
+      // odd lanes above). The first lane that fits wins. A label must not cover another label or
+      // another item's stem, and its own stem must not cross a label in the lanes nearer the line.
+      const LINE = narrow ? 15 : 16;
+      type Lane = { labels: [number, number][]; stems: [number, number][]; h: number };
+      const lanes: Lane[] = [];
+      const laneAt = (i: number) => (lanes[i] ||= { labels: [], stems: [], h: 0 });
+      const free = (spans: [number, number][], l: number, r: number) => spans.every(([a2, b2]) => r <= a2 || l >= b2);
+      const placed = groups.map((g) => {
+        const multi = g.members.length > 1;
+        // one milestone: name over date; several: "name  date" on one line each
+        const w = Math.ceil(Math.max(...g.members.map((m) => (multi ? textW(m.label, true) + textW(m.date, false) + 6 : Math.max(textW(m.label, true), textW(m.date, false)))))) + 12;
+        const h = (multi ? g.members.length : 2) * LINE + 4;
+        const left = Math.max(0, Math.min(W - w, g.x - w / 2));
+        const stem: [number, number] = [g.x - 3, g.x + 3];
+        const fits = (i: number) => free(laneAt(i).labels, left, left + w) && free(laneAt(i).stems, left, left + w);
+        const clearStem = (i: number) => {
+          for (let k = i - 2; k >= 0; k -= 2) if (!free(laneAt(k).labels, stem[0], stem[1])) return false;
+          return true;
+        };
+        // a lane where the label fits and the stem crosses nothing; if every lane near the line is
+        // blocked (common on a phone), the first lane where the label fits
         let lane = 0;
-        for (; ; lane++) {
-          const taken = (lanes[lane] ||= []);
-          if (taken.every(([l, r]) => left + w <= l || left >= r)) {
-            taken.push([left, left + w]);
-            break;
-          }
-        }
-        return { ...it, x: x(it.d), left, w, lane };
+        while (lane < 8 && !(fits(lane) && clearStem(lane))) lane++;
+        if (lane === 8) for (lane = 0; !fits(lane); lane++);
+        const L = laneAt(lane);
+        L.labels.push([left, left + w]);
+        L.h = Math.max(L.h, h);
+        for (let k = lane - 2; k >= 0; k -= 2) laneAt(k).stems.push(stem);
+        return { ...g, left, w, h, lane, multi };
       });
-      const below = (lane: number) => lane % 2 === 0;
-      const depth = (lane: number) => Math.floor(lane / 2);
-      const maxBelow = Math.max(0, ...placed.filter((p) => below(p.lane)).map((p) => depth(p.lane) + 1));
-      const maxAbove = Math.max(0, ...placed.filter((p) => !below(p.lane)).map((p) => depth(p.lane) + 1));
       const GAP = 14; // between the line and the nearest labels
-      const lineY = maxAbove * LANE_H + GAP + 4;
-      const H = lineY + 4 + GAP + maxBelow * LANE_H;
+      const SEP = 6; // between lanes
+      const offset = (lane: number) => {
+        let o = 0;
+        for (let k = lane - 2; k >= 0; k -= 2) if (laneAt(k).h) o += laneAt(k).h + SEP;
+        return o;
+      };
+      const sideH = (parity: number) => lanes.reduce((a, L, i) => (i % 2 === parity && L.h ? a + L.h + SEP : a), 0);
+      const lineY = sideH(1) + GAP + 4;
+      const H = lineY + 4 + GAP + sideH(0);
       const html = placed
         .map((p) => {
-          const dn = depth(p.lane);
-          const top = below(p.lane) ? lineY + 4 + GAP + dn * LANE_H : lineY - 4 - GAP - (dn + 1) * LANE_H;
-          const stemTop = below(p.lane) ? lineY : top + LANE_H - 4;
-          const stemH = below(p.lane) ? top - lineY + 2 : lineY - stemTop;
-          return `<span class="cal-tl-stem ${p.kind}" style="left:${p.x}px;top:${stemTop}px;height:${stemH}px"></span>
-            ${p.today ? '' : `<span class="cal-tl-dot ${p.kind}" style="left:${p.x}px;top:${lineY}px"></span>`}
-            <span class="cal-tl-label ${p.kind}" style="left:${p.left}px;top:${top}px;width:${p.w}px"><b>${esc(p.label)}</b>${narrow ? '' : `<span>${p.date}</span>`}</span>`;
+          const below = p.lane % 2 === 0;
+          const top = below ? lineY + 4 + GAP + offset(p.lane) : lineY - 4 - GAP - offset(p.lane) - p.h;
+          const stemTop = below ? lineY : top + p.h - 2;
+          const stemH = below ? top - lineY + 2 : lineY - stemTop;
+          const text = p.multi
+            ? p.members.map((m) => `<span class="cal-tl-row ${m.kind}"><b>${esc(m.label)}</b> <span>${m.date}</span></span>`).join('')
+            : `<b>${esc(p.members[0].label)}</b><span>${p.members[0].date}</span>`;
+          const dots = p.today ? '' : p.members.map((m) => `<span class="cal-tl-dot ${m.kind}" style="left:${x(m.d)}px;top:${lineY}px"></span>`).join('');
+          return `<span class="cal-tl-stem ${p.kind}" style="left:${p.x}px;top:${stemTop}px;height:${stemH}px"></span>${dots}
+            <span class="cal-tl-label ${p.kind}${p.multi ? ' multi' : ''}" style="left:${p.left}px;top:${top}px;width:${p.w}px">${text}</span>`;
         })
         .join('');
+      const all = placed.flatMap((p) => p.members);
       box.style.height = `${H}px`;
       box.setAttribute('role', 'img');
-      box.setAttribute('aria-label', `Timeline: ${placed.map((p) => `${p.label} ${p.date}`).join(', ')}`);
+      box.setAttribute('aria-label', `Timeline: ${all.map((p) => `${p.label} ${p.date}`).join(', ')}`);
       box.innerHTML = `<div class="cal-line-track" style="top:${lineY - 4}px"><i style="width:${(x(cal.t) / W) * 100}%"></i></div>${html}`;
     }
     let rz = 0;
@@ -214,6 +261,8 @@ import Icon from './Icon.astro';
       };
       const main = cal.ms.filter((m) => m.kind !== 'spine').sort((a, b) => (Number.isFinite(a.day) ? a.day : 1e9) - (Number.isFinite(b.day) ? b.day : 1e9));
       $('cal-ms').innerHTML = main.map(row).join('');
+      const nx = main.find((m) => Number.isFinite(m.day) && m.day > cal.t);
+      $('cal-ms-next').textContent = nx ? `next: ${nx.label}, ${short(nx.day)}` : '';
       $('cal-spines').innerHTML = cal.ms.filter((m) => m.kind === 'spine').map(row).join('');
     }
     for (const id of ['cal-ms', 'cal-spines'])
@@ -288,7 +337,13 @@ import Icon from './Icon.astro';
       picked = null;
       render();
     }
+    for (const id of ['cal-month-d', 'cal-ms-d']) {
+      const d = $(id) as HTMLDetailsElement;
+      d.open = localStorage.getItem(id) === '1';
+      d.addEventListener('toggle', () => localStorage.setItem(id, d.open ? '1' : '0'));
+    }
     function pick(d: number, scroll: boolean) {
+      ($('cal-month-d') as HTMLDetailsElement).open = true;
       picked = d;
       week = null;
       month = firstOfMonth(d);
