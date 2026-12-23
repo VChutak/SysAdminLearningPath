@@ -1997,6 +1997,15 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .ex-fw-move .ico { width: 1em; height: 1em; vertical-align: -0.15em; fill: currentColor; }
 .ex-fw-add { margin: var(--space-2) 0; }
 .ex-fw-pol[hidden] { display: none; }
+/* OSPF path chooser */
+.ex-os-svg line.os-down { stroke: var(--md-error); stroke-dasharray: 6 5; }
+.ex-os-svg rect.os-cost { fill: var(--md-surface); stroke: var(--md-outline-variant); }
+.ex-os-svg .os-end rect { stroke: var(--md-primary); stroke-width: 2; }
+.ex-os-out .ex-out { margin: var(--space-2) 0 0; white-space: pre; overflow-x: auto; }
+.ex-os-steps { padding-left: var(--space-5); }
+.explore[data-explore="ospf"] .ex-field { max-width: 100%; min-width: 0; }
+.explore[data-explore="ospf"] .ex-field select { max-width: 100%; min-width: 0; }
+.ex-os-steps li { margin: var(--space-1) 0; }
 /* VLAN frame tracer */
 .ex-vt-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: var(--space-2) 0; }
 .ex-vt-svg line { stroke: var(--md-outline-variant); stroke-width: 2; }

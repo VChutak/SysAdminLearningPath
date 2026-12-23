@@ -622,8 +622,138 @@ function fwExplorer(el: HTMLElement) {
   load(0);
 }
 
+/* =====================================================================
+   ospf: SPF (Dijkstra) step by step, cost, reference bandwidth, ECMP
+   ===================================================================== */
+
+type OLink = { a: number; b: number; bw: number; cost: string; up: boolean };
+const OPOS: Record<number, [number, number]> = { 1: [70, 40], 2: [70, 190], 3: [300, 40], 4: [300, 190], 5: [510, 115] };
+const BWS: [number, string][] = [[100, '100M'], [1000, '1G'], [10000, '10G'], [40000, '40G'], [100000, '100G']];
+const LAN_BW = 10000;
+const OL = (a: number, b: number, bw: number, cost = ''): OLink => ({ a, b, bw, cost, up: true });
+const OSPF_PRESETS: { label: string; ref: number; src: number; dst: number; links: () => OLink[]; say: string }[] = [
+  { label: 'The lab triangle', ref: 100000, src: 2, dst: 3, links: () => [OL(1, 2, 10000), OL(1, 3, 10000), OL(2, 3, 10000, '50')],
+    say: 'The routers from lab/ospf: 10 Gbit/s links cost 10 with FRR\'s 100 Gbit/s reference, and r2-r3 is set to 50. r2 reaches r3\'s LAN through r1.' },
+  { label: 'A link fails', ref: 100000, src: 2, dst: 3, links: () => { const l = [OL(1, 2, 10000), OL(1, 3, 10000), OL(2, 3, 10000, '50')]; l[0].up = false; return l; },
+    say: 'r1-r2 is down. SPF runs again and the expensive direct link, the backup all along, carries the traffic.' },
+  { label: 'Default reference bandwidth', ref: 100, src: 1, dst: 5, links: () => [OL(1, 3, 100), OL(3, 5, 100), OL(1, 2, 10000), OL(2, 4, 10000), OL(4, 5, 10000)],
+    say: 'Cisco\'s default reference is 100 Mbit/s, so a 100 Mbit/s link and a 10 Gbit/s link both cost 1. OSPF picks the path with fewer hops: the slow one. Switch the reference to 100 Gbit/s.' },
+  { label: 'Equal-cost paths', ref: 100000, src: 1, dst: 4, links: () => [OL(1, 2, 10000), OL(2, 4, 10000), OL(1, 3, 10000), OL(3, 4, 10000), OL(3, 5, 10000), OL(4, 5, 10000)],
+    say: 'Two paths with the same total cost: OSPF installs both next hops and spreads flows across them (ECMP). Give one link a manual cost to steer the traffic.' },
+];
+
+function spf(links: OLink[], ref: number, src: number) {
+  const autoCost = (bw: number) => Math.max(1, Math.floor(ref / bw));
+  const cost = (l: OLink) => (/^\d+$/.test(l.cost.trim()) && Number(l.cost) > 0 ? Math.min(65535, Number(l.cost)) : autoCost(l.bw));
+  const nodes = [...new Set(links.flatMap((l) => [l.a, l.b]).concat(src))].sort();
+  const dist: Record<number, number> = {}; const prev: Record<number, number[]> = {};
+  nodes.forEach((n) => { dist[n] = Infinity; prev[n] = []; });
+  dist[src] = 0;
+  const done = new Set<number>(); const steps: string[] = [];
+  while (done.size < nodes.length) {
+    const open = nodes.filter((n) => !done.has(n) && dist[n] < Infinity);
+    if (!open.length) break;
+    const u = open.reduce((x, y) => (dist[y] < dist[x] ? y : x));
+    done.add(u);
+    const upd: string[] = [];
+    for (const l of links) {
+      if (!l.up || (l.a !== u && l.b !== u)) continue;
+      const v = l.a === u ? l.b : l.a;
+      if (done.has(v)) continue;
+      const nd = dist[u] + cost(l);
+      if (nd < dist[v]) { upd.push(`r${v}: ${dist[v] === Infinity ? 'unknown' : dist[v]} &rarr; ${nd}`); dist[v] = nd; prev[v] = [u]; }
+      else if (nd === dist[v]) { upd.push(`r${v}: ${nd} again, a second equal path`); prev[v].push(u); }
+      else upd.push(`r${v}: ${nd} is worse than ${dist[v]}, ignored`);
+    }
+    steps.push(`<b>r${u}</b> is closest of the open routers (${dist[u]}): it is now final. ${upd.length ? 'Through it: ' + upd.join('; ') + '.' : 'No neighbours left to improve.'}`);
+  }
+  // all equal-cost paths to a node
+  const paths = (n: number): number[][] => (n === src ? [[src]] : prev[n].flatMap((p) => paths(p).map((x) => [...x, n])));
+  return { dist, paths, cost, autoCost, lanCost: autoCost(LAN_BW), steps };
+}
+
+function ospfExplorer(el: HTMLElement) {
+  let links: OLink[] = []; let ref = 100000; let src = 2; let dst = 3;
+  el.innerHTML = `
+    <div class="ex-head">OSPF path chooser <span class="muted">change bandwidths, costs and the reference, take links down, and watch SPF choose</span></div>
+    <div class="ex-seg ex-presets" role="group" aria-label="Scenarios">${OSPF_PRESETS.map((p, i) => `<button type="button" data-i="${i}">${esc(p.label)}</button>`).join('')}</div>
+    <p class="ex-note ex-os-say"></p>
+    <div class="ex-row">
+      <label class="ex-field">from <select data-o="src">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}">r${n}</option>`).join('')}</select></label>
+      <label class="ex-field">to the LAN of <select data-o="dst">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}">r${n} (192.168.${n}.0/24)</option>`).join('')}</select></label>
+      <label class="ex-field">reference bandwidth <select data-o="ref"><option value="100">100 Mbit/s (Cisco default)</option><option value="10000">10 Gbit/s</option><option value="100000">100 Gbit/s (FRR default)</option></select></label>
+    </div>
+    <svg class="ex-vt-svg ex-os-svg" viewBox="0 0 580 230" role="img" aria-label="OSPF topology"></svg>
+    <div class="ex-os-out" aria-live="polite"></div>
+    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg"><thead><tr><th>Link</th><th>Up</th><th>Bandwidth</th><th>Manual cost</th><th>Cost used</th></tr></thead><tbody class="ex-os-links"></tbody></table></div>
+    <p class="ex-step-h">SPF on r<span class="ex-os-me"></span>, step by step</p>
+    <ol class="ex-os-steps"></ol>
+    <p class="ex-note muted">Every router runs this on the same map. Costs here are the same in both directions; on real routers each side sets its own interface cost, and each router's LAN interface adds its cost at the end (10 Gbit/s here).</p>`;
+  const o = (k: string) => el.querySelector<HTMLSelectElement>(`[data-o="${k}"]`)!;
+  const btns = [...el.querySelectorAll<HTMLButtonElement>('.ex-presets [data-i]')];
+  const edited = () => { btns.forEach((b) => b.classList.remove('on')); el.querySelector('.ex-os-say')!.textContent = ''; };
+  function linkTable() {
+    const r = spf(links, ref, src);
+    el.querySelector('.ex-os-links')!.innerHTML = links.map((l, i) => `<tr data-l="${i}"><td><code>r${l.a} - r${l.b}</code></td>
+      <td><input type="checkbox" data-k="up" ${l.up ? 'checked' : ''} aria-label="r${l.a}-r${l.b} up"></td>
+      <td><select data-k="bw">${BWS.map(([v, t]) => `<option value="${v}"${v === l.bw ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+      <td><input type="text" data-k="cost" value="${esc(l.cost)}" placeholder="auto" aria-label="r${l.a}-r${l.b} manual cost"></td>
+      <td class="ex-os-c">${r.cost(l)}</td></tr>`).join('');
+    el.querySelectorAll<HTMLElement>('.ex-os-links tr').forEach((tr) => {
+      const l = links[Number(tr.dataset.l)];
+      tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((x) => x.addEventListener(x.dataset.k === 'cost' ? 'input' : 'change', () => {
+        if (x.dataset.k === 'up') l.up = (x as HTMLInputElement).checked; else if (x.dataset.k === 'bw') l.bw = Number(x.value); else l.cost = x.value;
+        edited(); render();
+      }));
+    });
+  }
+  function render() {
+    o('src').value = String(src); o('dst').value = String(dst); o('ref').value = String(ref);
+    const r = spf(links, ref, src);
+    el.querySelectorAll<HTMLElement>('.ex-os-links tr').forEach((tr) => { tr.querySelector('.ex-os-c')!.textContent = String(r.cost(links[Number(tr.dataset.l)])); });
+    const reach = r.dist[dst] !== undefined && r.dist[dst] < Infinity;
+    const ps = reach ? r.paths(dst) : [];
+    const onPath = new Set(ps.flatMap((p) => p.slice(1).map((n, i) => [Math.min(n, p[i]), Math.max(n, p[i])].join('-'))));
+    const used = new Set(links.flatMap((l) => [l.a, l.b]).concat(src, dst));
+    el.querySelector('.ex-os-svg')!.innerHTML = links.map((l) => {
+      const [x1, y1] = OPOS[l.a], [x2, y2] = OPOS[l.b]; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${!l.up ? 'os-down' : onPath.has(`${l.a}-${l.b}`) ? 'vt-on' : ''}"/>
+        <rect x="${mx - 17}" y="${my - 9}" width="34" height="16" rx="4" class="os-cost"/><text x="${mx}" y="${my + 3}" class="${l.up ? '' : 'vt-sub'}">${l.up ? r.cost(l) : 'down'}</text>`;
+    }).join('') + [...used].map((n) => { const [x, y] = OPOS[n]; return `<g class="vt-sw${n === src || n === dst ? ' os-end' : ''}"><rect x="${x - 34}" y="${y - 16}" width="68" height="32" rx="6"/><text x="${x}" y="${y - 1}">r${n}</text><text x="${x}" y="${y + 10}" class="vt-sub">${r.dist[n] === undefined || r.dist[n] === Infinity ? 'unreachable' : `distance ${r.dist[n]}`}</text></g>`; }).join('');
+    const flags: { level: string; text: string }[] = [];
+    if (src === dst) flags.push({ level: 'ok', text: `192.168.${dst}.0/24 is r${dst}'s own LAN: a connected route, no OSPF needed.` });
+    else if (!reach) flags.push({ level: 'bad', text: `r${dst} is unreachable from r${src}: no path of working links. OSPF removes the route and traffic to 192.168.${dst}.0/24 follows a default route, or is dropped.` });
+    else {
+      const total = r.dist[dst] + r.lanCost;
+      flags.push({ level: 'ok', text: `Best cost to 192.168.${dst}.0/24 is <b>${total}</b> (${r.dist[dst]} to reach r${dst}, plus ${r.lanCost} for its LAN interface). ${ps.length > 1 ? `<b>${ps.length} equal-cost paths</b>: ${ps.map((p) => p.map((n) => 'r' + n).join(' &rarr; ')).join(' and ')}. Both next hops are installed and flows are spread between them (ECMP).` : `Path: ${ps[0].map((n) => 'r' + n).join(' &rarr; ')}.`}` });
+      const slow = links.filter((l) => l.up && onPath.has(`${l.a}-${l.b}`) && l.bw < Math.max(...links.filter((x) => x.up).map((x) => x.bw)));
+      const flat = links.some((l) => l.up && l.bw > ref);
+      if (flat) flags.push({ level: 'warn', text: `Links faster than the ${ref >= 1000 ? ref / 1000 + ' Gbit/s' : ref + ' Mbit/s'} reference all get cost 1, so OSPF cannot tell them apart and counts hops instead.${slow.length ? ` The chosen path uses a slower ${BWS.find(([v]) => v === slow[0].bw)![1]} link.` : ''} Set the same higher reference on every router (<code>auto-cost reference-bandwidth 100000</code>).` });
+      const nh = [...new Set(ps.map((p) => p[1]))];
+      const route = nh.map((h, i) => `${i ? '  ' : 'O>* '}${i ? ' '.repeat(`192.168.${dst}.0/24 [110/${total}]`.length) : `192.168.${dst}.0/24 [110/${total}]`} via 10.0.${Math.min(src, h)}${Math.max(src, h)}.${h}, to-r${h}, weight 1`).join('\n');
+      flags.push({ level: '', text: `The route r${src} installs, as <code>show ip route ospf</code> shows it:<pre class="ex-out">${route}</pre>` });
+    }
+    el.querySelector('.ex-os-out')!.innerHTML = `<ul class="ex-we-flags">${flags.map((x) => `<li class="${x.level}"><b>${ico(x.level === 'bad' ? 'close' : x.level === 'warn' ? 'priority' : x.level === 'ok' ? 'check' : 'circle')}</b> <span>${x.text}</span></li>`).join('')}</ul>`;
+    el.querySelector('.ex-os-me')!.textContent = String(src);
+    el.querySelector('.ex-os-steps')!.innerHTML = r.steps.map((t) => `<li>${t}</li>`).join('');
+  }
+  const load = (i: number) => {
+    const pr = OSPF_PRESETS[i];
+    links = pr.links(); ref = pr.ref; src = pr.src; dst = pr.dst;
+    btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+    el.querySelector('.ex-os-say')!.textContent = pr.say;
+    linkTable(); render();
+  };
+  btns.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.i))));
+  o('src').addEventListener('change', () => { src = Number(o('src').value); edited(); render(); });
+  o('dst').addEventListener('change', () => { dst = Number(o('dst').value); edited(); render(); });
+  o('ref').addEventListener('change', () => { ref = Number(o('ref').value); edited(); render(); });
+  load(0);
+}
+
 export const NET_WIDGETS: Record<string, (el: HTMLElement, args: string[], data: string) => void> = {
   vlantrace: vlanTraceExplorer,
   acl: aclExplorer,
   fwrules: fwExplorer,
+  ospf: ospfExplorer,
 };

@@ -104,6 +104,11 @@ O>* 192.168.3.0/24 [110/30] via 10.0.12.1, to-r1, weight 1, 00:00:42
 
 r1 also has `default-information originate`: it advertises a default route into OSPF because it has one from its provider (BGP). That is how r2 and r3 learn the way to the internet.
 
+Before you change a cost in the lab, try it here. The path chooser runs SPF the way every router does: it makes the closest router final, updates its neighbours' distances, and repeats. Start with the lab triangle, then take a link down, switch the reference bandwidth, and give a link a manual cost.
+
+```explore ospf
+```
+
 **Practice:**
 - [ ] Predict r2's path to `192.168.3.0/24`, confirm with `docker compose exec r2 traceroute -I -n -s 192.168.2.1 192.168.3.1`, then remove the cost on r2 with `./v.sh r2 'conf t' 'interface to-r3' 'no ip ospf cost'` and trace again
 - [ ] Check which interfaces are passive with `./v.sh r1 'show ip ospf interface'`
