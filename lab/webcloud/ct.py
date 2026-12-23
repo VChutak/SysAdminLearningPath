@@ -49,10 +49,12 @@ def cmd_timeline(text=""):
         if text in e["userIdentity"].get("arn", "") + e["userIdentity"].get("invokedBy", ""):
             rp = e.get("requestParameters") or {}
             detail = rp.get("bucketName") or rp.get("Host", "")
+            if rp.get("roleArn"):
+                detail = rp["roleArn"].rsplit("/", 1)[1][:30] + " -> " + rp.get("roleSessionName", "")
             if rp.get("key"):
                 detail += "/" + rp["key"]
             w = who(e).rsplit("/", 1)[-1] if e["userIdentity"].get("type") == "AssumedRole" else who(e)
-            print(f"{t(e)}  {w[:20]:<20} {e['eventSource'].split('.')[0]:<4} {e['eventName']:<14} {detail[:48]}")
+            print(f"{t(e)}  {w[:20]:<20} {e['eventSource'].split('.')[0]:<4} {e['eventName']:<14} {detail[:56]}")
 
 def cmd_hunt():
     roles = [e for e in ev if e["userIdentity"].get("type") == "AssumedRole"]
