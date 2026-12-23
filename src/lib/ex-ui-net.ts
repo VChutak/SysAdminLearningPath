@@ -410,7 +410,220 @@ function aclExplorer(el: HTMLElement) {
   load(0);
 }
 
+/* =====================================================================
+   fwrules: one rule list, three platforms, a test matrix, reorder rules
+   ===================================================================== */
+
+type Iface = 'any' | 'lan' | 'guest' | 'srv' | 'wan';
+type FwRule = { action: 'accept' | 'drop' | 'reject'; iface: Iface; proto: 'any' | 'tcp' | 'udp' | 'icmp'; src: string; dst: string; port: string; state: 'any' | 'new' | 'est'; log: boolean; note: string };
+type FwPkt = { name: string; iface: Exclude<Iface, 'any'>; proto: 'tcp' | 'udp' | 'icmp'; src: string; dst: string; port: number; state: 'new' | 'est'; expect: 'allow' | 'block' };
+type Platform = 'pfsense' | 'mikrotik' | 'nftables';
+
+const NETS: Record<string, string> = { lan: '10.10.10.0/24 (staff)', guest: '10.10.50.0/24 (guests)', srv: '10.10.20.0/24 (servers)', wan: 'internet' };
+const R = (action: FwRule['action'], iface: Iface, proto: FwRule['proto'], src: string, dst: string, port: string, state: FwRule['state'], note: string, log = false): FwRule => ({ action, iface, proto, src, dst, port, state, log, note });
+const MATRIX: FwPkt[] = [
+  { name: 'staff laptop to a website', iface: 'lan', proto: 'tcp', src: '10.10.10.21', dst: '93.184.215.14', port: 443, state: 'new', expect: 'allow' },
+  { name: 'staff laptop to the file server', iface: 'lan', proto: 'tcp', src: '10.10.10.21', dst: '10.10.20.5', port: 445, state: 'new', expect: 'allow' },
+  { name: 'guest phone to a website', iface: 'guest', proto: 'tcp', src: '10.10.50.33', dst: '93.184.215.14', port: 443, state: 'new', expect: 'allow' },
+  { name: 'guest phone to the internal DNS', iface: 'guest', proto: 'udp', src: '10.10.50.33', dst: '10.10.20.53', port: 53, state: 'new', expect: 'allow' },
+  { name: 'guest phone to the file server', iface: 'guest', proto: 'tcp', src: '10.10.50.33', dst: '10.10.20.5', port: 445, state: 'new', expect: 'block' },
+  { name: 'website replying to the laptop', iface: 'wan', proto: 'tcp', src: '93.184.215.14', dst: '10.10.10.21', port: 51544, state: 'est', expect: 'allow' },
+  { name: 'internet scanner to the file server SSH', iface: 'wan', proto: 'tcp', src: '203.0.113.9', dst: '10.10.20.5', port: 22, state: 'new', expect: 'block' },
+];
+const GOOD = (): FwRule[] => [
+  R('accept', 'any', 'any', 'any', 'any', '', 'est', 'replies to allowed connections'),
+  R('accept', 'guest', 'udp', '10.10.50.0/24', '10.10.20.53/32', '53', 'new', 'guests may use the internal DNS'),
+  R('drop', 'guest', 'any', '10.10.50.0/24', '10.10.0.0/16', '', 'any', 'guests never reach internal networks', true),
+  R('accept', 'guest', 'any', '10.10.50.0/24', 'any', '', 'new', 'guests to the internet'),
+  R('accept', 'lan', 'any', '10.10.10.0/24', 'any', '', 'new', 'staff to anywhere'),
+  R('drop', 'any', 'any', 'any', 'any', '', 'any', 'everything else', true),
+];
+const FW_PRESETS: { label: string; platform: Platform; policy: 'accept' | 'drop'; rules: () => FwRule[]; say: string }[] = [
+  { label: 'A working guest network', platform: 'nftables', policy: 'drop', rules: GOOD, say: 'Narrow rules first, broad ones after, a final drop. Every packet in the matrix gets the expected result.' },
+  { label: 'Broad rule on top', platform: 'nftables', policy: 'drop', rules: () => { const r = GOOD(); const g = r.splice(3, 1)[0]; r.splice(1, 0, g); return r; }, say: '"Guests to the internet" was added above the guest drop. Its destination is any, which includes the internal networks.' },
+  { label: 'Forgot the replies', platform: 'nftables', policy: 'drop', rules: () => GOOD().slice(1), say: 'A stateless habit on a stateful firewall: no rule lets replies back in. Requests leave, answers are dropped. Switch the platform to pfSense and see why its users would never notice.' },
+  { label: 'MikroTik without a final drop', platform: 'mikrotik', policy: 'accept', rules: () => GOOD().slice(0, -1), say: 'RouterOS accepts anything that no rule in the chain matched. Remove the last drop and the internet can reach the server network.' },
+];
+
+const cidr = (c: string): Addr | null => {
+  const t = c.trim().toLowerCase();
+  if (!t || t === 'any') return { a: 0, w: 0xffffffff, text: 'any' };
+  const m = t.match(/^([\d.]+)(?:\/(\d+))?$/);
+  if (!m) return null;
+  const a = ip2n(m[1]); const len = m[2] === undefined ? 32 : Number(m[2]);
+  if (isNaN(a) || len > 32) return null;
+  const w = len === 0 ? 0xffffffff : (2 ** (32 - len) - 1) >>> 0;
+  return { a: (a & ~w) >>> 0, w, text: t };
+};
+const portRange = (p: string): Range | null => {
+  const t = p.trim();
+  if (!t || t === 'any') return ANY;
+  const m = t.match(/^(\d+)(?:-(\d+))?$/);
+  return m ? [Number(m[1]), Number(m[2] ?? m[1])] : null;
+};
+function fwMatch(r: FwRule, k: FwPkt): string | null {
+  if (r.iface !== 'any' && r.iface !== k.iface) return `arrives on ${k.iface}, not ${r.iface}`;
+  if (r.proto !== 'any' && r.proto !== k.proto) return `${k.proto}, not ${r.proto}`;
+  const s = cidr(r.src), d = cidr(r.dst), pr = portRange(r.port);
+  if (!s || !d || !pr) return 'rule has an error';
+  if (!inAddr(s, ip2n(k.src))) return `source not in ${r.src}`;
+  if (!inAddr(d, ip2n(k.dst))) return `destination not in ${r.dst}`;
+  if (r.proto !== 'any' && r.proto !== 'icmp' && !inPort(pr, k.port)) return `port ${k.port} not ${r.port}`;
+  if (r.state !== 'any' && r.state !== k.state) return r.state === 'est' ? 'not a reply' : 'not a new connection';
+  return null;
+}
+function fwShadow(rules: FwRule[], j: number) {
+  const b = rules[j];
+  for (let i = 0; i < j; i++) {
+    const a = rules[i];
+    if (a.iface !== 'any' && a.iface !== b.iface) continue;
+    if (a.proto !== 'any' && a.proto !== b.proto) continue;
+    const as = cidr(a.src), bs = cidr(b.src), ad = cidr(a.dst), bd = cidr(b.dst), ap = portRange(a.port), bp = portRange(b.port);
+    if (!as || !bs || !ad || !bd || !ap || !bp) continue;
+    if (!covers(as, bs) || !covers(ad, bd)) continue;
+    if (a.proto !== 'any' && a.proto !== 'icmp' && !coversPort(ap, bp)) continue;
+    if (a.state !== 'any' && a.state !== b.state) continue;
+    return i;
+  }
+  return -1;
+}
+function fwEval(rules: FwRule[], k: FwPkt, platform: Platform, policy: 'accept' | 'drop') {
+  if (platform === 'pfsense' && k.state === 'est') return { verdict: 'allow' as const, by: -2, how: 'state table: a reply to a connection a rule allowed passes before any rule is read' };
+  for (let i = 0; i < rules.length; i++) {
+    if (platform === 'pfsense' && rules[i].state === 'est') continue; // pfSense has no such rule; the state table does it
+    if (fwMatch(rules[i], k) === null) return { verdict: rules[i].action === 'accept' ? ('allow' as const) : ('block' as const), by: i, how: '' };
+  }
+  const def = platform === 'pfsense' ? 'drop' : platform === 'mikrotik' ? 'accept' : policy;
+  return { verdict: def === 'accept' ? ('allow' as const) : ('block' as const), by: -1, how: platform === 'pfsense' ? 'default deny: pfSense blocks what no rule passed' : platform === 'mikrotik' ? 'no rule matched, and RouterOS accepts by default' : `chain policy ${policy}` };
+}
+function fwConfig(rules: FwRule[], platform: Platform, policy: string) {
+  const lines: string[] = [];
+  if (platform === 'nftables') {
+    lines.push('table inet filter {', '  chain forward {', `    type filter hook forward priority 0; policy ${policy};`);
+    for (const r of rules) {
+      const p: string[] = [];
+      if (r.iface !== 'any') p.push(`iifname "${r.iface}"`);
+      if (r.src !== 'any') p.push(`ip saddr ${r.src}`);
+      if (r.dst !== 'any') p.push(`ip daddr ${r.dst}`);
+      if (r.proto !== 'any') p.push(r.port && r.proto !== 'icmp' ? `${r.proto} dport ${r.port}` : `meta l4proto ${r.proto}`);
+      if (r.state === 'est') p.push('ct state established,related'); else if (r.state === 'new') p.push('ct state new');
+      if (r.log) p.push(`log prefix "fw ${r.action}: "`);
+      p.push(r.action, `comment "${r.note}"`);
+      lines.push('    ' + p.join(' '));
+    }
+    lines.push('  }', '}');
+  } else if (platform === 'mikrotik') {
+    lines.push('/ip firewall filter');
+    for (const r of rules) {
+      const p = [`add chain=forward action=${r.action}`];
+      if (r.state === 'est') p.push('connection-state=established,related'); else if (r.state === 'new') p.push('connection-state=new');
+      if (r.iface !== 'any') p.push(`in-interface=${r.iface}`);
+      if (r.src !== 'any') p.push(`src-address=${r.src}`);
+      if (r.dst !== 'any') p.push(`dst-address=${r.dst}`);
+      if (r.proto !== 'any') p.push(`protocol=${r.proto}`);
+      if (r.port && r.proto !== 'any' && r.proto !== 'icmp') p.push(`dst-port=${r.port}`);
+      if (r.log) p.push('log=yes');
+      p.push(`comment="${r.note}"`);
+      lines.push(p.join(' '));
+    }
+  } else {
+    lines.push('Interface  #  Action  Proto  Source            Destination       Port   Description');
+    const groups: Iface[] = ['any', 'lan', 'guest', 'srv', 'wan'];
+    for (const g of groups) {
+      rules.filter((r) => r.iface === g && r.state !== 'est' && !(r.action !== 'accept' && r.iface === 'any' && r.src === 'any' && r.dst === 'any' && r.proto === 'any')).forEach((r, n) => {
+        lines.push(`${(g === 'any' ? 'Floating' : g.toUpperCase()).padEnd(10)} ${String(n + 1).padEnd(2)} ${(r.action === 'accept' ? 'pass' : r.action === 'drop' ? 'block' : 'reject').padEnd(7)} ${(r.proto === 'any' ? '*' : r.proto).padEnd(6)} ${r.src.padEnd(17)} ${r.dst.padEnd(17)} ${(r.port || '*').padEnd(6)} ${r.note}${r.log ? ' [log]' : ''}`);
+      });
+    }
+    if (rules.some((r) => r.action !== 'accept' && r.iface === 'any' && r.src === 'any' && r.dst === 'any' && r.proto === 'any')) lines.push('(the final drop-everything rule is not written: pfSense\'s default deny does that job)');
+    lines.push('(replies: handled by the state table, no rule needed)', '(no match on an interface: blocked by the default deny)');
+  }
+  return lines.join('\n');
+}
+
+function fwExplorer(el: HTMLElement) {
+  let rules = GOOD();
+  let platform: Platform = 'nftables';
+  let policy: 'accept' | 'drop' = 'drop';
+  el.innerHTML = `
+    <div class="ex-head">Firewall rule-order tester <span class="muted">reorder or edit the rules and watch the test matrix</span></div>
+    <div class="ex-seg ex-presets" role="group" aria-label="Scenarios">${FW_PRESETS.map((p, i) => `<button type="button" data-i="${i}">${esc(p.label)}</button>`).join('')}</div>
+    <p class="ex-note ex-fw-say"></p>
+    <div class="ex-row">
+      <div class="ex-seg ex-fw-plat" role="group" aria-label="Platform"><button type="button" data-pl="nftables">nftables</button><button type="button" data-pl="mikrotik">MikroTik</button><button type="button" data-pl="pfsense">pfSense</button></div>
+      <label class="ex-field ex-fw-pol">chain policy <select><option>drop</option><option>accept</option></select></label>
+    </div>
+    <p class="ex-note muted">Networks: ${Object.entries(NETS).map(([k, v]) => `<code>${k}</code> ${v}`).join(', ')}.</p>
+    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg ex-fw-rules"><thead><tr><th>#</th><th>Action</th><th>In</th><th>Proto</th><th>Source</th><th>Destination</th><th>Port</th><th>State</th><th>Description</th><th></th></tr></thead><tbody></tbody></table></div>
+    <button type="button" class="ex-fw-add">Add a rule</button>
+    <div class="ex-fw-out" aria-live="polite"></div>
+    <p class="ex-we-title"><b>As configured on this platform</b></p>
+    <pre class="ex-out ex-fw-conf"></pre>`;
+  const tbody = el.querySelector<HTMLElement>('.ex-fw-rules tbody')!;
+  const presetBtns = [...el.querySelectorAll<HTMLButtonElement>('.ex-presets [data-i]')];
+  const polSel = el.querySelector<HTMLSelectElement>('.ex-fw-pol select')!;
+  const sel = (k: string, v: string, opts: [string, string][]) => `<select data-f="${k}">${opts.map(([o, l]) => `<option value="${o}"${o === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const edited = () => { presetBtns.forEach((b) => b.classList.remove('on')); el.querySelector('.ex-fw-say')!.textContent = ''; };
+  function table() {
+    tbody.innerHTML = rules.map((r, i) => `<tr data-r="${i}">
+      <td>${i + 1}</td>
+      <td>${sel('action', r.action, [['accept', 'accept'], ['drop', 'drop'], ['reject', 'reject']])}</td>
+      <td>${sel('iface', r.iface, [['any', 'any'], ['lan', 'lan'], ['guest', 'guest'], ['srv', 'srv'], ['wan', 'wan']])}</td>
+      <td>${sel('proto', r.proto, [['any', 'any'], ['tcp', 'tcp'], ['udp', 'udp'], ['icmp', 'icmp']])}</td>
+      <td><input type="text" data-f="src" value="${esc(r.src)}" aria-label="rule ${i + 1} source"></td>
+      <td><input type="text" data-f="dst" value="${esc(r.dst)}" aria-label="rule ${i + 1} destination"></td>
+      <td><input type="text" data-f="port" value="${esc(r.port)}" placeholder="any" ${r.proto === 'tcp' || r.proto === 'udp' ? '' : 'disabled'} aria-label="rule ${i + 1} port"></td>
+      <td>${sel('state', r.state, [['any', 'any'], ['new', 'new'], ['est', 'reply']])}</td>
+      <td class="ex-fw-note">${esc(r.note)}</td>
+      <td class="ex-fw-move"><button type="button" data-m="-1" aria-label="move rule ${i + 1} up" ${i ? '' : 'disabled'}>up</button><button type="button" data-m="1" aria-label="move rule ${i + 1} down" ${i < rules.length - 1 ? '' : 'disabled'}>down</button><button type="button" data-m="x" aria-label="delete rule ${i + 1}">${ico('close')}</button></td></tr>`).join('');
+    tbody.querySelectorAll<HTMLElement>('tr').forEach((tr) => {
+      const i = Number(tr.dataset.r);
+      tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-f]').forEach((x) => x.addEventListener('change', () => {
+        (rules[i] as any)[x.dataset.f!] = x.value.trim() || (x.dataset.f === 'port' ? '' : 'any');
+        edited(); if (x.dataset.f === 'proto') table(); render();
+      }));
+      tr.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.m === 'x') rules.splice(i, 1);
+        else { const j = i + Number(b.dataset.m); [rules[i], rules[j]] = [rules[j], rules[i]]; }
+        edited(); table(); render();
+      }));
+    });
+  }
+  function render() {
+    el.querySelectorAll<HTMLButtonElement>('.ex-fw-plat button').forEach((b) => b.classList.toggle('on', b.dataset.pl === platform));
+    el.querySelector<HTMLElement>('.ex-fw-pol')!.hidden = platform !== 'nftables';
+    polSel.value = policy;
+    const bad = rules.map((r, i) => (!cidr(r.src) || !cidr(r.dst) || !portRange(r.port) ? i : -1)).filter((i) => i >= 0);
+    const res = MATRIX.map((k) => ({ k, ...fwEval(rules, k, platform, policy) }));
+    const wrong = res.filter((r) => r.verdict !== r.k.expect);
+    const flags: { level: string; text: string }[] = [];
+    flags.push(wrong.length ? { level: 'bad', text: `${wrong.length} of ${MATRIX.length} test packets get the wrong result: ${wrong.map((w) => esc(w.k.name)).join('; ')}.` } : { level: 'ok', text: `All ${MATRIX.length} test packets get the expected result. This matrix is how you check a rule change: not with one ping.` });
+    bad.forEach((i) => flags.push({ level: 'bad', text: `Rule ${i + 1} has an address or port this tester cannot read (use any, 10.10.50.0/24, a single address, 443 or 1000-2000).` }));
+    rules.forEach((_, j) => { const i = fwShadow(rules, j); if (i >= 0 && !(platform === 'pfsense' && rules[i].state === 'est')) flags.push({ level: 'warn', text: `Rule ${j + 1} ("${esc(rules[j].note)}") can never match: rule ${i + 1} above it catches all of its traffic.` }); });
+    if (platform === 'mikrotik' && !rules.some((r) => r.action !== 'accept' && r.iface === 'any' && r.src === 'any' && r.dst === 'any' && r.proto === 'any' && r.state === 'any')) flags.push({ level: 'warn', text: 'No final drop rule: RouterOS accepts whatever the chain did not match. Add one at the end.' });
+    if (platform === 'nftables' && policy === 'accept') flags.push({ level: 'warn', text: 'Chain policy accept: anything no rule matches passes. With policy drop, a forgotten rule fails closed instead.' });
+    if (platform === 'pfsense') flags.push({ level: 'ok', text: 'pfSense keeps a state table: replies to allowed connections pass automatically, so it has no "reply" rule (rules marked reply are ignored here). Rules are grouped by the interface where traffic arrives.' });
+    el.querySelector('.ex-fw-out')!.innerHTML = `<ul class="ex-we-flags">${flags.map((x) => `<li class="${x.level}"><b>${ico(x.level === 'bad' ? 'close' : x.level === 'warn' ? 'priority' : 'circle')}</b> ${x.text}</li>`).join('')}</ul>
+      <div class="ex-we-wrap"><table class="ex-we-tab"><thead><tr><th>Test packet</th><th>Expected</th><th>Result</th><th>Decided by</th></tr></thead><tbody>
+      ${res.map((r) => `<tr class="ex-lv-${r.verdict === r.k.expect ? 'ok' : 'bad'}"><td>${esc(r.k.name)}<br><span class="muted"><code>${r.k.iface}</code> ${r.k.proto} ${r.k.src} &rarr; ${r.k.dst}:${r.k.port}${r.k.state === 'est' ? ' (reply)' : ''}</span></td><td>${r.k.expect}</td><td><b>${r.verdict}</b></td><td>${r.by >= 0 ? `rule ${r.by + 1}: ${esc(rules[r.by].note)}` : esc(r.how)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    el.querySelector('.ex-fw-conf')!.textContent = fwConfig(rules, platform, policy);
+  }
+  const load = (i: number) => {
+    const pr = FW_PRESETS[i];
+    rules = pr.rules(); platform = pr.platform; policy = pr.policy;
+    presetBtns.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+    el.querySelector('.ex-fw-say')!.textContent = pr.say;
+    table(); render();
+  };
+  presetBtns.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.i))));
+  el.querySelectorAll<HTMLButtonElement>('.ex-fw-plat button').forEach((b) => b.addEventListener('click', () => { platform = b.dataset.pl as Platform; render(); }));
+  polSel.addEventListener('change', () => { policy = polSel.value as 'accept' | 'drop'; edited(); render(); });
+  el.querySelector('.ex-fw-add')!.addEventListener('click', () => { rules.push(R('accept', 'lan', 'tcp', 'any', 'any', '', 'new', 'new rule')); edited(); table(); render(); });
+  load(0);
+}
+
 export const NET_WIDGETS: Record<string, (el: HTMLElement, args: string[], data: string) => void> = {
   vlantrace: vlanTraceExplorer,
   acl: aclExplorer,
+  fwrules: fwExplorer,
 };

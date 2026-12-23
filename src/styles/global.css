@@ -1988,6 +1988,15 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .note-body .explore .ex-acl-pkt input[type=text] { width: 9em; }
 .note-body .explore .ex-acl-pkt input[type=number] { width: 6.5em; }
 .ex-acl-pkt [hidden] { display: none; }
+/* Firewall rule-order tester */
+.ex-fw-rules td { white-space: nowrap; }
+.ex-fw-rules td.ex-fw-note { white-space: normal; min-width: 8em; }
+.note-body .explore .ex-fw-rules input[type=text] { width: 7.5em; }
+.ex-fw-move button, .ex-fw-add { font: inherit; font-size: var(--fs-2xs); padding: var(--space-0-5) var(--space-2); margin-right: var(--space-1); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: none; color: var(--md-on-surface); cursor: pointer; }
+.ex-fw-move button:disabled { opacity: 0.35; cursor: default; }
+.ex-fw-move .ico { width: 1em; height: 1em; vertical-align: -0.15em; fill: currentColor; }
+.ex-fw-add { margin: var(--space-2) 0; }
+.ex-fw-pol[hidden] { display: none; }
 /* VLAN frame tracer */
 .ex-vt-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: var(--space-2) 0; }
 .ex-vt-svg line { stroke: var(--md-outline-variant); stroke-width: 2; }

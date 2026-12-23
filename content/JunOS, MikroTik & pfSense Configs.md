@@ -220,6 +220,11 @@ When you move between vendors, translate the idea, not the words:
 | Undo a bad change | `reload in`, `configure replace` | `commit confirmed`, `rollback` | Safe Mode | config history |
 | Show the config | `show running-config` | `show configuration \| display set` | `/export` | Backup & Restore, config.xml |
 
+The same list behaves differently on each platform: pfSense passes replies through its state table, RouterOS accepts what no rule matched, nftables does what the chain policy says. The tester below shows one rule list as all three, and checks it against a matrix of seven packets with the expected result for each. Move rules up and down, delete the final drop, switch platforms, and watch which packets change.
+
+```explore fwrules
+```
+
 **Practice:**
 - [ ] Fill in the table for one more idea: "allow SSH to the device only from the management network"
 - [ ] Compare the default for traffic between two networks with no rule on each platform
