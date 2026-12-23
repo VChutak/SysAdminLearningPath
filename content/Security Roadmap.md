@@ -10,7 +10,7 @@ verified: 2026-12-18
 
 
 > [!info] The third track
-> Cybersecurity, from the defender's side first: the jobs most people enter through are SOC analyst and security-minded sysadmin roles. Like DevOps, it builds on the [[Linux Roadmap]]: you defend systems you understand. Planned spines are outlines; [[S01 - Security Foundations]], [[S02 - Windows Endpoint & Server Security]], [[S03 - Active Directory & Entra ID]], [[S04 - Network Security Monitoring]], [[S05 - SIEM & Detection Engineering]], [[S06 - SOC Operations]], [[S07 - Endpoint Detection & Threat Hunting]], [[S08 - Vulnerability Management]], [[S09 - Web & Cloud Security]], [[S10 - Incident Response & Forensics]], [[S11 - AI-Enabled Attacks]] and [[S12 - AI in the Blue Team]] are written.
+> Cybersecurity, from the defender's side first: the jobs most people enter through are SOC analyst and security-minded sysadmin roles. Like DevOps, it builds on the [[Linux Roadmap]]: you defend systems you understand. All thirteen spines, from [[S01 - Security Foundations]] to [[S13 - Offensive Basics for Defenders]], are written, each around a lab you run yourself.
 
 ## How this track works
 
