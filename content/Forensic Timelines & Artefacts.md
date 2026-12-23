@@ -87,6 +87,11 @@ Merged and sorted, the lab's story reads top to bottom: a failed login, then a s
 
 Real timelines are huge, so you narrow by window (`--from`/`--to`) and by text (`--grep`), anchoring on something you already know (the login time) and expanding outward. The lab compresses one night into seconds, so events share a second; on a real host the gaps between stages are part of the evidence (how long were they in before they acted?).
 
+Real incidents mix sources that write time differently: a web log with an offset, syslog with no year and no zone, a firewall in UTC, a cloud audit log in JSON. The builder below puts the sample's lines into one UTC order. Tick "sort by the clock as written" to see the story fall apart when time zones are ignored, and look at the gap after the sudo line.
+
+```explore timeline
+```
+
 **Practice:**
 - [ ] Run `python3 timeline.py --from 03:58 --to 04:02` and narrate the incident from it in your own words
 - [ ] Re-run with `--logs-only` and list what you lose without the filesystem half

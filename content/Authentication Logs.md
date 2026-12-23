@@ -201,6 +201,11 @@ sudo loginctl terminate-session 42  # kick a session (or: sudo pkill -KILL -u al
 >
 > - [ ] Lab `auth-bruteforce` passed
 
+The reader below explains auth log lines one at a time and counts failures per source address. Try the samples, then paste lines from your own lab VM (`sudo journalctl -u ssh -o short-iso --since today` on Ubuntu, `-u sshd` on RHEL, or `sudo tail -n 50 /var/log/auth.log`); nothing leaves the page.
+
+```explore authlog
+```
+
 **Practice:**
 
 - [ ] Log in with a key, then match the logged `SHA256:` fingerprint with `ssh-keygen -lf ~/.ssh/authorized_keys`

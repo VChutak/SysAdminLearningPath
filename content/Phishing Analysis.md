@@ -103,6 +103,11 @@ dig +short txt selector1._domainkey.example.com
 
 Since 2024, Google and Yahoo require SPF, DKIM and DMARC from bulk senders, so most large companies now publish DMARC; `p=reject` is still far from universal.
 
+Try it on headers. The samples follow the lab's pattern: a genuine message, a lookalike domain sent through a bulk mailer, and a forged internal sender whose domain has `p=none`. You can also paste the headers of a message from your own mailbox ("Show original" in Gmail, "View message source" in Outlook); nothing leaves the page.
+
+```explore mailhdr
+```
+
 **Practice:**
 - [ ] Run `mailcheck.py` on all three samples and explain each DMARC result in one sentence
 - [ ] Change one word of the subject in `legit.eml`, run it again, and explain why DKIM fails but DMARC still passes

@@ -123,6 +123,11 @@ It also **groups findings by host and package**, because one upgrade closes ever
 
 Policies differ by company, but a good one has the same parts: a short list of tiers, rules a script can apply, deadlines that the asset owners agreed to before the incident, and an exception process (next note). Regulators expect it in writing: NIS2 requires vulnerability handling as part of risk management, and DORA does the same for financial entities.
 
+Try the policy on five sample findings. Change one thing at a time (tick KEV, move the host from internal to internet-facing, raise EPSS) and watch the tier move while the CVSS score stays the same.
+
+```explore cvss
+```
+
 **Practice:**
 - [ ] Run `python3 prioritise.py` and read the tier counts; then `python3 prioritise.py --tier P3 --top 10`
 - [ ] Change the P2 threshold to 0.50 and see how the counts move; argue which value you would choose and why

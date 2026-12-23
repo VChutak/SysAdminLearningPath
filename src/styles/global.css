@@ -212,7 +212,7 @@ body.sheet-open { overflow: hidden; }
 :is(.note-body, .run-body) img { max-width: 100%; border-radius: var(--shape-m); }
 :is(.note-body, .run-body) :not(pre) > code {
   background: var(--md-surface-high); border-radius: var(--shape-xs); padding: 0.12em 0.4em; font-size: 0.85em;
-  color: var(--md-on-surface);
+  color: var(--md-on-surface); overflow-wrap: anywhere;
 }
 :is(.note-body, .run-body) pre {
   background: var(--code-bg) !important; border: 1px solid var(--md-outline-variant); border-radius: var(--shape-m);
@@ -244,7 +244,7 @@ body.sheet-open { overflow: hidden; }
   background: color-mix(in srgb, rgb(var(--c)) var(--tint-focus), var(--md-surface-low));
 }
 .callout-title {
-  display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-5); font-weight: var(--fw-medium);
+  display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-5); font-weight: var(--fw-medium); overflow-wrap: anywhere;
   color: color-mix(in srgb, rgb(var(--c)) var(--tint-heavy), var(--md-on-surface));
 }
 .callout-title::before {
@@ -1959,14 +1959,32 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .ex-we-title { margin: var(--space-3) 0 0; }
 .ex-we-flags { list-style: none; padding: 0; margin: var(--space-3) 0 !important; font-size: var(--fs-sm); }
 .ex-we-flags li { padding: var(--space-1) 0; overflow-wrap: anywhere; }
-.ex-we-flags li b { display: inline-block; width: 1.4em; }
-.ex-we-flags .bad b { color: var(--md-error); }
-.ex-we-flags .warn b { color: var(--md-tertiary); }
-.ex-we-flags .ok b { color: var(--md-primary); }
+.ex-we-flags li > b:first-child { display: inline-block; width: 1.4em; }
+.ex-we-flags .bad > b:first-child { color: var(--md-error); }
+.ex-we-flags .warn > b:first-child { color: var(--md-tertiary); }
+.ex-we-flags .ok > b:first-child { color: var(--md-primary); }
 .ex-we-wrap { overflow-x: auto; }
 .ex-we-tab { width: 100%; font-size: var(--fs-xs); border-collapse: collapse; }
 .ex-we-tab th, .ex-we-tab td { text-align: left; vertical-align: top; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--md-outline-variant); }
 .ex-we-v { font-family: var(--mono); overflow-wrap: anywhere; max-width: 22em; }
+/* Rows marked by level in the security readers (auth log, detection, timeline) */
+.ex-we-tab tr.ex-lv-bad td:first-child { box-shadow: inset 3px 0 0 var(--md-error); }
+.ex-we-tab tr.ex-lv-warn td:first-child { box-shadow: inset 3px 0 0 var(--md-tertiary); }
+.ex-we-tab tr.ex-lv-ok td:first-child { box-shadow: inset 3px 0 0 var(--md-primary); }
+.ex-we-tab tr.ex-lv-bad td[colspan] { color: var(--md-error); }
+.note-body .explore .ex-field input.ex-wide-in { width: 14em; }
+/* CVSS prioritiser */
+.callout-title > span { min-width: 0; }
+.ex-cv-vecrow { display: flex; margin: var(--space-2) 0; }
+.note-body .explore .ex-cv-vecrow input { flex: 1; width: auto; min-width: 0; }
+.ex-cv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); margin: var(--space-2) 0; }
+.ex-cv-m { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-1-5) 0; font-size: var(--fs-sm); }
+.ex-cv-m .ex-seg { flex-wrap: wrap; align-self: flex-start; }
+.ex-cv-ctx { flex-wrap: wrap; gap: var(--space-3); font-size: var(--fs-sm); }
+.ex-cv-ctx select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
+.note-body .explore .ex-cv-ctx input[type=number] { width: 5em; }
+.ex-tl-zones { flex-wrap: wrap; gap: var(--space-3); }
+.ex-tl-zones select, .explore .ex-row select { font: inherit; padding: var(--space-0-5) var(--space-2); border-radius: var(--shape-s); border: 1px solid var(--md-outline); background: var(--md-surface-highest); color: var(--md-on-surface); }
 
 /* Home: track tabs */
 .home-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--md-outline-variant); margin: var(--space-6) 0 var(--space-4); }

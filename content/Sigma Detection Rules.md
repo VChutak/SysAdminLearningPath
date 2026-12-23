@@ -159,6 +159,11 @@ PowerShell accepts any unambiguous prefix of a parameter (`-e`, `-en`, `-enco`..
 > [!tip] Behaviour beats names
 > `MordorSchtask`, `Outflank-Dumpert.exe` and `Updater` are names the attacker picked. Rules on them break the next time. Rules on behaviour (rights requested on lsass, a service that runs a shell, replication by a user) survive renamed tools, and AI-written malware that never existed before still has to do those things. See [[S11 - AI-Enabled Attacks]].
 
+The tester below runs a rule against fourteen process events, each labelled malicious or benign, so you see alerts, false positives and misses while you edit. The first preset is deliberately too broad: change `'-enc'` until the false positive disappears and the encoded command is still caught, then try the `windash` modifier.
+
+```explore detect
+```
+
 **Practice:**
 - [ ] Write a rule for the VBScript stager in `empire_launcher_vbs`: `wscript.exe` or `cscript.exe` starting PowerShell
 - [ ] Rewrite the encoded PowerShell rule with the `windash` modifier and the prefixes `-e`, `-en`, `-enc`

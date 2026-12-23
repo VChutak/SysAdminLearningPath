@@ -19,6 +19,11 @@ const LABELS = {
   k8sres: 'Requests, limits and QoS',
   slo: 'Error budget calculator',
   winevent: 'Windows event reader',
+  mailhdr: 'Email header reader',
+  authlog: 'Linux auth log reader',
+  detect: 'Detection rule tester',
+  cvss: 'CVSS 4.0 and EPSS prioritiser',
+  timeline: 'Incident timeline builder',
 };
 
 /** Heading text as Astro renders it (inline markdown stripped), for the anchor id. */
@@ -48,6 +53,11 @@ const DESC = {
   k8sres: 'Set CPU and memory requests and limits and see the QoS class, scheduling, throttling, OOMKilled and what the HPA decides.',
   slo: 'Pick an SLO and an error rate and see the error budget, allowed downtime, burn rate and which burn-rate alerts would fire.',
   winevent: 'Paste a Windows event (XML or Event Viewer text) and read every field in plain English: logon types, failure codes, Kerberos ciphers, group SIDs, decoded -enc commands, and what to flag.',
+  mailhdr: 'Paste email headers and read the delivery path, SPF, DKIM and DMARC results (and for which domain they passed), lookalike domains, mismatched Reply-To and pressure words.',
+  authlog: 'Paste lines from auth.log, secure or journalctl and read each in plain English, with failed logins per source, guessing followed by a success, sudo denials and new admin accounts flagged.',
+  detect: 'Edit a Sigma-style rule and watch it run against labelled process events: alerts, false positives and misses update as you type.',
+  cvss: 'Build a CVSS 4.0 vector with FIRST\'s scoring, add EPSS, KEV, exposure and asset value, and see the tier and deadline, and why a critical score is not always first.',
+  timeline: 'Paste lines from web, syslog, firewall, cloud and Windows logs in different time zones, and see them in one UTC order with gaps and an indicator highlighted.',
   text: 'Run the command on sample data, toggle its options and see the output change as you type.',
 };
 const TEXT_DESC = {
@@ -56,7 +66,7 @@ const TEXT_DESC = {
   grep: 'Type a pattern, toggle -i, -v, -c and other flags, and see which sample lines match.',
   uniq: 'See why uniq only removes neighbouring duplicates, and how -c, -d and sort change that.',
 };
-const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search' };
+const ICON = { chmod: 'lock', umask: 'lock', cron: 'sync', cidr: 'map', find: 'search', text: 'terminal', regex: 'search', script: 'terminal', expand: 'terminal', redirect: 'send', systemd: 'play', route: 'map', lvm: 'download', promql: 'progress', k8sres: 'dashboard', slo: 'progress', winevent: 'search', mailhdr: 'send', authlog: 'lock', detect: 'focus', cvss: 'fire', timeline: 'calendar' };
 
 let cache = null;
 export function widgetList(site) {
