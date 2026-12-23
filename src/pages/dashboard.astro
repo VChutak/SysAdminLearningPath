@@ -66,7 +66,7 @@ const freshCount = checked.length - stale.length;
   <h2 class="section-title">Streak and activity</h2>
   <div class="kpis" id="streak-kpis"></div>
   <div class="heat-wrap">
-    <div class="heat" id="heat" role="img" aria-label="Study activity over the last 12 weeks"></div>
+    <div class="heat" id="heat" role="img" aria-label="Study activity over the last 13 weeks"></div>
     <div class="heat-foot">
       <span class="muted" id="heat-sum"></span>
       <span class="heat-legend" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
@@ -109,7 +109,7 @@ const freshCount = checked.length - stale.length;
   )}
   {never.length > 0 && (
     <details class="heat-table">
-      <summary>Show the {never.length} notes without a verified date</summary>
+      <summary>Show the {never.length === 1 ? 'note' : `${never.length} notes`} without a verified date</summary>
       <ul class="prob-notes">
         {never.map((n: any) => <li><a href={n.url}>{n.title}</a></li>)}
       </ul>
@@ -552,7 +552,7 @@ const freshCount = checked.length - stale.length;
       const w = weekStats(s, act, start, end);
       const p = weekStats(s, act, start - 7, start - 1);
       const days = end - start + 1;
-      const delta = (a: number, b: number) => (b ? ` <span class="muted">(${a >= b ? '+' : ''}${a - b} on the week before)</span>` : '');
+      const delta = (a: number, b: number) => (b ? ` <span class="muted">(${a === b ? 'same as' : `${Math.abs(a - b)} ${a > b ? 'more than' : 'fewer than'}`} the week before)</span>` : '');
       const tile = (label: string, value: string | number, sub = '') => `<div class="wk-tile"><span class="kpi-label">${label}</span><b>${value}</b>${sub ? `<span class="muted">${sub}</span>` : ''}</div>`;
       const avgExp = w.exp.length ? Math.round(w.exp.reduce((a, b) => a + b, 0) / w.exp.length) : 0;
 
@@ -574,7 +574,7 @@ const freshCount = checked.length - stale.length;
         <h4 class="cal-wk-h">What you did${current ? ' so far' : ''}</h4>
         <p class="wk-range"><b>${plural(w.actions, 'action')}</b> on ${w.active} of ${days} days${delta(w.actions, p.actions)}</p>
         <div class="wk-tiles">
-          ${tile('Notes learned', w.learned.length)}
+          ${tile('Topics learned', w.learned.length)}
           ${tile('Tasks ticked', w.tasks)}
           ${tile('Cards reviewed', w.cards)}
           ${tile('Drill items', w.drill)}

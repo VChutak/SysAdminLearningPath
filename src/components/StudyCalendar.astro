@@ -391,7 +391,7 @@ import Icon from './Icon.astro';
             return `<li class="${done >= 1 ? 'done' : ''}"><span class="cal-state" aria-hidden="true">${done >= 1 ? ico('check') : ico('circle')}</span><a href="${esc(s.unit.url)}">${esc(unitName(s.unit))}</a><span class="muted">${fmtMin(s.m)}${partLabel[s.part] ? ` · ${partLabel[s.part]}` : ''}${s.unit.later ? ' · later' : ''}${isToday && done > 0 && done < 1 ? ` · ${Math.round(done * 100)}% done today` : ''}</span></li>`;
           })
           .join('')}<li><span class="cal-state" aria-hidden="true">${ico('circle')}</span><a href="/mix/">Mixed review</a><span class="muted">${fmtMin(plan.review)}</span></li></ul>
-          ${isToday || d === cal.from ? `<p class="muted cal-15"><b>Only 15 minutes?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(plan.slots[0].unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</p>` : ''}`;
+          ${!isToday && d === cal.from ? `<p class="muted cal-15"><b>Only 15 minutes?</b> Do 10 minutes of <a href="/mix/">mixed review</a>, then ${shortStep(plan.slots[0].unit)}. It keeps the habit going; the calendar moves the rest to your next sessions.</p>` : ''}`;
       } else if (d < cal.t) body = `<p class="muted">${activityDays().has(d) ? 'You studied this day.' : 'Nothing logged this day.'} The calendar only plans from today on.</p>`;
       else if (!isStudyDay(cal.st, d)) body = `<p class="muted">Not a study day. Anything you do today puts you ahead.</p>`;
       else if (d < cal.st.start) body = `<p class="muted">Before your start date.</p>`;
