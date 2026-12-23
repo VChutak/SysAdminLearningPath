@@ -29,7 +29,18 @@ export type CalNote = {
   runbook: boolean; planned: boolean; mine?: boolean; isIndex?: boolean;
   track: string | null; min?: number; lv?: string; checks: number; later?: boolean;
 };
-export type Goal = 'core' | 'order';
+export type Goal = 'job' | 'core' | 'order';
+/**
+ * The 6-month job plan: the job-ready core without the notes a junior sysadmin
+ * does not need first. They are not removed, only studied after the core, like
+ * the `priority: later` notes: the single-command text-tool notes (awk, grep,
+ * tail and the pipes note cover them), the networking firewall note (spine 18's
+ * Firewall covers firewalld, nftables and ufw), HTTP clients (curl and rsync
+ * come up again in Backups and TLS) and databases.
+ */
+export const JOB_LATER = new Set(['sort', 'tr', 'uniq', 'wc', 'cut', 'head', 'firewall-and-packet-filtering', 'http-clients-and-file-transfers', 'databases-for-operators']);
+/** In the job plan only this exam gets a date: one hands-on exam employers know, practised on Fedora/RHEL. */
+export const JOB_EXAM = 'rhcsa';
 /** What follows the Linux track: stored in `cal-devops` as 1 (DevOps), s (Security), b (both), 0 (nothing). */
 export type After = 'devops' | 'security' | 'both' | 'none';
 const AFTER: Record<string, After> = { '1': 'devops', s: 'security', b: 'both', '0': 'none' };
@@ -70,7 +81,7 @@ export const isoOf = (d: number) => new Date(d * DAY_MS).toISOString().slice(0, 
 
 /* ---------- settings ---------- */
 
-export const DEFAULTS = { start: '2026-12-21', hours: '7', days: '0,1,2,3,4', goal: 'core', pause: '', devops: '1', time: '19:00' };
+export const DEFAULTS = { start: '2026-12-21', hours: '7', days: '0,1,2,3,4', goal: 'job', pause: '', devops: '1', time: '19:00' };
 
 /** Settings from string values (synced prefs), with defaults for anything missing or broken. */
 export function readSettings(get: (k: string) => string | null | undefined): Settings {
@@ -81,7 +92,7 @@ export function readSettings(get: (k: string) => string | null | undefined): Set
     start: Number.isFinite(start) ? start : dayFromISO(DEFAULTS.start),
     hours: hours > 0 && hours <= 80 ? hours : 7,
     days: days.length ? days : [0, 1, 2, 3, 4],
-    goal: get('cal-goal') === 'order' ? 'order' : 'core',
+    goal: (['job', 'core', 'order'] as const).find((g) => g === (get('cal-goal') || DEFAULTS.goal)) || 'job',
     pauses: [], // week pauses had a button on the calendar; it is gone, so saved ones no longer apply
     after: AFTER[get('cal-devops') ?? DEFAULTS.devops] || 'devops',
   };
@@ -109,11 +120,12 @@ const learnable = (n: CalNote) => !!n.spine && !n.runbook && !n.planned && !n.mi
  * then the track(s) chosen to follow Linux (DevOps, Security or both); with 'order', each spine is studied whole.
  */
 export function buildUnits(notes: CalNote[], goal: Goal, after: After): Unit[] {
+  const isLater = (n: CalNote) => !!n.later || (goal === 'job' && JOB_LATER.has(n.slug));
   const bySpine = new Map<string, CalNote[]>();
   for (const n of notes) if (learnable(n)) (bySpine.get(n.spine!) || bySpine.set(n.spine!, []).get(n.spine!)!).push(n);
   const unit = (n: CalNote, kind: Unit['kind'], min: number): Unit => ({
     key: kind === 'note' ? n.slug : `${kind}:${n.slug}`, slug: n.slug, title: n.title, url: n.url, spine: n.spine!,
-    track: n.track || 'linux', kind, min: Math.max(1, Math.round(min)), later: !!n.later,
+    track: n.track || 'linux', kind, min: Math.max(1, Math.round(min)), later: isLater(n),
   });
   const parts = (spine: string) => {
     const list = bySpine.get(spine) || [];
@@ -121,8 +133,8 @@ export function buildUnits(notes: CalNote[], goal: Goal, after: After): Unit[] {
     const cap = hub && hub.checks ? Math.min(hub.min || 0, hub.checks * taskMin(hub)) : 0;
     return {
       overview: hub && (hub.min || 0) - cap >= 1 ? [unit(hub, 'overview', (hub.min || 0) - cap)] : [],
-      core: list.filter((n) => !n.isSpine && !n.later).map((n) => unit(n, 'note', n.min || 20)),
-      later: list.filter((n) => !n.isSpine && n.later).map((n) => unit(n, 'note', n.min || 20)),
+      core: list.filter((n) => !n.isSpine && !isLater(n)).map((n) => unit(n, 'note', n.min || 20)),
+      later: list.filter((n) => !n.isSpine && isLater(n)).map((n) => unit(n, 'note', n.min || 20)),
       capstone: hub && cap ? [unit(hub, 'capstone', cap)] : [],
     };
   };
@@ -132,7 +144,7 @@ export function buildUnits(notes: CalNote[], goal: Goal, after: After): Unit[] {
   const next = after === 'both' ? ['devops', 'security'] : after === 'none' ? [] : [after];
   const other = next.flatMap((tr) => spines.filter((sp) => trackOf(sp) === tr));
   const out: Unit[] = [];
-  if (goal === 'core') {
+  if (goal !== 'order') {
     for (const sp of linux) { const p = parts(sp); out.push(...p.overview, ...p.core, ...p.capstone); }
     for (const sp of linux) out.push(...parts(sp).later);
   } else for (const sp of linux) { const p = parts(sp); out.push(...p.overview, ...p.core, ...p.later, ...p.capstone); }
@@ -203,7 +215,7 @@ export function milestones(plan: Plan, units: Unit[], exams: Exam[], goal: Goal)
   // spines: the core pass in core-first mode, the whole spine otherwise
   for (const sp of [...new Set(units.map((u) => u.spine))]) {
     const list = units.filter((u) => u.spine === sp && (goal === 'order' || u.track !== 'linux' || !u.later));
-    const core = goal === 'core' && list[0]?.track === 'linux';
+    const core = goal !== 'order' && list[0]?.track === 'linux';
     out.push({ id: 'spine:' + sp, kind: 'spine', label: `${shortSpine(sp)}${core ? ' core' : ''} done`, day: at(list), detail: core ? 'Every core note and the capstone of this spine.' : 'Every note and the capstone of this spine.' });
   }
   const linux = units.filter((u) => u.track === 'linux');
@@ -222,7 +234,7 @@ export function milestones(plan: Plan, units: Unit[], exams: Exam[], goal: Goal)
   // exams: an objective is covered when its core notes are done (or its Linux
   // notes, when none is core); ready = every objective covered + two weeks of practice
   const unitOf = new Map(units.filter((u) => u.kind === 'note').map((u) => [u.slug, u]));
-  for (const e of exams) {
+  for (const e of goal === 'job' ? exams.filter((x) => x.id === JOB_EXAM) : exams) {
     let last = -Infinity, open = 0, lastObj = '', lastNote = '';
     for (const o of e.sections.flatMap((s) => s.objectives)) {
       const mapped = o.notes.map((s) => unitOf.get(s)).filter((u): u is Unit => !!u);
