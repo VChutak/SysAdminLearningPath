@@ -169,7 +169,7 @@ function mailHdrExplorer(el: HTMLElement) {
     } else if (dmarc === 'pass') {
       flags.push({ level: 'ok', text: `DMARC passed: <code>${esc(fromD)}</code> really sent this (SPF or DKIM passed and matches the From domain). It proves who sent it, not that the sender is who you think.` });
     } else if (dmarc === 'none' || (!dmarc && trusted)) {
-      flags.push({ level: 'warn', text: `No DMARC result for <code>${esc(fromD)}</code>: that domain publishes no DMARC record, so nothing ties the From address to the passing checks.` });
+      flags.push({ level: 'warn', text: `No DMARC result for <code>${esc(fromD)}</code>: that domain publishes no DMARC record, so nothing ties the From address to the passing checks. Large mailbox providers now insist on it: Gmail and Yahoo since 2024 and Outlook.com since May 2025 require senders of about 5,000 or more messages a day to pass SPF and DKIM and publish DMARC (at least p=none).` });
     }
     if (spf && spf !== 'pass') flags.push({ level: spf === 'fail' ? 'bad' : 'warn', text: `SPF ${esc(spf)} for <code>${esc(spfD || '?')}</code>: the connecting server is ${spf === 'softfail' ? 'probably not' : 'not'} allowed to send for that domain.` });
     if (spf === 'pass' && spfD && orgDom(spfD) !== orgDom(fromD)) flags.push({ level: 'warn', text: `SPF passed, but for <code>${esc(spfD)}</code>, not for the From domain <code>${esc(fromD)}</code>. Always ask: passed <i>for which domain</i>?` });

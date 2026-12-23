@@ -188,6 +188,7 @@ function promqlExplorer(el: HTMLElement, args: string[]) {
       total && LES[r.bucket] !== Infinity ? `<li>The real ${q} quantile is somewhere between ${r.bucket === 0 ? 0 : LES[r.bucket - 1]} and ${LES[r.bucket]} s. The estimate is only as precise as the bucket is narrow, so put bucket edges near your SLO threshold.</li>` : '',
       total && LES[r.bucket] === Infinity ? '<li>When a quantile lands in +Inf, the result is just the last bucket edge: add a larger bucket.</li>' : '',
       '<li>Prometheus stores buckets as cumulative counters (<code>le</code> means "less than or equal"): each row counts every request up to that edge.</li>',
+      '<li>These are classic histograms, one <code>_bucket</code> series per edge. Since Prometheus 3.8 <b>native histograms</b> are stable too: many fine exponential buckets in one series, so you no longer guess the edges. The query drops <code>_bucket</code> and <code>le</code>: <code>histogram_quantile(0.95, sum(rate(http_request_duration_seconds[5m])))</code>. Scraping them must be switched on in the scrape config, and the application\'s client library has to expose them.</li>',
     ].join('');
   }
   function render() {

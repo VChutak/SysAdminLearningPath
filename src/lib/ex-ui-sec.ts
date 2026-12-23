@@ -283,7 +283,7 @@ function explain(e: Ev): { rows: [string, string, string][]; flags: Flag[] } {
   if (e.id === 4624 || e.id === 4625) {
     if (pub && (lt === '10' || lt === '3')) flags.push({ level: 'bad', text: `${e.id === 4625 ? 'A failed' : 'A successful'} ${lt === '10' ? 'RDP' : 'network'} logon from a public internet address. RDP and SMB should not be reachable from the internet; check the firewall or NAT.` });
     if (lt === '8') flags.push({ level: 'bad', text: 'Logon type 8: the password crossed the network in clear text.' });
-    if (low(d.LmPackageName).includes('ntlm v1')) flags.push({ level: 'bad', text: 'NTLMv1 is crackable and should be disabled in the domain.' });
+    if (low(d.LmPackageName).includes('ntlm v1')) flags.push({ level: 'bad', text: 'NTLMv1 is crackable. Windows 11 24H2 and Windows Server 2025 no longer support it at all, so whatever still uses it is an old system: find it and replace or reconfigure it.' });
     if (d.AuthenticationPackageName === 'NTLM' && e.id === 4624 && lt === '3') flags.push({ level: 'warn', text: 'NTLM network logon. Normal for some old systems, but pass-the-hash uses NTLM: compare with what this host usually does.' });
     if (/^(administrator|admin)$/i.test(d.TargetUserName || '')) flags.push({ level: 'warn', text: 'The built-in Administrator name is the first one guessers try. With LAPS each machine has its own random password for it.' });
   }
@@ -296,8 +296,8 @@ function explain(e: Ev): { rows: [string, string, string][]; flags: Flag[] } {
   if (e.id === 4624 && d.ElevatedToken === '%%1842') flags.push({ level: 'warn', text: 'The logon has admin rights (a 4672 will follow). Admin logons belong on admin workstations and servers, not on user PCs.' });
   if (e.id === 4769 || e.id === 4768) {
     const enc = low(d.TicketEncryptionType);
-    if ((enc === '0x17' || enc === '0x18') && e.id === 4768) flags.push({ level: 'warn', text: 'The TGT was issued with RC4. In a domain that supports AES this means the account or the client is old or misconfigured, and RC4 tickets are easier to crack.' });
-    else if (enc === '0x17' || enc === '0x18') flags.push({ level: 'bad', text: `RC4 ticket for ${d.ServiceName || 'the service'}. In a domain that supports AES, RC4 requests are a Kerberoasting sign, especially many in a short time from one client.` });
+    if ((enc === '0x17' || enc === '0x18') && e.id === 4768) flags.push({ level: 'warn', text: 'The TGT was issued with RC4. In a domain that supports AES this means the account or the client is old or misconfigured, and RC4 tickets are easier to crack. Since the 2026 Windows updates (CVE-2026-20833), domain controllers move to AES-only by default for accounts without explicit encryption types; RC4 that still works was usually allowed on purpose, and KDCSVC events 201 and 205 in the System log point at what still depends on it.' });
+    else if (enc === '0x17' || enc === '0x18') flags.push({ level: 'bad', text: `RC4 ticket for ${d.ServiceName || 'the service'}. In a domain that supports AES, RC4 requests are a Kerberoasting sign, especially many in a short time from one client. Since the 2026 Windows updates, domain controllers stop handing out RC4 service tickets by default, so an RC4 ticket now also means someone allowed RC4 for this account (msDS-SupportedEncryptionTypes): check whether it still needs it.` });
     if (enc === '0x1' || enc === '0x3') flags.push({ level: 'bad', text: 'DES encryption: broken, and should be disabled everywhere.' });
     if (e.id === 4769 && /\$$/.test(d.ServiceName || '')) flags.push({ level: 'ok', text: 'The service is a computer account (ends with $). Computer passwords are long and random, so roasting them is pointless.' });
   }
@@ -323,6 +323,7 @@ function explain(e: Ev): { rows: [string, string, string][]; flags: Flag[] } {
     if (/^[A-Za-z0-9]{5,10}$/.test(d.ServiceName || '') && !/[aeiou]{1}.*[aeiou]/i.test(d.ServiceName || '')) flags.push({ level: 'warn', text: 'A short random-looking service name, typical of remote execution tools such as PsExec clones and Metasploit.' });
     if (/%comspec%|cmd(\.exe)? \/c|powershell/i.test(d.ImagePath || d.ServiceFileName || '')) flags.push({ level: 'bad', text: 'The service runs cmd or PowerShell directly instead of a service program: a classic way to run one command as SYSTEM.' });
   }
+  if (e.channel === 'Sysmon') flags.push({ level: 'ok', text: 'Sysmon events come from Sysinternals Sysmon or, on Windows 11 and Windows Server 2025, from the optional built-in Sysmon feature (Optional features, or DISM). Either way they land in Microsoft-Windows-Sysmon/Operational with the same event IDs, and either way they only exist if someone installed a configuration first.' });
   if (d.TokenElevationType === '%%1936' && e.id === 4688) flags.push({ level: 'warn', text: 'Full token with UAC not in the way: the built-in Administrator or UAC turned off.' });
   if (!flags.some((f) => f.level !== 'ok')) flags.unshift({ level: 'ok', text: 'Nothing in this one event stands out. Whether it is normal depends on context: the time, the account\'s usual behaviour and the events around it.' });
   return { rows, flags };
