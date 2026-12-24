@@ -31,6 +31,13 @@ const site = getSite();
       </select>
       <label for="kind">Card type</label>
     </div>
+    <div class="field compact">
+      <select id="fc-src">
+        <option value="mine">Notes I have started</option>
+        <option value="all">All notes, started or not</option>
+      </select>
+      <label for="fc-src">New cards from</label>
+    </div>
     <div class="field compact narrow">
       <input type="number" id="new-limit" min="0" max="200" placeholder=" " />
       <label for="new-limit">New cards / day</label>
@@ -73,6 +80,7 @@ const site = getSite();
   <script>
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName } from '../lib/progress-client';
     import { NEW_LIMITS } from '../lib/limits';
+    import { startedNotes } from '../lib/mastery';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, type Grade } from '../lib/srs';
     import { syncStatus } from '../lib/mastery';
@@ -93,6 +101,8 @@ const site = getSite();
     const noteList = (params.get('notes') || '').split(',').filter(Boolean);
     const focus = noteFilter ? new Set([noteFilter]) : noteList.length ? new Set(noteList) : null;
     const deckSel = $('deck') as HTMLSelectElement;
+    const srcSel = $('fc-src') as HTMLSelectElement;
+    srcSel.value = localStorage.getItem('fc-src') === 'all' ? 'all' : 'mine';
     const limitIn = $('new-limit') as HTMLInputElement;
     deckSel.value = localStorage.getItem('fc-deck') || '';
     const kindSel = $('kind') as HTMLSelectElement;
@@ -110,6 +120,13 @@ const site = getSite();
 
     const newKey = () => `new:${today()}`;
     const newSeenToday = () => getState().meta[newKey()]?.n || 0;
+
+    /** Cards not seen yet that may come in as new: from notes you have started, unless "All notes". */
+    function newIn(deck: C[]) {
+      const s = getState();
+      const st = srcSel.value === 'all' ? null : startedNotes(s);
+      return deck.filter((c) => !s.cards[c.id] && (!st || st.has(c.slug)));
+    }
 
     function inDeck(c: C) {
       const k = kindSel.value;
@@ -130,7 +147,7 @@ const site = getSite();
       }
       const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).sort((a, b) => s.cards[a.id].due - s.cards[b.id].due);
       const limit = focus ? Infinity : Math.max(0, Number(limitIn.value) || 0) + extraNew - newSeenToday();
-      const fresh = deck.filter((c) => !s.cards[c.id]).slice(0, Math.max(0, limit));
+      const fresh = newIn(deck).slice(0, Math.max(0, limit));
       // interleave new cards among reviews
       queue = [];
       const step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
@@ -148,7 +165,7 @@ const site = getSite();
       const t = today();
       const deck = all.filter(inDeck);
       const due = deck.filter((c) => s.cards[c.id] && s.cards[c.id].due <= t).length;
-      const unseen = deck.filter((c) => !s.cards[c.id]).length;
+      const unseen = newIn(deck).length;
       const mastered = deck.filter((c) => (s.cards[c.id]?.ivl || 0) >= 21).length;
       $('stats').innerHTML =
         `<span><b>${queue.length}</b> in this session</span><span><b>${due}</b> due</span>` +
@@ -185,11 +202,11 @@ const site = getSite();
         $('card').hidden = true;
         $('done').hidden = false;
         const deck = all.filter(inDeck);
-        const unseen = WEAK ? 0 : deck.filter((c) => !getState().cards[c.id]).length;
+        const unseen = WEAK ? 0 : newIn(deck).length;
         $('done-text').textContent = WEAK
           ? doneCount ? `You went through ${doneCount} weak card${doneCount === 1 ? '' : 's'}. They come back on their normal schedule.` : 'No weak flashcards in this deck. They appear once you miss cards in reviews.'
           : doneCount
-          ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. ${unseen ? `${unseen} cards in this deck are still new.` : 'Every card in this deck has been seen.'}`
+          ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. ${unseen ? `${unseen} new cards are still waiting in this deck.` : 'Every card in this deck has been seen.'}`
           : unseen
             ? `Nothing is due. You've reached today's limit of new cards.`
             : 'Nothing is due in this deck. Come back tomorrow.';
@@ -270,6 +287,11 @@ const site = getSite();
         }
       } else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key) as Grade);
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && confFromKey(e.key) && $('fc-a').hidden) show(confFromKey(e.key));
+    });
+    srcSel.addEventListener('change', () => {
+      setPref('fc-src', srcSel.value);
+      buildQueue();
+      next();
     });
     deckSel.addEventListener('change', () => {
       setPref('fc-deck', deckSel.value);

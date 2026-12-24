@@ -32,9 +32,9 @@ const site = getSite();
   <div class="review-controls">
     <div class="field compact">
       <select id="src">
-        <option value="mine">Notes I am learning or have learned</option>
-        <option value="all">All notes</option>
-        {site.spines.map((s: any, i: number) => !s.planned && <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name}</option>)}
+        <option value="mine">Notes I have started</option>
+        {site.spines.map((s: any, i: number) => !s.planned && <option value={`s${i}`}>{spineParts(s.title).num} · {spineParts(s.title).name} (started notes)</option>)}
+        <option value="all">All notes, started or not</option>
       </select>
       <label for="src">From</label>
     </div>
@@ -114,6 +114,7 @@ const site = getSite();
   <script>
     import { getState, update, now, today, subscribe, logActivity, setPref, deviceName, onLeave } from '../lib/progress-client';
     import { NEW_LIMITS, DRILL_OPT_LIMIT } from '../lib/limits';
+    import { startedNotes } from '../lib/mastery';
     import { loadSession, saveSession, endSession, watchRemote, pauseOnLeave, sessionNotice, ago, type Saved } from '../lib/session';
     import { schedule, preview, MASTERED_DAYS, type Grade } from '../lib/srs';
     import { addCopyButton } from '../lib/study-ui';
@@ -165,16 +166,16 @@ const site = getSite();
       const v = srcSel.value;
       if (v === 'all') return true;
       const s = getState();
+      // items you already review stay; new ones only from notes you have started
+      const seen = !!s.drill[x.id];
+      const st = startedNotes(s);
       if (x.kind === 'err') {
-        if (v === 'mine') return x.notes.some((n) => ['learning', 'practised', 'learned'].includes(s.notes[n.s]?.s as string));
-        return x.notes.some((n) => spineOfUrl.get(n.u) === Number(v.slice(1)));
+        const ok = (n: { s: string; u: string }) => (seen || st.has(n.s)) && (v === 'mine' || spineOfUrl.get(n.u) === Number(v.slice(1)));
+        return x.notes.some(ok);
       }
       const note = (x.kind === 'fill' ? fillData : data).notes[x.note];
-      if (v === 'mine') {
-        const st = s.notes[slugOfUrl(note.u)]?.s;
-        return st === 'learning' || st === 'practised' || st === 'learned';
-      }
-      return note.s === Number(v.slice(1));
+      if (!seen && !st.has(slugOfUrl(note.u))) return false;
+      return v === 'mine' || note.s === Number(v.slice(1));
     }
     const skipped = (x: Item) => getState().drill[x.id]?.ease === 0;
     const newKey = () => `${NEW_KEY[mode]}:${today()}`;

@@ -78,3 +78,15 @@ export async function syncStatus(...slugs: string[]) {
   const list = [...new Set(slugs)].filter((x) => t[x]);
   if (list.length) update((s) => list.forEach((x) => refresh(s, x, t[x])));
 }
+
+/**
+ * Notes that new review items may come from: ones you have ticked a task in, or
+ * practised or learned. Answering a flashcard alone does not count, so one card
+ * from a spine deck does not pull in that note's commands and config blanks.
+ */
+export function startedNotes(s: State): Set<string> {
+  const out = new Set<string>();
+  for (const [k, v] of Object.entries(s.checks)) if (v.d) out.add(k.slice(0, k.lastIndexOf(':')));
+  for (const [k, v] of Object.entries(s.notes)) if (v.s === 'practised' || v.s === 'learned') out.add(k);
+  return out;
+}
