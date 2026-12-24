@@ -8,6 +8,12 @@ import { widgetList } from '../lib/widgets.mjs';
 
 const site = getSite();
 const widgets = widgetList(site);
+// one section per track, in the list's order
+const groups: { name: string; items: any[] }[] = [];
+for (const w of widgets) {
+  if (groups.at(-1)?.name !== w.trackName) groups.push({ name: w.trackName, items: [] });
+  groups.at(-1)!.items.push(w);
+}
 ---
 
 <Base title="Interactive tools" description="Calculators, explorers and playgrounds from the notes, in one place." wide>
@@ -18,12 +24,15 @@ const widgets = widgetList(site);
     Small tools that let you try an idea instead of only reading about it. Each card opens the note at the section where the tool lives, next to the
     explanation it belongs to.
   </p>
+  {groups.map((g) => (
+  <section class="tools-group">
+  <h2 class="section-title">{g.name} <span class="muted">{g.items.length}</span></h2>
   <div class="tools-grid">
     {
-      widgets.map((w: any) => (
+      g.items.map((w: any) => (
         <a class="tool-card" href={w.url}>
           <span class="tool-icon"><Icon name={w.icon} size={22} /></span>
-          <h2>{w.label}</h2>
+          <h3>{w.label}</h3>
           <p>{w.desc}</p>
           <span class="tool-where">
             <Icon name="note" size={16} />
@@ -34,4 +43,6 @@ const widgets = widgetList(site);
       ))
     }
   </div>
+  </section>
+  ))}
 </Base>

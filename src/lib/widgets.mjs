@@ -1,6 +1,7 @@
 // Interactive widgets (```explore blocks) found in the notes, for the
 // Interactive tools page. Each entry links to the section that holds it.
 import GithubSlugger from 'github-slugger';
+import { TRACKS } from './vault.mjs';
 
 const LABELS = {
   chmod: 'chmod calculator',
@@ -106,7 +107,18 @@ export function widgetList(site) {
       }
     }
   }
-  list.sort((a, b) => a.label.localeCompare(b.label));
+  // grouped by track (in the site's track order, Linux first), then by spine in
+  // reading order (an `order:` in the spine's frontmatter wins over its number)
+  const byTitle = new Map(site.notes.map((n) => [n.title, n]));
+  for (const w of list) {
+    const ti = TRACKS.findIndex((t) => t.spineRe.test(w.spine || ''));
+    w.track = ti >= 0 ? TRACKS[ti].id : '';
+    w.trackName = ti >= 0 ? TRACKS[ti].name : 'Other';
+    w.trackRank = ti >= 0 ? ti : TRACKS.length;
+    const sp = byTitle.get(w.spine);
+    w.spineRank = sp?.order ?? (parseInt((w.spine || '').replace(/^[A-Z]/, ''), 10) || 99);
+  }
+  list.sort((a, b) => a.trackRank - b.trackRank || a.spineRank - b.spineRank || (a.spine || '').localeCompare(b.spine || '') || a.label.localeCompare(b.label));
   cache = { stamp: site.stamp, list };
   return list;
 }

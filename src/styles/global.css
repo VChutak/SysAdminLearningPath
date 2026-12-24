@@ -1591,7 +1591,7 @@ figure.yt figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); colo
 .tool-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-4); border-radius: var(--shape-l); background: var(--md-surface-container); border: 1px solid var(--md-outline-variant); text-decoration: none; color: var(--md-on-surface); transition: background var(--dur-short), border-color var(--dur-short); }
 .tool-card:hover, .tool-card:focus-visible { background: color-mix(in srgb, var(--md-primary) var(--tint-hover), var(--md-surface-container)); border-color: var(--md-primary); }
 .tool-card .tool-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--shape-m); background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.tool-card h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-medium); }
+.tool-card h3 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-medium); }
 .tool-card p { margin: 0; font-size: var(--fs-sm); color: var(--md-on-surface-variant); line-height: var(--lh-normal); flex: 1; }
 .tool-card .tool-where { display: flex; align-items: center; gap: var(--space-1-5); font-size: var(--fs-xs); color: var(--md-primary); }
 .tool-card .tool-where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2122,3 +2122,4 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .backup { display: flex; flex-direction: column; gap: var(--space-3); }
 .backup p { margin: 0; }
 .backup-note { font-size: var(--fs-sm); }
+.tools-group .tools-grid { margin-top: var(--space-3); }
