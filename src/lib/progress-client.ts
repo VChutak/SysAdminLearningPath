@@ -219,3 +219,46 @@ export function logActivity(s: State, n = 1) {
   const k = `a:${today()}`;
   s.meta[k] = { n: (s.meta[k]?.n || 0) + n, u: now() };
 }
+
+/* ---------- backup to a file ---------- */
+
+const BACKUP_KIND = 'study-progress-backup';
+export const BACKUP_AT = 'progress-backup-at';
+
+/** Your whole progress (cards, notes, tasks, drills, settings) as a JSON file's text. */
+export function exportProgress(): string {
+  localStorage.setItem(BACKUP_AT, String(now()));
+  return JSON.stringify({ kind: BACKUP_KIND, v: 1, exported: new Date().toISOString(), state }, null, 1);
+}
+
+/**
+ * Restore from a backup file. It is merged item by item with what this device has,
+ * the newer copy of each item winning, so nothing done since the backup is lost.
+ * Returns how many items it added or updated, or throws when the file is not a backup.
+ */
+export function importProgress(text: string): { added: number; updated: number } {
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('That file is not a progress backup (it is not JSON).');
+  }
+  const incoming = data && data.kind === BACKUP_KIND ? data.state : data;
+  if (!incoming || typeof incoming !== 'object' || !('cards' in incoming || 'notes' in incoming || 'checks' in incoming)) throw new Error('That file is not a progress backup.');
+  const before = state;
+  const merged = merge(before, incoming) as State;
+  let added = 0, updated = 0;
+  for (const sec of ['cards', 'notes', 'checks', 'meta', 'drill', 'prefs'] as const) {
+    const a = before[sec] as Record<string, { u: number }>;
+    for (const [k, v] of Object.entries(merged[sec] as Record<string, { u: number }>)) {
+      if (!a[k]) added++;
+      else if (a[k].u !== v.u) updated++;
+    }
+  }
+  state = merged;
+  persist();
+  dirty = true;
+  emit();
+  scheduleSync();
+  return { added, updated };
+}

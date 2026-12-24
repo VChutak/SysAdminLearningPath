@@ -123,6 +123,55 @@ const freshCount = checked.length - stale.length;
     <a class="btn-text" href="/exams/"><Icon name="exam" size={18} /> Exam coverage</a>
   </p>
 
+  <h2 class="section-title" id="backup">Back up your progress</h2>
+  <div class="backup">
+    <p class="muted" id="backup-text">Your progress is kept in this browser. Download a copy now and then, so clearing the browser or changing computers does not lose it.</p>
+    <div class="row-btns">
+      <button type="button" class="btn-tonal" id="backup-export"><Icon name="download" size={18} /> Download backup</button>
+      <button type="button" class="btn-text" id="backup-import"><Icon name="upload" size={18} /> Restore from a backup</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden />
+    </div>
+    <p class="muted backup-note">Restoring adds the backup to what this browser already has: for each card, note and task the newer copy wins, so nothing you did since the backup is lost.</p>
+  </div>
+
+  <script>
+    import { getState, subscribe, exportProgress, importProgress, BACKUP_AT } from '../lib/progress-client';
+    import { toast } from '../lib/auth-ui';
+    const $ = (id: string) => document.getElementById(id)!;
+    function showLast() {
+      const s = getState();
+      const has = Object.keys(s.cards).length + Object.keys(s.checks).length + Object.keys(s.notes).length > 0;
+      const at = Number(localStorage.getItem(BACKUP_AT) || 0);
+      const days = at ? Math.floor((Date.now() - at) / 86400000) : -1;
+      const last = days < 0 ? 'No backup downloaded in this browser yet.' : days === 0 ? 'Last backup: today.' : `Last backup: ${days} day${days === 1 ? '' : 's'} ago.`;
+      $('backup-text').textContent = `Your progress is kept in this browser. ${has ? last + (days < 0 || days >= 14 ? ' Download one now: it takes a second.' : '') : 'Once you start, download a copy now and then.'}`;
+    }
+    $('backup-export').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([exportProgress()], { type: 'application/json' }));
+      a.download = `study-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showLast();
+      toast('Backup downloaded. Keep it somewhere safe, such as a cloud drive or a USB stick.');
+    });
+    $('backup-import').addEventListener('click', () => ($('backup-file') as HTMLInputElement).click());
+    $('backup-file').addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement;
+      const f = input.files?.[0];
+      input.value = '';
+      if (!f) return;
+      try {
+        const r = importProgress(await f.text());
+        toast(r.added + r.updated ? `Restored: ${r.added} item${r.added === 1 ? '' : 's'} added, ${r.updated} updated from the backup.` : 'Nothing to restore: this browser already has everything in that backup.', 6000);
+      } catch (err) {
+        toast((err as Error).message, 6000);
+      }
+    });
+    subscribe(showLast);
+    showLast();
+  </script>
+
   <script>
     import { getState, subscribe, today, type State } from '../lib/progress-client';
     import { MASTERED_DAYS } from '../lib/srs';
