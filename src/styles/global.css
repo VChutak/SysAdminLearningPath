@@ -2123,3 +2123,7 @@ body.term-open { padding-bottom: var(--term-h, 45vh); }
 .backup p { margin: 0; }
 .backup-note { font-size: var(--fs-sm); }
 .tools-group .tools-grid { margin-top: var(--space-3); }
+/* Wi-Fi planner: the AP table shows the radio of the band on the map */
+.ex-wf-aps[data-band='2.4'] [data-b='5'], .ex-wf-aps[data-band='2.4'] [data-b='6'],
+.ex-wf-aps[data-band='5'] [data-b='2.4'], .ex-wf-aps[data-band='5'] [data-b='6'],
+.ex-wf-aps[data-band='6'] [data-b='2.4'], .ex-wf-aps[data-band='6'] [data-b='5'] { display: none; }

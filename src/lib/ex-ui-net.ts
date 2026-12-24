@@ -860,7 +860,7 @@ function wifiExplorer(el: HTMLElement) {
     <svg class="ex-wf-svg" viewBox="0 0 ${FW * SC} ${FH * SC}" role="img" aria-label="Office floor plan, ${FW} by ${FH} metres, with signal strength"></svg>
     <div class="ex-wf-legend"></div>
     <div class="ex-wf-out" aria-live="polite"></div>
-    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg ex-wf-aps"><thead><tr><th>AP</th><th>standard</th><th>2.4 GHz</th><th>channel</th><th>power</th><th>5 GHz</th><th>channel</th><th>width</th><th>power</th><th>6 GHz</th><th>channel</th><th>width</th><th>power</th></tr></thead><tbody></tbody></table></div>
+    <div class="ex-we-wrap"><table class="ex-we-tab ex-vt-cfg ex-wf-aps"><thead><tr><th>AP</th><th>standard</th><th data-b="2.4">2.4 GHz on</th><th data-b="2.4">channel</th><th data-b="2.4">power</th><th data-b="5">5 GHz on</th><th data-b="5">channel</th><th data-b="5">width</th><th data-b="5">power</th><th data-b="6">6 GHz on</th><th data-b="6">channel</th><th data-b="6">width</th><th data-b="6">power</th></tr></thead><tbody></tbody></table></div>
     <p class="ex-note muted">A rough model: ${FW} x ${FH} m office, signal = power + 3 dBi antenna - path loss (exponent 3) - walls (drywall about 5 dB, concrete about 15 dB, more at higher frequencies). Speeds are PHY rates for 2 spatial streams; real throughput is roughly half. Click the plan to read one spot. Real buildings differ, so a site survey after installation has the last word.</p>`;
   const svg = el.querySelector<SVGSVGElement>('.ex-wf-svg')!;
   const tbody = el.querySelector<HTMLElement>('.ex-wf-aps tbody')!;
@@ -876,23 +876,25 @@ function wifiExplorer(el: HTMLElement) {
       const six = hasBand(a.gen, '6');
       return `<tr data-a="${i}"><td><b>${esc(a.name)}</b></td>
       <td><select data-k="gen">${([5, 6, 66, 7] as Gen[]).map((g) => `<option value="${g}"${g === a.gen ? ' selected' : ''}>${GEN_NAME[g]}</option>`).join('')}</select></td>
-      <td><input type="checkbox" data-k="r24.on" ${a.r24.on ? 'checked' : ''} aria-label="${a.name} 2.4 GHz on"></td>
-      <td><select data-k="r24.ch">${opt(a.r24.ch, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}</select></td>
-      <td><select data-k="r24.power">${opt(a.r24.power, [5, 8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td>
-      <td><input type="checkbox" data-k="r5.on" ${a.r5.on ? 'checked' : ''} aria-label="${a.name} 5 GHz on"></td>
-      <td><select data-k="r5.ch">${opt(a.r5.ch, CH5, (x) => x + (DFS(x) ? ' DFS' : ''))}</select></td>
-      <td><select data-k="r5.width">${opt(a.r5.width, [20, 40, 80, 160].filter((w) => w <= maxWidth(a.gen, '5')))}</select></td>
-      <td><select data-k="r5.power">${opt(a.r5.power, [8, 11, 14, 17, 20, 23], (x) => x + ' dBm')}</select></td>
-      <td><input type="checkbox" data-k="r6.on" ${a.r6.on && six ? 'checked' : ''} ${six ? '' : 'disabled'} aria-label="${a.name} 6 GHz on"></td>
-      <td><select data-k="r6.ch" ${six ? '' : 'disabled'}>${opt(a.r6.ch, CH6, (x) => x + (x > 93 ? ' US' : PSC(x) ? ' PSC' : ''))}</select></td>
-      <td><select data-k="r6.width" ${six ? '' : 'disabled'}>${opt(a.r6.width, [20, 40, 80, 160, 320].filter((w) => w <= maxWidth(a.gen, '6')))}</select></td>
-      <td><select data-k="r6.power" ${six ? '' : 'disabled'}>${opt(a.r6.power, [8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td></tr>`;
+      <td data-b="2.4"><input type="checkbox" data-k="r24.on" ${a.r24.on ? 'checked' : ''} aria-label="${a.name} 2.4 GHz on"></td>
+      <td data-b="2.4"><select data-k="r24.ch">${opt(a.r24.ch, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}</select></td>
+      <td data-b="2.4"><select data-k="r24.power">${opt(a.r24.power, [5, 8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td>
+      <td data-b="5"><input type="checkbox" data-k="r5.on" ${a.r5.on ? 'checked' : ''} aria-label="${a.name} 5 GHz on"></td>
+      <td data-b="5"><select data-k="r5.ch">${opt(a.r5.ch, CH5, (x) => x + (DFS(x) ? ' DFS' : ''))}</select></td>
+      <td data-b="5"><select data-k="r5.width">${opt(a.r5.width, [20, 40, 80, 160].filter((w) => w <= maxWidth(a.gen, '5')))}</select></td>
+      <td data-b="5"><select data-k="r5.power">${opt(a.r5.power, [8, 11, 14, 17, 20, 23], (x) => x + ' dBm')}</select></td>
+      <td data-b="6"><input type="checkbox" data-k="r6.on" ${a.r6.on && six ? 'checked' : ''} ${six ? '' : 'disabled'} aria-label="${a.name} 6 GHz on"></td>
+      <td data-b="6"><select data-k="r6.ch" ${six ? '' : 'disabled'}>${opt(a.r6.ch, CH6, (x) => x + (x > 93 ? ' US' : PSC(x) ? ' PSC' : ''))}</select></td>
+      <td data-b="6"><select data-k="r6.width" ${six ? '' : 'disabled'}>${opt(a.r6.width, [20, 40, 80, 160, 320].filter((w) => w <= maxWidth(a.gen, '6')))}</select></td>
+      <td data-b="6"><select data-k="r6.power" ${six ? '' : 'disabled'}>${opt(a.r6.power, [8, 11, 14, 17, 20], (x) => x + ' dBm')}</select></td></tr>`;
     }).join('');
     tbody.querySelectorAll<HTMLElement>('tr').forEach((tr) => {
       const a = aps[Number(tr.dataset.a)];
       tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((x) => x.addEventListener('change', () => {
         if (x.dataset.k === 'gen') {
+          const had6 = hasBand(a.gen, '6');
           a.gen = Number(x.value) as Gen;
+          if (!had6 && hasBand(a.gen, '6')) a.r6.on = true; // a new 6E/7 AP: its 6 GHz radio starts on
           a.r5.width = Math.min(a.r5.width, maxWidth(a.gen, '5')); a.r6.width = Math.min(a.r6.width, maxWidth(a.gen, '6'));
           edited(); table(); render(); return;
         }
@@ -906,6 +908,7 @@ function wifiExplorer(el: HTMLElement) {
     el.querySelectorAll<HTMLButtonElement>('.ex-wf-band button').forEach((b) => b.classList.toggle('on', b.dataset.b === band));
     el.querySelectorAll<HTMLButtonElement>('.ex-wf-view button').forEach((b) => b.classList.toggle('on', b.dataset.v === view));
     clientSel.value = String(client);
+    el.querySelector<HTMLElement>('.ex-wf-aps')!.dataset.band = band;
     const on = aps.filter((a) => live(a, band));
     const cells: string[] = []; let good = 0, ok = 0, dead = 0, contended = 0; const total = FW * FH;
     for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
@@ -944,6 +947,8 @@ function wifiExplorer(el: HTMLElement) {
       : [['clean', 'only one AP on this channel is heard'], ['co', 'another AP on the same channel is heard: shared airtime'], ['ov', 'an overlapping channel is heard: interference'], ['l0', 'no usable signal']].map(([l, t]) => `<span><i class="wf-${l}"></i>${t}</span>`).join('');
     const flags: { level: string; text: string }[] = [];
     const pct = (n: number) => Math.round((n / total) * 100);
+    if (!hasBand(client, band)) flags.push({ level: 'bad', text: `The client is a ${GEN_NAME[client]} laptop: it cannot use ${band} GHz at all, whatever the APs do. Switch the client to Wi-Fi 6E or 7, or the band to 5 GHz.` });
+    else flags.push({ level: '', text: `Click the plan to read one spot for a ${GEN_NAME[client]} laptop: signal, the AP it joins, the standard and width it gets, and its speed.` });
     if (!on.length) flags.push({ level: 'bad', text: `No AP has a ${band} GHz radio on${band === '6' ? ': 6 GHz needs Wi-Fi 6E or Wi-Fi 7 APs' : ''}.` });
     else flags.push({ level: pct(good) >= 95 ? 'ok' : pct(ok) >= 95 ? 'warn' : 'bad', text: `${band} GHz: <b>${pct(good)}%</b> of the floor at -67 dBm or better (the voice and video target), ${pct(ok)}% at -75 or better, ${pct(dead)}% dead spots.` });
     for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
